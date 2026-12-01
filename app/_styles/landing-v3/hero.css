@@ -777,10 +777,16 @@
 .lp-yc-by {
   opacity: 0.72;
 }
+/* The mark is sized from the line's own type so the two read as one line of
+   text (2026-12-01, the way Helicone sets its "Backed by" lockup): YC's
+   wordmark rises half the mark's height above its baseline, so at 1.35em
+   (18px at 13.333px) "Combinator" stands a hair under the ascenders of
+   "Backed by" and the two baselines meet (they were 1.2px apart at 22px,
+   1.3px in the footer, with the wordmark about 20% taller than the text). */
 .lp-yc-mark {
   display: block;
   flex: none;
-  height: 22px;
+  height: 1.35em;
   width: auto;
 }
 .lp-hero-yc {
@@ -803,8 +809,5 @@
   .lp-hero-yc {
     bottom: calc(100% + 12px);
     left: 1px;
-  }
-  .lp-hero-yc .lp-yc-mark {
-    height: 20px;
   }
 }
