@@ -54,6 +54,7 @@ import { CONNECT_PATHS } from "@/components/sections/guide-claude/connect-copy";
 import { GUIDE_PATH } from "@/components/sections/guide-claude/guide-copy";
 import { PLAYS_PATH } from "@/components/sections/plays/plays-copy";
 import { SIGNAL_PAGE_ORDER, SIGNAL_PAGES } from "@/components/sections/plays/plays-signals";
+import { LpYcBadge } from "@/components/sections/landing-v3/LpYcBadge";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { SUPPORT_PATH } from "@/lib/contact";
 import { APP_ORIGIN } from "@/lib/site-config.mjs";
@@ -145,6 +146,7 @@ export function LpFooter() {
             width={239.672}
             height={116.755}
           />
+          <LpYcBadge placement="footer" />
           <p className="lp-foot-lines">
             © 2026 Pancake
             <br />

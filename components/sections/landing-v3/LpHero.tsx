@@ -8,6 +8,7 @@ import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
 import { LpPancakes } from "@/components/sections/landing-v3/LpPancakes";
 import { LpProductHunt } from "@/components/sections/landing-v3/LpProductHunt";
 import { LpRainbowGL } from "@/components/sections/landing-v3/LpRainbowGL";
+import { LpYcBadge } from "@/components/sections/landing-v3/LpYcBadge";
 import { LpViewportVar } from "@/components/sections/landing-v3/LpViewportVar";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { SITE_DESCRIPTION } from "@/lib/copy";
@@ -71,6 +72,8 @@ export function LpHero() {
             in. The H1 (id lp-hero-title, which aria-labelledby above names) is
             the human copy inside it — AudienceHeadline in LpAudienceHeadline.tsx. */}
         <div className="lp-hero-title lp-display lp-hs-hero">
+          {/* out of flow, above the H1: "Backed by Y Combinator" (humans view only) */}
+          <LpYcBadge placement="hero" />
           <AudienceHeadline />
         </div>
         {/* V2 4911:366 "Frame 181": toggle row, then the swap cell (lede +
