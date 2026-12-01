@@ -540,6 +540,11 @@ body:has(main.lp) {
   .lp-btn--demo {
     padding-inline: 15px;
   }
+  /* The phone bar's 109px pill reads "Book a demo" since 2026-12-01 (it read
+     Start free): the label is 83px at sm, so 12px sides as on desktop. */
+  .lp-btn--demo[data-size="sm"] {
+    padding-inline: 12px;
+  }
 }
 /* No hover darken — the pill's feedback is the circle-fill + label FX below
    (same doctrine as landing-v2; touch gets the OS press feedback). */

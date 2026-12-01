@@ -22,13 +22,13 @@ import {
   SEARCH_LANDINGS,
   SL_CTA,
   SL_DEMO_ID,
-  SL_TRIAL_LINE,
+  SL_PRICE_LINE,
 } from "@/components/sections/search-landing/search-landing-copy";
 import { VxHead } from "@/components/sections/verticals/VxHead";
 import { vxNoWidow } from "@/components/sections/verticals/vx-text";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { serializeJsonLd } from "@/lib/json-ld";
-import { APP_ORIGIN, SITE_ORIGIN } from "@/lib/site-config.mjs";
+import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 import "@/app/_styles/landing-v3.css";
 import "@/app/_styles/verticals.css";
 import "@/app/_styles/guide-claude.css";
@@ -261,14 +261,14 @@ export function GtmComparisonPage({ config }: { config: GtmComparisonConfig }) {
           </h1>
           <p className="vx-hero__lede">{vxNoWidow(config.pitch?.lede ?? config.heroSummary)}</p>
           <div className="lp-hero-btns vx-hero__btns sl-hero__btns">
-            <LpFxLink href={APP_ORIGIN} data-analytics-id="app_compare_hero">
+            <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--demo" data-analytics-id="call_compare_hero">
               {SL_CTA.primary}
             </LpFxLink>
             <LpFxLink href={`#${SL_DEMO_ID}`} className="lp-btn--tinted lp-btn--demo">
               {SL_CTA.demo}
             </LpFxLink>
           </div>
-          <p className="sl-trial">{SL_TRIAL_LINE}</p>
+          <p className="sl-trial">{SL_PRICE_LINE}</p>
         </div>
       </section>
 
@@ -423,16 +423,14 @@ export function GtmComparisonPage({ config }: { config: GtmComparisonConfig }) {
               {config.closingTitle}
             </h2>
             <p className="sl-final__body">{vxNoWidow(config.closingLede)}</p>
-            {/* the pair the comparison pages always closed on: Start free, then Talk to sales */}
+            {/* the comparison pages closed on Start free, then Talk to sales; Book a demo alone
+                since 2026-12-01 (founders: new customers start with a demo) */}
             <div className="lp-hero-btns sl-final__btns">
-              <LpFxLink href={APP_ORIGIN} data-analytics-id="app_compare_final">
+              <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--demo" data-analytics-id="call_compare_final">
                 {SL_CTA.primary}
               </LpFxLink>
-              <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--tinted lp-btn--demo" data-analytics-id="call_compare_final">
-                Talk to sales
-              </LpFxLink>
             </div>
-            <p className="sl-trial">{SL_TRIAL_LINE}</p>
+            <p className="sl-trial">{SL_PRICE_LINE}</p>
             {/* back to the /compare hub (2026-10-07); the arrow is aria-hidden, so the link reads its words only */}
             <p className="cmp-all">
               <Link href={COMPARE_PATH}>

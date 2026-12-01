@@ -12,7 +12,6 @@ import { LpYcBadge } from "@/components/sections/landing-v3/LpYcBadge";
 import { LpViewportVar } from "@/components/sections/landing-v3/LpViewportVar";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { SITE_DESCRIPTION } from "@/lib/copy";
-import { APP_ORIGIN } from "@/lib/site-config.mjs";
 
 // Landing v3 — Hero (Figma V2 node 4911:355, 1654×657; was V1 4257:4906,
 // 1654×758). The rainbow art (animated per-arc pancakes group, anim.css)
@@ -29,7 +28,7 @@ import { APP_ORIGIN } from "@/lib/site-config.mjs";
 // human and agent columns overlay in ONE grid cell (.lp-hero-swap) that the
 // human column sizes (it stays laid out, visibility:hidden, in the agents
 // view), so the toggle sits on the same pixel in both views. DOM order =
-// H1, switch, lede, buttons (tab order switch → Start free → Talk to sales);
+// H1, switch, lede, button (tab order switch → Book a demo);
 // ≤1024 the aside dissolves (display:contents) and the toggle leads the
 // stacked block. `lp-hero--home` scopes every homepage geometry change:
 // /agents (AgHero) reuses the unscoped hero classes with V1 geometry.
@@ -97,19 +96,17 @@ export function LpHero() {
                 )}
               </p>
               <div className="lp-hero-btns">
-                <LpFxLink href={APP_ORIGIN} data-analytics-id="app_hero">
-                  Start free
-                </LpFxLink>
                 {/* A same-tab link to /demo (François, 2026-09-16; it opened the
                     Calendly sheet before), keeping the allow-listed call_hero id.
-                    All widths (founder 2026-09-01) — the desktop artboard draws
-                    one CTA, deliberately overridden. */}
+                    2026-12-01 (founders): new customers start with a demo, so it
+                    is the hero's one button, in the primary skin; Start free is
+                    gone for now. */}
                 <LpFxLink
                   href={DEMO_PAGE_PATH}
-                  className="lp-btn--tinted lp-btn--demo lp-hero-call"
+                  className="lp-btn--demo lp-hero-call"
                   data-analytics-id="call_hero"
                 >
-                  Talk to sales
+                  Book a demo
                 </LpFxLink>
               </div>
               {/* under the buttons, in flow, at every width: "or install in" and the agents'

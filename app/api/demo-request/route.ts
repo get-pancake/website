@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
-import { parseQualification, isSelfServe } from "@/lib/demo-qualification";
+import { parseQualification } from "@/lib/demo-qualification";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { hasApprovedOrigin } from "@/lib/request-origin";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
@@ -38,9 +38,9 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   const a = parsed.value;
-  // No sales request, CRM write, research spend, or booking link for low budgets.
-  if (isSelfServe(a))
-    return NextResponse.json({ ok: true, route: "self_serve" });
+  // 2026-12-01 (founders): new customers start with a demo, so low budgets are
+  // reviewed like every request. They got route "self_serve" (no storage, no CRM
+  // write, a screen that sent them to sign up) until then.
   const capacity = rateLimit("demo-review:global", 600, 600000);
   if (!capacity.ok)
     return NextResponse.json(

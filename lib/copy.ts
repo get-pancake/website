@@ -14,7 +14,6 @@ import {
   TRIAL_CREDITS,
   TRIAL_CREDITS_LABEL,
   TRIAL_DAYS,
-  TRIAL_FREE_CREDITS_LABEL,
   TRIAL_OFFER,
 } from "@/lib/trial";
 
@@ -461,14 +460,16 @@ export const pricingLevels = {
 } as const;
 
 /**
- * The closing band of /pricing (PricingClose.tsx): the trial said as what it
- * is, the page's two CTAs again, and the way to /compare. The prices of the
- * tools a buyer weighs Pancake against are on those pages, dated and sourced,
- * not repeated here.
+ * The closing band of /pricing (PricingClose.tsx): the page's CTA again, and
+ * the way to /compare. The prices of the tools a buyer weighs Pancake against
+ * are on those pages, dated and sourced, not repeated here. 2026-12-01
+ * (founders): new customers start with a demo, so the band no longer sells
+ * the trial ("Start with 30,000 free credits." / "Cancel within 7 days and you
+ * pay nothing.").
  */
 export const pricingClose = {
-  title: `Start with ${TRIAL_FREE_CREDITS_LABEL}.`,
-  body: `About ${leadsEstimateLabel(TRIAL_CREDITS)} leads on your own buyers. Cancel within ${TRIAL_DAYS} days and you pay nothing.`,
+  title: "See Pancake on your own buyers.",
+  body: "Book a demo. We set it up with you.",
   compare: "See Pancake next to the tools you compare it with",
 } as const;
 
@@ -523,7 +524,7 @@ export const pricingFaq = {
     },
     {
       q: "Can I start on a higher level, or change later?",
-      a: "Yes. Pick your level at the top of this page and Start free opens Pancake on it. Later, more credits start the same day and you keep the ones you have. Fewer credits start at your next renewal.",
+      a: "Yes. Start on any level. Later, more credits start the same day and you keep the ones you have. Fewer credits start at your next renewal.",
     },
     {
       q: "What happens when I run out of credits?",

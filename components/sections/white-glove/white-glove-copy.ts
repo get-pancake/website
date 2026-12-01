@@ -81,7 +81,7 @@ export const WG_BOOK = {
     /** the budget does not stretch to White Glove */
     budgetTitle: "Start on self-serve.",
     budgetBody: `The same Pancake, from ${SELF_SERVE_FROM} a month. You build and run your Plays.`,
-    cta: "Start free",
+    cta: "Book a demo",
     alt: "Compare plans",
   },
 } as const;

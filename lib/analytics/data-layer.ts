@@ -29,6 +29,11 @@ export const CALL_CTA_IDS = [
   "call_plays_hero",
   // The 404 page's "Book a demo" (2026-10-07), apart from the nav and hero metrics.
   "call_404",
+  // 2026-12-01: Book a demo took Start free's place on the homepage pricing card and on the
+  // Claude guide's two buttons, each with its own id as app_pricing_card and the guide's had.
+  "call_pricing_card",
+  "call_guide_claude_hero",
+  "call_guide_claude_final",
 ] as const;
 
 /** The "Get started" links to app.getpancake.ai (waitlist retired 2026-08-24). */

@@ -3,9 +3,7 @@ import { LpPancakes } from "@/components/sections/landing-v3/LpPancakes";
 import { LpRainbowGL } from "@/components/sections/landing-v3/LpRainbowGL";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { pricingV2 } from "@/lib/copy";
-import { APP_ORIGIN } from "@/lib/site-config.mjs";
 import { BASE_LEVEL, formatCredits } from "@/lib/pricing";
-import { TRIAL_OFFER } from "@/lib/trial";
 
 /**
  * Landing v3 — Pricing (Figma node 4257:5083, 1654×890, bg #000).
@@ -59,7 +57,7 @@ export type PricingFullPlan = { title: string; body: string; cta: string };
  * Optional `checklist` (the /for pages, spec §2.10): omitted, the homepage
  * CHECKLIST above renders unchanged.
  * Optional `full` (the vision homepage, 2026-11-11): the plan above the card's own, in three
- * lines and a link to the demo page. Start free stays the card's one button.
+ * lines and a link to the demo page. Book a demo is the card's one button (Start free until 2026-12-01).
  */
 export function LpPricing({
   checklist = CHECKLIST,
@@ -92,20 +90,23 @@ export function LpPricing({
           </ul>
         </div>
         {/* Pricing keeps the primary only (founder 2026-09-03, "enlève Book a
-            demo du pricing") — the one surface without the secondary pill. */}
+            demo du pricing") — the one surface without the secondary pill.
+            2026-12-01 (founders): that primary is Book a demo now that new
+            customers start with a demo, and the note under it says so
+            instead of naming the trial's credits. */}
         <div className="lp-price-ctas">
           <LpFxLink
-            href={APP_ORIGIN}
+            href={DEMO_PAGE_PATH}
             size="lg"
-            className="lp-price-cta"
-            data-analytics-id="app_pricing_card"
+            className="lp-price-cta lp-btn--demo"
+            data-analytics-id="call_pricing_card"
           >
-            Start free
+            Book a demo
           </LpFxLink>
         </div>
-        <p className="lp-price-note">{TRIAL_OFFER}</p>
+        <p className="lp-price-note">We set it up with you.</p>
         {/* The route to /pricing (2026-10-07: the homepage linked it from the
-            footer only). A text link, not a pill, so Start free stays this
+            footer only). A text link, not a pill, so Book a demo stays this
             card's one CTA. */}
         <p className="lp-price-more">
           <a className="lp-textlink" href="/pricing">

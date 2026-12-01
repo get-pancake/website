@@ -499,7 +499,9 @@
   display: grid;
   flex: none;
   gap: 12px;
-  grid-template-columns: 1fr 1fr;
+  /* equal columns for however many buttons sit here (one since 2026-12-01) */
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
   margin: auto -5.94px 0 -16px;
   padding: 24px 16px max(32px, env(safe-area-inset-bottom, 0px));
   position: sticky;

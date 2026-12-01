@@ -50,8 +50,8 @@ export type ConnectStep = {
   block?: { id: string; text: string; code?: boolean };
   /** One line under the block. */
   after?: Inline[];
-  /** Step 01 carries the Start free pill. */
-  startFree?: boolean;
+  /** Step 01 carries the Book a demo pill (Start free until 2026-12-01). */
+  demoButton?: boolean;
 };
 
 export type ConnectKnow = { text: Inline[]; block?: { id: string; text: string } };
@@ -70,9 +70,10 @@ export type ConnectClient = {
 /* ─── shared ────────────────────────────────────────────────────────────────── */
 
 const ACCOUNT_STEP: ConnectStep = {
-  title: "Create your Pancake account",
-  body: ["Click ", { b: "Start free" }, " and add your website. Pancake builds your Brain in a few minutes."],
-  startFree: true,
+  title: "Get your Pancake account",
+  // 2026-12-01 (founders): accounts open after a demo; was "Click Start free and add your website."
+  body: ["Click ", { b: "Book a demo" }, ". We open your account with you, and Pancake builds your Brain in a few minutes."],
+  demoButton: true,
 };
 
 const checkStep = (name: string, body: Inline[]): ConnectStep => ({
@@ -112,7 +113,7 @@ export function connectPrompts(name: string): GuidePrompt[] {
 export const CONNECT_SHARED = {
   /** Hero line under the lede: the guide's. */
   setup: HERO.setup,
-  startFree: HERO.primary,
+  demoButton: HERO.primary,
   steps: { eyebrow: "Setup", h2: "Four steps" },
   prompts: { eyebrow: "Prompts", h2: "Then ask", intro: "Copy one, replace what's in brackets, send." },
   know: { eyebrow: "Details", h2: "Good to know" },
