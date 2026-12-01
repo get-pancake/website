@@ -313,7 +313,9 @@ export const VISION_CLOSE = {
   // founder 2026-11-12: context AND data, as the page's own line says ("Unified context and data
   // layer for the best revenue teams.")
   title: "The context and data layer every revenue agent runs on.",
-  body: "Start free. Your agent is one sign-in away.",
+  // 2026-12-01 (founders): new customers start with a demo; was "Start free. Your agent is one
+  // sign-in away."
+  body: "Book a demo. We set it up with you.",
 } as const;
 
 /** Pricing, back on the page (the meeting, 2026-11-11), as two plans. The starter is the site's

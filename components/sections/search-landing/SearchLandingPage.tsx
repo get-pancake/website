@@ -11,14 +11,14 @@ import {
   SL_DEMO_ID,
   SL_EXAMPLES,
   SL_FAQ_HEAD,
-  SL_TRIAL_LINE,
+  SL_PRICE_LINE,
   SL_WAYS,
   type SearchLandingCopy,
 } from "@/components/sections/search-landing/search-landing-copy";
 import { SlProof } from "@/components/sections/search-landing/SlProof";
 import { VxHead } from "@/components/sections/verticals/VxHead";
 import { vxNoWidow } from "@/components/sections/verticals/vx-text";
-import { APP_ORIGIN } from "@/lib/site-config.mjs";
+import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { social } from "@/lib/social-meta";
 
 /** Each page's <head>: its own title and description, noindex (why: below), the homepage's share
@@ -75,14 +75,14 @@ export function SearchLandingPage({ c }: { c: SearchLandingCopy }) {
           </h1>
           <p className="vx-hero__lede">{vxNoWidow(c.hero.lede)}</p>
           <div className="lp-hero-btns vx-hero__btns sl-hero__btns">
-            <LpFxLink href={APP_ORIGIN} data-analytics-id="app_hero">
+            <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--demo" data-analytics-id="call_hero">
               {SL_CTA.primary}
             </LpFxLink>
             <LpFxLink href={`#${SL_DEMO_ID}`} className="lp-btn--tinted lp-btn--demo">
               {SL_CTA.demo}
             </LpFxLink>
           </div>
-          <p className="sl-trial">{SL_TRIAL_LINE}</p>
+          <p className="sl-trial">{SL_PRICE_LINE}</p>
         </div>
       </section>
 
@@ -186,11 +186,11 @@ export function SearchLandingPage({ c }: { c: SearchLandingCopy }) {
             </h2>
             <p className="sl-final__body">{vxNoWidow(c.final.body)}</p>
             <div className="lp-hero-btns sl-final__btns">
-              <LpFxLink href={APP_ORIGIN} data-analytics-id="app_final">
+              <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--demo" data-analytics-id="call_final">
                 {SL_CTA.primary}
               </LpFxLink>
             </div>
-            <p className="sl-trial">{SL_TRIAL_LINE}</p>
+            <p className="sl-trial">{SL_PRICE_LINE}</p>
           </div>
         </div>
       </section>

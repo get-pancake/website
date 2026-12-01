@@ -1,5 +1,14 @@
 # Sales consultation policy — PAN-2365
 
+## Update, December 1, 2026: every visitor path is a demo
+
+The founders closed self-serve sign-up on the website for now. Every website CTA that said
+Start free (or Get started) is Book a demo, to `/demo`; Sign in stays for customers. `/demo`
+sends every request to review, low budgets included: the self-service screen, its signup
+button and the form's "Try Pancake" / "Explore Pancake" links are gone, and the API no longer
+answers `self_serve`. The app itself is unchanged. The sections below describe the policy
+before this update.
+
 François approved retiring group demos on October 18, 2026.
 
 ## Visitor paths

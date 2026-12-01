@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 
 import { LpFooter } from "@/components/sections/landing-v3/LpFooter";
+import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
 import { LpNav } from "@/components/sections/landing-v3/LpNav";
 import {
   CONNECT_CLIENTS,
@@ -12,9 +13,9 @@ import {
   type Inline,
 } from "@/components/sections/guide-claude/connect-copy";
 import { CopyBlock, Step } from "@/components/sections/guide-claude/GuidePage";
-import { GuideStartFree } from "@/components/sections/guide-claude/GuideStartFree";
 import { VxHead } from "@/components/sections/verticals/VxHead";
 import { vxNoWidow } from "@/components/sections/verticals/vx-text";
+import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 
@@ -23,13 +24,13 @@ import { SITE_ORIGIN } from "@/lib/site-config.mjs";
  * how-to, nothing else (founder: "simples et expliquer les guidelines clairement et
  * efficacement"; connect-copy.ts):
  *
- *   nav → H1 + one line → Four steps (#setup: the guide's step rows and copy blocks, Start free
- *   in step 01) → Then ask (five prompts) → Good to know (one-line facts, the other clients)
+ *   nav → H1 + one line → Four steps (#setup: the guide's step rows and copy blocks, Book a demo
+ *   in step 01; Start free until 2026-12-01) → Then ask (five prompts) → Good to know (one-line facts, the other clients)
  *   → footer.
  *
  * The /for kit and the guide's sheet (.lp-vx, .lp-guide: step rows, copy blocks) plus
- * verticals/know.css. Client islands: the copy buttons and the Start free pill, which keeps the
- * guide's allow-listed analytics id (app_guide_claude_hero); page_path tells the pages apart.
+ * verticals/know.css. Client islands: the copy buttons and the Book a demo pill, which keeps the
+ * guide's allow-listed analytics id (call_guide_claude_hero); page_path tells the pages apart.
  * Structured data: WebPage + BreadcrumbList (Home → this page) + HowTo (the four steps).
  */
 export function ConnectPage({ id }: { id: ConnectClientId }) {
@@ -56,9 +57,11 @@ export function ConnectPage({ id }: { id: ConnectClientId }) {
                 <p>{rich(s.body)}</p>
                 {s.block ? <CopyBlock id={s.block.id} text={s.block.text} code={s.block.code} /> : null}
                 {s.after ? <p>{rich(s.after)}</p> : null}
-                {s.startFree ? (
+                {s.demoButton ? (
                   <p className="cn-start">
-                    <GuideStartFree ctaId="app_guide_claude_hero">{CONNECT_SHARED.startFree}</GuideStartFree>
+                    <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--demo" data-analytics-id="call_guide_claude_hero">
+                      {CONNECT_SHARED.demoButton}
+                    </LpFxLink>
                   </p>
                 ) : null}
               </Step>

@@ -259,25 +259,18 @@ export function LpNavMenu({ resources }: { resources: LpNavItem[] }) {
             </li>
           </ul>
         </nav>
-        {/* the hero's pair, in the hero's skins, side by side at the foot */}
+        {/* the hero's button, in the hero's skin, at the foot. 2026-12-01
+            (founders): Book a demo alone, Start free is gone for now. */}
         <div className="lp-nav-menu-ctas">
-          <LpFxLink
-            href={APP_ORIGIN}
-            className="lp-nav-menu-app"
-            data-analytics-id="app_nav"
-            onClick={close}
-          >
-            Start free
-          </LpFxLink>
           {/* Same tab: /demo is part of the site. close() unlocks the body
               scroll before the navigation, as for the links above. */}
           <LpFxLink
             href={DEMO_PAGE_PATH}
-            className="lp-btn--tinted lp-btn--demo lp-nav-menu-call"
+            className="lp-btn--demo lp-nav-menu-call"
             data-analytics-id="call_nav"
             onClick={close}
           >
-            Talk to sales
+            Book a demo
           </LpFxLink>
         </div>
       </div>

@@ -1,14 +1,14 @@
 import { COMPARE_PATH } from "@/components/sections/compare/compare-data";
 import { FxPillLink } from "@/components/sections/landing/FxPill";
-import { StartFreeOnLevel } from "@/components/sections/pricing/PricingLevel";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { pricingClose as c } from "@/lib/copy";
 
 /**
- * /pricing — the closing band: the trial as what it is, the page's two CTAs
- * again (same analytics ids as the card: one page, one pair), and the way to
- * the comparison pages. The page used to end on its last answer. Start free
- * opens the app on the level picked in the card (PricingLevel.tsx).
+ * /pricing — the closing band: the page's CTA again (same analytics id as the
+ * card), and the way to the comparison pages. The page used to end on its last
+ * answer. 2026-12-01 (founders): new customers start with a demo, so the band
+ * closes on Book a demo alone; it named the trial and paired Start free (on the
+ * level picked in the card) with Talk to sales until then.
  * Copy: `pricingClose` in lib/copy.ts.
  */
 export function PricingClose() {
@@ -23,9 +23,8 @@ export function PricingClose() {
         </div>
         <div className="lv2-close-actions">
           <div className="lv2-button-group">
-            <StartFreeOnLevel data-analytics-id="app_pricing_page">Start free</StartFreeOnLevel>
-            <FxPillLink variant="outline" href={DEMO_PAGE_PATH} data-analytics-id="call_pricing_page">
-              Talk to sales
+            <FxPillLink href={DEMO_PAGE_PATH} data-analytics-id="call_pricing_page">
+              Book a demo
             </FxPillLink>
           </div>
           <p className="lv2-close-more">

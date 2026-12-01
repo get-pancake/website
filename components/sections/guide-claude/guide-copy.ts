@@ -1,7 +1,7 @@
 import { PLAYS_PATH } from "@/components/sections/plays/plays-copy";
 import { pricingV2 } from "@/lib/copy";
 import { OG_IMAGE_ALT } from "@/lib/social-meta";
-import { TRIAL_CREDITS_LABEL, TRIAL_DAYS, TRIAL_LABEL } from "@/lib/trial";
+import { TRIAL_CREDITS_LABEL, TRIAL_LABEL } from "@/lib/trial";
 
 /**
  * "Use Pancake in Claude", twice:
@@ -81,7 +81,8 @@ export const HERO = {
   title: "Find customers from your Claude chat",
   lede: "Connect Pancake to Claude once. Then ask for warm leads, build Plays and edit your outreach in plain English, on the same Brain and the same leads as the app.",
   setup: "Setup takes five minutes and needs no API key.",
-  primary: "Start free",
+  // 2026-12-01 (founders): new customers start with a demo; was "Start free"
+  primary: "Book a demo",
   copySetup: "Copy setup for your AI",
 } as const;
 
@@ -146,9 +147,10 @@ export const COPIED = {
 
 export const STEP_ACCOUNT = {
   num: "01",
-  title: "Create your Pancake account",
+  title: "Get your Pancake account",
   items: [
-    { before: "Go to pancake.ai and click ", strong: "Start free", after: `. You get a ${TRIAL_DAYS}-day free trial.` },
+    // 2026-12-01 (founders): accounts open after a demo; was "click Start free. You get a 7-day free trial."
+    { before: "Go to pancake.ai and click ", strong: "Book a demo", after: ". We open your account with you." },
     { before: "Add your website." },
     { before: "Pancake researches it and builds your Brain in a few minutes." },
   ],
@@ -361,8 +363,8 @@ export const FAQ = {
 export const FINAL = {
   // a new Play's first search starts as soon as it exists (2026-10-07), then on the Play's schedule
   title: "Your first search runs right away",
-  body: `Start your ${TRIAL_LABEL}, connect Claude, create one Play. New leads keep coming.`,
-  cta: "Start free",
+  body: "Book a demo, connect Claude, create one Play. New leads keep coming.",
+  cta: "Book a demo",
   /** the campaign copy only */
   note: `Code ${PROMO_CODE} · 20% off for a year`,
 } as const;

@@ -4,8 +4,7 @@
 
 This file carries the facts of https://pancake.ai/pricing for AI agents. The page is the source of truth.
 
-- Start free: https://app.pancake.ai
-- Talk to sales: https://pancake.ai/demo
+- Book a demo: https://pancake.ai/demo
 
 ## Self-serve, White Glove and Enterprise
 
@@ -75,7 +74,7 @@ Your plan starts on the card you added, on the level you picked. Cancel before t
 
 ### Can I start on a higher level, or change later?
 
-Yes. Pick your level at the top of the pricing page and Start free opens Pancake on it. Later, more credits start the same day and you keep the ones you have. Fewer credits start at your next renewal.
+Yes. Start on any level. Later, more credits start the same day and you keep the ones you have. Fewer credits start at your next renewal.
 
 ### What happens when I run out of credits?
 

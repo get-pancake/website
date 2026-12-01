@@ -7,6 +7,7 @@ import { APP_ORIGIN } from "@/lib/site-config.mjs";
 import { navGroups, verticalPath } from "@/lib/verticals";
 import type { VerticalCategory } from "@/lib/verticals/types";
 import { LpProductHunt } from "@/components/sections/landing-v3/LpProductHunt";
+import { DEMO_PAGE_PATH } from "@/lib/booking";
 
 /**
  * Landing v3 — Nav (Figma node 4257:4894, 1654×120; V2 4911:347 for the CTA
@@ -80,12 +81,15 @@ export function LpNav() {
         >
           Sign in
         </LpFxLink>
+        {/* 2026-12-01 (founders): new customers start with a demo, so the
+            bar's primary is Book a demo, not Start free. Sign in stays. */}
         <LpFxLink
-          href={APP_ORIGIN}
+          href={DEMO_PAGE_PATH}
           size="sm"
-          data-analytics-id="app_nav"
+          className="lp-btn--demo"
+          data-analytics-id="call_nav"
         >
-          Start free
+          Book a demo
         </LpFxLink>
       </div>
       <LpNavMenu resources={RESOURCES_MENU} />

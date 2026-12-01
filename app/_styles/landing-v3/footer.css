@@ -263,12 +263,13 @@
 /* ── Y Combinator badge (2026-11-30; LpYcBadge.tsx; .lp-yc is in hero.css, which loads after this sheet and zeroes the
    margin: hence the doubled class):
    the same line in the footer's white, between the logo (bottom edge
-   116.755) and the © lines (top 194.75). */
+   116.755) and the © lines (top 194.75): the 18px line centred in that 78px
+   gap (2026-12-01; 144px centred the 22px line it was). */
 .lp-yc.lp-foot-yc {
   color: inherit;
   left: 0;
   position: absolute;
-  top: 144px;
+  top: 147px;
 }
 @media (max-width: 1199px) {
   .lp-yc.lp-foot-yc {

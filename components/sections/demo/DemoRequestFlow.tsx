@@ -1,9 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { AiSalesCall } from "@/components/sections/demo/AiSalesCall";
 import { DemoTrustBand } from "@/components/sections/demo/DemoTrustBand";
-import { DemoVideo } from "@/components/sections/demo/DemoVideo";
 import { BASE_LEVEL, TOP_LEVEL, formatDollars } from "@/lib/pricing";
 import {
   WHITE_GLOVE_MONTHLY_DOLLARS,
@@ -13,11 +11,16 @@ import {
 import {
   DEMO_OPTIONS,
   EMPTY_DEMO,
-  isSelfServe,
   type DemoAnswers as Answers,
 } from "@/lib/demo-qualification";
 const price = `$${WHITE_GLOVE_MONTHLY_DOLLARS.toLocaleString("en-US")}`;
-const routesToSelfServe = isSelfServe;
+/**
+ * 2026-12-01 (founders): new customers start with a demo, so every request goes
+ * to the team's review, low budgets included. Until then a self-serve budget
+ * ($99 or $100–$349 a month) skipped the review for a screen that sent the
+ * visitor to sign up, and the form offered "Try Pancake" / "Explore Pancake"
+ * links to the app's signup.
+ */
 export default function DemoRequestFlow() {
   const [step, setStep] = useState(1);
   const [answers, setAnswers] = useState<Answers>(EMPTY_DEMO);
@@ -28,7 +31,6 @@ export default function DemoRequestFlow() {
   const inFlight = useRef(false);
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
-  const [talking, setTalking] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus();
@@ -98,11 +100,6 @@ export default function DemoRequestFlow() {
       return;
     }
     if (inFlight.current) return;
-    // Low budgets do not create a sales request or consume enrichment.
-    if (isSelfServe(answers)) {
-      setSubmitted("self_serve");
-      return;
-    }
     inFlight.current = true;
     setPending(true);
     setError("");
@@ -124,7 +121,7 @@ export default function DemoRequestFlow() {
       if (
         !response.ok ||
         result.ok !== true ||
-        !["review", "self_serve"].includes(result.route)
+        result.route !== "review"
       )
         throw new Error(
           result.error || "We could not save your request. Please try again.",
@@ -168,71 +165,7 @@ export default function DemoRequestFlow() {
           <DemoTrustBand />
         </div>
         <section className="request-card" aria-labelledby="request-title">
-          {submitted && routesToSelfServe(answers) ? (
-            <div className="request-success">
-              {talking && (
-                <AiSalesCall
-                  known={{}}
-                  sent={false}
-                  returnsTo="demo"
-                  onFormAnswers={async () => ({
-                    ok: false,
-                    field: "team_size",
-                    message:
-                      "This visitor is on the self-service path with a budget below $350 per month. Answer product questions and help them start using Pancake. Do not offer a sales meeting or calendar.",
-                  })}
-                  onSlot={() => ({
-                    ok: false,
-                    message:
-                      "Booking is unavailable on this self-service path. Guide the visitor to Start with Pancake.",
-                  })}
-                  onClose={() => setTalking(false)}
-                />
-              )}
-              <span className="request-badge">Your next step · self-serve</span>
-              <h2
-                ref={heading}
-                tabIndex={-1}
-                id="request-title"
-                className="lp-display"
-              >
-                Get started with Pancake.
-              </h2>
-              <p>
-                For your budget, self-serve is the best place to start. Watch
-                the walkthrough, then ask Juicy anything about setting up your
-                first Play.
-              </p>
-              <DemoVideo />
-              <div className="request-actions">
-                <a
-                  className="lp-btn lp-btn--primary"
-                  href="https://app.pancake.ai/signup"
-                >
-                  Start with Pancake →
-                </a>
-                <button
-                  className="lp-btn lp-btn--primary"
-                  onClick={() => setTalking(true)}
-                >
-                  Talk to Juicy
-                </button>
-              </div>
-              <p className="request-fine">
-                Juicy is our AI assistant. No sales meeting is requested.
-              </p>
-              <button
-                className="preview-link"
-                onClick={() => {
-                  setSubmitted(null);
-                  setStep(2);
-                  setTalking(false);
-                }}
-              >
-                Change answers
-              </button>
-            </div>
-          ) : submitted ? (
+          {submitted ? (
             <div className="request-success">
               <span className="request-badge">Request received</span>
               <h2
@@ -249,11 +182,6 @@ export default function DemoRequestFlow() {
                 <strong>{answers.email}</strong>.
               </p>
               <p>No meeting is booked yet.</p>
-              <div className="request-offer">
-                <strong>Want to explore while you wait?</strong>
-                <p>You can try Pancake on your own.</p>
-                <a href="https://app.pancake.ai/signup">Explore Pancake →</a>
-              </div>
               <button
                 className="preview-link"
                 onClick={() => {
@@ -404,22 +332,12 @@ export default function DemoRequestFlow() {
                       ? "Submitting…"
                       : step === 1
                         ? "Continue →"
-                        : routesToSelfServe(answers)
-                          ? "Explore self-serve →"
-                          : "Submit demo request →"}
+                        : "Submit demo request →"}
                   </button>
                 </div>
                 <p className="request-fine">
-                  {step === 1
-                    ? "Prefer to get started yourself? "
-                    : routesToSelfServe(answers)
-                      ? "Watch the demo and get help from Juicy. "
-                      : "Submitting a request doesn’t book a meeting. "}
-                  {step === 1 ? (
-                    <a href="https://app.pancake.ai/signup">Try Pancake</a>
-                  ) : (
-                    <a href="/privacy">Privacy policy</a>
-                  )}
+                  {step === 2 ? "Submitting a request doesn’t book a meeting. " : null}
+                  <a href="/privacy">Privacy policy</a>
                 </p>
               </fieldset>
             </form>

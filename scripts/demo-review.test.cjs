@@ -126,19 +126,19 @@ test("rejects old flow, unknown budget, invalid service budget and unsafe websit
   ])
     assert.equal(parseQualification(x).ok, false);
 });
-test("low budget never touches storage or returns a calendar", async () => {
-  const load = runtime({
-    db: {
-      from() {
-        throw Error("No database write expected");
-      },
-    },
-  });
-  const r = await load("app/api/demo-request/route.ts").POST(
+// 2026-12-01: new customers start with a demo, so a low budget is queued for
+// review like any request (it got route "self_serve" and no storage before).
+test("low budget is persisted for review like any request", async () => {
+  let saved;
+  const db = {
+    from: () => ({ insert: async (r) => ((saved = r), { error: null }) }),
+  };
+  const r = await runtime({ db })("app/api/demo-request/route.ts").POST(
     request({ ...valid, budget: "$100–$349/month" }),
   );
   assert.equal(r.status, 200);
-  assert.deepEqual(await r.json(), { ok: true, route: "self_serve" });
+  assert.equal(saved.answers.budget, "$100–$349/month");
+  assert.deepEqual(await r.json(), { ok: true, route: "review" });
 });
 test("high budget fails closed without durable storage", async () => {
   const r = await runtime()("app/api/demo-request/route.ts").POST(

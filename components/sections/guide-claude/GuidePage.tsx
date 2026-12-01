@@ -1,12 +1,12 @@
 import { Fragment, type ReactNode } from "react";
 
 import { LpCta } from "@/components/sections/landing-v3/LpCta";
+import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
 import { LpFitVars } from "@/components/sections/landing-v3/LpFitVars";
 import { LpFooter } from "@/components/sections/landing-v3/LpFooter";
 import { LpNav } from "@/components/sections/landing-v3/LpNav";
 import { GuideClientTabs, type GuideTab } from "@/components/sections/guide-claude/GuideClientTabs";
 import { GuideCopyButton } from "@/components/sections/guide-claude/GuideCopyButton";
-import { GuideStartFree } from "@/components/sections/guide-claude/GuideStartFree";
 import {
   COPIED,
   CONTROL,
@@ -30,6 +30,7 @@ import {
 } from "@/components/sections/guide-claude/guide-copy";
 import { VxHead } from "@/components/sections/verticals/VxHead";
 import { vxNoWidow } from "@/components/sections/verticals/vx-text";
+import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 
@@ -43,12 +44,13 @@ import { SITE_ORIGIN } from "@/lib/site-config.mjs";
  * CTA card and footer; the guide's own pieces (promo bar, coupon, copy blocks, client tabs,
  * the .md card) live in app/_styles/guide-claude.css.
  *
- * Order (brief §3): promo bar → nav → hero (coupon, Start free · Copy setup for your AI) →
+ * Order (brief §3): promo bar → nav → hero (coupon, Book a demo · Copy setup for your AI) →
  * What Pancake does → Why Claude → Set it up (#setup: the .md card, steps 01–04) →
  * You stay in charge → Questions → final CTA → footer.
  *
- * Client islands: the copy buttons, the step 02 tabs, the two Start free links (utm_*
- * pass-through) — plus the nav/CTA islands every landing page ships.
+ * Client islands: the copy buttons, the step 02 tabs — plus the nav/CTA islands every landing
+ * page ships. The two Start free links (they passed utm_* on to the app) became Book a demo
+ * links to /demo on 2026-12-01 (founders: new customers start with a demo).
  *
  * Structured data (audit 7.7, 2026-10-07): WebPage + BreadcrumbList (Home → this guide) +
  * FAQPage, the FAQ's Q/As verbatim (the cost answer stays visible-only, see FAQ in guide-copy).
@@ -76,7 +78,11 @@ export function GuidePage({ markdown, offer = false }: { markdown: string; offer
       <LpCta
         title={FINAL.title}
         body={FINAL.body}
-        buttons={<GuideStartFree ctaId="app_guide_claude_final">{FINAL.cta}</GuideStartFree>}
+        buttons={
+          <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--demo" data-analytics-id="call_guide_claude_final">
+            {FINAL.cta}
+          </LpFxLink>
+        }
         note={offer ? FINAL.note : undefined}
       />
       <LpFooter />
@@ -150,7 +156,9 @@ function Hero({ markdown, offer }: { markdown: string; offer: boolean }) {
         <p className="vx-hero__lede gd-hero__setup">{HERO.setup}</p>
         {offer ? <Coupon /> : null}
         <div className="lp-hero-btns vx-hero__btns gd-hero__btns">
-          <GuideStartFree ctaId="app_guide_claude_hero">{HERO.primary}</GuideStartFree>
+          <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--demo" data-analytics-id="call_guide_claude_hero">
+            {HERO.primary}
+          </LpFxLink>
           <GuideCopyButton
             text={markdown}
             blockId="hero-setup-md"

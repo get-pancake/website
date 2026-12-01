@@ -74,6 +74,8 @@ export const EMPTY_DEMO: DemoAnswers = {
   sequencer: "",
   volume: "",
 };
+/** The self-serve budgets. Unused since 2026-12-01 (founders: new customers start with a demo,
+ *  so these requests are reviewed too); kept for when sign-up opens again. */
 export function isSelfServe(a: DemoAnswers) {
   return (
     a.service === "Self-serve" &&

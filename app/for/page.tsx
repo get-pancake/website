@@ -56,7 +56,7 @@ export default function IndustriesHub() {
       <LpFitVars />
       <LpNav />
       <VxHubGrid />
-      <LpCta title="Try Pancake now" body={VX_CTA_BODY} />
+      <LpCta body={VX_CTA_BODY} />
       <LpPricing checklist={VX_PRICING_MODE === "truthful" ? VX_PRICING_CHECKLIST : undefined} />
       <LpFooter />
     </main>

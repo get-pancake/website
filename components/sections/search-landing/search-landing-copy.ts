@@ -60,13 +60,15 @@ export type SearchLandingCopy = {
 
 /* ── shared ───────────────────────────────────────────────────────────────────────────────── */
 
+/** 2026-12-01 (founders): new customers start with a demo, so the primary is Book a demo (it was
+ *  Start free) and "Watch demo" still plays the film on the page. */
 export const SL_CTA = {
-  primary: "Start free",
+  primary: "Book a demo",
   demo: "Watch demo",
 } as const;
 
-/** Under the hero buttons: the trial and the entry price (the card requirement is in the FAQ). */
-export const SL_TRIAL_LINE = `${TRIAL_LABEL} with ${TRIAL_CREDITS_LABEL}. From ${formatDollars(BASE_LEVEL.dollars)} a month per workspace.`;
+/** Under the hero buttons: the entry price. It named the free trial first until 2026-12-01. */
+export const SL_PRICE_LINE = `From ${formatDollars(BASE_LEVEL.dollars)} a month per workspace.`;
 
 /** The film's section name, for the "Watch the demo" anchor. */
 export const SL_DEMO_ID = "demo";
@@ -241,7 +243,7 @@ export const SEARCH_LANDINGS: Record<SearchLandingId, SearchLandingCopy> = {
     ],
     final: {
       title: FIRST_SEARCH,
-      body: `Start your ${TRIAL_LABEL}, say who you want to reach, and your first Play starts searching.`,
+      body: "Book a demo, say who you want to reach, and your first Play starts searching.",
     },
   },
 
@@ -315,7 +317,7 @@ export const SEARCH_LANDINGS: Record<SearchLandingId, SearchLandingCopy> = {
     ],
     final: {
       title: FIRST_SEARCH,
-      body: `Start your ${TRIAL_LABEL}, add your website and say who you want. New leads keep coming.`,
+      body: "Book a demo, add your website and say who you want. New leads keep coming.",
     },
   },
 
@@ -389,7 +391,7 @@ export const SEARCH_LANDINGS: Record<SearchLandingId, SearchLandingCopy> = {
     ],
     final: {
       title: "Run your GTM from ChatGPT",
-      body: `Start your ${TRIAL_LABEL}, connect ChatGPT, create one Play. New leads keep coming.`,
+      body: "Book a demo, connect ChatGPT, create one Play. New leads keep coming.",
     },
   },
 };

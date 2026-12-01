@@ -2,9 +2,8 @@ import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
 import { PLAYS_HEAD, PLAYS_WAYS } from "@/components/sections/plays/plays-copy";
 import type { PlayGroup } from "@/components/sections/plays/plays-data";
 import { VxHead } from "@/components/sections/verticals/VxHead";
-import { SIGNAL_LABEL, VX_CTA_LABELS } from "@/components/sections/verticals/vx-copy";
+import { SIGNAL_LABEL, VX_CTA_LABEL } from "@/components/sections/verticals/vx-copy";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
-import { APP_ORIGIN } from "@/lib/site-config.mjs";
 
 /**
  * /plays head: the /for hub's head pattern (VxHead as the page's H1 at H2 scale: eyebrow, title,
@@ -19,11 +18,8 @@ export function PlaysHead({ groups }: { groups: PlayGroup[] }) {
       <div className="vx-col">
         <VxHead as="h1" id="pl-title" eyebrow={PLAYS_HEAD.eyebrow} title={PLAYS_HEAD.h1} lede={PLAYS_HEAD.lede} />
         <div className="lp-hero-btns pl-head__btns">
-          <LpFxLink href={APP_ORIGIN} data-analytics-id="app_plays_hero">
-            {VX_CTA_LABELS.primary}
-          </LpFxLink>
-          <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--tinted lp-btn--demo" data-analytics-id="call_plays_hero">
-            {VX_CTA_LABELS.secondary}
+          <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--demo" data-analytics-id="call_plays_hero">
+            {VX_CTA_LABEL}
           </LpFxLink>
         </div>
         <nav className="pl-jump" aria-labelledby="pl-jump-label">
