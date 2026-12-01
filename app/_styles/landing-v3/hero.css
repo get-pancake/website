@@ -754,3 +754,57 @@
     height: 32px;
   }
 }
+
+/* ── Y Combinator badge ("Backed by Y Combinator", 2026-11-30; LpYcBadge.tsx)
+   One line, no card: "Backed by", YC's orange mark and its wordmark. Above
+   the H1 and OUT OF FLOW, like the Product Hunt badge under the column: the
+   hero keeps every pixel of its geometry with or without it. The H1's box
+   sets the display face at 69 px and up, so the line restates its own type.
+   Humans view only. */
+.lp-yc {
+  align-items: center;
+  color: var(--lp-text);
+  display: flex;
+  font-family: var(--lp-font-sans);
+  font-size: var(--lp-text-sm);
+  font-weight: 500;
+  gap: 8px;
+  letter-spacing: normal;
+  line-height: 1;
+  margin: 0;
+  white-space: nowrap;
+}
+.lp-yc-by {
+  opacity: 0.72;
+}
+.lp-yc-mark {
+  display: block;
+  flex: none;
+  height: 22px;
+  width: auto;
+}
+.lp-hero-yc {
+  bottom: calc(100% + 18px);
+  left: 3px; /* the H1's first stem starts 3 px inside its box */
+  position: absolute;
+}
+[data-audience="agents"] .lp-hero-yc {
+  display: none;
+}
+/* stacked (≤1024) the title is in flow: relative makes it the badge's anchor, and the desktop
+   offsets, inert while it was static, are cleared so it does not move */
+@media (max-width: 1024px) {
+  .lp-hero--home .lp-hero-title {
+    inset: auto;
+    position: relative;
+  }
+}
+@media (max-width: 767px) {
+  .lp-hero-yc {
+    bottom: calc(100% + 12px);
+    left: 1px;
+  }
+  .lp-hero-yc .lp-yc-mark {
+    height: 20px;
+  }
+}
