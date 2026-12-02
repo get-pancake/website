@@ -283,3 +283,32 @@ test("voice startup rejection is a failure even when remote disconnect looks nor
   assert.equal(aiSalesDisconnectPhase({ reason: "error", message: "network" }, { spoke: true, handedOff: false }), "failed");
   assert.equal(aiSalesDisconnectPhase({ reason: "error", message: "network" }, { spoke: true, handedOff: true }), "ended");
 });
+
+test("Juicy on /demo: knows the visitor, never gets the email, a calendar or a sign-up to offer", () => {
+  const { aiSalesDynamicVariables, demoRequestContext, demoRequestKnown } = runtime()("lib/ai-sales.ts");
+  const meetingNames = { enterprise: "enterprise call", whiteGlove: "White Glove consultation" };
+  const variables = (answers) =>
+    aiSalesDynamicVariables(demoRequestKnown(answers), {
+      sent: false,
+      timeZone: "Europe/Paris",
+      now: new Date("2026-12-02T18:00:00Z"),
+      meetingNames,
+    });
+  const filled = variables({ name: " Ada  King Lovelace ", email: "ada@acme.com", website: "acme.com" });
+  assert.equal(filled.first_name, "Ada");
+  assert.equal(filled.last_name, "King Lovelace");
+  assert.equal(filled.company_website, "acme.com");
+  assert.equal(filled.email_known, "yes");
+  assert.ok(!JSON.stringify(filled).includes("ada@acme.com"));
+  assert.equal(filled.form_sent, "no");
+  assert.equal(filled.booking_event_type, "");
+  // ElevenLabs refuses to start when a variable the agent uses is missing.
+  const empty = variables({ name: "", email: "", website: "" });
+  assert.deepEqual(Object.keys(empty).sort(), Object.keys(filled).sort());
+  assert.equal(empty.first_name, "");
+  assert.equal(empty.email_known, "no");
+  for (const sent of [false, true])
+    assert.match(demoRequestContext(sent), /Do not offer a sign-up, a free trial or a calendar time/);
+  assert.match(demoRequestContext(true), /already sent a demo request/);
+  assert.match(demoRequestContext(false), /fills in the form/);
+});

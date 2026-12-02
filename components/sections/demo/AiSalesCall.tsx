@@ -156,7 +156,7 @@ function isMicDenied(error: unknown): boolean {
   return name === "NotAllowedError" || name === "PermissionDeniedError";
 }
 
-type CallReturn = "form" | "calendar" | "demo";
+type CallReturn = "form" | "calendar" | "demo" | "request";
 
 function statusLine(phase: Phase, muted: boolean, returnsTo: CallReturn): string {
   switch (phase) {
@@ -172,9 +172,18 @@ function statusLine(phase: Phase, muted: boolean, returnsTo: CallReturn): string
       return AI_CALL.micDenied;
     case "failed":
       if (returnsTo === "demo") return AI_CALL.failedDemo;
+      if (returnsTo === "request") return AI_CALL.failedRequest;
       return returnsTo === "form" ? AI_CALL.failedForm : AI_CALL.failed;
   }
 }
+
+/** The pill that closes the call, per screen it closes onto. */
+const BACK_LABEL: Record<CallReturn, string> = {
+  form: AI_CALL.backForm,
+  calendar: AI_CALL.back,
+  demo: AI_CALL.backDemo,
+  request: AI_CALL.backRequest,
+};
 
 function stopTracks(stream: MediaStream) {
   for (const track of stream.getTracks()) track.stop();
@@ -192,6 +201,7 @@ export function AiSalesCall({
   known,
   sent,
   returnsTo,
+  context,
   onFormAnswers,
   onSlot,
   onClose,
@@ -199,8 +209,10 @@ export function AiSalesCall({
   known: DemoRequestPartial;
   /** the request for `known` was already sent (opened from the calendar) */
   sent: boolean;
-  /** what closing the call shows: a form step, calendar, or video demo */
+  /** what closing the call shows: a form step, calendar, video demo, or a sent request */
   returnsTo: CallReturn;
+  /** what the page tells the agent as the call connects (its prompt lives in ElevenLabs) */
+  context?: string;
   onFormAnswers: (params: AiSalesFormToolParams) => Promise<AiSalesFormToolResult>;
   /** the agent's chosen time: DemoForm opens it on the page */
   onSlot: (params: AiSalesSlotToolParams) => AiSalesSlotToolResult;
@@ -235,6 +247,7 @@ export function AiSalesCall({
   // Read when a session starts: a retry starts with what the form knows then.
   const knownRef = useRef(known);
   const sentRef = useRef(sent);
+  const contextRef = useRef(context);
   const onCloseRef = useRef(onClose);
   const onSlotRef = useRef(onSlot);
   const onFormAnswersRef = useRef(onFormAnswers);
@@ -246,6 +259,7 @@ export function AiSalesCall({
 
   useEffect(() => { knownRef.current = known; }, [known]);
   useEffect(() => { sentRef.current = sent; }, [sent]);
+  useEffect(() => { contextRef.current = context; }, [context]);
   useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
   useEffect(() => { onSlotRef.current = onSlot; }, [onSlot]);
   useEffect(() => { onFormAnswersRef.current = onFormAnswers; }, [onFormAnswers]);
@@ -370,6 +384,13 @@ export function AiSalesCall({
       sessionRef.current = session;
       startingRef.current = false;
       if (mutedRef.current) session.setMicMuted(true);
+      if (contextRef.current) {
+        try {
+          session.sendContextualUpdate(contextRef.current);
+        } catch {
+          // The call is up: it goes on without the page's context.
+        }
+      }
     } catch (error) {
       if (!current()) return;
       startingRef.current = false;
@@ -514,7 +535,7 @@ export function AiSalesCall({
   }, []);
 
   const line = statusLine(phase, muted, returnsTo);
-  const backLabel = handedOff ? AI_CALL.backSlot : returnsTo === "demo" ? AI_CALL.backDemo : returnsTo === "form" ? AI_CALL.backForm : AI_CALL.back;
+  const backLabel = handedOff ? AI_CALL.backSlot : BACK_LABEL[returnsTo];
 
   // One announcement per shown line, never per volume frame. Cleared first:
   // a retry that fails again within the delay sets the same text, which

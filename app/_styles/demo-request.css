@@ -103,6 +103,21 @@
   width: auto;
   padding-inline: var(--lp-space-8);
 }
+/* Step 1's pair, Continue and Talk to Juicy: one line, one width. */
+.request-card .request-actions--pair {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  width: fit-content;
+}
+@media (max-width: 480px) {
+  .request-card .request-actions--pair {
+    width: 100%;
+  }
+  .request-card .request-actions--pair .lp-btn {
+    padding-inline: var(--lp-space-4);
+  }
+}
 .request-fine {
   font-size: var(--lp-text-sm);
   color: var(--lp-ink-tr-70);
@@ -126,6 +141,13 @@
 .request-success {
   display: grid;
   gap: var(--lp-space-4);
+}
+/* The grid's gap already spaces Juicy's button and its note. */
+.request-card .request-success .request-actions {
+  margin-top: 0;
+}
+.request-success .request-fine {
+  margin-top: 0 !important;
 }
 .request-badge {
   display: inline-block;

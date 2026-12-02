@@ -181,6 +181,8 @@ export const AI_CALL = {
   /** `failed` and `back` when the call closes onto a form step */
   failedForm: "We could not connect. Try again, or fill in the form.",
   failedDemo: "We could not connect. Try again, or watch the demo and start free.",
+  /** `failed` and `back` once /demo's request was sent (DemoRequestFlow) */
+  failedRequest: "We could not connect. Try again in a moment.",
   endCall: "End call",
   /** the mute pill's label: mute while the mic is on, unmute while muted */
   mute: "Mute",
@@ -189,12 +191,27 @@ export const AI_CALL = {
   back: "Back to the calendar",
   backForm: "Back to the form",
   backDemo: "Back to the demo",
+  backRequest: "Back to your request",
   /** once the agent opened the picked time on the page (it closes by itself) */
   backSlot: "Confirm your time",
   /** disclosureBefore + privacy link + newTab (visually hidden) */
   disclosureBefore: "You are talking to an AI agent. The call is recorded. ",
   privacy: "Privacy",
   newTab: " (opens in a new tab)",
+} as const;
+
+/** Juicy on /demo's request form and after it was sent (DemoRequestFlow). The
+    button is the one François put on the self-serve result (2026-10-18); the
+    line under it says what it is, so the name never reads as a person. */
+export const JUICY = {
+  talk: "Talk to Juicy",
+  /** under step 1's button */
+  note: "Juicy is our AI assistant.",
+  /** step 2, where the same words are a link: linkBefore + talk + linkAfter */
+  linkBefore: "Questions first? ",
+  linkAfter: ", our AI assistant. ",
+  /** once the request is sent */
+  noteSent: "Juicy is our AI assistant. Ask it anything.",
 } as const;
 
 /** The same recording is available to self-service and booked visitors. */

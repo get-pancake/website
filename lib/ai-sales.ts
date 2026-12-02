@@ -38,6 +38,7 @@
  */
 
 import { demoBookingDestination, type DemoBookingAnswers, type DemoBookingDestinationKey } from "@/lib/booking";
+import type { DemoAnswers } from "@/lib/demo-qualification";
 import {
   NAME_MAX,
   WEBSITE_MAX,
@@ -217,6 +218,48 @@ export function completeAnswers(known: DemoRequestPartial): DemoBookingAnswers |
 }
 
 /**
+ * /demo's reviewed request (DemoRequestFlow): what the call starts with.
+ * Only what the visitor typed about themselves; the request's own options
+ * (size, goal, budget…) are not the agent's, so they are left out. The email
+ * only becomes email_known (aiSalesDynamicVariables): the address stays on
+ * the page. Pure.
+ */
+export function demoRequestKnown(answers: Pick<DemoAnswers, "name" | "email" | "website">): DemoRequestPartial {
+  const [firstName = "", ...rest] = answers.name.trim().split(/\s+/);
+  return {
+    firstName,
+    lastName: rest.join(" "),
+    email: answers.email.trim(),
+    website: answers.website.trim(),
+  };
+}
+
+/**
+ * What /demo tells the agent as the call connects (AiSalesCall `context`).
+ * The agent's own prompt dates from the days it qualified visitors, opened a
+ * calendar and sent people to sign up. On /demo every request is reviewed by
+ * the team and the site offers no sign-up (founders, 2026-12-01,
+ * docs/demo-policy.md), so the page says so. Update it when sign-up reopens. Pure.
+ */
+export function demoRequestContext(requestSent: boolean): string {
+  return [
+    "Context from the pancake.ai/demo page, where this call was opened.",
+    "New customers start with a demo: sign-up is closed on the website for now. Do not offer a sign-up, a free trial or a calendar time, and do not book anything on this call.",
+    requestSent
+      ? "This visitor already sent a demo request. The team reviews it and, if there is a fit, emails a booking invitation. No meeting is booked yet."
+      : "To get a demo, the visitor fills in the form on the page behind this call. The team reviews each request and, if there is a fit, emails a booking invitation. Do not collect the form's answers by voice.",
+    "Your job here: answer questions about Pancake, briefly and accurately.",
+  ].join(" ");
+}
+
+/** The same rules, as the answer to the two browser tools below if the agent
+    still calls them on /demo. */
+export const DEMO_REQUEST_TOOL_REPLY = {
+  form: "Answers are not taken by voice on this page. The visitor sends the demo request with the form on the page; the team reviews it and replies by email. Do not offer a calendar or a sign-up.",
+  slot: "No time can be booked on this call. The team reviews each demo request, then emails a booking invitation if there is a fit.",
+} as const;
+
+/**
  * The browser tool the agent calls with the answers it collected (declared
  * as a Client tool on the agent, "wait for response" on). Parameters, all
  * strings: first_name, last_name, email, company_website, team_size (one of
@@ -337,6 +380,8 @@ export type AiSalesSessionOptions = {
 export interface AiSalesSession {
   endSession(): Promise<void>;
   setMicMuted(isMuted: boolean): void;
+  /** Background for the agent's next turn: never spoken, never answered by itself. */
+  sendContextualUpdate(text: string): void;
   /** 0..1: the mean of the voice-range frequency bins (speech sits low in it). */
   getInputVolume(): number;
   getOutputVolume(): number;
