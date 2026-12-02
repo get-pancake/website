@@ -201,9 +201,9 @@ const organizationJsonLd = {
   },
   sameAs: [
     "https://x.com/pancakegtm",
-    "https://www.youtube.com/@trypancake",
-    "https://www.linkedin.com/company/get-pancake",
-    "https://www.tiktok.com/@getpancake",
+    "https://www.youtube.com/@pancakegtm",
+    "https://www.linkedin.com/company/pancake",
+    "https://www.tiktok.com/@pancakegtm",
     "https://www.instagram.com/get.pancake/",
     "https://www.producthunt.com/products/pancake-6",
   ],

@@ -9,9 +9,9 @@ import { APP_ORIGIN } from "@/lib/site-config.mjs";
 
 const socials = [
   { href: "https://x.com/pancakegtm", label: "Pancake on X", Icon: SiX },
-  { href: "https://www.linkedin.com/company/get-pancake", label: "Pancake on LinkedIn", Icon: FaLinkedin },
-  { href: "https://www.youtube.com/@trypancake", label: "Pancake on YouTube", Icon: SiYoutube },
-  { href: "https://www.tiktok.com/@getpancake", label: "Pancake on TikTok", Icon: FaTiktok },
+  { href: "https://www.linkedin.com/company/pancake", label: "Pancake on LinkedIn", Icon: FaLinkedin },
+  { href: "https://www.youtube.com/@pancakegtm", label: "Pancake on YouTube", Icon: SiYoutube },
+  { href: "https://www.tiktok.com/@pancakegtm", label: "Pancake on TikTok", Icon: FaTiktok },
   { href: "https://www.instagram.com/get.pancake/", label: "Pancake on Instagram", Icon: FaInstagram },
   { href: "https://discord.gg/brJ99Up6ym", label: "Pancake on Discord", Icon: FaDiscord },
 ];

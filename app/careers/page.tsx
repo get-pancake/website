@@ -13,7 +13,7 @@ import "@/app/_styles/landing-v3/careers.css";
  * 7: dense, no viewport-filling bands, no mascot) rebuilt in the landing-v3
  * design system (2026-08-28): Aeonik Condensed display headings, #fbf6f1 page,
  * cream cards, pastel `.lp-chip` quick facts, left-justified copy. Facts
- * sourced from linkedin.com/company/get-pancake; ROLES stays empty until real
+ * sourced from linkedin.com/company/pancake; ROLES stays empty until real
  * postings exist. careers.css is imported here (not in the landing-v3.css
  * manifest) so the homepage bundle doesn't carry it.
  */
@@ -70,7 +70,7 @@ const FACTS: Fact[] = [
   // own post. It read "Founded 2026", the year of the Pancake name, until the 2026-10-13 launch
   // audit: two founding years on one site. Keep the two in step.
   { label: "Founded 2024", tone: "pink" },
-  { label: "LinkedIn", tone: "blue", href: "https://www.linkedin.com/company/get-pancake" },
+  { label: "LinkedIn", tone: "blue", href: "https://www.linkedin.com/company/pancake" },
   { label: "X", tone: "orange", href: "https://x.com/pancakegtm" },
 ];
 

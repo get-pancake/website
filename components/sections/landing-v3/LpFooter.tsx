@@ -125,10 +125,10 @@ const COLUMNS: { id: string; title: string; links: FootLink[] }[] = [
     title: "Social",
     links: [
       { label: "X", href: "https://x.com/pancakegtm", external: true },
-      { label: "LinkedIn", href: "https://www.linkedin.com/company/get-pancake", external: true },
+      { label: "LinkedIn", href: "https://www.linkedin.com/company/pancake", external: true },
       { label: "Discord", href: "https://discord.gg/brJ99Up6ym", external: true },
-      { label: "YouTube", href: "https://www.youtube.com/@trypancake", external: true },
-      { label: "TikTok", href: "https://www.tiktok.com/@getpancake", external: true },
+      { label: "YouTube", href: "https://www.youtube.com/@pancakegtm", external: true },
+      { label: "TikTok", href: "https://www.tiktok.com/@pancakegtm", external: true },
       { label: "Instagram", href: "https://www.instagram.com/get.pancake", external: true },
     ],
   },
