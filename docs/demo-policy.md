@@ -9,6 +9,11 @@ button and the form's "Try Pancake" / "Explore Pancake" links are gone, and the 
 answers `self_serve`. The app itself is unchanged. The sections below describe the policy
 before this update.
 
+December 2, 2026: that screen was also the only way to Juicy, the voice agent. "Talk to Juicy" is
+back on `/demo`: on both form steps and once the request is sent. Juicy answers questions. It does
+not take the form's answers, book a time or offer a sign-up: the page tells it so as the call
+connects (`demoRequestContext` in `lib/ai-sales.ts`). Update that text when sign-up reopens.
+
 François approved retiring group demos on October 18, 2026.
 
 ## Visitor paths

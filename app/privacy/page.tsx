@@ -360,7 +360,7 @@ export default function PrivacyPolicyPage() {
             <li>
               <strong>Voice calls:</strong> the audio of the call, its transcript, and the
               answers the agent collects. A call starts only after you click &quot;Talk to
-              our AI&quot; and allow your microphone. The call screen tells you that you are
+              Juicy&quot; and allow your microphone. The call screen tells you that you are
               talking to an AI agent and that the call is recorded.
             </li>
             <li>

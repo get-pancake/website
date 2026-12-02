@@ -1,7 +1,15 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { AiSalesCall } from "@/components/sections/demo/AiSalesCall";
 import { DemoTrustBand } from "@/components/sections/demo/DemoTrustBand";
+import { JUICY } from "@/components/sections/demo/demo-copy";
+import {
+  AI_SALES_ENABLED,
+  DEMO_REQUEST_TOOL_REPLY,
+  demoRequestContext,
+  demoRequestKnown,
+} from "@/lib/ai-sales";
 import { BASE_LEVEL, TOP_LEVEL, formatDollars } from "@/lib/pricing";
 import {
   WHITE_GLOVE_MONTHLY_DOLLARS,
@@ -20,6 +28,11 @@ const price = `$${WHITE_GLOVE_MONTHLY_DOLLARS.toLocaleString("en-US")}`;
  * ($99 or $100–$349 a month) skipped the review for a screen that sent the
  * visitor to sign up, and the form offered "Try Pancake" / "Explore Pancake"
  * links to the app's signup.
+ *
+ * 2026-12-02: that screen was also the only way to Juicy, the ElevenLabs voice
+ * agent (AiSalesCall). The call now opens from both form steps and from the
+ * sent request. It answers questions; the page tells it that sign-up is closed
+ * and that nothing is booked on the call (lib/ai-sales.ts demoRequestContext).
  */
 export default function DemoRequestFlow() {
   const [step, setStep] = useState(1);
@@ -31,6 +44,7 @@ export default function DemoRequestFlow() {
   const inFlight = useRef(false);
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
+  const [talking, setTalking] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus();
@@ -138,6 +152,19 @@ export default function DemoRequestFlow() {
       setPending(false);
     }
   }
+  function talkToJuicy(className: string) {
+    return (
+      <button
+        type="button"
+        data-ai-sales-trigger=""
+        disabled={!ready}
+        className={className}
+        onClick={() => setTalking(true)}
+      >
+        {JUICY.talk}
+      </button>
+    );
+  }
   return (
     <main id="main-content" className="lp lp-demo request-preview">
       <header className="request-nav">
@@ -165,6 +192,24 @@ export default function DemoRequestFlow() {
           <DemoTrustBand />
         </div>
         <section className="request-card" aria-labelledby="request-title">
+          {talking && (
+            <AiSalesCall
+              known={demoRequestKnown(answers)}
+              sent={false}
+              returnsTo={submitted ? "request" : "form"}
+              context={demoRequestContext(submitted !== null)}
+              onFormAnswers={async () => ({
+                ok: false,
+                field: "team_size",
+                message: DEMO_REQUEST_TOOL_REPLY.form,
+              })}
+              onSlot={() => ({
+                ok: false,
+                message: DEMO_REQUEST_TOOL_REPLY.slot,
+              })}
+              onClose={() => setTalking(false)}
+            />
+          )}
           {submitted ? (
             <div className="request-success">
               <span className="request-badge">Request received</span>
@@ -182,6 +227,14 @@ export default function DemoRequestFlow() {
                 <strong>{answers.email}</strong>.
               </p>
               <p>No meeting is booked yet.</p>
+              {AI_SALES_ENABLED && (
+                <>
+                  <div className="request-actions">
+                    {talkToJuicy("lp-btn lp-btn--primary")}
+                  </div>
+                  <p className="request-fine">{JUICY.noteSent}</p>
+                </>
+              )}
               <button
                 className="preview-link"
                 onClick={() => {
@@ -313,7 +366,9 @@ export default function DemoRequestFlow() {
                   )}
                 </div>
                 <p role="alert">{error}</p>
-                <div className="request-actions">
+                <div
+                  className={`request-actions${step === 1 && AI_SALES_ENABLED ? " request-actions--pair" : ""}`}
+                >
                   {step === 2 && (
                     <button
                       type="button"
@@ -334,9 +389,23 @@ export default function DemoRequestFlow() {
                         ? "Continue →"
                         : "Submit demo request →"}
                   </button>
+                  {step === 1 &&
+                    AI_SALES_ENABLED &&
+                    talkToJuicy("lp-btn lp-btn--outline")}
                 </div>
                 <p className="request-fine">
                   {step === 2 ? "Submitting a request doesn’t book a meeting. " : null}
+                  {/* Step 2 already has Back and Submit: a third pill wraps. */}
+                  {AI_SALES_ENABLED &&
+                    (step === 1 ? (
+                      `${JUICY.note} `
+                    ) : (
+                      <>
+                        {JUICY.linkBefore}
+                        {talkToJuicy("preview-link")}
+                        {JUICY.linkAfter}
+                      </>
+                    ))}
                   <a href="/privacy">Privacy policy</a>
                 </p>
               </fieldset>
