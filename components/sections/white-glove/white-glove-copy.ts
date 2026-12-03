@@ -79,10 +79,10 @@ export const WG_BOOK = {
   },
   selfServe: {
     title: "White Glove is built for teams.",
-    body: `Start on self-serve: the same Pancake, from ${SELF_SERVE_FROM} a month.`,
+    body: `You can use Pancake without it, from ${SELF_SERVE_FROM} a month. Start with a demo.`,
     /** the budget does not stretch to White Glove */
-    budgetTitle: "Start on self-serve.",
-    budgetBody: `The same Pancake, from ${SELF_SERVE_FROM} a month. You build and run your Plays.`,
+    budgetTitle: "Pancake without White Glove.",
+    budgetBody: `From ${SELF_SERVE_FROM} a month. You build and run your Plays. Start with a demo.`,
     cta: "Book a demo",
     alt: "Compare plans",
   },

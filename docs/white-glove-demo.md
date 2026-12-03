@@ -17,8 +17,8 @@ The White Glove campaign's own landing page, brain.pancake.ai/white-glove (the s
 | Answers | Route | What happens |
 |---|---|---|
 | Personal email (Gmail, Outlook…) | refused | The form asks for a work email. Same list as `/demo`. |
-| Company of 1–2 | `self_serve` | "White Glove is built for teams" with Start free. No meeting, nothing stored. |
-| Budget: "Not in our budget" | `self_serve` | "Start on self-serve" with Start free. No meeting, nothing stored. |
+| Company of 1–2 | `self_serve` | "White Glove is built for teams" with Book a demo, to `/demo`. No calendar here, nothing stored. |
+| Budget: "Not in our budget" | `self_serve` | "Pancake without White Glove" with Book a demo, to `/demo`. No calendar here, nothing stored. |
 | Budget: "I need internal approval" | `review` | A row in `demo_requests`, shown at `/demo/review` (François approves, then the invitation email books it). |
 | Country outside `WG_INSTANT_MARKETS` | `review` | Same as above. |
 | Company of 3–10 with no GTM team | `review` | Same as above. |
