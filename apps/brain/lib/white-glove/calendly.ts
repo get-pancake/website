@@ -1,11 +1,17 @@
 /**
- * The White Glove calendar as a Calendly Inline embed, and the messages it
- * posts back. The main website's lib/booking.ts (whiteGloveBookingEmbedUrl
+ * The demo call's calendar as a Calendly Inline embed, and the messages it
+ * posts back. The main website's lib/booking.ts (DEMO_CALL, demoCallEmbedUrl
  * and its helpers), copied: this app builds on its own branch.
  */
 
-/** The "Pancake Whiteglove" event: François, 45 minutes. */
-export const WG_CALENDLY_URL = "https://calendly.com/getpancake/pancake-whiteglove";
+/**
+ * The demo call: one call with François, the main site's DEMO_CALL (the
+ * 45-minute "Pancake Whiteglove" event before 2026-12-02). Calendly owns its
+ * length and its address still says 20. WG_CALL_MINUTES repeats the real length
+ * for the card's copy: change both when the main site's change.
+ */
+export const WG_CALENDLY_URL = "https://calendly.com/getpancake/call-with-francois-20-minutes";
+export const WG_CALL_MINUTES = 30;
 /** The event's prep question; the answers line goes there. */
 const WG_CALENDLY_ANSWER = "a1";
 const CONTEXT_MAX = 500;

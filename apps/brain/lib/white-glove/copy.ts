@@ -7,6 +7,8 @@
  * lede are François's, verbatim.
  */
 
+import { WG_CALL_MINUTES } from "./calendly";
+
 export const WG_MONTHLY = "$3,000";
 export const WG_MONTHS = 3;
 const SELF_SERVE_FROM = "$99";
@@ -40,7 +42,7 @@ export const WG_VSL = {
 /** The "Book a demo" card (WgBookDemo.tsx): the website's WG_BOOK, no outbound links. */
 export const WG_BOOK = {
   title: "Book a demo",
-  lede: `45 minutes with our team. White Glove is ${WG_MONTHLY} a month, ${WG_MONTHS} months minimum.`,
+  lede: `${WG_CALL_MINUTES} minutes with our team. White Glove is ${WG_MONTHLY} a month, ${WG_MONTHS} months minimum.`,
   email: { label: "Work email", placeholder: "you@company.com" },
   size: { label: "Company size" },
   country: { label: "Country", list: "Countries", empty: "No country matches. Try another spelling." },
@@ -63,7 +65,7 @@ export const WG_BOOK = {
   },
   booking: {
     title: "Pick a time",
-    lede: "45 minutes on video with our team.",
+    lede: `${WG_CALL_MINUTES} minutes on video with our team.`,
     frameTitle: "White Glove demo calendar",
     stuckBefore: "Calendar not loading? ",
     stuckLink: "Open it in a new tab",

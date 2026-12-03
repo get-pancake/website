@@ -344,7 +344,7 @@ export function WgBookDemo() {
   );
 }
 
-/** The White Glove calendar, prefilled; reports the booking once. */
+/** The demo call's calendar, prefilled; reports the booking once. */
 function WgCalendar({ answers, onBooked }: { answers: WgAnswers; onBooked: () => void }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
