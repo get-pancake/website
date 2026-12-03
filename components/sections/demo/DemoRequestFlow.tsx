@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type MouseEvent as ReactMouseEvent,
+} from "react";
 
 import { AiSalesCall } from "@/components/sections/demo/AiSalesCall";
 import { DemoCalendar } from "@/components/sections/demo/DemoCalendar";
@@ -41,11 +48,15 @@ import { isPersonalEmail } from "@/lib/personal-email";
  * closed and that nothing is booked on the call (lib/ai-sales.ts).
  *
  * Analytics: `demo_step` (lib/analytics/data-layer.ts), once per step and page
- * load, to see where visitors stop. Step names only, never an answer.
+ * load, to see where visitors stop. Step names only, never an answer. That is
+ * also why an option's words lie over its button and not inside it: the ad tags
+ * record the text of the button that was clicked (docs/analytics-v2.md).
  */
 
 const STEPS = ["goal", "role", "size", "email"] as const;
 const TITLE_ID = "request-title";
+/** A click this soon after the card changed was meant for what was there (= AiSalesCall's). */
+const SWAP_GUARD_MS = 400;
 
 type Draft = Record<DemoChoiceKey | "email", string>;
 type View =
@@ -82,9 +93,11 @@ export default function DemoRequestFlow() {
   // back into view.
   const screen = view.kind === "form" ? STEPS[view.step]! : view.kind;
   const shown = useRef(screen);
+  const changedAt = useRef(0);
   useEffect(() => {
     if (shown.current === screen) return;
     shown.current = screen;
+    changedAt.current = performance.now();
     (screen === "email" ? emailRef.current : titleRef.current)?.focus({ preventScroll: true });
     const card = cardRef.current;
     if (!card) return;
@@ -94,6 +107,18 @@ export default function DemoRequestFlow() {
       card.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" });
     }
   }, [screen]);
+
+  /**
+   * The second click of a double-click lands on the next question, or on a link
+   * under it: ignored. The voice call's dialog is a portal with its own guard.
+   */
+  function ignoreStray(event: ReactMouseEvent<HTMLElement>) {
+    if (!event.currentTarget.contains(event.target as Node)) return;
+    if (event.detail > 1 || performance.now() - changedAt.current < SWAP_GUARD_MS) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
 
   /** A changed answer is a new request. */
   function answer(key: keyof Draft, value: string) {
@@ -234,17 +259,20 @@ export default function DemoRequestFlow() {
           {title(c.questions[key])}
           {step === 0 && <p className="request-muted">{c.lede}</p>}
           <div className="request-options" role="group" aria-labelledby={TITLE_ID}>
-            {DEMO_CHOICES[key].map((option) => (
-              <button
-                key={option}
-                type="button"
-                className="request-option"
-                aria-pressed={draft[key] === option}
-                disabled={!ready}
-                onClick={() => choose(step, key, option)}
-              >
-                {option}
-              </button>
+            {DEMO_CHOICES[key].map((option, i) => (
+              <div key={option} className="request-choice">
+                <button
+                  type="button"
+                  className="request-option"
+                  aria-labelledby={`request-choice-${i}`}
+                  aria-pressed={draft[key] === option}
+                  disabled={!ready}
+                  onClick={() => choose(step, key, option)}
+                />
+                <span id={`request-choice-${i}`} className="request-choice__name" aria-hidden="true">
+                  {option}
+                </span>
+              </div>
             ))}
           </div>
           {step > 0 ? (
@@ -338,7 +366,7 @@ export default function DemoRequestFlow() {
           </div>
           <DemoTrustBand />
         </div>
-        <section ref={cardRef} className="request-card" aria-labelledby={TITLE_ID}>
+        <section ref={cardRef} className="request-card" aria-labelledby={TITLE_ID} onClickCapture={ignoreStray}>
           {talking && (
             <AiSalesCall
               known={demoRequestKnown(draft.email)}

@@ -4,15 +4,15 @@ The public `/demo` page asks three questions answered with one click (goal, role
 
 ## Storage and review
 
-Apply `supabase/migrations/20261104021927_demo_request_review.sql` to the website's Supabase project before deploying. The table is server-only: RLS enabled, no anon/authenticated grants or policies. The server validates that every answer is one of the form's options. The browser's submission UUID plus a hash of the stored answers makes retries idempotent: the same submission sent again gets the same answer, with no second CRM note and no second alert.
+Apply `supabase/migrations/20261104021927_demo_request_review.sql` to the website's Supabase project before deploying. The table is server-only: RLS enabled, no anon/authenticated grants or policies. The server validates that every answer is one of the form's options. The browser's submission UUID plus a hash of the stored answers makes retries idempotent: the same submission sent again gets the same answer, with no second CRM note and no second alert. `crm_state` is written last. A retry that still finds it `pending` means the first try stopped after the save, so the note and the alert are sent then, at worst a second time.
 
 - **Review:** a successful response means the private queue has the request, even if Attio is unavailable. If it cannot be saved, the visitor is asked to try again.
-- **Calendar at once:** the row is stored as already handled (`status` approved, `reviewed_by` "calendar (automatic)"), so nothing is left to approve. A failed save never costs the visitor the calendar.
+- **Calendar at once:** the row is stored as already handled (`status` approved, `reviewed_by` "calendar (automatic)"), so nothing is left to approve. A save that fails, or takes more than five seconds, never costs the visitor the calendar.
 - **Optional questions after the booking:** `POST /api/demo-request/details` adds CRM, outbound tool, monthly volume and timing to the row. It is found by its id and its email together, and the answers also become a second note in Attio.
 - Attio gets the Person (by email), the Company (by the email's domain) and a note with the answers, the route and, for a review, a link to the queue. The site writes no deal.
 - Addresses on Pancake's own domains are team tests: same screens, nothing stored, no CRM, no alert.
 
-`/demo/review` requires the existing verified staff Google session AND membership in `DEMO_REVIEWER_EMAILS` (default: François's pancake.ai/getpancake.ai addresses). The Google callback only accepts a fixed demo-review return destination; no arbitrary redirect parameter is used. The queue shows the 100 latest requests, the pending ones first, with research, CRM delivery and invitation status. A request has no name since December 2, 2026 (Calendly asks for it), so the queue shows the email instead.
+`/demo/review` requires the existing verified staff Google session AND membership in `DEMO_REVIEWER_EMAILS` (default: François's pancake.ai/getpancake.ai addresses). The Google callback only accepts a fixed demo-review return destination; no arbitrary redirect parameter is used. The queue shows every pending request first, then the 100 latest others, with research, CRM delivery and invitation status. A request has no name since December 2, 2026 (Calendly asks for it), so the queue shows the email instead.
 
 ## Alert
 
@@ -24,7 +24,7 @@ Each request that waits for a review is announced once (`lib/demo-alert.ts`), fr
 | It is not set, or Slack refuses the message | An email to `DEMO_REVIEWER_EMAILS`, through SendGrid. Replying to it writes to the person who asked |
 | Neither works | Nothing is sent. The request is in the queue either way |
 
-It is best effort: it never changes what the visitor sees, and at most 30 alerts go out in ten minutes per server instance.
+It is best effort: it never changes what the visitor sees, and at most 30 alerts go out in ten minutes per server instance. The address it shows is a plain mailbox at a host name (`isEmailAddress` in `lib/personal-email.ts`): the forms refuse anything that could read as a link.
 
 ## Research
 

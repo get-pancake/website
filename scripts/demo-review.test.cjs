@@ -7,6 +7,8 @@ const ts = require("typescript");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const { createElement } = require("react");
+const { renderToStaticMarkup } = require("react-dom/server");
 const { NextResponse } = require("next/server");
 const root = path.resolve(__dirname, "..");
 function runtime({
@@ -17,6 +19,7 @@ function runtime({
   },
   env = {},
   stubs = {},
+  setTimeoutImpl = setTimeout,
 } = {}) {
   const cache = new Map();
   function load(file) {
@@ -27,10 +30,12 @@ function runtime({
       compilerOptions: {
         target: ts.ScriptTarget.ES2022,
         module: ts.ModuleKind.CommonJS,
+        jsx: ts.JsxEmit.ReactJSX,
       },
+      fileName: file.replace(/\.mjs$/, ".ts"),
     }).outputText;
     const req = (n) => {
-      if (n === "server-only") return {};
+      if (n === "server-only" || n.endsWith(".css")) return {};
       if (n === "next/server") return { NextResponse };
       if (n in stubs) return stubs[n];
       if (n === "@/lib/supabase/admin")
@@ -56,7 +61,7 @@ function runtime({
       Buffer,
       AbortController,
       AbortSignal,
-      setTimeout,
+      setTimeout: setTimeoutImpl,
       clearTimeout,
       fetch: fetchImpl,
       console: { ...console, error() {} },
@@ -90,7 +95,7 @@ function request(body, origin = "http://localhost:3018") {
     body: JSON.stringify(body),
   });
 }
-/** The demo_requests table, in memory: insert, select by id, update by id. */
+/** The demo_requests table, in memory: insert (crm_state has its default), select by id, update by id. */
 function table({ insertError = null } = {}) {
   const rows = new Map();
   const db = {
@@ -100,7 +105,7 @@ function table({ insertError = null } = {}) {
         async insert(row) {
           if (insertError) return { error: insertError };
           if (rows.has(row.id)) return { error: { code: "23505" } };
-          rows.set(row.id, plain(row));
+          rows.set(row.id, { crm_state: "pending", ...plain(row) });
           return { error: null };
         },
         select: () => ({
@@ -121,13 +126,14 @@ function table({ insertError = null } = {}) {
   return { db, rows };
 }
 /** The two routes with the CRM and the alert recorded instead of called. */
-function site({ db = null, env = { ATTIO_API_KEY: "test-only" } } = {}) {
+function site({ db = null, env = { ATTIO_API_KEY: "test-only" }, setTimeoutImpl } = {}) {
   const notes = [];
   const alerts = [];
   const { demoRequestNote } = runtime()("lib/attio-demo-request.ts");
   const load = runtime({
     db,
     env,
+    setTimeoutImpl,
     stubs: {
       "@/lib/attio-demo-request": {
         demoRequestNote,
@@ -202,7 +208,12 @@ test("validation: three known options, a work email, a v4 id; nothing else is ke
     [{ email: "" }, "email"],
     [{ email: "demo@example" }, "email"],
     [{ email: "demo@example.com/about" }, "email"],
+    [{ email: "demo@example.com/" }, "email"],
     [{ email: "demo@example.com:8080" }, "email"],
+    // the team reads the address in an alert: it can never be a link
+    [{ email: "https://example.com/login?@acme.com" }, "email"],
+    [{ email: "example.com/login@acme.com" }, "email"],
+    [{ email: "<https://example.com>@acme.com" }, "email"],
     [{ email: `${"a".repeat(200)}@example.com` }, "email"],
     [{ submissionId: "nope" }, "submissionId"],
   ]) {
@@ -210,6 +221,8 @@ test("validation: three known options, a work email, a v4 id; nothing else is ke
     assert.equal(parsed.ok, false, JSON.stringify(patch));
     assert.equal(parsed.field, field, JSON.stringify(patch));
   }
+  for (const email of ["jean-luc.o'neil+demo@mail.example.co.uk", "r&d_2@example.io", "demo@müller.example"])
+    assert.equal(parseQualification({ ...valid, email }).ok, true, email);
   for (const input of [null, [], "x"]) assert.equal(parseQualification(input).ok, false);
 });
 test("the company website comes from the email's domain", () => {
@@ -256,6 +269,19 @@ test("a failed save or a missing database never costs a fit the calendar", async
     assert.equal(notes.length, 1);
   }
 });
+test("a database that hangs never costs a fit the calendar either", async () => {
+  const never = () => new Promise(() => {});
+  const { db } = table();
+  for (const hanging of [
+    { from: () => ({ insert: never }) },
+    { from: (name) => ({ ...db.from(name), update: () => ({ eq: never }) }) },
+  ]) {
+    const { send, notes } = site({ db: hanging, setTimeoutImpl: (run) => setTimeout(run, 5) });
+    const r = await send(valid);
+    assert.deepEqual(await r.json(), { ok: true, route: "book" });
+    assert.equal(notes.length, 1);
+  }
+});
 test("a request that waits is in the queue first, then in the CRM and announced once", async () => {
   const { db, rows } = table();
   const { send, notes, alerts } = site({ db });
@@ -282,6 +308,18 @@ test("a request that waits is in the queue first, then in the CRM and announced 
   // Another request under the same id is refused, never merged.
   assert.equal((await send({ ...waits, role: "Agency" })).status, 503);
   assert.equal(alerts.length, 1);
+});
+test("a retry after a first try that stopped halfway still reaches the CRM and the team", async () => {
+  const { db, rows } = table();
+  const { send, notes, alerts } = site({ db });
+  await send(waits);
+  // what the first try leaves behind when it stops right after the save
+  rows.set(ID, { ...rows.get(ID), crm_state: "pending" });
+  notes.length = alerts.length = 0;
+  assert.deepEqual(await (await send(waits)).json(), { ok: true, route: "review" });
+  assert.equal(notes.length, 1);
+  assert.equal(alerts.length, 1);
+  assert.equal(rows.get(ID).crm_state, "sent");
 });
 test("a request that waits is refused when the queue cannot keep it", async () => {
   const { send, notes, alerts } = site();
@@ -446,7 +484,65 @@ test("an invitation opens the demo call; the White Glove pages keep their own", 
   }
 });
 
+// ── the form ──
+
+test("an answer's button has no text: the ad tags record the text of what is clicked", () => {
+  const nothing = () => null;
+  const { default: DemoRequestFlow } = runtime({
+    stubs: Object.fromEntries(
+      ["AiSalesCall", "DemoCalendar", "DemoDetailsForm", "DemoTrustBand"].map((name) => [
+        `@/components/sections/demo/${name}`,
+        { [name]: nothing },
+      ]),
+    ),
+  })("components/sections/demo/DemoRequestFlow.tsx");
+  const html = renderToStaticMarkup(createElement(DemoRequestFlow));
+  const buttons = [...html.matchAll(/<button([^>]*class="request-option"[^>]*)>(.*?)<\/button>/g)];
+  assert.equal(buttons.length, contract.DEMO_CHOICES.goal.length);
+  buttons.forEach(([, attributes, text], i) => {
+    const option = contract.DEMO_CHOICES.goal[i];
+    assert.equal(text, "");
+    assert.ok(!attributes.includes(option));
+    const [, id] = attributes.match(/aria-labelledby="([^"]+)"/);
+    assert.ok(html.includes(`<span id="${id}" class="request-choice__name" aria-hidden="true">${option}</span>`), option);
+  });
+});
+
 // ── the review queue ──
+
+test("the queue lists every request that waits, then the 100 latest others", async () => {
+  const stored = Array.from({ length: 150 }, (_, i) => ({
+    id: i,
+    created_at: new Date(Date.UTC(2026, 11, 1) + i * 60_000).toISOString(),
+    // the two oldest requests still wait
+    status: i < 2 ? "pending" : "approved",
+  }));
+  const db = {
+    from() {
+      let rows = [...stored];
+      const query = {
+        select: () => query,
+        order(column, { ascending }) {
+          rows.sort((a, b) => (a[column] < b[column] ? -1 : 1) * (ascending ? 1 : -1));
+          return query;
+        },
+        eq: (column, value) => ((rows = rows.filter((row) => row[column] === value)), query),
+        neq: (column, value) => ((rows = rows.filter((row) => row[column] !== value)), query),
+        limit: (n) => ((rows = rows.slice(0, n)), query),
+        then: (resolve) => resolve({ data: rows, error: null }),
+      };
+      return query;
+    },
+  };
+  const { default: Page } = runtime({
+    db,
+    session: { email: "francois@pancake.ai" },
+    stubs: { "./queue": { default: () => null } },
+  })("app/demo/review/page.tsx");
+  const { rows } = (await Page()).props;
+  assert.deepEqual(plain(rows.slice(0, 4).map((row) => row.id)), [1, 0, 149, 148]);
+  assert.equal(rows.length, 102);
+});
 
 test("cross-origin submissions and unauthenticated approvals are refused", async () => {
   const req = request(valid);

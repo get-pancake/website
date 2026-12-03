@@ -122,6 +122,19 @@ const PERSONAL_EMAIL_DOMAINS: ReadonlySet<string> = new Set([
 /** Providers with one domain per country: yahoo.fr, hotmail.co.uk, outlook.com.br… */
 const PERSONAL_EMAIL_FAMILIES = /^(?:yahoo|hotmail|outlook|gmx|yandex)\.(?:[a-z]{2,3})(?:\.[a-z]{2})?$/;
 
+/**
+ * What /demo and the White Glove pages take as an address: a plain mailbox at a
+ * host name. The team reads it in an alert (lib/demo-alert.ts), so none of the
+ * characters a link needs may stand in it: "https://host/page?@acme.com" is
+ * refused. A RegExp object: tsc reads a /…/u literal as ES5.
+ */
+const ADDRESS = new RegExp("^[\\w.%+'&-]+@[\\p{L}\\p{N}.-]+\\.[\\p{L}\\p{N}-]{2,}$", "u");
+
+/** True for a plain email address. Pure; check the length first. */
+export function isEmailAddress(value: string): boolean {
+  return ADDRESS.test(value);
+}
+
 /** True when the address is at a personal email provider. Takes any string; pure. */
 export function isPersonalEmail(email: string): boolean {
   const at = email.lastIndexOf("@");

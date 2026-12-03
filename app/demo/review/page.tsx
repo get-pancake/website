@@ -5,6 +5,8 @@ import "@/app/_styles/landing-v3.css";
 import "@/app/_styles/demo.css";
 import "@/app/_styles/demo-request.css";
 export const dynamic = "force-dynamic";
+const COLUMNS =
+  "id,created_at,answers,status,research_state,research,notes,email_state,crm_state";
 export const metadata = {
   title: "Demo requests · Pancake",
   robots: { index: false, follow: false },
@@ -31,23 +33,29 @@ export default async function Page() {
         <p>The database is not configured.</p>
       </main>
     );
-  const { data, error } = await db
-    .from("demo_requests")
-    .select(
-      "id,created_at,answers,status,research_state,research,notes,email_state,crm_state",
-    )
-    .order("created_at", { ascending: false })
-    .limit(100);
-  if (error)
+  // Requests that went straight to the calendar are stored too. The ones that
+  // wait for a person come first, and all of them: newer bookings never push
+  // one off the list.
+  const newest = () =>
+    db
+      .from("demo_requests")
+      .select(COLUMNS)
+      .order("created_at", { ascending: false });
+  const [waiting, handled] = await Promise.all([
+    newest().eq("status", "pending"),
+    newest().neq("status", "pending").limit(100),
+  ]);
+  if (waiting.error || handled.error)
     return (
       <main>
         <h1>Review queue unavailable</h1>
         <p>Please try again.</p>
       </main>
     );
-  // Requests that went straight to the calendar are stored too: the ones that
-  // wait for a person come first.
-  const waits = (row: { status: string }) => Number(row.status === "pending");
-  const rows = [...(data || [])].sort((a, b) => waits(b) - waits(a));
-  return <ReviewQueue rows={rows} reviewer={session.email} />;
+  return (
+    <ReviewQueue
+      rows={[...waiting.data, ...handled.data]}
+      reviewer={session.email}
+    />
+  );
 }

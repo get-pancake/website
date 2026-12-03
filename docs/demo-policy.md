@@ -24,7 +24,8 @@ the same short call with François, the one the team already sends by hand.
   (`docs/white-glove-demo.md`).
 - **After the booking** the card offers four optional questions (CRM, outbound tool, prospects a
   month, timing), so François comes prepared. Skipping them changes nothing.
-- **The steps are measured** (`demo_step`, `docs/analytics-v2.md`). The answers never are.
+- **The steps are measured** (`demo_step`, `docs/analytics-v2.md`). The answers never are, and the
+  options are marked up so that the ad tags do not record their text either.
 - Storage, the alert, the review and the invitations: `docs/demo-review-flow.md`.
 
 ## Update, December 1, 2026: every visitor path is a demo

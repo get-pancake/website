@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 
-import { demoRequestNote, writeAttioNote } from "@/lib/attio-demo-request";
+import { demoRequestNote, writeAttioNote, type AttioResult } from "@/lib/attio-demo-request";
 import { alertDemoReview } from "@/lib/demo-alert";
 import {
   DEMO_BODY_MAX,
@@ -26,13 +26,14 @@ import { isTeamEmail } from "@/lib/white-glove-demo";
  * POST /api/demo-request: the /demo card (DemoRequestFlow). Routes one request
  * (lib/demo-qualification.ts demoRoute; docs/demo-policy.md):
  *   - book: the answers are saved as already handled, the person goes to Attio,
- *     and the page opens the calendar. A failed save never costs a
+ *     and the page opens the calendar. A save that fails or hangs never costs a
  *     visitor the calendar;
  *   - review: saved to the team's queue (/demo/review) first, then Attio and
  *     the alert. A success means the queue has it, even when both are down.
  * Team addresses (pancake.ai) get the same answers and write nothing.
  * Guards: origin, size, honeypot, rate limits. The same submission sent again
- * (a retry after a timeout) gets the same answer and is not announced twice.
+ * (a retry after a timeout) gets the same answer. It is announced again only
+ * when the first try stopped before the end (crm_state still "pending").
  */
 
 export const runtime = "nodejs";
@@ -49,6 +50,8 @@ const FIELD_ERRORS: Readonly<Record<DemoField, string>> = {
 };
 const PERSONAL_EMAIL_ERROR = "Use your work email. Personal addresses can't book a demo.";
 const SAVE_ERROR = "We could not save your request. Please try again.";
+/** How long a visitor who gets the calendar waits for the database. */
+const DB_LIMIT_MS = 5000;
 
 /** The queue row: what the visitor answered, and what the page did with it. */
 function storedAnswers(a: DemoQualification, route: DemoRoute): DemoAnswers {
@@ -68,8 +71,18 @@ function storedAnswers(a: DemoQualification, route: DemoRoute): DemoAnswers {
 
 type Db = NonNullable<ReturnType<typeof createSupabaseAdminClient>>;
 
-/** new: stored now. again: this very submission is already stored. */
-async function save(db: Db | null, id: string, answers: DemoAnswers, route: DemoRoute): Promise<"new" | "again" | "failed"> {
+/** The result of `work`, or `late` once DB_LIMIT_MS have passed. */
+function inTime<T>(work: Promise<T>, late: T): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => resolve(late), DB_LIMIT_MS);
+    work.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+}
+
+type Saved = "new" | "again" | "failed";
+
+/** new: stored, and still to announce. again: this very submission is stored and announced. */
+async function save(db: Db | null, id: string, answers: DemoAnswers, route: DemoRoute): Promise<Saved> {
   if (!db) return "failed";
   const hash = createHash("sha256").update(JSON.stringify(answers)).digest("hex");
   try {
@@ -84,8 +97,8 @@ async function save(db: Db | null, id: string, answers: DemoAnswers, route: Demo
     });
     if (!error) return "new";
     if (error.code === "23505") {
-      const { data } = await db.from("demo_requests").select("request_hash").eq("id", id).single();
-      if (data?.request_hash === hash) return "again";
+      const { data } = await db.from("demo_requests").select("request_hash,crm_state").eq("id", id).single();
+      if (data?.request_hash === hash) return data.crm_state === "pending" ? "new" : "again";
     }
   } catch {
     // reported as a failed save below
@@ -94,15 +107,19 @@ async function save(db: Db | null, id: string, answers: DemoAnswers, route: Demo
   return "failed";
 }
 
-/** The person, the company and a note in Attio; the queue row keeps the outcome. */
-async function toCrm(db: Db | null, id: string, a: DemoQualification, route: DemoRoute) {
+/** The person, the company and a note in Attio. Null without a token. */
+async function toCrm(a: DemoQualification, route: DemoRoute): Promise<AttioResult | null> {
   const token = process.env.ATTIO_API_KEY;
-  if (!token) return;
-  const result = await writeAttioNote(token, a.email, demoRequestNote(a, route, new Date().toISOString()), "Demo request");
+  if (!token) return null;
+  return writeAttioNote(token, a.email, demoRequestNote(a, route, new Date().toISOString()), "Demo request");
+}
+
+/** The outcome, on the queue row. Without it, only the queue's CRM label is behind. */
+async function markCrm(db: Db, id: string, result: AttioResult): Promise<void> {
   try {
-    await db?.from("demo_requests").update({ crm_state: result }).eq("id", id);
+    await db.from("demo_requests").update({ crm_state: result }).eq("id", id);
   } catch {
-    // the request and the note are in place: only the queue's CRM label is behind
+    // the request and the note are in place
   }
 }
 
@@ -145,12 +162,13 @@ export async function POST(request: Request) {
   }
 
   const db = createSupabaseAdminClient();
-  const saved = await save(db, id, storedAnswers(a, route), route);
+  const saving = save(db, id, storedAnswers(a, route), route);
+  const saved = await (route === "book" ? inTime<Saved>(saving, "failed") : saving);
   if (saved === "again") return reply({ ok: true, route });
   if (saved === "failed" && route === "review") return reply({ ok: false, error: SAVE_ERROR }, 503);
 
-  await Promise.all([
-    toCrm(saved === "new" ? db : null, id, a, route),
+  const [crm] = await Promise.all([
+    toCrm(a, route),
     route === "review"
       ? alertDemoReview({
           email: a.email,
@@ -159,5 +177,7 @@ export async function POST(request: Request) {
         })
       : null,
   ]);
+  // Last, once the team is told: a retry that still finds "pending" tells it again.
+  if (db && crm && saved === "new") await inTime(markCrm(db, id, crm), undefined);
   return reply({ ok: true, route });
 }

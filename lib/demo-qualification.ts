@@ -1,4 +1,4 @@
-import { isPersonalEmail } from "@/lib/personal-email";
+import { isEmailAddress, isPersonalEmail } from "@/lib/personal-email";
 
 /**
  * /demo's request, shared by the browser (DemoRequestFlow, DemoDetailsForm)
@@ -128,7 +128,6 @@ export const DEMO_EMAIL_MAX = 200;
 /** bytes; a real body is ~250 */
 export const DEMO_BODY_MAX = 4096;
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function isOneOf<const T extends readonly string[]>(list: T, value: unknown): value is T[number] {
@@ -152,7 +151,7 @@ export function emailWebsite(email: string): string | null {
 /** A work email, trimmed and lowercased; or why it is refused. Pure. */
 function parseEmail(value: unknown): { email: string } | { reason?: "personal_email" } {
   const email = typeof value === "string" ? value.trim().toLowerCase() : "";
-  if (!email || email.length > DEMO_EMAIL_MAX || !EMAIL_RE.test(email) || !emailWebsite(email)) return {};
+  if (email.length > DEMO_EMAIL_MAX || !isEmailAddress(email) || !emailWebsite(email)) return {};
   return isPersonalEmail(email) ? { reason: "personal_email" } : { email };
 }
 

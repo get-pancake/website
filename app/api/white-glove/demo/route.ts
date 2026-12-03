@@ -147,26 +147,25 @@ export async function POST(request: Request) {
       .from("demo_requests")
       .insert({ id: parsed.submissionId, answers, request_hash: hash });
     if (error) {
-      // The same submission again (a retry after a timeout): already queued.
-      if (error.code === "23505") {
-        const { data } = await db.from("demo_requests").select("request_hash").eq("id", parsed.submissionId).single();
-        if (data?.request_hash === hash) return reply({ ok: true, route });
-      }
-      return reply({ ok: false, error: SAVE_ERROR }, 503);
+      const { data } =
+        error.code === "23505"
+          ? await db.from("demo_requests").select("request_hash,crm_state").eq("id", parsed.submissionId).single()
+          : { data: null };
+      if (data?.request_hash !== hash) return reply({ ok: false, error: SAVE_ERROR }, 503);
+      // The same submission again (a retry after a timeout): already queued. "pending"
+      // means the first try stopped before the CRM and the alert: both follow now.
+      if (data.crm_state !== "pending") return reply({ ok: true, route });
     }
-    const toCrm = async () => {
-      if (!token) return;
-      const result = await writeAttioWhiteGloveRequest(token, a, "review", submittedAt, pageUrl);
-      if (result !== "skipped") await db.from("demo_requests").update({ crm_state: result }).eq("id", parsed.submissionId);
-    };
-    await Promise.all([
-      toCrm(),
+    const [crm] = await Promise.all([
+      token ? writeAttioWhiteGloveRequest(token, a, "review", submittedAt, pageUrl) : "skipped",
       alertDemoReview({
         email: a.email,
         reason: wgReviewReason(a),
         facts: ["Asked for: White Glove", `Company size: ${a.size}`, `Country: ${a.country}`, `Page: ${pageUrl}`],
       }),
     ]);
+    // Last, once the team is told: a retry that still finds "pending" tells it again.
+    if (crm !== "skipped") await db.from("demo_requests").update({ crm_state: crm }).eq("id", parsed.submissionId);
     return reply({ ok: true, route });
   }
 

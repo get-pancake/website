@@ -127,6 +127,14 @@ frame reported a booking, and `details` that the optional answers were sent. The
 email are never in the payload. PostHog captures the event via `PANCAKE_ACQUISITION_EVENT`. GTM has
 no trigger for it, and the Meta Pixel listener ignores it.
 
+The ad tags have click tracking of their own. Checked on the live site on December 2, 2026: a click
+on a button sends its text to Meta (`SubscribedButtonClick`) and to LinkedIn (a `CLICK` signal). On
+`/demo` that text would be the visitor's answer, so an option's words lie over its button, in a
+sibling that lets the click through, and the button is named by `aria-labelledby`. Keep it that way,
+and keep answers out of its `id`, `name`, `value`, `title`, `aria-label`, class and `data-`
+attributes, which the tags read too. LinkedIn still records which element was clicked, its place in
+the list included. `scripts/demo-review.test.cjs` holds the markup.
+
 ### Waitlist events (retired from the landing 2026-08-24)
 
 The events below remain implemented in `lib/analytics/data-layer.ts`, but no landing CTA
