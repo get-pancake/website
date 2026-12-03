@@ -22,9 +22,9 @@ The White Glove campaign's own landing page, brain.pancake.ai/white-glove (the s
 | Budget: "I need internal approval" | `review` | A row in `demo_requests`, shown at `/demo/review` (François approves, then the invitation email books it). |
 | Country outside `WG_INSTANT_MARKETS` | `review` | Same as above. |
 | Company of 3–10 with no GTM team | `review` | Same as above. |
-| Everyone else (the budget works, and a fit) | `book` | The "Pancake Whiteglove" Calendly event (François, 45 min) opens in the card, prefilled. |
+| Everyone else (the budget works, and a fit) | `book` | The demo call (François, 30 minutes: `DEMO_CALL` in `lib/booking.ts`) opens in the card, prefilled. |
 
-Since December 2, 2026 every `review` request is announced to the team (`lib/demo-alert.ts`, rules in `docs/demo-review-flow.md`). The calendar is still the 45-minute White Glove event, not `/demo`'s call.
+Since December 2, 2026 every `review` request is announced to the team (`lib/demo-alert.ts`, rules in `docs/demo-review-flow.md`). The same day the calendar became `/demo`'s call, in place of the 45-minute "Pancake Whiteglove" event, and the review invitations of these pages lead to it too. The form and its rules did not change. The brain app copies the call's address and length (`apps/brain/lib/white-glove/`, on its own branch): change them there as well.
 
 `WG_INSTANT_MARKETS` lists North America, the UK and Ireland, Western and Northern Europe, Israel, Australia, New Zealand and Singapore. Moving a market is one line, and the tests check that every entry is a real country of the list.
 
@@ -35,7 +35,7 @@ The card states the price up front ($3,000 a month, 3 months minimum), which is 
 `lib/attio-white-glove.ts`, with the same `ATTIO_API_KEY` as `/demo`:
 
 - **On submit (`review` and `book`):** Company is asserted by the email's domain (Attio's enrichment adds the name), Person by email (an existing person only gets an empty company filled), and a note holds the answers, the route and the page used.
-- **On booking, the site writes nothing.** The CRM's own Calendly integration (outside this repo) opens the deal for every booking on the "Pancake Whiteglove" event, linked to the Company and the Person, in the Sales pipeline's "Meeting booked" stage, owned by François. That covers bookings made on either page, from a `/demo` review invitation, and on calendly.com through the "open in a new tab" fallback. Until November 9, 2026 the site also opened a deal of its own on each booking it saw (`/api/white-glove/booked`, with a signed booking pass). That duplicated the integration's deal, so the route and the pass were removed.
+- **On booking, the site writes nothing.** A team service outside this repo opens a deal for every demo booked on Calendly, linked to the Company and the Person, in the pipeline's "Demo booked" stage, owned by François. That covers bookings made on either page, from a `/demo` review invitation, and on calendly.com through the "open in a new tab" fallback. The deal is named like any demo's. The "White Glove demo request" note and the calendar's prep line ("Booked from pancake.ai/white-glove…") say where it came from. The site no longer leads to the old "Pancake Whiteglove" event. A booking made on it keeps its own integration and deal name. Until November 9, 2026 the site also opened a deal of its own on each booking it saw (`/api/white-glove/booked`, with a signed booking pass). That duplicated the integration's deal, so the route and the pass were removed.
 - **Team tests:** addresses on pancake.ai / getpancake.ai get the same screens, but nothing reaches the queue, Attio or the alert. The calendar is real, so cancel any test booking.
 
 ## Checks

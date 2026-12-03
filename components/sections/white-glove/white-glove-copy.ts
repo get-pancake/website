@@ -1,3 +1,4 @@
+import { DEMO_CALL } from "@/lib/booking";
 import { BASE_LEVEL, formatDollars } from "@/lib/pricing";
 import { WHITE_GLOVE_INITIAL_MONTHS, WHITE_GLOVE_MONTHLY_DOLLARS } from "@/lib/white-glove";
 
@@ -35,13 +36,14 @@ export const WG_HERO = {
 /**
  * The hero's "Book a demo" card (WgBookDemo.tsx): a work email and three
  * questions (the campaign's ask, 2026-11-05) plus /demo's budget question
- * (2026-11-08), then the White Glove calendar, François's
+ * (2026-11-08), then the demo call's calendar, François's
  * review queue or self-serve (lib/white-glove-demo.ts says who goes where).
- * The price and term sit in the lede: the card books a paid service.
+ * The price and term sit in the lede: the card books a paid service. The call
+ * is /demo's since 2026-12-02, so its length comes from lib/booking.ts.
  */
 export const WG_BOOK = {
   title: "Book a demo",
-  lede: `45 minutes with our team. White Glove is ${WG_PRICE} a month, ${WHITE_GLOVE_INITIAL_MONTHS} months minimum.`,
+  lede: `${DEMO_CALL.minutes} minutes with our team. White Glove is ${WG_PRICE} a month, ${WHITE_GLOVE_INITIAL_MONTHS} months minimum.`,
   email: { label: "Work email", placeholder: "you@company.com" },
   size: { label: "Company size" },
   country: { label: "Country", list: "Countries", empty: "No country matches. Try another spelling." },
@@ -64,7 +66,7 @@ export const WG_BOOK = {
   },
   booking: {
     title: "Pick a time",
-    lede: "45 minutes on video with our team.",
+    lede: `${DEMO_CALL.minutes} minutes on video with our team.`,
     frameTitle: "White Glove demo calendar",
     stuckBefore: "Calendar not loading? ",
     stuckLink: "Open it in a new tab",

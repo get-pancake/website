@@ -31,9 +31,9 @@ import {
  *     /demo/review reads), then the person and company go to Attio and the team
  *     is told (lib/demo-alert.ts). A success means the queue has it, even when
  *     both are down;
- *   - book: the person and company go to Attio, then the page shows the White
- *     Glove calendar. The deal comes from the CRM's own Calendly integration
- *     once the visitor books (lib/attio-white-glove.ts), not from this site.
+ *   - book: the person and company go to Attio, then the page shows the demo
+ *     call's calendar (lib/booking.ts DEMO_CALL). The deal is opened outside this
+ *     site once the visitor books (lib/attio-white-glove.ts).
  * Team addresses (pancake.ai) get the same answers and write nothing.
  * Guards as /api/demo-request: origin, size, honeypot, rate limits. The CRM
  * notes and the queue row say which page the visitor used.

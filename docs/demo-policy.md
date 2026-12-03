@@ -20,8 +20,8 @@ the same short call with François, the one the team already sends by hand.
   last button with it. A bot that fills the hidden field is told "we'll be in touch" and stores nothing.
 - **One call.** `DEMO_CALL` in `lib/booking.ts` is used by the page, by the invitations sent from the
   queue and by Juicy. Calendly owns the length of the event. `DEMO_CALL.minutes` repeats it for the
-  page's copy and Juicy: change it whenever the event changes. The White Glove pages keep their own event
-  (`docs/white-glove-demo.md`).
+  page's copy and Juicy: change it whenever the event changes. The White Glove pages keep their own form
+  and open the same call (`docs/white-glove-demo.md`).
 - **After the booking** the card offers four optional questions (CRM, outbound tool, prospects a
   month, timing), so François comes prepared. Skipping them changes nothing.
 - **The steps are measured** (`demo_step`, `docs/analytics-v2.md`). The answers never are, and the
