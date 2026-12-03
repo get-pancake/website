@@ -1,18 +1,47 @@
 # Sales consultation policy — PAN-2365
 
+## Update, December 2, 2026: three clicks, then the calendar
+
+The form asked eleven questions, and nobody could pick a time before a review. `/demo` now asks one
+question at a time in one card, opens the calendar in that card for most teams, and everyone books
+the same short call with François, the one the team already sends by hand.
+
+1. What do you want first? 2. Which one is you? 3. How big is your company? 4. Your work email.
+
+| Answers | What happens |
+| --- | --- |
+| Personal email | Refused in the form: it asks for a work email |
+| Agency, or sells to consumers | Review: the queue at `/demo/review`, and the team is alerted |
+| 11 people or more | The calendar opens in the card |
+| GTM engineer or RevOps, at any size | The calendar opens in the card |
+| Any other team of 1 to 10 | Review, and the team is alerted |
+
+- `demoRoute` in `lib/demo-qualification.ts` is this table. The API decides; the form only words its
+  last button with it. A bot that fills the hidden field is told "we'll be in touch" and stores nothing.
+- **One call.** `DEMO_CALL` in `lib/booking.ts` is used by the page, by the invitations sent from the
+  queue and by Juicy. Calendly owns the length of the event. `DEMO_CALL.minutes` repeats it for the
+  page's copy and Juicy: change it whenever the event changes. The White Glove pages keep their own event
+  (`docs/white-glove-demo.md`).
+- **After the booking** the card offers four optional questions (CRM, outbound tool, prospects a
+  month, timing), so François comes prepared. Skipping them changes nothing.
+- **The steps are measured** (`demo_step`, `docs/analytics-v2.md`). The answers never are, and the
+  options are marked up so that the ad tags do not record their text either.
+- Storage, the alert, the review and the invitations: `docs/demo-review-flow.md`.
+
 ## Update, December 1, 2026: every visitor path is a demo
 
 The founders closed self-serve sign-up on the website for now. Every website CTA that said
-Start free (or Get started) is Book a demo, to `/demo`; Sign in stays for customers. `/demo`
-sends every request to review, low budgets included: the self-service screen, its signup
-button and the form's "Try Pancake" / "Explore Pancake" links are gone, and the API no longer
-answers `self_serve`. The app itself is unchanged. The sections below describe the policy
-before this update.
+Start free (or Get started) is Book a demo, to `/demo`; Sign in stays for customers. The
+self-service screen, its signup button and the form's "Try Pancake" / "Explore Pancake" links are
+gone, and the API no longer answers `self_serve`. (On December 1 `/demo` also sent every request to
+review, low budgets included; the table above replaced that the next day.) The app itself is
+unchanged. The sections below describe the policy before this update.
 
 December 2, 2026: that screen was also the only way to Juicy, the voice agent. "Talk to Juicy" is
-back on `/demo`: on both form steps and once the request is sent. Juicy answers questions. It does
-not take the form's answers, book a time or offer a sign-up: the page tells it so as the call
-connects (`demoRequestContext` in `lib/ai-sales.ts`). Update that text when sign-up reopens.
+back on `/demo`, in every state of the card: the questions, the calendar, the booked call and the
+sent request. Juicy answers questions. It does not take the form's answers, book a time or offer a
+sign-up: the page tells it so, and where the visitor stands, as the call connects
+(`demoRequestContext` in `lib/ai-sales.ts`). Update that text when sign-up reopens.
 
 François approved retiring group demos on October 18, 2026.
 

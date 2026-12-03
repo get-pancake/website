@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { DEMO_BOOKING_DESTINATIONS } from "@/lib/booking";
+import { DEMO_BOOKING_DESTINATIONS, DEMO_CALL } from "@/lib/booking";
 export const dynamic = "force-dynamic";
 export async function GET(
   _request: Request,
@@ -32,10 +32,12 @@ export async function GET(
       "This invitation has expired or is unavailable. Reply to your invitation email for help.",
       { status: 404, headers },
     );
+  // One demo call since 2026-12-02. The White Glove pages keep their own event.
+  const source: unknown = data.answers.source;
   const destination =
-    data.answers.service === "White Glove"
+    typeof source === "string" && source.endsWith("/white-glove")
       ? DEMO_BOOKING_DESTINATIONS.whiteGlove
-      : DEMO_BOOKING_DESTINATIONS.enterprise;
+      : DEMO_CALL;
   // A server redirect avoids loading analytics on the secret invitation URL.
   return new NextResponse(null, {
     status: 303,

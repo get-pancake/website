@@ -9,12 +9,17 @@ import { SITE_HOST } from "@/lib/site-config.mjs";
  * to lead to the demo page"). The page-level Calendly dialogs (LpModals,
  * LandingModals) are no longer mounted anywhere.
  *
- * /demo asks the routing form's questions itself (lib/demo-request.ts), so
- * after /api/demo-request lands it embeds the calendar those answers route
- * to (demoBookingDestination, demoBookingEventUrl), not the routing form,
- * which would ask the same questions again (François, 2026-09-16: "could we
- * use the questions from the demo page as answers to the router directly,
- * and route you to the right calendar?").
+ * Since 2026-12-02 /demo books one call (DEMO_CALL): its form asks three
+ * questions and a work email (lib/demo-qualification.ts) and the calendar
+ * opens in the card.
+ *
+ * Before that, /demo asked the routing form's questions itself
+ * (lib/demo-request.ts) and embedded the calendar those answers route to
+ * (demoBookingDestination, demoBookingEventUrl), not the routing form, which
+ * would ask the same questions again (François, 2026-09-16: "could we use the
+ * questions from the demo page as answers to the router directly, and route
+ * you to the right calendar?"). Those cards (DemoForm, DemoBooking) are
+ * unmounted.
  *
  * DEMO_BOOKING_URL is Calendly's qualification/routing form "Pancake
  * discovery call" (id 402887), still the public booking link: Calendly
@@ -64,6 +69,24 @@ export function demoBookingDestination(teamSize: string, whiteGlove?: string): D
   if (teamSize === "51+" && whiteGlove === "no") return DEMO_BOOKING_DESTINATIONS.enterprise;
   return null;
 }
+
+/**
+ * The demo call since 2026-12-02: one call with François, the same event the
+ * team shares by email. /demo opens it in the card (demoCallEmbedUrl) and the
+ * invitations from /demo/review lead to it (app/demo/book/[token]). It replaces
+ * the enterprise and White Glove calendars on /demo; the White Glove pages keep
+ * their own.
+ *
+ * Calendly owns its length. `minutes` repeats it for the page's copy and for
+ * Juicy: change it here when it changes there. It went from 20 to 30 on
+ * 2026-12-02 and kept its address, which still says 20.
+ */
+export const DEMO_CALL = {
+  minutes: 30,
+  url: "https://calendly.com/getpancake/call-with-francois-20-minutes",
+  /** the event's one optional question, "what would help prepare" */
+  answerParam: "a1",
+} as const;
 
 /** The routing form's Calendly id — the `scheduler_id` on analytics events. */
 export const DEMO_SCHEDULER_ID = "d3zd-2yc-x2s" as const;
@@ -267,20 +290,34 @@ export function demoBookingEventUrl(answers: DemoBookingAnswers, options: EmbedO
 }
 
 /**
- * The White Glove calendar as an Inline embed, for /white-glove's "Book a
- * demo" card (WgBookDemo, after /api/white-glove/demo answers `book`): the
- * embed and color params, the work email, and the answers line in the
- * event's prep question (the destination's answerParam), so the host reads
- * them before the call. No name: the form does not ask it, Calendly does.
- * Call only from the browser.
+ * One calendar as an Inline embed, for a card that asked a work email: the
+ * embed and color params, the email, and the answers line in the event's prep
+ * question (its answerParam), so the host reads them before the call. No name:
+ * the forms do not ask it, Calendly does. Call only from the browser.
  */
-export function whiteGloveBookingEmbedUrl(email: string, context: string, options: EmbedOptions = {}) {
-  const { url, answerParam } = DEMO_BOOKING_DESTINATIONS.whiteGlove;
+function emailBookingEmbedUrl(
+  { url, answerParam }: Pick<DemoBookingDestination, "url" | "answerParam">,
+  email: string,
+  context: string,
+  options: EmbedOptions,
+) {
   const params = calendlyEmbedParams(options);
   const address = email.trim();
   if (address) params.set("email", address);
   params.set(answerParam, context.slice(0, DEMO_BOOKING_CONTEXT_MAX));
   return `${url}?${params.toString().replace(/\+/g, "%20")}`;
+}
+
+/** The White Glove calendar, for /white-glove's "Book a demo" card (WgBookDemo,
+ *  after /api/white-glove/demo answers `book`). Call only from the browser. */
+export function whiteGloveBookingEmbedUrl(email: string, context: string, options: EmbedOptions = {}) {
+  return emailBookingEmbedUrl(DEMO_BOOKING_DESTINATIONS.whiteGlove, email, context, options);
+}
+
+/** The demo call (DEMO_CALL), for /demo's card (DemoCalendar, after
+ *  /api/demo-request answers `book`). Call only from the browser. */
+export function demoCallEmbedUrl(email: string, context: string, options: EmbedOptions = {}) {
+  return emailBookingEmbedUrl(DEMO_CALL, email, context, options);
 }
 
 /**

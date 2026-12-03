@@ -11,7 +11,7 @@
  * instead of editing here silently.
  */
 
-import type { DemoBookingDestinationKey } from "@/lib/booking";
+import { DEMO_CALL, type DemoBookingDestinationKey } from "@/lib/booking";
 
 export const META = {
   // Tab title is EXACTLY "Pancake" on the landings (founder rule, app/page.tsx).
@@ -200,18 +200,90 @@ export const AI_CALL = {
   newTab: " (opens in a new tab)",
 } as const;
 
-/** Juicy on /demo's request form and after it was sent (DemoRequestFlow). The
-    button is the one François put on the self-serve result (2026-10-18); the
-    line under it says what it is, so the name never reads as a person. */
+/** Juicy on /demo's card, at every step (DemoRequestFlow). The button is the
+    one François put on the self-serve result (2026-10-18); the line under it
+    says what it is, so the name never reads as a person. */
 export const JUICY = {
   talk: "Talk to Juicy",
   /** under step 1's button */
   note: "Juicy is our AI assistant.",
-  /** step 2, where the same words are a link: linkBefore + talk + linkAfter */
+  /** the other steps, where the same words are a link: linkBefore + talk + linkAfter */
   linkBefore: "Questions first? ",
   linkAfter: ", our AI assistant. ",
   /** once the request is sent */
   noteSent: "Juicy is our AI assistant. Ask it anything.",
+} as const;
+
+/** /demo's card since 2026-12-02 (DemoRequestFlow, Tristan's brief): three
+    clicks and a work email, then the call's calendar, or the team's review
+    (lib/demo-qualification.ts demoRoute). The last step says which of the two
+    comes next, so nobody expects a calendar that does not open. The options
+    live with the contract (DEMO_CHOICES, DEMO_DETAILS). */
+export const REQUEST = {
+  eyebrow: "Book a demo",
+  /** visually hidden text of the four-segment progress bar */
+  progress: (step: number, of: number) => `Step ${step} of ${of}`,
+  lede: `${DEMO_CALL.minutes} minutes with François, our co-founder. Three clicks and your work email.`,
+  questions: {
+    goal: "What do you want first?",
+    role: "Which one is you?",
+    size: "How big is your company?",
+  },
+  email: {
+    label: "Work email",
+    placeholder: "name@company.com",
+    book: {
+      title: "Where do we send the invite?",
+      lede: "François’s calendar opens right here.",
+      submit: "See open times",
+    },
+    review: {
+      title: "Where do we reply?",
+      lede: "We review your request. If there’s a fit, we email you a booking link.",
+      submit: "Request a demo",
+    },
+    sending: "Sending…",
+  },
+  back: "Back",
+  calendar: {
+    title: "Pick a time",
+    lede: `${DEMO_CALL.minutes} minutes with François, our co-founder. Your email is filled in.`,
+    /** the iframe's accessible name */
+    frameTitle: `Book a ${DEMO_CALL.minutes}-minute demo with François`,
+  },
+  booked: {
+    badge: "Demo booked",
+    title: "You’re booked.",
+    body: "Check your inbox for the calendar invite.",
+  },
+  /** after the booking, all optional (DemoDetailsForm) */
+  details: {
+    title: "Help François prepare",
+    lede: "Optional. Pick what you know.",
+    labels: {
+      crm: "Your CRM",
+      sequencer: "Outbound tool",
+      volume: "New prospects a month",
+      timing: "When to start",
+    },
+    choose: "Choose one",
+    submit: "Send",
+    empty: "Pick at least one answer.",
+    sent: "Thanks. François has your answers.",
+  },
+  review: {
+    badge: "Request received",
+    title: "Thanks for your request.",
+    /** bodyBefore + the email + bodyAfter */
+    bodyBefore: "We’ll review your company and your goal. If there’s a fit, we’ll email a booking link to ",
+    bodyAfter: ".",
+    note: "No meeting is booked yet.",
+    again: "Submit another request",
+  },
+  errors: {
+    failed: "We could not send this. Please try again.",
+    timeout: "That took too long. Please try again: your request will not be duplicated.",
+  },
 } as const;
 
 /** The same recording is available to self-service and booked visitors. */

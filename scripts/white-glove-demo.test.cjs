@@ -110,6 +110,7 @@ test("validation: work email only, known options, a v4 submission id", () => {
   assert.equal(personal.reason, "personal_email");
   for (const [patch, field] of [
     [{ email: "not-an-email" }, "email"],
+    [{ email: "https://example.com/login?@acme.com" }, "email"],
     [{ size: "1-2" }, "size"],
     [{ country: "Atlantis" }, "country"],
     [{ gtmTeam: "maybe" }, "gtmTeam"],
@@ -345,6 +346,31 @@ test("demo route: borderline answers go to François's queue, with the reason, t
   assert.equal(row.answers.name, "");
   assert.deepEqual(plain(writes), [{ email: "jane@acme.io", route: "review", pageUrl: "https://pancake.ai/white-glove" }]);
   assert.deepEqual(plain(db.updates), [{ crm_state: "sent" }]);
+});
+
+test("demo route: a retry is quiet once the CRM has the request, and finishes a first try that stopped", async () => {
+  for (const [crm_state, expected] of [
+    ["sent", 0],
+    ["pending", 1],
+  ]) {
+    let hash;
+    const db = {
+      from: () => ({
+        insert: async (row) => {
+          hash = row.request_hash;
+          return { error: { code: "23505" } };
+        },
+        select: () => ({ eq: () => ({ single: async () => ({ data: { request_hash: hash, crm_state } }) }) }),
+        update: () => ({ eq: async () => ({ error: null }) }),
+      }),
+    };
+    const { load, writes } = routeRuntime({ db });
+    const r = await load("app/api/white-glove/demo/route.ts").POST(
+      request("/api/white-glove/demo", { ...fit, country: "India" }),
+    );
+    assert.deepEqual(plain(await r.json()), { ok: true, route: "review" });
+    assert.equal(writes.length, expected, crm_state);
+  }
 });
 
 test("demo route: a budget that needs approval waits for François, in /demo's words", async () => {

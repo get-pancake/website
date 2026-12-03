@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 
 import { writeAttioWhiteGloveRequest } from "@/lib/attio-white-glove";
+import { alertDemoReview } from "@/lib/demo-alert";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { wgCaller, wgCorsHeaders, wgPageUrlFor, wgPreflight } from "@/lib/white-glove-cors";
@@ -27,8 +28,9 @@ import {
  *   - self_serve: answered at once, nothing stored (= /demo's self-serve path):
  *     a company of 1–2, or a budget that does not stretch to White Glove;
  *   - review: saved to François's private queue (demo_requests, the table
- *     /demo/review reads), then the person and company go to Attio. A success
- *     means the queue has it, even when Attio is down;
+ *     /demo/review reads), then the person and company go to Attio and the team
+ *     is told (lib/demo-alert.ts). A success means the queue has it, even when
+ *     both are down;
  *   - book: the person and company go to Attio, then the page shows the White
  *     Glove calendar. The deal comes from the CRM's own Calendly integration
  *     once the visitor books (lib/attio-white-glove.ts), not from this site.
@@ -145,17 +147,25 @@ export async function POST(request: Request) {
       .from("demo_requests")
       .insert({ id: parsed.submissionId, answers, request_hash: hash });
     if (error) {
-      // The same submission again (a retry after a timeout): already queued.
-      if (error.code === "23505") {
-        const { data } = await db.from("demo_requests").select("request_hash").eq("id", parsed.submissionId).single();
-        if (data?.request_hash === hash) return reply({ ok: true, route });
-      }
-      return reply({ ok: false, error: SAVE_ERROR }, 503);
+      const { data } =
+        error.code === "23505"
+          ? await db.from("demo_requests").select("request_hash,crm_state").eq("id", parsed.submissionId).single()
+          : { data: null };
+      if (data?.request_hash !== hash) return reply({ ok: false, error: SAVE_ERROR }, 503);
+      // The same submission again (a retry after a timeout): already queued. "pending"
+      // means the first try stopped before the CRM and the alert: both follow now.
+      if (data.crm_state !== "pending") return reply({ ok: true, route });
     }
-    if (token) {
-      const result = await writeAttioWhiteGloveRequest(token, a, "review", submittedAt, pageUrl);
-      if (result !== "skipped") await db.from("demo_requests").update({ crm_state: result }).eq("id", parsed.submissionId);
-    }
+    const [crm] = await Promise.all([
+      token ? writeAttioWhiteGloveRequest(token, a, "review", submittedAt, pageUrl) : "skipped",
+      alertDemoReview({
+        email: a.email,
+        reason: wgReviewReason(a),
+        facts: ["Asked for: White Glove", `Company size: ${a.size}`, `Country: ${a.country}`, `Page: ${pageUrl}`],
+      }),
+    ]);
+    // Last, once the team is told: a retry that still finds "pending" tells it again.
+    if (crm !== "skipped") await db.from("demo_requests").update({ crm_state: crm }).eq("id", parsed.submissionId);
     return reply({ ok: true, route });
   }
 

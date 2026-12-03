@@ -44,7 +44,7 @@ export default function PrivacyPolicyPage() {
       <LpNav />
       <section id="main-content" tabIndex={-1} className="lp-legal" aria-labelledby="privacy-heading">
         <article className="lp-legal__body">
-          <p className="lp-legal__updated">Last updated: October 13, 2026</p>
+          <p className="lp-legal__updated">Last updated: December 2, 2026</p>
           <h1 id="privacy-heading">Privacy Policy</h1>
 
           <p>
@@ -348,14 +348,14 @@ export default function PrivacyPolicyPage() {
             <a href={`${SITE_ORIGIN}/demo`} target="_blank" rel="noopener noreferrer">
               {`${SITE_HOST}/demo`}
             </a>{" "}
-            you can book a demo by filling in a short form or by talking to Pancake, our AI
-            voice agent.
+            you can book a demo with a short form, or talk to Juicy, our AI voice agent.
           </p>
           <h3>What we collect</h3>
           <ul>
             <li>
-              <strong>Form answers:</strong> first and last name, work email, company website,
-              team size, whether you have a Pancake account, and your main goal.
+              <strong>Form answers:</strong> your work email, main goal, role, and company size.
+              After you book, you can also tell us your CRM, your outbound tool, how many new
+              prospects you reach a month, and when you want to start.
             </li>
             <li>
               <strong>Voice calls:</strong> the audio of the call, its transcript, and the
@@ -364,8 +364,8 @@ export default function PrivacyPolicyPage() {
               talking to an AI agent and that the call is recorded.
             </li>
             <li>
-              <strong>Booking details:</strong> the meeting time you choose and anything you
-              add on the booking page.
+              <strong>Booking details:</strong> your name, the meeting time you choose, and
+              anything you add on the booking page.
             </li>
           </ul>
           <h3>How we use it</h3>
@@ -378,20 +378,30 @@ export default function PrivacyPolicyPage() {
           <ul>
             <li>
               <strong>ElevenLabs</strong> runs the voice agent. It receives the call audio, the
-              transcript, and the form answers you already typed, except your email address.
-              The agent&apos;s language model runs through ElevenLabs. The call software loads
-              from the jsDelivr content delivery network when you start a call.
+              transcript, your time zone, and where you are on the page (for example, whether
+              you booked a time). The page does not send it your email address or your form
+              answers. The agent&apos;s language model runs through ElevenLabs. The call
+              software loads from the jsDelivr content delivery network when you start a call.
             </li>
             <li>
-              <strong>Calendly</strong> schedules the meeting. The voice agent reads open times
-              from Calendly and opens the time you pick with your name, email, and answers
-              filled in. You confirm the booking yourself.
+              <strong>Calendly</strong> schedules the meeting. Its calendar opens on the page
+              with your email and answers filled in. You confirm the booking yourself.
             </li>
             <li>
-              <strong>Attio</strong>, our CRM, and <strong>Slack</strong> and{" "}
-              <strong>Airtable</strong>, where our team is notified of new requests, receive
-              your form answers. The voice agent also posts a short summary of each call to
-              our Slack, with a link to the call in ElevenLabs.
+              <strong>Supabase</strong>, our database provider, and <strong>Attio</strong>, our
+              CRM, store your form answers. Requests sent before November 2026 may also be in{" "}
+              <strong>Airtable</strong>.
+            </li>
+            <li>
+              <strong>Slack</strong> or <strong>SendGrid</strong>, by email, tells our team about
+              a request to review, with your form answers. SendGrid also sends you the booking
+              link. The voice agent posts a short summary of each call to our Slack, with a link
+              to the call in ElevenLabs.
+            </li>
+            <li>
+              <strong>Anthropic</strong> provides the AI model that looks up your company in
+              public sources when our team reviews a request. It receives your form answers and
+              the domain of your email, not the address.
             </li>
           </ul>
           <h3>Retention</h3>

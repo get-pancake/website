@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import type { DemoAnswers } from "@/lib/demo-qualification";
+import { DEMO_DETAIL_LABELS, type DemoAnswers } from "@/lib/demo-qualification";
 type Row = {
   id: string;
   created_at: string;
@@ -66,8 +66,9 @@ export default function ReviewQueue({
       <section className="request-review">
         <h1 className="lp-display">Review before inviting.</h1>
         <p>
-          Research is evidence to check. Only your approval sends a calendar
-          invitation.
+          Research is evidence to check. Pending requests wait for you: only
+          your approval sends a calendar invitation. The ones that went straight
+          to the calendar are marked approved.
         </p>
         <button className="preview-link" onClick={() => router.refresh()}>
           Refresh queue
@@ -114,11 +115,11 @@ export default function ReviewQueue({
                           service: "Service",
                           budget: "Budget",
                           salesTeam: "Outbound team",
-                          sequencer: "Current outbound tool",
-                          volume: "Monthly prospect volume",
+                          ...DEMO_DETAIL_LABELS,
                           country: "Country",
                           source: "Source",
                           reviewReason: "Why it is in review",
+                          route: "What happened next",
                         }[k] || k}
                       </dt>
                       <dd>{v}</dd>
@@ -127,10 +128,14 @@ export default function ReviewQueue({
               </dl>
               <section className="request-offer research-preview">
                 <h3 className="lp-display">Company & person research</h3>
-                <p>Status: {row.research_state}</p>
+                {(row.status === "pending" || row.research) && (
+                  <p>Status: {row.research_state}</p>
+                )}
                 <p style={{ whiteSpace: "pre-wrap" }}>
                   {row.research?.summary ||
-                    "Queued for automatic research. The report will include sources and identity uncertainty."}
+                    (row.status === "pending"
+                      ? "Queued for automatic research. The report will include sources and identity uncertainty."
+                      : "No research was run for this request.")}
                 </p>
                 {row.research?.sources?.map((s, i) => (
                   <p key={i}>
