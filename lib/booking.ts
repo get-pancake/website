@@ -11,7 +11,8 @@ import { SITE_HOST } from "@/lib/site-config.mjs";
  *
  * Since 2026-12-02 /demo books one call (DEMO_CALL): its form asks three
  * questions and a work email (lib/demo-qualification.ts) and the calendar
- * opens in the card.
+ * opens in the card. /white-glove books the same call from its own form
+ * (lib/white-glove-demo.ts).
  *
  * Before that, /demo asked the routing form's questions itself
  * (lib/demo-request.ts) and embedded the calendar those answers route to
@@ -72,14 +73,14 @@ export function demoBookingDestination(teamSize: string, whiteGlove?: string): D
 
 /**
  * The demo call since 2026-12-02: one call with François, the same event the
- * team shares by email. /demo opens it in the card (demoCallEmbedUrl) and the
- * invitations from /demo/review lead to it (app/demo/book/[token]). It replaces
- * the enterprise and White Glove calendars on /demo; the White Glove pages keep
- * their own.
+ * team shares by email. /demo and /white-glove open it in their card
+ * (demoCallEmbedUrl) and the invitations from /demo/review lead to it
+ * (app/demo/book/[token]). It replaces the enterprise and White Glove calendars.
  *
- * Calendly owns its length. `minutes` repeats it for the page's copy and for
+ * Calendly owns its length. `minutes` repeats it for the pages' copy and for
  * Juicy: change it here when it changes there. It went from 20 to 30 on
- * 2026-12-02 and kept its address, which still says 20.
+ * 2026-12-02 and kept its address, which still says 20. The White Glove campaign
+ * page (the separate brain app) repeats both: change them there too.
  */
 export const DEMO_CALL = {
   minutes: 30,
@@ -290,34 +291,19 @@ export function demoBookingEventUrl(answers: DemoBookingAnswers, options: EmbedO
 }
 
 /**
- * One calendar as an Inline embed, for a card that asked a work email: the
- * embed and color params, the email, and the answers line in the event's prep
- * question (its answerParam), so the host reads them before the call. No name:
- * the forms do not ask it, Calendly does. Call only from the browser.
+ * The demo call (DEMO_CALL) as an Inline embed, for a card that asked a work
+ * email and got `book` back: /demo's (DemoCalendar) and /white-glove's
+ * (WgBookDemo). The embed and color params, the email, and the answers line in
+ * the event's prep question (answerParam), so the host reads them before the
+ * call. No name: the forms do not ask it, Calendly does. Call only from the
+ * browser.
  */
-function emailBookingEmbedUrl(
-  { url, answerParam }: Pick<DemoBookingDestination, "url" | "answerParam">,
-  email: string,
-  context: string,
-  options: EmbedOptions,
-) {
+export function demoCallEmbedUrl(email: string, context: string, options: EmbedOptions = {}) {
   const params = calendlyEmbedParams(options);
   const address = email.trim();
   if (address) params.set("email", address);
-  params.set(answerParam, context.slice(0, DEMO_BOOKING_CONTEXT_MAX));
-  return `${url}?${params.toString().replace(/\+/g, "%20")}`;
-}
-
-/** The White Glove calendar, for /white-glove's "Book a demo" card (WgBookDemo,
- *  after /api/white-glove/demo answers `book`). Call only from the browser. */
-export function whiteGloveBookingEmbedUrl(email: string, context: string, options: EmbedOptions = {}) {
-  return emailBookingEmbedUrl(DEMO_BOOKING_DESTINATIONS.whiteGlove, email, context, options);
-}
-
-/** The demo call (DEMO_CALL), for /demo's card (DemoCalendar, after
- *  /api/demo-request answers `book`). Call only from the browser. */
-export function demoCallEmbedUrl(email: string, context: string, options: EmbedOptions = {}) {
-  return emailBookingEmbedUrl(DEMO_CALL, email, context, options);
+  params.set(DEMO_CALL.answerParam, context.slice(0, DEMO_BOOKING_CONTEXT_MAX));
+  return `${DEMO_CALL.url}?${params.toString().replace(/\+/g, "%20")}`;
 }
 
 /**

@@ -9,8 +9,8 @@ import {
   CALENDLY_TWO_COLUMN_MIN,
   DEMO_PAGE_PATH,
   calendlyPageHeight,
+  demoCallEmbedUrl,
   isCalendlyEventScheduled,
-  whiteGloveBookingEmbedUrl,
 } from "@/lib/booking";
 import { isPersonalEmail } from "@/lib/personal-email";
 import { WHITE_GLOVE_PRICING_HREF } from "@/lib/white-glove";
@@ -38,11 +38,11 @@ import { WG_BOOK as c } from "./white-glove-copy";
  *   form ──book──▶ calendar ──calendly.event_scheduled──▶ booked
  *        ──review──▶ review (François's queue emails a booking link)
  *        ──self_serve──▶ self-serve (Book a demo on /demo since 2026-12-01; Start free before): a team of 1–2, or no budget
- * The calendar is the White Glove event as an Inline embed, prefilled with
- * the email and the answers line (lib/booking.ts whiteGloveBookingEmbedUrl);
- * nothing from Calendly loads before a `book` answer. Its booking message
- * only turns the card to "booked": the CRM's own Calendly integration opens
- * the Attio deal (lib/attio-white-glove.ts). Calendly's messages are trusted only from its origin AND this frame, as in
+ * The calendar is the demo call, /demo's since 2026-12-02 (the White Glove
+ * event before), as an Inline embed prefilled with the email and the answers
+ * line (lib/booking.ts demoCallEmbedUrl); nothing from Calendly loads before a
+ * `book` answer. Its booking message only turns the card to "booked": the deal
+ * is opened outside this site (lib/attio-white-glove.ts). Calendly's messages are trusted only from its origin AND this frame, as in
  * /demo's DemoBooking, whose height and blocked-frame handling this mirrors.
  * No analytics fire here (AGENTS.md: analytics changes need explicit scope).
  * Focus moves to each new state's heading; the page's other "Book a demo"
@@ -351,7 +351,7 @@ export function WgBookDemo() {
   );
 }
 
-/** The White Glove calendar, prefilled; reports the booking once. */
+/** The demo call's calendar, prefilled; reports the booking once. */
 function WgCalendar({ answers, onBooked }: { answers: WgAnswers; onBooked: () => void }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -375,7 +375,7 @@ function WgCalendar({ answers, onBooked }: { answers: WgAnswers; onBooked: () =>
     loaded.current = false;
     setStuck(false);
     setSrc(
-      whiteGloveBookingEmbedUrl(answers.email, wgContextLine(answers), {
+      demoCallEmbedUrl(answers.email, wgContextLine(answers), {
         compact: wrap.clientWidth < CALENDLY_TWO_COLUMN_MIN,
         colors: {
           background: cardStyle.backgroundColor,

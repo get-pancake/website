@@ -462,14 +462,13 @@ test("the calendar's address carries the email and the answers, never a name", (
   );
   assert.equal(url.searchParams.has("name"), false);
 });
-test("an invitation opens the demo call; the White Glove pages keep their own", async () => {
+test("an invitation opens the demo call, whichever page the request came from", async () => {
   const token = "a".repeat(64);
-  for (const [source, destination] of [
-    ["https://pancake.ai/demo", "https://calendly.com/getpancake/call-with-francois-20-minutes"],
-    // a request from before 2026-12-02 has no source
-    [undefined, "https://calendly.com/getpancake/call-with-francois-20-minutes"],
-    ["https://pancake.ai/white-glove", "https://calendly.com/getpancake/pancake-whiteglove"],
-    ["https://brain.pancake.ai/white-glove", "https://calendly.com/getpancake/pancake-whiteglove"],
+  for (const source of [
+    "https://pancake.ai/demo",
+    undefined, // a request from before 2026-12-02 has no source
+    "https://pancake.ai/white-glove",
+    "https://brain.pancake.ai/white-glove",
   ]) {
     const query = {
       select: () => query,
@@ -480,7 +479,7 @@ test("an invitation opens the demo call; the White Glove pages keep their own", 
     const { GET } = runtime({ db: { from: () => query } })("app/demo/book/[token]/route.ts");
     const r = await GET(new Request("https://pancake.ai/demo/book/" + token), { params: { token } });
     assert.equal(r.status, 303);
-    assert.equal(r.headers.get("location"), destination, String(source));
+    assert.equal(r.headers.get("location"), "https://calendly.com/getpancake/call-with-francois-20-minutes", String(source));
   }
 });
 

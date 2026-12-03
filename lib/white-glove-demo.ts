@@ -18,7 +18,7 @@
  *   "I need internal approval", outside WG_INSTANT_MARKETS, or 3–10 with
  *   no GTM team             → review: François's queue (/demo/review)
  *   everyone else (the budget works, and a fit)
- *                           → book: the White Glove calendar, at once
+ *                           → book: the demo call's calendar, at once (lib/booking.ts)
  */
 
 import { COUNTRIES, type Country } from "@/lib/countries";

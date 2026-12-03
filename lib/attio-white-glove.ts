@@ -15,16 +15,18 @@ import { WG_PAGE_URL, isTeamEmail, wgContextLine, wgReviewReason, type WgAnswers
  * name), with a note holding the answers and the page used: the same path as
  * /demo (lib/attio-demo-request.ts writeAttioNote).
  *
- * The site opens no Deal. The CRM's own Calendly integration opens one for
- * every booking on the White Glove calendar, linked to the company and the
- * person, wherever the booking was made (this page, a review invitation,
- * calendly.com). A second writer here would only duplicate it.
+ * The site opens no Deal. Since 2026-12-02 the form books the demo call
+ * (lib/booking.ts DEMO_CALL), and a team service outside this repo opens a deal
+ * for every demo booked on Calendly, linked to the company and the person,
+ * wherever the booking was made (this page, a review invitation, calendly.com).
+ * A second writer here would only duplicate it. That deal is named like any
+ * demo's: the note below and the calendar's prep line are what say White Glove.
  *
  * Addresses on Pancake's own domains are team tests and never reach Attio.
  */
 
 const ROUTE_TEXT: Record<Exclude<WgRoute, "self_serve">, string> = {
-  book: "Qualified: the White Glove calendar opened on the page",
+  book: "Qualified: the calendar opened on the page",
   review: "Pending François's review at https://pancake.ai/demo/review (no calendar shown)",
 };
 
