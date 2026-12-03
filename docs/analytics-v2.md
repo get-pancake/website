@@ -112,6 +112,21 @@ Start free links use `app_cta_clicked` above.
 PostHog captures both via `PANCAKE_ACQUISITION_EVENT`. GTM has no trigger for
 them; add one only if GA4 should see them.
 
+### /demo steps (added 2026-12-02)
+
+The `/demo` card asks one question at a time. This event counts who reaches each step, to see where
+visitors leave. It is never a conversion: the booking is Calendly's, and no Calendly message in the
+browser is trusted as proof of one.
+
+| Event | Tier | Exact firing rule | Event-specific fields |
+| --- | --- | --- | --- |
+| `demo_step` | Micro | The card shows a step for the first time in this page load | `step_id` (`role`, `size`, `email`, `calendar`, `review`, `booked`, `details`) |
+
+The first question has no event: the `/demo` page view counts it. `booked` means that Calendly's
+frame reported a booking, and `details` that the optional answers were sent. The answers and the
+email are never in the payload. PostHog captures the event via `PANCAKE_ACQUISITION_EVENT`. GTM has
+no trigger for it, and the Meta Pixel listener ignores it.
+
 ### Waitlist events (retired from the landing 2026-08-24)
 
 The events below remain implemented in `lib/analytics/data-layer.ts`, but no landing CTA

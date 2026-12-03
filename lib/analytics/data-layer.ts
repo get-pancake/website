@@ -133,7 +133,19 @@ export type AcquisitionEventPayloads = {
   guide_claude_copy: { block_id: string };
   /** /guides/claude: the visitor picked an AI client tab in step 02. */
   guide_claude_tab: { tab_id: GuideClaudeTabId };
+  /** /demo: the visitor reached this step of the card (2026-12-02), never what they answered. */
+  demo_step: { step_id: DemoStepId };
 };
+
+/**
+ * The steps of /demo's card, in order, each sent once per page load. `role`,
+ * `size` and `email` mean the question before was answered (the first one is
+ * the page view). Then `calendar` or `review`, `booked` when Calendly reports
+ * the booking, and `details` when the optional questions were sent.
+ */
+export const DEMO_STEP_IDS = ["role", "size", "email", "calendar", "review", "booked", "details"] as const;
+export type DemoStepId = (typeof DEMO_STEP_IDS)[number];
+const DEMO_STEP_ID_SET = new Set<string>(DEMO_STEP_IDS);
 
 export const GUIDE_CLAUDE_TAB_IDS = ["claude", "claude-code", "chatgpt", "codex", "other"] as const;
 export type GuideClaudeTabId = (typeof GUIDE_CLAUDE_TAB_IDS)[number];
@@ -155,6 +167,7 @@ const ACQUISITION_EVENT_NAMES = new Set<AcquisitionEventName>([
   "app_cta_clicked",
   "guide_claude_copy",
   "guide_claude_tab",
+  "demo_step",
 ]);
 
 export function isAcquisitionEventName(value: unknown): value is AcquisitionEventName {
@@ -179,6 +192,9 @@ const EVENT_METADATA: Record<AcquisitionEventName, EventMetadata> = {
   // Guide engagement, never a conversion: no GTM trigger maps these yet.
   guide_claude_copy: { funnelStage: "app", conversionTier: "diagnostic" },
   guide_claude_tab: { funnelStage: "app", conversionTier: "diagnostic" },
+  // Where visitors stop on /demo. `booked` is the browser's word for it, so it stays micro:
+  // the calendar is the source of truth for meetings. No GTM trigger maps it yet.
+  demo_step: { funnelStage: "meeting", conversionTier: "micro" },
 };
 
 type DataLayerWindow = Window & {
@@ -229,6 +245,7 @@ export function emptyMappedEventFields() {
     attribution_id: null,
     block_id: null,
     tab_id: null,
+    step_id: null,
   };
 }
 
@@ -308,6 +325,12 @@ function sanitizePayload(
     const tabId = typeof raw.tab_id === "string" ? raw.tab_id : null;
     if (tabId === null || !GUIDE_CLAUDE_TAB_ID_SET.has(tabId)) return null;
     return { tab_id: tabId };
+  }
+
+  if (eventName === "demo_step") {
+    const stepId = typeof raw.step_id === "string" ? raw.step_id : null;
+    if (stepId === null || !DEMO_STEP_ID_SET.has(stepId)) return null;
+    return { step_id: stepId };
   }
 
   if (eventName.startsWith("lead_")) {

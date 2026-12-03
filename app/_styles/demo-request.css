@@ -85,6 +85,7 @@
   border-radius: var(--lp-r-xlg);
   border: var(--lp-line) solid var(--lp-subtle-stroke);
   min-width: 0;
+  scroll-margin-top: var(--lp-space-4);
 }
 .request-card h2 {
   font-size: var(--lp-text-3xlg);
@@ -102,21 +103,6 @@
 .request-card .lp-btn {
   width: auto;
   padding-inline: var(--lp-space-8);
-}
-/* Step 1's pair, Continue and Talk to Juicy: one line, one width. */
-.request-card .request-actions--pair {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  width: fit-content;
-}
-@media (max-width: 480px) {
-  .request-card .request-actions--pair {
-    width: 100%;
-  }
-  .request-card .request-actions--pair .lp-btn {
-    padding-inline: var(--lp-space-4);
-  }
 }
 .request-fine {
   font-size: var(--lp-text-sm);
@@ -148,6 +134,12 @@
 }
 .request-success .request-fine {
   margin-top: 0 !important;
+}
+.request-success .preview-link {
+  justify-self: start;
+}
+.request-card .request-muted {
+  text-wrap: pretty;
 }
 .request-badge {
   display: inline-block;
@@ -278,59 +270,10 @@
   }
 }
 
-.request-preview h2[tabindex="-1"]:focus-visible {
+.request-preview :is(h2, p)[tabindex="-1"]:focus-visible {
   outline: none;
 }
 
-.service-choice {
-  border: 0;
-  padding: 0;
-  min-width: 0;
-}
-.service-cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--lp-space-3);
-  margin-top: var(--lp-space-2);
-}
-.service-option {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--lp-space-2);
-  padding: var(--lp-space-4);
-  border: var(--lp-line) solid var(--lp-stroke);
-  border-radius: var(--lp-r-m);
-  cursor: pointer;
-  background: var(--lp-surface);
-  font-size: var(--lp-text-sm);
-}
-.service-option.is-selected {
-  border-color: var(--lp-purple-40);
-  background: var(--lp-purple-10);
-  box-shadow: inset 0 0 0 var(--lp-line) var(--lp-purple-40);
-}
-.service-option input {
-  accent-color: var(--lp-purple-40);
-}
-.service-option strong {
-  font-size: var(--lp-text-md);
-}
-.service-option small {
-  color: var(--lp-ink-90);
-  margin-top: auto;
-  padding-top: var(--lp-space-2);
-}
-.service-price {
-  color: var(--lp-text);
-  white-space: nowrap;
-}
-@media (max-width: 480px) {
-  .service-cards {
-    grid-template-columns: 1fr;
-  }
-}
 /* The kit's fixed-width squircle clips longer form actions. */
 .lp.request-preview .request-card .lp-btn {
   clip-path: none;
@@ -383,5 +326,187 @@
   }
   .request-brand-title {
     font-size: min(var(--lp-text-5xlg), calc(100cqi / 8));
+  }
+}
+
+/* ── /demo's card, one question at a time (DemoRequestFlow, 2026-12-02) ── */
+.request-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lp-space-4);
+}
+/* The steps differ in their number of options: on two columns every one is as
+   tall as the longest (six options and a lede), so the pitch beside the card
+   and the footer stay put between clicks. */
+.request-step {
+  display: flex;
+  flex-direction: column;
+}
+@media (min-width: 901px) {
+  .request-step {
+    min-height: var(--request-step-height);
+  }
+  .request-step > .request-fine {
+    margin-top: auto !important;
+    padding-top: var(--lp-space-4);
+  }
+}
+.request-card {
+  /* 592: the goal step is 590 (its lede on two lines) */
+  --request-step-height: calc(12 * var(--lp-space-12) + var(--lp-space-4));
+}
+.request-options {
+  display: grid;
+  gap: var(--lp-space-2);
+  margin-top: var(--demo-space-6);
+}
+/* An answer is a button: it saves and moves on. Same height, radius and ground
+   as the fields (demo.css .demo-form__input). Disabled only until the page is
+   interactive, with no other look, so nothing flashes. */
+.request-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lp-space-4);
+  width: 100%;
+  min-height: var(--demo-control-height);
+  padding: var(--lp-space-2) var(--lp-space-4);
+  border: var(--lp-line) solid var(--lp-stroke);
+  border-radius: var(--lp-r-sm);
+  background: var(--lp-page-bg);
+  color: var(--lp-text);
+  font-size: var(--lp-text-md);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--demo-ease), background-color var(--demo-ease);
+}
+/* the select's chevron recipe, pointing right */
+.request-option::after {
+  content: "";
+  flex: none;
+  width: var(--lp-space-2);
+  height: var(--lp-space-2);
+  border-top: var(--demo-chevron-stroke) solid var(--lp-subtle-text);
+  border-right: var(--demo-chevron-stroke) solid var(--lp-subtle-text);
+  transform: translateX(-25%) rotate(45deg);
+}
+.request-option[aria-pressed="true"] {
+  border-color: var(--lp-purple-40);
+  background: var(--lp-purple-10);
+}
+@media (hover: hover) {
+  .request-option:hover {
+    border-color: var(--lp-purple-40);
+    background: var(--lp-surface);
+  }
+  .request-option[aria-pressed="true"]:hover {
+    background: var(--lp-purple-10);
+  }
+}
+.lp-demo .request-option:focus-visible {
+  outline-offset: 0;
+}
+.request-email {
+  margin-top: var(--demo-space-6);
+}
+.lp-demo .request-error {
+  color: var(--lp-red-40);
+  font-size: var(--lp-text-sm);
+}
+.lp-demo .request-error:not(:empty) {
+  margin-top: var(--lp-space-2);
+}
+
+/* The call's calendar: Calendly reports its page height (DemoCalendar
+   writes --request-cal-h) under /demo's initial height and cap; its primary
+   color is the site's plum pill. */
+.request-cal {
+  min-width: 0;
+  margin-top: var(--lp-space-4);
+}
+.request-cal__frame {
+  --request-cal-primary: var(--lp-inverted-surface);
+  height: min(var(--request-cal-h, var(--demo-cal-initial)), var(--demo-cal-max));
+  overflow: clip;
+  transition: height var(--demo-ease);
+}
+.request-cal__frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.lp-demo .request-cal__fallback {
+  font-size: var(--lp-text-sm);
+  font-weight: 500;
+}
+.lp-demo .request-cal__fallback:not(:empty) {
+  margin-top: var(--lp-space-2);
+}
+.request-cal__fallback a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+/* The calendar is taller than the pitch: centred, the pitch would slide out of
+   sight as the card grows. */
+.request-layout[data-view="calendar"] .request-brand-left {
+  align-self: start;
+}
+
+/* Under "You're booked": four optional questions. */
+.request-details {
+  border-top: var(--lp-line) solid var(--lp-subtle-stroke);
+  padding-top: var(--demo-space-6);
+}
+.request-details__title {
+  font-size: var(--lp-text-lg);
+  font-weight: 600;
+}
+.request-details__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--demo-field-gap);
+  margin-top: var(--lp-space-4);
+}
+.request-details .lp-btn {
+  margin-top: var(--lp-space-4);
+}
+
+/* One column: the pitch, the card, then the customer band, so a phone opens on
+   the first question and not on logos. */
+@media (max-width: 900px) {
+  .request-layout {
+    gap: var(--lp-space-8);
+  }
+  .request-brand-left {
+    display: contents;
+  }
+  .request-brand-left .demo-trust {
+    grid-area: auto;
+    order: 1;
+    padding-inline: 0;
+  }
+}
+@media (max-width: 480px) {
+  .request-details__fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .request-card h2 {
+    font-size: var(--lp-text-2xlg);
+  }
+  .request-card .request-option {
+    gap: var(--lp-space-2);
+    padding-inline: var(--lp-space-3);
+  }
+  /* Calendly gets the card's whole width (under 320px it clips its days) */
+  .request-cal__frame {
+    margin-inline: calc(-1 * var(--lp-space-4));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .request-option,
+  .request-cal__frame {
+    transition: none;
   }
 }

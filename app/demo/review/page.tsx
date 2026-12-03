@@ -45,5 +45,9 @@ export default async function Page() {
         <p>Please try again.</p>
       </main>
     );
-  return <ReviewQueue rows={data || []} reviewer={session.email} />;
+  // Requests that went straight to the calendar are stored too: the ones that
+  // wait for a person come first.
+  const waits = (row: { status: string }) => Number(row.status === "pending");
+  const rows = [...(data || [])].sort((a, b) => waits(b) - waits(a));
+  return <ReviewQueue rows={rows} reviewer={session.email} />;
 }

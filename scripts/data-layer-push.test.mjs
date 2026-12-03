@@ -3,7 +3,12 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
-import { PANCAKE_ACQUISITION_EVENT, pushAcquisitionEvent, pushToDataLayer } from "../lib/analytics/data-layer.ts";
+import {
+  DEMO_STEP_IDS,
+  PANCAKE_ACQUISITION_EVENT,
+  pushAcquisitionEvent,
+  pushToDataLayer,
+} from "../lib/analytics/data-layer.ts";
 
 /** The browser globals the data-layer helpers read, with `dataLayer` as given. */
 function browser(dataLayer) {
@@ -54,6 +59,22 @@ test("a CTA click still returns its id and reaches our own listeners when Google
   assert.equal(heard[0].cta_id, "app_hero");
   // Only allow-listed campaign keys reach the location, as before.
   assert.equal(heard[0].page_location, "https://pancake.ai/pricing?gclid=abc");
+});
+
+test("/demo's steps reach our listeners by name only; an unknown step is dropped", () => {
+  const window = browser(undefined);
+  const heard = [];
+  window.addEventListener(PANCAKE_ACQUISITION_EVENT, (event) => heard.push(event.detail));
+
+  for (const step_id of DEMO_STEP_IDS) {
+    assert.ok(pushAcquisitionEvent("demo_step", { step_id, email: "someone@example.com", goal: "Something else" }));
+  }
+  assert.equal(pushAcquisitionEvent("demo_step", { step_id: "someone@example.com" }), null);
+
+  assert.deepEqual(heard.map((event) => event.step_id), [...DEMO_STEP_IDS]);
+  assert.ok(!JSON.stringify(heard).includes("someone@example.com"));
+  assert.ok(!JSON.stringify(heard).includes("Something else"));
+  assert.equal(heard[0].conversion_tier, "micro");
 });
 
 test("no file pushes to the data layer except through pushToDataLayer", () => {
