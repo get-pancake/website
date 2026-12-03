@@ -138,12 +138,14 @@ export type AcquisitionEventPayloads = {
 };
 
 /**
- * The steps of /demo's card, in order, each sent once per page load. `role`,
- * `size` and `email` mean the question before was answered (the first one is
- * the page view). Then `calendar` or `review`, `booked` when Calendly reports
- * the booking, and `details` when the optional questions were sent.
+ * The steps of /demo's card, in order, each sent once per page load. `role`
+ * means the goal was answered (the goal is the page view) and the second
+ * screen shows: the role, the company type, the size and the email, since
+ * 2026-12-03 (`size` and `email` were screens of their own until then). Then
+ * `calendar` or `review`, `booked` when Calendly reports the booking, and
+ * `details` when the optional questions were sent.
  */
-export const DEMO_STEP_IDS = ["role", "size", "email", "calendar", "review", "booked", "details"] as const;
+export const DEMO_STEP_IDS = ["role", "calendar", "review", "booked", "details"] as const;
 export type DemoStepId = (typeof DEMO_STEP_IDS)[number];
 const DEMO_STEP_ID_SET = new Set<string>(DEMO_STEP_IDS);
 

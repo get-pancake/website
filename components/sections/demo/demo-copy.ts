@@ -12,6 +12,7 @@
  */
 
 import { DEMO_CALL, type DemoBookingDestinationKey } from "@/lib/booking";
+import type { DemoQualification } from "@/lib/demo-qualification";
 
 export const META = {
   // Tab title is EXACTLY "Pancake" on the landings (founder rule, app/page.tsx).
@@ -214,33 +215,51 @@ export const JUICY = {
   noteSent: "Juicy is our AI assistant. Ask it anything.",
 } as const;
 
-/** /demo's card since 2026-12-02 (DemoRequestFlow, Tristan's brief): three
-    clicks and a work email, then the call's calendar, or the team's review
-    (lib/demo-qualification.ts demoRoute). The last step says which of the two
-    comes next, so nobody expects a calendar that does not open. The options
-    live with the contract (DEMO_CHOICES, DEMO_DETAILS). */
+/** /demo's card (DemoRequestFlow). Since 2026-12-03 (Tristan's review of the
+    2026-12-02 card): two screens. First the goal, three cards that say what
+    Pancake is (the homepage's 1-2-3); then the role, the company type and the
+    size as lists, the way PayFit's demo form asks them, above the work email.
+    The button and the line under it say what comes next, the calendar or the
+    team's review (lib/demo-qualification.ts demoRoute), so nobody expects a
+    calendar that does not open. The options live with the contract
+    (DEMO_CHOICES, DEMO_DETAILS). */
 export const REQUEST = {
   eyebrow: "Book a demo",
-  /** visually hidden text of the four-segment progress bar */
+  /** visually hidden text of the two-segment progress bar */
   progress: (step: number, of: number) => `Step ${step} of ${of}`,
-  lede: `${DEMO_CALL.minutes} minutes with François, our co-founder. Three clicks and your work email.`,
-  questions: {
-    goal: "What do you want first?",
-    role: "Which one is you?",
-    size: "How big is your company?",
+  lede: `${DEMO_CALL.minutes} minutes with François, our co-founder.`,
+  goal: {
+    title: "What do you want first?",
+    /** the line under each goal: the homepage's 1-2-3 (lp-vision-data.ts VISION_STEPS), shortened */
+    details: {
+      "Unify our GTM data": "Pancake connects your CRM, product, events and website into tables of companies and people.",
+      "Track market signals": "Pancake watches funding, hiring, tech stack, reviews and web traffic across 50+ data providers.",
+      "Run the next best Play": "Your Brain tells your agent who to contact, and when.",
+    } satisfies Record<DemoQualification["goal"], string>,
+  },
+  about: {
+    title: "About you and your company",
+    labels: { role: "Your role", business: "Company type", size: "Company size" },
+    /** what a list shows until it is answered */
+    choose: "Choose one",
+    /** the form's own line when a list is left unanswered */
+    missing: {
+      role: "Choose your role.",
+      business: "Choose your company type.",
+      size: "Choose your company size.",
+    },
   },
   email: {
     label: "Work email",
     placeholder: "name@company.com",
+    /** the button, and the line under it, once the answers say where the request goes (before that: book) */
     book: {
-      title: "Where do we send the invite?",
-      lede: "François’s calendar opens right here.",
       submit: "See open times",
+      note: "François’s calendar opens next.",
     },
     review: {
-      title: "Where do we reply?",
-      lede: "We review your request. If there’s a fit, we email you a booking link.",
       submit: "Request a demo",
+      note: "We review your request first. If there’s a fit, we email you a booking link.",
     },
     sending: "Sending…",
   },

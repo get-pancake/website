@@ -235,7 +235,7 @@ export function demoRequestKnown(email: string): DemoRequestPartial {
 export type DemoRequestStage = "form" | "calendar" | "booked" | "review";
 
 const DEMO_STAGE_CONTEXT: Readonly<Record<DemoRequestStage, string>> = {
-  form: `To get a demo, the visitor picks three answers and gives a work email on the page behind this call. Most teams then pick a time on the page: ${DEMO_CALL.minutes} minutes with François, Pancake's co-founder. The team reviews the other requests and, if there is a fit, emails a booking link. Do not collect the form's answers by voice.`,
+  form: `To get a demo, the visitor picks a goal, then their role, company type and company size, and gives a work email on the page behind this call. Most teams then pick a time on the page: ${DEMO_CALL.minutes} minutes with François, Pancake's co-founder. The team reviews the other requests and, if there is a fit, emails a booking link. Do not collect the form's answers by voice.`,
   calendar: `The calendar is open on the page behind this call: the visitor picks a ${DEMO_CALL.minutes}-minute time with François, Pancake's co-founder, there. No meeting is booked yet.`,
   booked: `This visitor booked a ${DEMO_CALL.minutes}-minute call with François, Pancake's co-founder. The invite is in their inbox.`,
   review: "This visitor already sent a demo request. The team reviews it and, if there is a fit, emails a booking link. No meeting is booked yet.",

@@ -7,7 +7,7 @@ import "@/app/_styles/ai-sales-call.css";
 import "@/app/_styles/demo-request.css";
 export const metadata: Metadata = {
   title: "Book a demo · Pancake",
-  description: `Book a ${DEMO_CALL.minutes}-minute demo with François, our co-founder. Tell us your goal, your role and your company size.`,
+  description: `Book a ${DEMO_CALL.minutes}-minute demo with François, our co-founder. Tell us your goal, your role and your company.`,
   alternates: { canonical: "https://pancake.ai/demo" },
 };
 export default function DemoPage() {

@@ -1,5 +1,23 @@
 # Sales consultation policy — PAN-2365
 
+## Update, December 3, 2026: two screens and lists, same routing
+
+Tristan's review of the December 2 card: six goals read like an outbound tool, "Which one is you?"
+mixed roles with kinds of company, and one question per screen took too many clicks. PayFit's demo
+form was the model: lists that open under their field.
+
+1. What do you want first? Three cards that say what Pancake is, from the homepage's 1-2-3: Unify
+   our GTM data, Track market signals, Run the next best Play. One click moves on.
+2. About you and your company, on one screen: the role (Founder or CEO, Sales, Marketing or growth,
+   GTM engineer or RevOps, Other), the company type (B2B, agency, B2C), the company size and the work
+   email.
+
+The routing table below does not change: an agency or a B2C company waits for a review whatever the
+role, and a B2B team gets the calendar at 11 people or more, or with a GTM engineer or RevOps at any
+size. The button and the line under it say which comes next before the visitor sends. A page loaded
+before this update sends the old answers and is asked to reload. "Backed by Y Combinator" sits over
+the headline beside the card.
+
 ## Update, December 2, 2026: three clicks, then the calendar
 
 The form asked eleven questions, and nobody could pick a time before a review. `/demo` now asks one
@@ -11,7 +29,7 @@ the same short call with François, the one the team already sends by hand.
 | Answers | What happens |
 | --- | --- |
 | Personal email | Refused in the form: it asks for a work email |
-| Agency, or sells to consumers | Review: the queue at `/demo/review`, and the team is alerted |
+| Agency, or sells to consumers (the company type since December 3) | Review: the queue at `/demo/review`, and the team is alerted |
 | 11 people or more | The calendar opens in the card |
 | GTM engineer or RevOps, at any size | The calendar opens in the card |
 | Any other team of 1 to 10 | Review, and the team is alerted |
