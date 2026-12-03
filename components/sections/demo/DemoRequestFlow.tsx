@@ -12,8 +12,10 @@ import {
 import { AiSalesCall } from "@/components/sections/demo/AiSalesCall";
 import { DemoCalendar } from "@/components/sections/demo/DemoCalendar";
 import { DemoDetailsForm } from "@/components/sections/demo/DemoDetailsForm";
+import { DemoSelect } from "@/components/sections/demo/DemoSelect";
 import { DemoTrustBand } from "@/components/sections/demo/DemoTrustBand";
 import { ERRORS, JUICY, REQUEST as c } from "@/components/sections/demo/demo-copy";
+import { LpYcBadge } from "@/components/sections/landing-v3/LpYcBadge";
 import {
   AI_SALES_ENABLED,
   DEMO_REQUEST_TOOL_REPLY,
@@ -31,17 +33,19 @@ import {
   type DemoQualification,
   type DemoResponse,
 } from "@/lib/demo-qualification";
-import { isPersonalEmail } from "@/lib/personal-email";
+import { isEmailAddress, isPersonalEmail } from "@/lib/personal-email";
 
 /**
- * /demo. One card, one question at a time (2026-12-02, Tristan; docs/demo-policy.md):
- *   goal ──▶ role ──▶ size ──▶ work email ──POST /api/demo-request──▶
+ * /demo. One card, two screens (2026-12-03, Tristan; docs/demo-policy.md):
+ *   goal ──▶ role, company type, size and work email ──POST /api/demo-request──▶
  *     book   → the call's calendar, in the card ──Calendly's message──▶ booked, with optional questions
  *     review → "Request received": the team's queue emails a booking link
- * The first three are one click each and move on by themselves. The API decides
- * the route (lib/demo-qualification.ts demoRoute); the email step only uses it to
- * say what comes next. It replaces the eleven-field form whose every request
- * waited for a review.
+ * The goal is one click on one of three cards and moves on by itself; the
+ * other answers are lists (DemoSelect), the way PayFit's demo form asks them.
+ * The API decides the route (lib/demo-qualification.ts demoRoute); the second
+ * screen only uses it to say what comes next. The 2026-12-02 card asked one
+ * question per screen, and it replaced an eleven-field form whose every
+ * request waited for a review.
  *
  * Juicy, the ElevenLabs voice agent (AiSalesCall), opens from every state. It
  * answers questions; the page tells it where the visitor is, that sign-up is
@@ -49,12 +53,18 @@ import { isPersonalEmail } from "@/lib/personal-email";
  *
  * Analytics: `demo_step` (lib/analytics/data-layer.ts), once per step and page
  * load, to see where visitors stop. Step names only, never an answer. That is
- * also why an option's words lie over its button and not inside it: the ad tags
- * record the text of the button that was clicked (docs/analytics-v2.md).
+ * also why an option's words lie over its button and not inside it, here and in
+ * the lists: the ad tags record the text of the button that was clicked
+ * (docs/analytics-v2.md).
  */
 
-const STEPS = ["goal", "role", "size", "email"] as const;
+const STEPS = ["goal", "about"] as const;
+/** The second screen's lists, in form order. */
+const LISTS = ["role", "business", "size"] as const;
+type ListKey = (typeof LISTS)[number];
+type Field = ListKey | "email";
 const TITLE_ID = "request-title";
+const ERROR_ID = "request-error";
 /** A click this soon after the card changed was meant for what was there (= AiSalesCall's). */
 const SWAP_GUARD_MS = 400;
 
@@ -62,14 +72,20 @@ type Draft = Record<DemoChoiceKey | "email", string>;
 type View =
   | { kind: "form"; step: number }
   | { kind: "calendar" | "booked" | "review"; id: string; answers: DemoQualification };
+/** What stops the request, and the field it is about (none: the request as a whole). */
+type Problem = { text: string; field?: Field };
 
-const EMPTY: Draft = { goal: "", role: "", size: "", email: "" };
+const EMPTY: Draft = { goal: "", role: "", business: "", size: "", email: "" };
+
+function isField(field: unknown): field is Field {
+  return field === "email" || (LISTS as readonly unknown[]).includes(field);
+}
 
 export default function DemoRequestFlow() {
   const [view, setView] = useState<View>({ kind: "form", step: 0 });
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
+  const [problem, setProblem] = useState<Problem | null>(null);
   const [ready, setReady] = useState(false);
   const [talking, setTalking] = useState(false);
   useEffect(() => setReady(true), []);
@@ -79,6 +95,7 @@ export default function DemoRequestFlow() {
   const cardRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
+  const listRefs = useRef<Partial<Record<ListKey, HTMLButtonElement | null>>>({});
 
   const sentSteps = useRef(new Set<DemoStepId>());
   const reached = useCallback((id: DemoStepId) => {
@@ -87,10 +104,9 @@ export default function DemoRequestFlow() {
     pushAcquisitionEvent("demo_step", { step_id: id });
   }, []);
 
-  // Each new step takes the focus (not the first paint): the email field, or
-  // the heading. The calendar is taller than a laptop's first screen, so its
-  // card scrolls to the top; a shorter state that starts above the screen comes
-  // back into view.
+  // Each new screen gives the focus to its heading (not the first paint). The
+  // calendar is taller than a laptop's first screen, so its card scrolls to the
+  // top; a shorter state that starts above the screen comes back into view.
   const screen = view.kind === "form" ? STEPS[view.step]! : view.kind;
   const shown = useRef(screen);
   const changedAt = useRef(0);
@@ -98,7 +114,7 @@ export default function DemoRequestFlow() {
     if (shown.current === screen) return;
     shown.current = screen;
     changedAt.current = performance.now();
-    (screen === "email" ? emailRef.current : titleRef.current)?.focus({ preventScroll: true });
+    titleRef.current?.focus({ preventScroll: true });
     const card = cardRef.current;
     if (!card) return;
     const box = card.getBoundingClientRect();
@@ -109,7 +125,7 @@ export default function DemoRequestFlow() {
   }, [screen]);
 
   /**
-   * The second click of a double-click lands on the next question, or on a link
+   * The second click of a double-click lands on the next screen, or on a link
    * under it: ignored. The voice call's dialog is a portal with its own guard.
    */
   function ignoreStray(event: ReactMouseEvent<HTMLElement>) {
@@ -124,23 +140,29 @@ export default function DemoRequestFlow() {
   function answer(key: keyof Draft, value: string) {
     if (draft[key] === value) return;
     submissionId.current = "";
-    setError("");
+    setProblem(null);
     setDraft((current) => ({ ...current, [key]: value }));
   }
 
-  function choose(step: number, key: DemoChoiceKey, value: string) {
-    answer(key, value);
-    const next = STEPS[step + 1];
-    if (!next || next === "goal") return;
-    reached(next);
-    setView({ kind: "form", step: step + 1 });
+  /** The goal: one click, then the second screen. */
+  function chooseGoal(value: string) {
+    answer("goal", value);
+    reached("role");
+    setView({ kind: "form", step: 1 });
   }
 
   function restart() {
     submissionId.current = "";
     setDraft(EMPTY);
-    setError("");
+    setProblem(null);
     setView({ kind: "form", step: 0 });
+  }
+
+  /** Say what is missing or wrong, and put the focus on that field. */
+  function refuse(next: Problem) {
+    setProblem(next);
+    if (next.field === "email") emailRef.current?.focus();
+    else if (next.field) listRefs.current[next.field]?.focus();
   }
 
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -148,14 +170,14 @@ export default function DemoRequestFlow() {
     if (inFlight.current) return;
     const form = e.currentTarget;
     const email = draft.email.trim().toLowerCase();
-    if (isPersonalEmail(email)) {
-      setError(ERRORS.emailPersonal);
-      emailRef.current?.focus();
-      return;
-    }
+    // In form order, so the first thing said is the first thing to fix.
+    const missing = LISTS.find((key) => !draft[key]);
+    if (missing) return refuse({ text: c.about.missing[missing], field: missing });
+    if (!isEmailAddress(email)) return refuse({ text: ERRORS.email, field: "email" });
+    if (isPersonalEmail(email)) return refuse({ text: ERRORS.emailPersonal, field: "email" });
     inFlight.current = true;
     setPending(true);
-    setError("");
+    setProblem(null);
     if (!submissionId.current) submissionId.current = crypto.randomUUID();
     const id = submissionId.current;
     try {
@@ -172,14 +194,15 @@ export default function DemoRequestFlow() {
       });
       const result = (await response.json().catch(() => null)) as DemoResponse | null;
       if (!result?.ok) {
-        setError(result?.error || c.errors.failed);
+        const field = result?.field;
+        refuse({ text: result?.error || c.errors.failed, ...(isField(field) ? { field } : {}) });
         return;
       }
       const kind = result.route === "book" ? "calendar" : "review";
       reached(kind);
       setView({ kind, id, answers: { ...(draft as DemoQualification), email } });
     } catch (err) {
-      setError(err instanceof Error && err.name === "TimeoutError" ? c.errors.timeout : c.errors.failed);
+      setProblem({ text: err instanceof Error && err.name === "TimeoutError" ? c.errors.timeout : c.errors.failed });
     } finally {
       inFlight.current = false;
       setPending(false);
@@ -230,17 +253,16 @@ export default function DemoRequestFlow() {
     );
   }
 
-  function back(step: number) {
+  function back() {
     return (
-      <button type="button" className="preview-link" onClick={() => setView({ kind: "form", step: step - 1 })}>
+      <button type="button" className="preview-link" onClick={() => setView({ kind: "form", step: 0 })}>
         ← {c.back}
       </button>
     );
   }
 
-  function formStep(step: number) {
-    const key = STEPS[step]!;
-    const progress = (
+  function progress(step: number) {
+    return (
       <div className="request-progress">
         <span className="request-eyebrow">{c.eyebrow}</span>
         <span className="lp-sr-only">{c.progress(step + 1, STEPS.length)}</span>
@@ -251,53 +273,58 @@ export default function DemoRequestFlow() {
         </span>
       </div>
     );
+  }
 
-    if (key !== "email") {
-      return (
-        <div className="request-step">
-          {progress}
-          {title(c.questions[key])}
-          {step === 0 && <p className="request-muted">{c.lede}</p>}
-          <div className="request-options" role="group" aria-labelledby={TITLE_ID}>
-            {DEMO_CHOICES[key].map((option, i) => (
-              <div key={option} className="request-choice">
-                <button
-                  type="button"
-                  className="request-option"
-                  aria-labelledby={`request-choice-${i}`}
-                  aria-pressed={draft[key] === option}
-                  disabled={!ready}
-                  onClick={() => choose(step, key, option)}
-                />
-                <span id={`request-choice-${i}`} className="request-choice__name" aria-hidden="true">
+  /** The first screen: three cards, one click. */
+  function goalStep() {
+    return (
+      <div className="request-step">
+        {progress(0)}
+        {title(c.goal.title)}
+        <p className="request-muted">{c.lede}</p>
+        <div className="request-options" role="group" aria-labelledby={TITLE_ID}>
+          {DEMO_CHOICES.goal.map((option, i) => (
+            <div key={option} className="request-choice">
+              <button
+                type="button"
+                className="request-option"
+                aria-labelledby={`request-choice-${i}`}
+                aria-describedby={`request-choice-${i}-detail`}
+                aria-pressed={draft.goal === option}
+                disabled={!ready}
+                onClick={() => chooseGoal(option)}
+              />
+              <span className="request-choice__text" aria-hidden="true">
+                <span id={`request-choice-${i}`} className="request-choice__name">
                   {option}
                 </span>
-              </div>
-            ))}
-          </div>
-          {step > 0 ? (
-            <>
-              <div className="request-actions">{back(step)}</div>
-              {fine()}
-            </>
-          ) : (
-            <>
-              {AI_SALES_ENABLED && (
-                <div className="request-actions">{talkToJuicy("lp-btn lp-btn--outline")}</div>
-              )}
-              <p className="request-fine">
-                {AI_SALES_ENABLED && `${JUICY.note} `}
-                <a href="/privacy">Privacy policy</a>
-              </p>
-            </>
-          )}
+                <span id={`request-choice-${i}-detail`} className="request-choice__detail">
+                  {c.goal.details[option]}
+                </span>
+              </span>
+            </div>
+          ))}
         </div>
-      );
-    }
+        {AI_SALES_ENABLED && <div className="request-actions">{talkToJuicy("lp-btn lp-btn--outline")}</div>}
+        <p className="request-fine">
+          {AI_SALES_ENABLED && `${JUICY.note} `}
+          <a href="/privacy">Privacy policy</a>
+        </p>
+      </div>
+    );
+  }
 
-    const next = c.email[demoRoute(draft as DemoQualification)];
+  /**
+   * The second screen: the lists, the work email and the button. Until the
+   * three lists are answered, the button and the line under it promise the
+   * calendar, as most requests get it.
+   */
+  function aboutStep() {
+    const known = LISTS.every((key) => draft[key]);
+    const next = c.email[known ? demoRoute(draft as DemoQualification) : "book"];
+    const invalid = (field: Field) => problem?.field === field;
     return (
-      <form className="request-step" onSubmit={submit}>
+      <form className="request-step" onSubmit={submit} noValidate>
         {/* never a real field: bots fill it, humans never see it */}
         <div className="lp-sr-only" aria-hidden="true">
           <label>
@@ -305,12 +332,25 @@ export default function DemoRequestFlow() {
             <input name={DEMO_HONEYPOT} tabIndex={-1} autoComplete="off" defaultValue="" />
           </label>
         </div>
-        {progress}
-        {title(next.title)}
-        <p id="request-email-note" className="request-muted">
-          {next.lede}
-        </p>
-        <fieldset className="demo-form__group request-email" disabled={pending}>
+        {progress(1)}
+        {title(c.about.title)}
+        <fieldset className="demo-form__group request-fields" disabled={pending}>
+          {LISTS.map((key) => (
+            <DemoSelect
+              key={key}
+              id={`request-${key}`}
+              label={c.about.labels[key]}
+              placeholder={c.about.choose}
+              options={DEMO_CHOICES[key]}
+              value={draft[key] as (typeof DEMO_CHOICES)[typeof key][number] | ""}
+              onChange={(value) => answer(key, value)}
+              invalid={invalid(key)}
+              describedBy={invalid(key) ? ERROR_ID : undefined}
+              fieldRef={(field) => {
+                listRefs.current[key] = field;
+              }}
+            />
+          ))}
           <div className="demo-form__field">
             <label className="demo-form__label" htmlFor="request-email">
               {c.email.label}
@@ -322,26 +362,33 @@ export default function DemoRequestFlow() {
               type="email"
               inputMode="email"
               autoComplete="email"
-              required
               maxLength={DEMO_EMAIL_MAX}
               placeholder={c.email.placeholder}
               className="demo-form__input"
               value={draft.email}
               onChange={(e) => answer("email", e.target.value)}
-              aria-invalid={error ? true : undefined}
-              aria-describedby="request-email-note request-email-error"
+              aria-invalid={invalid("email") || undefined}
+              aria-describedby={invalid("email") ? ERROR_ID : undefined}
             />
           </div>
-          <p id="request-email-error" className="request-error" role="alert">
-            {error}
-          </p>
-          <div className="request-actions">
-            {back(step)}
-            <button type="submit" className="lp-btn lp-btn--primary" disabled={!ready || pending}>
-              {pending ? c.email.sending : `${next.submit} →`}
-            </button>
-          </div>
         </fieldset>
+        <p id={ERROR_ID} className="request-error" role="alert">
+          {problem?.text}
+        </p>
+        <div className="request-actions">
+          {back()}
+          <button
+            type="submit"
+            className="lp-btn lp-btn--primary"
+            disabled={!ready || pending}
+            aria-describedby="request-next"
+          >
+            {pending ? c.email.sending : `${next.submit} →`}
+          </button>
+        </div>
+        <p id="request-next" className="request-next">
+          {next.note}
+        </p>
         {fine()}
       </form>
     );
@@ -358,7 +405,7 @@ export default function DemoRequestFlow() {
       <section className="request-layout" data-view={view.kind}>
         <div className="request-brand-left">
           <div className="request-brand-pitch">
-            <p className="request-brand-eyebrow">Now in early access</p>
+            <LpYcBadge placement="demo" />
             <h1 className="lp-display request-brand-title">Create your GTM factory</h1>
             <h2 className="request-brand-lede">
               Give your agent the brain, the data and the tools to run your go-to-market
@@ -383,7 +430,11 @@ export default function DemoRequestFlow() {
             />
           )}
           {view.kind === "form" ? (
-            formStep(view.step)
+            view.step === 0 ? (
+              goalStep()
+            ) : (
+              aboutStep()
+            )
           ) : view.kind === "calendar" ? (
             <>
               {title(c.calendar.title)}

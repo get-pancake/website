@@ -5,11 +5,16 @@ import { isEmailAddress, isPersonalEmail } from "@/lib/personal-email";
  * and the API (app/api/demo-request). Browser-safe on purpose: no
  * `server-only`, no node imports. Policy and reasons: docs/demo-policy.md.
  *
- * Since 2026-12-02 (Tristan): three clicks and a work email, then the
+ * Since 2026-12-02 (Tristan): a few answers and a work email, then the
  * calendar. Until then the form asked for eleven answers, budget and tools
  * included, and every request waited for a review before anyone could pick a
  * time. What is nice to know before the call is now asked after the booking,
  * and it is optional (DEMO_DETAILS).
+ *
+ * Since 2026-12-03 (Tristan): three goals that say what Pancake is (the data,
+ * the signals, the next best Play) in place of six outbound ones, and the old
+ * "Which one is you?" split in two lists that do not overlap: the role, and
+ * the company type (agency and B2C were roles). Same routing:
  *
  *   personal email                   → refused in the form (lib/personal-email.ts)
  *   agency, or sells to consumers    → review: the team's queue (/demo/review)
@@ -18,23 +23,16 @@ import { isEmailAddress, isPersonalEmail } from "@/lib/personal-email";
  *   any other team of 1–10           → review
  */
 
-/** The three questions answered with one click. The labels are what the queue and the CRM note show. */
+/**
+ * The four questions: the goal is one click on the first screen, the other
+ * three are lists on the second, with the email. The labels are what the
+ * queue, the alert and the CRM note show, so a label change is a new value:
+ * requests already stored keep the old one.
+ */
 export const DEMO_CHOICES = {
-  goal: [
-    "Find prospects using buying signals",
-    "Scale our existing outbound",
-    "Enrich and research our target accounts",
-    "Build GTM workflows with Claude or Codex",
-    "Build our first outbound motion",
-    "Something else",
-  ],
-  role: [
-    "GTM engineer or RevOps",
-    "Sales or growth team",
-    "Founder-led sales",
-    "Agency",
-    "We sell to consumers",
-  ],
+  goal: ["Unify our GTM data", "Track market signals", "Run the next best Play"],
+  role: ["Founder or CEO", "Sales", "Marketing or growth", "GTM engineer or RevOps", "Other"],
+  business: ["B2B (sells to businesses)", "Agency (works for clients)", "B2C (sells to consumers)"],
   size: ["1–10", "11–50", "51–200", "201+"],
 } as const;
 export type DemoChoiceKey = keyof typeof DEMO_CHOICES;
@@ -42,9 +40,16 @@ export type DemoChoiceKey = keyof typeof DEMO_CHOICES;
 export type DemoQualification = {
   goal: (typeof DEMO_CHOICES)["goal"][number];
   role: (typeof DEMO_CHOICES)["role"][number];
+  business: (typeof DEMO_CHOICES)["business"][number];
   size: (typeof DEMO_CHOICES)["size"][number];
   email: string;
 };
+
+/* The answers the routing reads (typed: a renamed option fails the build). */
+const B2B: DemoQualification["business"] = "B2B (sells to businesses)";
+const AGENCY: DemoQualification["business"] = "Agency (works for clients)";
+const GTM_ENGINEER: DemoQualification["role"] = "GTM engineer or RevOps";
+const SMALL: DemoQualification["size"] = "1–10";
 
 /** Asked once the call is booked, all optional, so the host comes prepared. */
 export const DEMO_DETAILS = {
@@ -90,6 +95,8 @@ export type DemoAnswers = {
   role: string;
   size: string;
   goal: string;
+  /** the company type, since 2026-12-03 */
+  business?: string;
   service?: string;
   budget?: string;
   salesTeam?: string;
@@ -161,6 +168,7 @@ export function parseQualification(input: unknown): DemoParse {
   const body = input as Record<string, unknown>;
   if (!isOneOf(DEMO_CHOICES.goal, body.goal)) return { ok: false, field: "goal" };
   if (!isOneOf(DEMO_CHOICES.role, body.role)) return { ok: false, field: "role" };
+  if (!isOneOf(DEMO_CHOICES.business, body.business)) return { ok: false, field: "business" };
   if (!isOneOf(DEMO_CHOICES.size, body.size)) return { ok: false, field: "size" };
   const parsed = parseEmail(body.email);
   if (!("email" in parsed)) return { ok: false, field: "email", ...(parsed.reason ? { reason: parsed.reason } : {}) };
@@ -169,30 +177,32 @@ export function parseQualification(input: unknown): DemoParse {
   }
   return {
     ok: true,
-    value: { goal: body.goal, role: body.role, size: body.size, email: parsed.email },
+    value: { goal: body.goal, role: body.role, business: body.business, size: body.size, email: parsed.email },
     id: body.submissionId.toLowerCase(),
   };
 }
+
+type DemoRouting = Pick<DemoQualification, "role" | "business" | "size">;
 
 /**
  * Where a request goes (the table at the top of this file). The API decides;
  * the form only words its last button with it. Pure.
  */
-export function demoRoute({ role, size }: Pick<DemoQualification, "role" | "size">): DemoRoute {
-  if (role === "Agency" || role === "We sell to consumers") return "review";
-  return size !== "1–10" || role === "GTM engineer or RevOps" ? "book" : "review";
+export function demoRoute({ role, business, size }: DemoRouting): DemoRoute {
+  if (business !== B2B) return "review";
+  return size !== SMALL || role === GTM_ENGINEER ? "book" : "review";
 }
 
 /** Why a request waits for the team, for the queue, the alert and the CRM note. Pure. */
-export function demoReviewReason({ role, size }: Pick<DemoQualification, "role" | "size">): string {
-  if (role === "Agency") return "Agency";
-  if (role === "We sell to consumers") return "Sells to consumers";
+export function demoReviewReason({ business, size }: DemoRouting): string {
+  if (business === AGENCY) return "Agency";
+  if (business !== B2B) return "Sells to consumers";
   return `${size} people, no GTM engineer`;
 }
 
 /** The answers on one plain line, for the calendar's prep question: the host reads it before the call. Pure. */
 export function demoContextLine(a: DemoQualification): string {
-  return `Booked from pancake.ai/demo. Goal: ${a.goal}. Role: ${a.role}. Company size: ${a.size}.`;
+  return `Booked from pancake.ai/demo. Goal: ${a.goal}. Role: ${a.role}. Company type: ${a.business}. Company size: ${a.size}.`;
 }
 
 export type DemoDetailsParse =

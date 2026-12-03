@@ -1,11 +1,12 @@
 /**
  * "Backed by Y Combinator", on one line and with no card behind it (founder 2026-11-30: "I
- * prefered this version of the badge, without any white background"): above the hero headline and
- * in the footer. The orange mark and the "Combinator" wordmark are the paths of Y Combinator's own
+ * prefered this version of the badge, without any white background"): above the hero headline, in
+ * the footer, and above /demo's headline (Tristan 2026-12-03: "le backed by yc sur le côté"). The orange mark and the "Combinator" wordmark are the paths of Y Combinator's own
  * badge (the SVG files YC hands its companies, "Backed By badges/SVG/White.svg"), cut out of its
  * 350×125 card; "Backed by" is set in the page's own type beside them. The wordmark takes the
  * text colour, so it is plum in the hero and white in the footer. Hero: OUT OF FLOW above the H1
- * (hero.css "Y Combinator badge"), so the hero keeps its geometry. Footer: footer.css.
+ * (hero.css "Y Combinator badge"), so the hero keeps its geometry. Footer: footer.css. /demo: in
+ * flow, demo-request.css.
  */
 const YC_SQUARE = "M35 109H92.2727V49H35V109Z";
 const YC_Y = "M65.9631 81.9812V95.3125H61.1307V81.9812L48.7992 62.6875H54.6875L63.5648 76.9375L72.4063 62.6875H78.2946L65.9631 81.9812Z";
@@ -22,9 +23,11 @@ const YC_WORDMARK = [
   "M322.071 71.5969V76.8282C317.436 76.8282 315.449 79.1907 315.449 82.2844V93.6282H310.438V72.0657H315.449V74.7657C316.863 72.8344 319.136 71.5969 322.071 71.5969Z",
 ];
 
-export function LpYcBadge({ placement }: { placement: "hero" | "footer" }) {
+const PLACEMENT_CLASS = { hero: "lp-hero-yc", footer: "lp-foot-yc", demo: "request-brand-yc" } as const;
+
+export function LpYcBadge({ placement }: { placement: keyof typeof PLACEMENT_CLASS }) {
   return (
-    <p className={`lp-yc ${placement === "hero" ? "lp-hero-yc" : "lp-foot-yc"}`}>
+    <p className={`lp-yc ${PLACEMENT_CLASS[placement]}`}>
       <span className="lp-yc-by">Backed by</span>
       {/* the mark is 60 units tall (y 49 to 109 in YC's drawing), the wordmark ends at x 330 */}
       <svg className="lp-yc-mark" viewBox="35 49 295 60" role="img" aria-label="Y Combinator">

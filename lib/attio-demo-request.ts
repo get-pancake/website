@@ -91,6 +91,7 @@ export function demoRequestNote(a: DemoQualification, route: DemoRoute, submitte
     ...(route === "review" ? [`Why: ${demoReviewReason(a)}`] : []),
     `Goal: ${a.goal}`,
     `Role: ${a.role}`,
+    `Company type: ${a.business}`,
     `Company size: ${a.size}`,
     `Work email: ${a.email}`,
     `Page: ${DEMO_PAGE_URL}`,

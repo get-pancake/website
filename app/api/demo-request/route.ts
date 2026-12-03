@@ -39,11 +39,12 @@ import { isTeamEmail } from "@/lib/white-glove-demo";
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-/** The options are buttons: a bad one comes from a page loaded before an update. */
+/** The options are buttons and lists: a bad one comes from a page loaded before an update. */
 const RELOAD = "Please reload the page and try again.";
 const FIELD_ERRORS: Readonly<Record<DemoField, string>> = {
   goal: RELOAD,
   role: RELOAD,
+  business: RELOAD,
   size: RELOAD,
   email: "Enter your work email.",
   submissionId: RELOAD,
@@ -60,6 +61,7 @@ function storedAnswers(a: DemoQualification, route: DemoRoute): DemoAnswers {
     email: a.email,
     website: emailWebsite(a.email) ?? "",
     role: a.role,
+    business: a.business,
     size: a.size,
     goal: a.goal,
     source: DEMO_PAGE_URL,
@@ -173,7 +175,7 @@ export async function POST(request: Request) {
       ? alertDemoReview({
           email: a.email,
           reason: demoReviewReason(a),
-          facts: [`Goal: ${a.goal}`, `Role: ${a.role}`, `Company size: ${a.size}`],
+          facts: [`Goal: ${a.goal}`, `Role: ${a.role}`, `Company type: ${a.business}`, `Company size: ${a.size}`],
         })
       : null,
   ]);

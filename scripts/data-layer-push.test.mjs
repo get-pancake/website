@@ -67,13 +67,13 @@ test("/demo's steps reach our listeners by name only; an unknown step is dropped
   window.addEventListener(PANCAKE_ACQUISITION_EVENT, (event) => heard.push(event.detail));
 
   for (const step_id of DEMO_STEP_IDS) {
-    assert.ok(pushAcquisitionEvent("demo_step", { step_id, email: "someone@example.com", goal: "Something else" }));
+    assert.ok(pushAcquisitionEvent("demo_step", { step_id, email: "someone@example.com", goal: "Track market signals" }));
   }
   assert.equal(pushAcquisitionEvent("demo_step", { step_id: "someone@example.com" }), null);
 
   assert.deepEqual(heard.map((event) => event.step_id), [...DEMO_STEP_IDS]);
   assert.ok(!JSON.stringify(heard).includes("someone@example.com"));
-  assert.ok(!JSON.stringify(heard).includes("Something else"));
+  assert.ok(!JSON.stringify(heard).includes("Track market signals"));
   assert.equal(heard[0].conversion_tier, "micro");
 });
 

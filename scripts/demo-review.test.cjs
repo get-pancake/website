@@ -44,7 +44,7 @@ function runtime({
         return { getDemoReviewer: () => session };
       if (n.startsWith("@/")) {
         const base = path.join(root, n.slice(2));
-        return load([base, base + ".ts", base + ".mjs"].find(fs.existsSync));
+        return load([base, base + ".ts", base + ".tsx", base + ".mjs"].find(fs.existsSync));
       }
       return require(n);
     };
@@ -74,8 +74,9 @@ const contract = runtime()("lib/demo-qualification.ts");
 const ID = "ca87f89e-e51f-4248-9900-fcf6d7e084fd";
 /** A team of 11 or more: the calendar at once. */
 const valid = {
-  goal: "Scale our existing outbound",
-  role: "Sales or growth team",
+  goal: "Track market signals",
+  role: "Sales",
+  business: "B2B (sells to businesses)",
   size: "11–50",
   email: "demo@example.com",
   submissionId: ID,
@@ -161,32 +162,43 @@ function site({ db = null, env = { ATTIO_API_KEY: "test-only" }, setTimeoutImpl 
 
 // ── the contract ──
 
-test("who gets the calendar at once, for every role and company size", () => {
-  const expected = {
+test("who gets the calendar at once, for every role, company type and size", () => {
+  // B2B teams; an agency or a company that sells to consumers always waits
+  const b2b = {
+    "Founder or CEO": ["review", "book", "book", "book"],
+    Sales: ["review", "book", "book", "book"],
+    "Marketing or growth": ["review", "book", "book", "book"],
     "GTM engineer or RevOps": ["book", "book", "book", "book"],
-    "Sales or growth team": ["review", "book", "book", "book"],
-    "Founder-led sales": ["review", "book", "book", "book"],
-    Agency: ["review", "review", "review", "review"],
-    "We sell to consumers": ["review", "review", "review", "review"],
+    Other: ["review", "book", "book", "book"],
   };
   const { DEMO_CHOICES, demoRoute } = contract;
-  // A role added to the form has to be given its routes here.
-  assert.deepEqual(plain(DEMO_CHOICES.role), Object.keys(expected));
+  // An option added to the form has to be given its routes here.
+  assert.deepEqual(plain(DEMO_CHOICES.role), Object.keys(b2b));
+  assert.deepEqual(plain(DEMO_CHOICES.business), [
+    "B2B (sells to businesses)",
+    "Agency (works for clients)",
+    "B2C (sells to consumers)",
+  ]);
   assert.deepEqual(plain(DEMO_CHOICES.size), ["1–10", "11–50", "51–200", "201+"]);
-  for (const [role, routes] of Object.entries(expected))
-    assert.deepEqual(
-      plain(DEMO_CHOICES.size.map((size) => demoRoute({ role, size }))),
-      routes,
-      role,
-    );
+  for (const business of DEMO_CHOICES.business)
+    for (const [role, routes] of Object.entries(b2b))
+      assert.deepEqual(
+        plain(DEMO_CHOICES.size.map((size) => demoRoute({ role, business, size }))),
+        business === "B2B (sells to businesses)" ? routes : ["review", "review", "review", "review"],
+        `${role}, ${business}`,
+      );
 });
 test("the review reason names what makes the request wait", () => {
   const { demoReviewReason } = contract;
-  assert.equal(demoReviewReason({ role: "Agency", size: "201+" }), "Agency");
-  assert.equal(demoReviewReason({ role: "We sell to consumers", size: "11–50" }), "Sells to consumers");
-  assert.equal(demoReviewReason({ role: "Founder-led sales", size: "1–10" }), "1–10 people, no GTM engineer");
+  const gtm = "GTM engineer or RevOps";
+  assert.equal(demoReviewReason({ role: gtm, business: "Agency (works for clients)", size: "201+" }), "Agency");
+  assert.equal(demoReviewReason({ role: gtm, business: "B2C (sells to consumers)", size: "11–50" }), "Sells to consumers");
+  assert.equal(
+    demoReviewReason({ role: "Founder or CEO", business: "B2B (sells to businesses)", size: "1–10" }),
+    "1–10 people, no GTM engineer",
+  );
 });
-test("validation: three known options, a work email, a v4 id; nothing else is kept", () => {
+test("validation: four known options, a work email, a v4 id; nothing else is kept", () => {
   const { parseQualification } = contract;
   const ok = parseQualification({ ...valid, email: "  Demo@Example.com ", budget: "$1", name: "x" });
   assert.ok(ok.ok);
@@ -194,6 +206,7 @@ test("validation: three known options, a work email, a v4 id; nothing else is ke
   assert.deepEqual(plain(ok.value), {
     goal: valid.goal,
     role: valid.role,
+    business: valid.business,
     size: valid.size,
     email: "demo@example.com",
   });
@@ -203,7 +216,12 @@ test("validation: three known options, a work email, a v4 id; nothing else is ke
   for (const [patch, field] of [
     [{ goal: undefined }, "goal"],
     [{ goal: "Everything" }, "goal"],
+    // a page loaded before 2026-12-03 sends the old answers: it is asked to reload
+    [{ goal: "Scale our existing outbound", role: "Sales or growth team", business: undefined }, "goal"],
     [{ role: "Head of Growth" }, "role"],
+    [{ role: "Agency" }, "role"],
+    [{ business: undefined }, "business"],
+    [{ business: "B2B" }, "business"],
     [{ size: "10–50" }, "size"],
     [{ email: "" }, "email"],
     [{ email: "demo@example" }, "email"],
@@ -250,6 +268,7 @@ test("a clear fit gets the calendar: stored as handled, in the CRM, nobody to al
     email: "demo@example.com",
     website: "https://example.com",
     role: valid.role,
+    business: valid.business,
     size: valid.size,
     goal: valid.goal,
     source: "https://pancake.ai/demo",
@@ -257,7 +276,10 @@ test("a clear fit gets the calendar: stored as handled, in the CRM, nobody to al
   });
   assert.equal(notes.length, 1);
   assert.equal(notes[0].email, "demo@example.com");
-  assert.match(notes[0].content, /^Status: The calendar opened on the page\nGoal: Scale our existing outbound\n/);
+  assert.match(
+    notes[0].content,
+    /^Status: The calendar opened on the page\nGoal: Track market signals\nRole: Sales\nCompany type: B2B \(sells to businesses\)\nCompany size: 11–50\n/,
+  );
   assert.equal(alerts.length, 0);
 });
 test("a failed save or a missing database never costs a fit the calendar", async () => {
@@ -297,7 +319,12 @@ test("a request that waits is in the queue first, then in the CRM and announced 
     {
       email: "demo@example.com",
       reason: "1–10 people, no GTM engineer",
-      facts: ["Goal: Scale our existing outbound", "Role: Sales or growth team", "Company size: 1–10"],
+      facts: [
+        "Goal: Track market signals",
+        "Role: Sales",
+        "Company type: B2B (sells to businesses)",
+        "Company size: 1–10",
+      ],
     },
   ]);
   // The same submission again (a retry after a timeout): same answer, announced once.
@@ -306,7 +333,7 @@ test("a request that waits is in the queue first, then in the CRM and announced 
   assert.equal(alerts.length, 1);
   assert.equal(notes.length, 1);
   // Another request under the same id is refused, never merged.
-  assert.equal((await send({ ...waits, role: "Agency" })).status, 503);
+  assert.equal((await send({ ...waits, business: "Agency (works for clients)" })).status, 503);
   assert.equal(alerts.length, 1);
 });
 test("a retry after a first try that stopped halfway still reaches the CRM and the team", async () => {
@@ -458,7 +485,7 @@ test("the calendar's address carries the email and the answers, never a name", (
   assert.equal(url.searchParams.get("email"), "demo@example.com");
   assert.equal(
     url.searchParams.get("a1"),
-    "Booked from pancake.ai/demo. Goal: Scale our existing outbound. Role: Sales or growth team. Company size: 11–50.",
+    "Booked from pancake.ai/demo. Goal: Track market signals. Role: Sales. Company type: B2B (sells to businesses). Company size: 11–50.",
   );
   assert.equal(url.searchParams.has("name"), false);
 });
@@ -485,7 +512,7 @@ test("an invitation opens the demo call, whichever page the request came from", 
 
 // ── the form ──
 
-test("an answer's button has no text: the ad tags record the text of what is clicked", () => {
+test("a goal's button has no text: the ad tags record the text of what is clicked", () => {
   const nothing = () => null;
   const { default: DemoRequestFlow } = runtime({
     stubs: Object.fromEntries(
@@ -503,8 +530,50 @@ test("an answer's button has no text: the ad tags record the text of what is cli
     assert.equal(text, "");
     assert.ok(!attributes.includes(option));
     const [, id] = attributes.match(/aria-labelledby="([^"]+)"/);
-    assert.ok(html.includes(`<span id="${id}" class="request-choice__name" aria-hidden="true">${option}</span>`), option);
+    const [, detail] = attributes.match(/aria-describedby="([^"]+)"/);
+    assert.ok(html.includes(`<span id="${id}" class="request-choice__name">${option}</span>`), option);
+    assert.match(html, new RegExp(`<span id="${detail}" class="request-choice__detail">[^<]+</span>`));
+    // both lie in one aria-hidden layer over the button
+    assert.ok(html.includes(`<span class="request-choice__text" aria-hidden="true"><span id="${id}"`), option);
   });
+  assert.ok(html.includes("Backed by"));
+});
+test("a list's field and options have no text either; ids hold numbers, never an answer", () => {
+  const { DemoSelect } = runtime()("components/sections/demo/DemoSelect.tsx");
+  const options = contract.DEMO_CHOICES.role;
+  const render = (value) =>
+    renderToStaticMarkup(
+      createElement(DemoSelect, {
+        id: "request-role",
+        label: "Your role",
+        placeholder: "Choose one",
+        options,
+        value,
+        onChange() {},
+      }),
+    );
+  for (const value of ["", options[3]]) {
+    const html = render(value);
+    const buttons = [...html.matchAll(/<button([^>]*)>(.*?)<\/button>/g)];
+    assert.equal(buttons.length, 1 + options.length);
+    for (const [, attributes, text] of buttons) {
+      assert.equal(text, "");
+      for (const option of options) assert.ok(!attributes.includes(option), option);
+      assert.match(attributes, /aria-labelledby="[^"]+"/);
+    }
+    const [field] = buttons;
+    assert.match(field[1], /role="combobox"/);
+    assert.match(field[1], /aria-expanded="false"/);
+    assert.match(field[1], /aria-labelledby="request-role-label request-role-value"/);
+    assert.ok(html.includes(`<span id="request-role-value" class="request-select__value"`));
+    assert.ok(html.includes(`aria-hidden="true">${value || "Choose one"}</span>`));
+    options.forEach((option, i) => {
+      assert.ok(html.includes(`<span id="request-role-option-${i}-name" class="request-select__name" aria-hidden="true">${option}</span>`));
+    });
+    assert.equal((html.match(/aria-selected="true"/g) || []).length, value ? 1 : 0);
+    // the list is closed until the field is used
+    assert.match(html, /<div id="request-role-list" role="listbox" aria-labelledby="request-role-label"[^>]* hidden=""/);
+  }
 });
 
 // ── the review queue ──
@@ -664,7 +733,7 @@ test("Juicy on /demo: knows the stage, never gets the email, a calendar or a sig
   assert.equal(empty.email_known, "no");
   for (const stage of ["form", "calendar", "booked", "review"])
     assert.match(demoRequestContext(stage), /Do not offer a sign-up or a free trial, do not propose calendar times/);
-  assert.match(demoRequestContext("form"), /picks three answers/);
+  assert.match(demoRequestContext("form"), /picks a goal, then their role, company type and company size/);
   assert.match(demoRequestContext("calendar"), /The calendar is open on the page/);
   assert.match(demoRequestContext("booked"), new RegExp(`booked a ${DEMO_CALL.minutes}-minute call`));
   assert.match(demoRequestContext("review"), /already sent a demo request/);

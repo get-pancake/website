@@ -43,6 +43,7 @@ export async function researchDemo(id: string) {
               companyWebsite: a.website,
               workEmailDomain: a.email.split("@")[1],
               role: a.role,
+              companyType: a.business,
               companySize: a.size,
               goal: a.goal,
               outboundTeam: a.salesTeam,

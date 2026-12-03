@@ -114,15 +114,16 @@ them; add one only if GA4 should see them.
 
 ### /demo steps (added 2026-12-02)
 
-The `/demo` card asks one question at a time. This event counts who reaches each step, to see where
-visitors leave. It is never a conversion: the booking is Calendly's, and no Calendly message in the
+The `/demo` card has two screens since December 3, 2026: the goal, then the role, the company type,
+the size and the work email. This event counts who reaches each step, to see where visitors leave. It is never a conversion: the booking is Calendly's, and no Calendly message in the
 browser is trusted as proof of one.
 
 | Event | Tier | Exact firing rule | Event-specific fields |
 | --- | --- | --- | --- |
-| `demo_step` | Micro | The card shows a step for the first time in this page load | `step_id` (`role`, `size`, `email`, `calendar`, `review`, `booked`, `details`) |
+| `demo_step` | Micro | The card shows a step for the first time in this page load | `step_id` (`role`, `calendar`, `review`, `booked`, `details`) |
 
-The first question has no event: the `/demo` page view counts it. `booked` means that Calendly's
+The first question has no event: the `/demo` page view counts it. `role` means the goal was answered
+and the second screen shows (`size` and `email` were screens of their own until December 3). `booked` means that Calendly's
 frame reported a booking, and `details` that the optional answers were sent. The answers and the
 email are never in the payload. PostHog captures the event via `PANCAKE_ACQUISITION_EVENT`. GTM has
 no trigger for it, and the Meta Pixel listener ignores it.
@@ -130,7 +131,8 @@ no trigger for it, and the Meta Pixel listener ignores it.
 The ad tags have click tracking of their own. Checked on the live site on December 2, 2026: a click
 on a button sends its text to Meta (`SubscribedButtonClick`) and to LinkedIn (a `CLICK` signal). On
 `/demo` that text would be the visitor's answer, so an option's words lie over its button, in a
-sibling that lets the click through, and the button is named by `aria-labelledby`. Keep it that way,
+sibling that lets the click through, and the button is named by `aria-labelledby`. The lists do the
+same (`DemoSelect`): the field and each option are empty buttons. Keep it that way,
 and keep answers out of its `id`, `name`, `value`, `title`, `aria-label`, class and `data-`
 attributes, which the tags read too. LinkedIn still records which element was clicked, its place in
 the list included. `scripts/demo-review.test.cjs` holds the markup.

@@ -110,6 +110,7 @@ export default function ReviewQueue({
                       <dt>
                         {{
                           website: "Company website",
+                          business: "Company type",
                           size: "Company size",
                           goal: "Goal",
                           service: "Service",
