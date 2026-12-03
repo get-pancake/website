@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 
 import { LpFxLink, LpFxPill } from "@/components/sections/landing-v3/LpFxButton";
+import { SITE_ORIGIN } from "../../lib/origins.mjs";
 import {
   CALENDLY_MIN_PAGE_HEIGHT,
   CALENDLY_ORIGIN,
@@ -37,12 +38,11 @@ import { WgCountryField } from "./WgCountryField";
  * website's routes decide:
  *   form ──book──▶ calendar ──calendly.event_scheduled──▶ booked
  *        ──review──▶ review (François's queue emails a booking link)
- *        ──self_serve──▶ self-serve (Start free, this app's sign-up): a team of 1–2, or no budget
+ *        ──self_serve──▶ self-serve (Book a demo on the website's /demo since 2026-12-02; Start free before): a team of 1–2, or no budget
  * The JSON goes as text/plain: a CORS simple request, no preflight, so the
  * form posts in one round trip in every browser. Calendly's booking message
- * only turns the card to "booked": the CRM's own Calendly integration opens
- * the Attio deal. Calendly's messages are trusted only from its origin AND
- * this frame. No analytics fire here. Focus moves to each new
+ * only turns the card to "booked": the Attio deal is opened outside this app.
+ * Calendly's messages are trusted only from its origin AND this frame. No analytics fire here. Focus moves to each new
  * state's heading; #book-demo focuses the email field.
  */
 
@@ -334,8 +334,8 @@ export function WgBookDemo() {
           </p>
           {view.kind === "self_serve" ? (
             <div className="wg-book__actions">
-              {/* this app's sign-up page: the visitor stays on brain */}
-              <LpFxLink href="/">{c.selfServe.cta}</LpFxLink>
+              {/* the website's demo form, as on its own card: the site offers no sign-up since 2026-12-01 */}
+              <LpFxLink href={`${SITE_ORIGIN}/demo`} className="lp-btn--demo">{c.selfServe.cta}</LpFxLink>
             </div>
           ) : null}
         </div>
