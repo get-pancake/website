@@ -238,8 +238,8 @@ export default function PrivacyPolicyPage() {
 
           <h3>Google Analytics permissions and data</h3>
           <p>
-            When you connect Google Analytics to Pancake Warehouse, the separate Pancake
-            Warehouse application requests <code>openid</code>, <code>email</code> and{" "}
+            When you connect Google Analytics to Pancake, the dedicated Pancake
+            application requests <code>openid</code>, <code>email</code> and{" "}
             <code>https://www.googleapis.com/auth/analytics.readonly</code>. We use your Google
             account identifier and email to identify the account granting access, list the
             Analytics accounts and properties it can access, and let you choose a GA4 property.
