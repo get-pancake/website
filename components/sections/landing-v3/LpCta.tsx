@@ -4,7 +4,6 @@ import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
 import { LpPancakes } from "@/components/sections/landing-v3/LpPancakes";
 import { LpRainbowGL } from "@/components/sections/landing-v3/LpRainbowGL";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
-import { APP_ORIGIN } from "@/lib/site-config.mjs";
 
 /**
  * Landing v3 — Section 7: CTA "Try Pancake now" (Figma node 4389:4492).
@@ -22,8 +21,12 @@ import { APP_ORIGIN } from "@/lib/site-config.mjs";
  * Optional `buttons` / `note` (/guides/claude, 2026-10-06): a page may swap
  * the CTA pair for its own buttons and add one small line under them; its
  * body may be one sentence instead of two lines.
+ *
+ * 2026-12-01 (founders): new customers start with a demo, so the card's one
+ * button is Book a demo and the default title no longer says "Try Pancake
+ * now" (it was the Figma's).
  */
-const CTA_TITLE = "Try Pancake now";
+const CTA_TITLE = "See Pancake live";
 /* "Pancake can’t overspend." retired (founder 2026-09-19); the line after it
    named the flat price until the credit plan (2026-10-13), and now gives the
    entry price ("From": lib/pricing.ts has the higher levels).
@@ -65,9 +68,12 @@ export function LpCta({
   title?: string;
   body?: readonly [string, string] | string;
   buttons?: ReactNode;
-  note?: string;
-  /** one row under the buttons (the infra-first homepage, 2026-10-21: the one-line setup's copy
-      pill, LpSetupPill) */
+  /** the line under the buttons. Left out: the demo request line. `null`: no line at all (the
+      homepage, founder 2026-11-12: the card ends on its buttons and the setup line; the demo
+      page says how a request is handled). */
+  note?: string | null;
+  /** one row under the buttons (the homepage: the install row, LpHeroInstall place="cta",
+      since 2026-11-16; the one-line setup's outlined copy pill from 2026-10-21 until then) */
   setup?: ReactNode;
   /** homepage only (V2 4911:739 "Transition from previous section", owner blue-band): the
       blue sky of the deep dive ending on a cream hill, two clouds around the card, and the
@@ -110,27 +116,17 @@ export function LpCta({
           <div className="lp-cta__btns">{buttons}</div>
         ) : (
           <div className="lp-cta__btns">
-            {/* Primary first, secondary second — the hero's order on every
-                surface (founder 2026-09-03). */}
-            <LpFxLink href={APP_ORIGIN} data-analytics-id="app_final">
-              Start free
-            </LpFxLink>
             {/* A same-tab link to /demo (François, 2026-09-16; it opened the
-                Calendly sheet before), keeping the call_final id.
-                Tinted skin — same as the hero's Talk to sales (founder
-                2026-09-01: "bouton book a call différent que dans hero");
-                the outline variant is retired here. */}
-            <LpFxLink
-              href={DEMO_PAGE_PATH}
-              className="lp-btn--tinted lp-btn--demo"
-              data-analytics-id="call_final"
-            >
-              Talk to sales
+                Calendly sheet before), keeping the call_final id. 2026-12-01
+                (founders): the card's one button, as in the hero; Start free
+                is gone for now. */}
+            <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--demo" data-analytics-id="call_final">
+              Book a demo
             </LpFxLink>
           </div>
         )}
         {setup}
-        {note ? <p className="lp-cta__note">{note}</p> : <p className="lp-cta__note">Tell us about your team. We review demo requests before sharing a booking link.</p>}
+        {note === null ? null : note ? <p className="lp-cta__note">{note}</p> : <p className="lp-cta__note">Tell us about your team. We review demo requests before sharing a booking link.</p>}
       </div>
     </div>
   );

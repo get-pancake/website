@@ -110,6 +110,7 @@ test("validation: work email only, known options, a v4 submission id", () => {
   assert.equal(personal.reason, "personal_email");
   for (const [patch, field] of [
     [{ email: "not-an-email" }, "email"],
+    [{ email: "https://example.com/login?@acme.com" }, "email"],
     [{ size: "1-2" }, "size"],
     [{ country: "Atlantis" }, "country"],
     [{ gtmTeam: "maybe" }, "gtmTeam"],
@@ -219,10 +220,10 @@ test("a qualified request lands on the company and the person, with a note namin
   assert.equal(note.parent_object, "people");
   assert.equal(note.parent_record_id, "person-new");
   assert.equal(note.title, "White Glove demo request");
-  assert.match(note.content, /Qualified: the White Glove calendar opened on the page/);
+  assert.match(note.content, /Qualified: the calendar opened on the page/);
   assert.match(note.content, /Country: United States/);
   assert.match(note.content, /Page: https:\/\/brain\.pancake\.ai\/white-glove/);
-  // Deals come from the CRM's own Calendly integration, on every booking.
+  // Deals are opened outside this site, on every booking.
   assert.equal(attio.calls.some((c) => c.path.includes("/deals")), false);
 });
 
@@ -347,6 +348,31 @@ test("demo route: borderline answers go to François's queue, with the reason, t
   assert.deepEqual(plain(db.updates), [{ crm_state: "sent" }]);
 });
 
+test("demo route: a retry is quiet once the CRM has the request, and finishes a first try that stopped", async () => {
+  for (const [crm_state, expected] of [
+    ["sent", 0],
+    ["pending", 1],
+  ]) {
+    let hash;
+    const db = {
+      from: () => ({
+        insert: async (row) => {
+          hash = row.request_hash;
+          return { error: { code: "23505" } };
+        },
+        select: () => ({ eq: () => ({ single: async () => ({ data: { request_hash: hash, crm_state } }) }) }),
+        update: () => ({ eq: async () => ({ error: null }) }),
+      }),
+    };
+    const { load, writes } = routeRuntime({ db });
+    const r = await load("app/api/white-glove/demo/route.ts").POST(
+      request("/api/white-glove/demo", { ...fit, country: "India" }),
+    );
+    assert.deepEqual(plain(await r.json()), { ok: true, route: "review" });
+    assert.equal(writes.length, expected, crm_state);
+  }
+});
+
 test("demo route: a budget that needs approval waits for François, in /demo's words", async () => {
   const db = fakeDb();
   const { load, writes } = routeRuntime({ db });
@@ -379,14 +405,29 @@ test("demo route: without an Attio token a clear fit still gets the calendar", a
   assert.equal(writes.length, 0);
 });
 
-test("the calendar URL carries the email and the answers line, never a name", () => {
-  const { whiteGloveBookingEmbedUrl } = runtime()("lib/booking.ts");
-  const url = new URL(whiteGloveBookingEmbedUrl("jane@acme.io", "Company size: 11–50.", { compact: true }));
-  assert.equal(url.origin + url.pathname, "https://calendly.com/getpancake/pancake-whiteglove");
+test("a clear fit books the demo call: the prep line says White Glove, never a name", () => {
+  const load = runtime();
+  const { demoCallEmbedUrl } = load("lib/booking.ts");
+  const { parseWgRequest, wgContextLine } = load("lib/white-glove-demo.ts");
+  const a = parseWgRequest(fit).value;
+  const url = new URL(demoCallEmbedUrl(a.email, wgContextLine(a), { compact: true }));
+  assert.equal(url.origin + url.pathname, "https://calendly.com/getpancake/call-with-francois-20-minutes");
   assert.equal(url.searchParams.get("email"), "jane@acme.io");
-  assert.equal(url.searchParams.get("a1"), "Company size: 11–50.");
+  assert.equal(
+    url.searchParams.get("a1"),
+    "Booked from pancake.ai/white-glove. Company size: 11–50. Country: United States. GTM team in place: Yes. $3,000 a month works: Yes.",
+  );
   assert.equal(url.searchParams.get("hide_event_type_details"), "1");
   assert.equal(url.searchParams.has("name"), false);
+});
+
+test("the card announces the demo call's own length", () => {
+  const load = runtime();
+  const { DEMO_CALL } = load("lib/booking.ts");
+  const { WG_BOOK } = load("components/sections/white-glove/white-glove-copy.ts");
+  for (const line of [WG_BOOK.lede, WG_BOOK.booking.lede]) {
+    assert.ok(line.startsWith(`${DEMO_CALL.minutes} minutes `), line);
+  }
 });
 
 // ── brain.pancake.ai, cross-origin ──

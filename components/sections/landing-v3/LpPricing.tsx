@@ -1,9 +1,9 @@
 import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
 import { LpPancakes } from "@/components/sections/landing-v3/LpPancakes";
 import { LpRainbowGL } from "@/components/sections/landing-v3/LpRainbowGL";
-import { APP_ORIGIN } from "@/lib/site-config.mjs";
+import { DEMO_PAGE_PATH } from "@/lib/booking";
+import { pricingV2 } from "@/lib/copy";
 import { BASE_LEVEL, formatCredits } from "@/lib/pricing";
-import { TRIAL_OFFER } from "@/lib/trial";
 
 /**
  * Landing v3 — Pricing (Figma node 4257:5083, 1654×890, bg #000).
@@ -51,15 +51,23 @@ const CHECKLIST = [
  *  One class more specific than that rule. 2026-10-13. */
 const NOSCRIPT_CSS = "<style>.lp-price .lp-price-art .lp-anim-box{visibility:visible}</style>";
 
+/** a second plan, described under the first one's list and sold in a conversation: no price */
+export type PricingFullPlan = { title: string; body: string; cta: string };
 /**
  * Optional `checklist` (the /for pages, spec §2.10): omitted, the homepage
  * CHECKLIST above renders unchanged.
+ * Optional `full` (the vision homepage, 2026-11-11): the plan above the card's own, in three
+ * lines and a link to the demo page. Book a demo is the card's one button (Start free until 2026-12-01).
  */
-export function LpPricing({ checklist = CHECKLIST }: { checklist?: readonly string[] } = {}) {
+export function LpPricing({
+  checklist = CHECKLIST,
+  full,
+}: { checklist?: readonly string[]; full?: PricingFullPlan } = {}) {
   return (
     <section id="pricing" className="lp-price">
       <div className="lp-price-frame">
-        <h2 className="lp-title-section lp-price-title">Simple, transparent pricing</h2>
+        {/* the pricing page's own headline (founder 2026-11-12: "kill Simple, transparent pricing") */}
+        <h2 className="lp-title-section lp-price-title">{pricingV2.title}</h2>
         <div className="lp-price-body">
           <div className="lp-price-price">
             {/* Founder copy (2026-09-03): "$99/month" replaces the artboard's
@@ -82,26 +90,41 @@ export function LpPricing({ checklist = CHECKLIST }: { checklist?: readonly stri
           </ul>
         </div>
         {/* Pricing keeps the primary only (founder 2026-09-03, "enlève Book a
-            demo du pricing") — the one surface without the secondary pill. */}
+            demo du pricing") — the one surface without the secondary pill.
+            2026-12-01 (founders): that primary is Book a demo now that new
+            customers start with a demo, and the note under it says so
+            instead of naming the trial's credits. */}
         <div className="lp-price-ctas">
           <LpFxLink
-            href={APP_ORIGIN}
+            href={DEMO_PAGE_PATH}
             size="lg"
-            className="lp-price-cta"
-            data-analytics-id="app_pricing_card"
+            className="lp-price-cta lp-btn--demo"
+            data-analytics-id="call_pricing_card"
           >
-            Start free
+            Book a demo
           </LpFxLink>
         </div>
-        <p className="lp-price-note">{TRIAL_OFFER}</p>
+        <p className="lp-price-note">We set it up with you.</p>
         {/* The route to /pricing (2026-10-07: the homepage linked it from the
-            footer only). A text link, not a pill, so Start free stays this
+            footer only). A text link, not a pill, so Book a demo stays this
             card's one CTA. */}
         <p className="lp-price-more">
           <a className="lp-textlink" href="/pricing">
             See how credits work<span aria-hidden="true"> →</span>
           </a>
         </p>
+        {full ? (
+          <div className="lp-price-full">
+            <h3 className="lp-price-full__title">{full.title}</h3>
+            <p className="lp-price-full__body">{full.body}</p>
+            <p className="lp-price-full__cta">
+              <a className="lp-textlink" href={DEMO_PAGE_PATH}>
+                {full.cta}
+                <span aria-hidden="true"> →</span>
+              </a>
+            </p>
+          </div>
+        ) : null}
       </div>
       {/* Animated pancakes group: 1654×1039 canvas where the old composite img
           sat (top -0.66px, centered); the 2622×1039 container's left offset

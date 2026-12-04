@@ -90,9 +90,31 @@ const FILES = [
   "components/sections/landing-v3/lp-story-lineage-data.ts",
   "components/sections/landing-v3/LpStoryMcp.tsx",
   "components/sections/landing-v3/lp-story-mcp-data.ts",
+  "components/sections/landing-v3/lp-story-ping-data.ts",
   // testimonials / KPI bento (bento); its placeholder module stays out on purpose
   "components/sections/landing-v3/LpBento.tsx",
   "components/sections/landing-v3/lp-bento-data.ts",
+  // the vision homepage (2026-11-09)
+  "components/sections/landing-v3/LpVision.tsx",
+  "components/sections/landing-v3/lp-vision-data.ts",
+  "components/sections/landing-v3/LpVisionCurtain.tsx",
+  "components/sections/landing-v3/LpStoryProblems.tsx",
+  "components/sections/landing-v3/lp-story-problems-data.ts",
+  "components/sections/landing-v3/LpVisionDb.tsx",
+  "components/sections/landing-v3/lp-vision-tables.ts",
+  // the toy pictures of the 1-2-3 and of the four features (2026-11-12)
+  "components/sections/landing-v3/lp-toy-data.ts",
+  "components/sections/landing-v3/LpToySteps.tsx",
+  "components/sections/landing-v3/LpToyStories.tsx",
+  // the kitchen under the clouds (2026-11-12)
+  "components/sections/landing-v3/LpKitchen.tsx",
+  "components/sections/landing-v3/kitchen/words.js",
+  // the paid search landing pages (2026-11-13): their copy and their markup
+  "components/sections/search-landing/search-landing-copy.ts",
+  "components/sections/search-landing/SearchLandingPage.tsx",
+  "components/sections/search-landing/SlProof.tsx",
+  // the comparison pages' template, on the search pages' layout since 2026-11-16
+  "components/sections/comparison/GtmComparisonPage.tsx",
   // agents view (agents-view)
   "components/sections/landing-v3/LpAudienceHeadline.tsx",
   "components/sections/landing-v3/LpAgentStart.tsx",
@@ -116,12 +138,17 @@ const ALLOW = [
   [/\bco-?pilots?\b/i, /\bGitHub Copilot\b/g],
   // (the f4 "+56% reply rate" alt allowance went with the feature cards, 2026-10-11; the
   // "Pancake learns" story that followed needed none and was removed 2026-10-28)
-  // the founder's own figure (2026-10-13: "Mets 30+ data provider sur pancake.ai"; first the old
-  // sources story's hub label), now used by the signals story's label and ALT
-  // (lp-story-signals-data.ts), the dive's signals line (lp-dive-data.ts), the steps
-  // (lp-step-data.ts, lp-steps-content.ts) and the /plays signal pages (plays-signals.ts); any
-  // other "N+" still fails
-  [BANNED.find(([, label]) => label === "job-count threshold")[0], /\b30\+ data providers\b/g],
+  // the founder's own figures. "50+ data providers" (2026-11-12, on every page; it was "30+"
+  // from 2026-10-13, his "Mets 30+ data provider sur pancake.ai"): the homepage's step 02, the
+  // signals story's label and ALT (lp-story-signals-data.ts), the dive's signals line
+  // (lp-dive-data.ts), the steps (lp-step-data.ts, lp-steps-content.ts) and the /plays signal
+  // pages (plays-signals.ts). "130+ tools" (2026-11-12; it was "about 100"): the first feature and
+  // the dive's agent line. Any other "N+" still fails, the old "30+" included.
+  // and the customer count over the logos (2026-11-12, "Trusted by 390+ companies")
+  // and ERA Group's size over its quote in the bento (2026-11-16, founder: "nom de la boite avec
+  // # employes"): the company's own figures, "1,000+ specialists across 60+ countries"
+  // (eragroup.com/about), never ours
+  [BANNED.find(([, label]) => label === "job-count threshold")[0], /\b50\+ data providers\b|\b130\+ tools\b|\b390\+ companies\b|(?<![\d,])1,000\+ specialists\b|\b60\+ countries\b/g],
   // the Codex plugin's install id in /codex's commands (2026-10-17): "pancake@pancake" is a
   // marketplace qualifier, not an "@Pancake" mention in Slack
   [BANNED.find(([, label]) => label === "Slack chat")[0], /\bpancake@pancake\b/g],

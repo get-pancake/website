@@ -289,7 +289,8 @@
 /blog/how-to-get-pr-clients
 /blog/gtm-engineering-stack
 /blog/signal-based-selling
-/blog/ai-cold-outreach
+/blog/claude-skills-for-sales
+/blog/claude-for-revops
 /blog/how-to-get-clients-as-a-fractional-cmo
 
 # Comparison pages for data, cold email and outreach tools (2026-11-10)
@@ -304,3 +305,9 @@
 # Loaded by partner pages served on pancake.ai (/learn, 2026-11-03): never rename or remove.
 /pancake-attribution.min.js
 /pancake-tags.js
+
+# Paid search landing pages, one per Google Search ad group (2026-11-13): the ads point here.
+/claude-for-sales
+/ai-sales-agents
+/lead-generation-software
+/chatgpt-for-sales

@@ -8,7 +8,6 @@ import { VxHead } from "@/components/sections/verticals/VxHead";
 import { VxArrow } from "@/components/sections/verticals/VxRelated";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { SUPPORT_PATH } from "@/lib/contact";
-import { APP_ORIGIN } from "@/lib/site-config.mjs";
 import "@/app/_styles/landing-v3.css";
 import "@/app/_styles/verticals-hub.css";
 
@@ -34,7 +33,7 @@ const WAYS_BACK = [
   { name: "Pricing", href: "/pricing", line: "From $99 a month per workspace." },
   { name: "Industries", href: "/for", line: "Pancake for your industry, with example Plays." },
   { name: "Example Plays", href: PLAYS_PATH, line: "Start from an example, or write your own." },
-  { name: "Blog", href: "/blog", line: "Guides and comparisons for founders who sell." },
+  { name: "Blog", href: "/blog", line: "Guides and comparisons for GTM teams." },
   { name: "Support", href: SUPPORT_PATH, line: "Questions about your account, billing or a connection." },
 ] as const;
 
@@ -74,10 +73,8 @@ export default function NotFound() {
             </ul>
           </div>
           <div className="lp-hero-btns" style={{ marginTop: "var(--vx-head-gap)" }}>
-            <LpFxLink href={APP_ORIGIN} data-analytics-id="app_404">
-              Start free
-            </LpFxLink>
-            <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--tinted lp-btn--demo" data-analytics-id="call_404">
+            {/* 2026-12-01 (founders): Book a demo alone, Start free is gone for now */}
+            <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--demo" data-analytics-id="call_404">
               Book a demo
             </LpFxLink>
           </div>

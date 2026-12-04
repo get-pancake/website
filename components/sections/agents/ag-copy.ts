@@ -321,8 +321,8 @@ export const VERSUS = {
 export const CTA = {
   title: "Give your AI agent GTM superpowers.",
   body: "Give this to your agent, and it starts finding customers today.",
-  primary: "Start free",
-  secondary: "Book a demo",
+  // 2026-12-01 (founders): one button, Book a demo; the Start free primary is gone for now
+  button: "Book a demo",
 } as const;
 
 export const WORKS_WITH = {

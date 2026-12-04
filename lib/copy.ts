@@ -14,7 +14,6 @@ import {
   TRIAL_CREDITS,
   TRIAL_CREDITS_LABEL,
   TRIAL_DAYS,
-  TRIAL_FREE_CREDITS_LABEL,
   TRIAL_OFFER,
 } from "@/lib/trial";
 
@@ -33,9 +32,19 @@ import {
  * 2026-10-28, then "Infrastructure to power your GTM factory" the same evening,
  * and "Infrastructure powering" again since 2026-10-30 (neither echoes this
  * line's "to run your").
+ * 2026-11-09, the vision homepage tried "Pancake is the revenue data warehouse.
+ * It does the engineering, so your agent can sell." On 2026-11-12 the founder
+ * kept "Pancake gives your agent the brain, the data and the tools to run your
+ * go-to-market.", then, the same night, ended it on revenue: "Changer le H2
+ * aussi … -> … to power your revenue engine."
+ * 2026-11-12, later, the founder's new H2 after a copy pass with devin.ai as the model (three
+ * verbs, the 1-2-3 in one sentence, the agent runs the Play): "Pancake connects your revenue
+ * data, adds live market signals, and lets your agent run the next best Play." It is also the
+ * site's description (search results, shared links) and the app's (pancake-cmo
+ * apps/frontend/index.html mirrors it).
  */
 export const SITE_DESCRIPTION =
-  "Pancake gives your agent the brain, the data and the tools to run your go-to-market.";
+  "Pancake connects your revenue data, adds live market signals, and lets your agent run the next best Play.";
 
 export const hero = {
   /** H1 line 1 (break before autonomous) */
@@ -300,7 +309,7 @@ export const pricingV2 = {
       messages". */
   value: [
     { rest: "Your GTM Brain, built from your website." },
-    { rest: "30+ data providers included." },
+    { rest: "50+ data providers included." },
     { rest: "Leads matched to your ICP." },
     { rest: "A personal message for each lead." },
     { rest: "Your whole team. No seats to pay." },
@@ -329,9 +338,9 @@ export const pricingV2 = {
  *   personas, competitors, messaging and voice, every Play starts from it,
  *   and it learns from the leads they approve or pass (not from replies:
  *   lp-steps-content.ts).
- * - "30+ data providers" is the homepage's own label (lp-story-signals-data.ts,
- *   the dive's signals story; the founder's figure, 2026-10-13: "Mets 30+ data provider sur
- *   pancake.ai"); the three named here are the ones behind funding, open
+ * - "50+ data providers" is the homepage's own label (lp-story-signals-data.ts,
+ *   the dive's signals story; the founder's figure: 50+ since 2026-11-12, on every page; it was
+ *   30+ from 2026-10-13, his "Mets 30+ data provider sur pancake.ai"); the three named here are the ones behind funding, open
  *   roles and people data, as the dive's signals story draws them (Dealroom
  *   on the seed round's disc). No contract or API key on the customer's side.
  * - Signals: the ways a Play finds people (/plays). Job changes and news are
@@ -348,14 +357,14 @@ export const pricingV2 = {
  */
 export const pricingLead = {
   title: "Leads matched to your business, not to a filter.",
-  lede: "Your GTM Brain, 30+ data providers and outreach in your voice work on every lead. All in the plan.",
+  lede: "Your GTM Brain, 50+ data providers and outreach in your voice work on every lead. All in the plan.",
   points: [
     {
       title: "Your GTM Brain",
       body: "Pancake reads your website and learns your ICP, your personas, your competitors and your voice. Every search and message starts from that context, and it learns from each lead you approve or pass.",
     },
     {
-      title: "30+ data providers, included",
+      title: "50+ data providers, included",
       body: "Dealroom, TheirStack, Coresignal and more, in one plan. No contract to sign, no API key, no data bill on the side.",
     },
     {
@@ -451,14 +460,16 @@ export const pricingLevels = {
 } as const;
 
 /**
- * The closing band of /pricing (PricingClose.tsx): the trial said as what it
- * is, the page's two CTAs again, and the way to /compare. The prices of the
- * tools a buyer weighs Pancake against are on those pages, dated and sourced,
- * not repeated here.
+ * The closing band of /pricing (PricingClose.tsx): the page's CTA again, and
+ * the way to /compare. The prices of the tools a buyer weighs Pancake against
+ * are on those pages, dated and sourced, not repeated here. 2026-12-01
+ * (founders): new customers start with a demo, so the band no longer sells
+ * the trial ("Start with 30,000 free credits." / "Cancel within 7 days and you
+ * pay nothing.").
  */
 export const pricingClose = {
-  title: `Start with ${TRIAL_FREE_CREDITS_LABEL}.`,
-  body: `About ${leadsEstimateLabel(TRIAL_CREDITS)} leads on your own buyers. Cancel within ${TRIAL_DAYS} days and you pay nothing.`,
+  title: "See Pancake on your own buyers.",
+  body: "Book a demo. We set it up with you.",
   compare: "See Pancake next to the tools you compare it with",
 } as const;
 
@@ -472,7 +483,8 @@ export const pricingClose = {
  * ("One plan per workspace.", a customer's email of 2026-10-06) are here too.
  * The same answers ship in the page's FAQPage JSON-LD and in llms-full.txt.
  * Sources (pancake-cmo PR #1220 unless said):
- * - Leads: the estimate of lib/pricing.ts. A search keeps 1-50 leads.
+ * - Leads: the estimate of lib/pricing.ts. No cap on leads per search since
+ *   November 2026 (founder, 2026-11-16: the 50-lead cap is gone).
  * - Signup starts without a card; the card starts the trial (lib/trial.ts).
  *   The trial paywall shows the leads already found.
  * - Conversion: the level picked is charged at the trial's end. Cancel before
@@ -500,7 +512,7 @@ export const pricingFaq = {
   items: [
     {
       q: "How many leads will I get?",
-      a: `About ${leadsEstimateLabel(BASE_LEVEL.credits)} qualified leads a month on ${formatCredits(BASE_LEVEL.credits)} credits, and twice that at each level up. Each one is matched to your business by your GTM Brain, on data from 30+ providers, and gets a personal message. It is an estimate: a narrow audience costs more, and Pancake shows the real one before a search runs.`,
+      a: `About ${leadsEstimateLabel(BASE_LEVEL.credits)} qualified leads a month on ${formatCredits(BASE_LEVEL.credits)} credits, and twice that at each level up. Each one is matched to your business by your GTM Brain, on data from 50+ providers, and gets a personal message. It is an estimate: a narrow audience costs more, and Pancake shows the real one before a search runs.`,
     },
     {
       q: "How does the free trial work?",
@@ -512,7 +524,7 @@ export const pricingFaq = {
     },
     {
       q: "Can I start on a higher level, or change later?",
-      a: "Yes. Pick your level at the top of this page and Start free opens Pancake on it. Later, more credits start the same day and you keep the ones you have. Fewer credits start at your next renewal.",
+      a: "Yes. Start on any level. Later, more credits start the same day and you keep the ones you have. Fewer credits start at your next renewal.",
     },
     {
       q: "What happens when I run out of credits?",

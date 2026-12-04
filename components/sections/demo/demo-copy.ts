@@ -11,7 +11,8 @@
  * instead of editing here silently.
  */
 
-import type { DemoBookingDestinationKey } from "@/lib/booking";
+import { DEMO_CALL, type DemoBookingDestinationKey } from "@/lib/booking";
+import type { DemoQualification } from "@/lib/demo-qualification";
 
 export const META = {
   // Tab title is EXACTLY "Pancake" on the landings (founder rule, app/page.tsx).
@@ -181,6 +182,8 @@ export const AI_CALL = {
   /** `failed` and `back` when the call closes onto a form step */
   failedForm: "We could not connect. Try again, or fill in the form.",
   failedDemo: "We could not connect. Try again, or watch the demo and start free.",
+  /** `failed` and `back` once /demo's request was sent (DemoRequestFlow) */
+  failedRequest: "We could not connect. Try again in a moment.",
   endCall: "End call",
   /** the mute pill's label: mute while the mic is on, unmute while muted */
   mute: "Mute",
@@ -189,12 +192,117 @@ export const AI_CALL = {
   back: "Back to the calendar",
   backForm: "Back to the form",
   backDemo: "Back to the demo",
+  backRequest: "Back to your request",
   /** once the agent opened the picked time on the page (it closes by itself) */
   backSlot: "Confirm your time",
   /** disclosureBefore + privacy link + newTab (visually hidden) */
   disclosureBefore: "You are talking to an AI agent. The call is recorded. ",
   privacy: "Privacy",
   newTab: " (opens in a new tab)",
+} as const;
+
+/** Juicy on /demo's card, at every step (DemoRequestFlow). The button is the
+    one François put on the self-serve result (2026-10-18); the line under it
+    says what it is, so the name never reads as a person. */
+export const JUICY = {
+  talk: "Talk to Juicy",
+  /** under step 1's button */
+  note: "Juicy is our AI assistant.",
+  /** the other steps, where the same words are a link: linkBefore + talk + linkAfter */
+  linkBefore: "Questions first? ",
+  linkAfter: ", our AI assistant. ",
+  /** once the request is sent */
+  noteSent: "Juicy is our AI assistant. Ask it anything.",
+} as const;
+
+/** /demo's card (DemoRequestFlow). Since 2026-12-03 (Tristan's review of the
+    2026-12-02 card): two screens. First the goal, three cards that say what
+    Pancake is (the homepage's 1-2-3); then the role, the company type and the
+    size as lists, the way PayFit's demo form asks them, above the work email.
+    The button and the line under it say what comes next, the calendar or the
+    team's review (lib/demo-qualification.ts demoRoute), so nobody expects a
+    calendar that does not open. The options live with the contract
+    (DEMO_CHOICES, DEMO_DETAILS). */
+export const REQUEST = {
+  eyebrow: "Book a demo",
+  /** visually hidden text of the two-segment progress bar */
+  progress: (step: number, of: number) => `Step ${step} of ${of}`,
+  lede: `${DEMO_CALL.minutes} minutes with François, our co-founder.`,
+  goal: {
+    title: "What do you want first?",
+    /** the line under each goal: the homepage's 1-2-3 (lp-vision-data.ts VISION_STEPS), shortened */
+    details: {
+      "Unify our GTM data": "Pancake connects your CRM, product, events and website into tables of companies and people.",
+      "Track market signals": "Pancake watches funding, hiring, tech stack, reviews and web traffic across 50+ data providers.",
+      "Run the next best Play": "Your Brain tells your agent who to contact, and when.",
+    } satisfies Record<DemoQualification["goal"], string>,
+  },
+  about: {
+    title: "About you and your company",
+    labels: { role: "Your role", business: "Company type", size: "Company size" },
+    /** what a list shows until it is answered */
+    choose: "Choose one",
+    /** the form's own line when a list is left unanswered */
+    missing: {
+      role: "Choose your role.",
+      business: "Choose your company type.",
+      size: "Choose your company size.",
+    },
+  },
+  email: {
+    label: "Work email",
+    placeholder: "name@company.com",
+    /** the button, and the line under it, once the answers say where the request goes (before that: book) */
+    book: {
+      submit: "See open times",
+      note: "François’s calendar opens next.",
+    },
+    review: {
+      submit: "Request a demo",
+      note: "We review your request first. If there’s a fit, we email you a booking link.",
+    },
+    sending: "Sending…",
+  },
+  back: "Back",
+  calendar: {
+    title: "Pick a time",
+    lede: `${DEMO_CALL.minutes} minutes with François, our co-founder. Your email is filled in.`,
+    /** the iframe's accessible name */
+    frameTitle: `Book a ${DEMO_CALL.minutes}-minute demo with François`,
+  },
+  booked: {
+    badge: "Demo booked",
+    title: "You’re booked.",
+    body: "Check your inbox for the calendar invite.",
+  },
+  /** after the booking, all optional (DemoDetailsForm) */
+  details: {
+    title: "Help François prepare",
+    lede: "Optional. Pick what you know.",
+    labels: {
+      crm: "Your CRM",
+      sequencer: "Outbound tool",
+      volume: "New prospects a month",
+      timing: "When to start",
+    },
+    choose: "Choose one",
+    submit: "Send",
+    empty: "Pick at least one answer.",
+    sent: "Thanks. François has your answers.",
+  },
+  review: {
+    badge: "Request received",
+    title: "Thanks for your request.",
+    /** bodyBefore + the email + bodyAfter */
+    bodyBefore: "We’ll review your company and your goal. If there’s a fit, we’ll email a booking link to ",
+    bodyAfter: ".",
+    note: "No meeting is booked yet.",
+    again: "Submit another request",
+  },
+  errors: {
+    failed: "We could not send this. Please try again.",
+    timeout: "That took too long. Please try again: your request will not be duplicated.",
+  },
 } as const;
 
 /** The same recording is available to self-service and booked visitors. */

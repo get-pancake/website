@@ -13,11 +13,11 @@ import {
 } from "@/components/sections/plays/plays-signals";
 import { VxHead } from "@/components/sections/verticals/VxHead";
 import { VxArrow } from "@/components/sections/verticals/VxRelated";
-import { VX_CTA_LABELS } from "@/components/sections/verticals/vx-copy";
+import { VX_CTA_LABEL } from "@/components/sections/verticals/vx-copy";
 import { vxNoWidow } from "@/components/sections/verticals/vx-text";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { serializeJsonLd } from "@/lib/json-ld";
-import { APP_ORIGIN, SITE_ORIGIN } from "@/lib/site-config.mjs";
+import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 
 /** How many examples a page shows before "All N … examples" (one row fewer than /plays). */
 const SIGNAL_VISIBLE = 4;
@@ -59,11 +59,8 @@ function Head({ page }: { page: SignalPage }) {
       <div className="vx-col">
         <VxHead as="h1" id="pl-title" eyebrow={SIGNAL_SHARED.hub} title={page.h1} lede={page.lede} />
         <div className="lp-hero-btns pl-head__btns">
-          <LpFxLink href={APP_ORIGIN} data-analytics-id="app_plays_hero">
-            {VX_CTA_LABELS.primary}
-          </LpFxLink>
-          <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--tinted lp-btn--demo" data-analytics-id="call_plays_hero">
-            {VX_CTA_LABELS.secondary}
+          <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--demo" data-analytics-id="call_plays_hero">
+            {VX_CTA_LABEL}
           </LpFxLink>
         </div>
       </div>

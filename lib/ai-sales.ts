@@ -37,7 +37,12 @@
  * SDK contract: https://elevenlabs.io/docs/eleven-agents/libraries/java-script
  */
 
-import { demoBookingDestination, type DemoBookingAnswers, type DemoBookingDestinationKey } from "@/lib/booking";
+import {
+  DEMO_CALL,
+  demoBookingDestination,
+  type DemoBookingAnswers,
+  type DemoBookingDestinationKey,
+} from "@/lib/booking";
 import {
   NAME_MAX,
   WEBSITE_MAX,
@@ -217,6 +222,49 @@ export function completeAnswers(known: DemoRequestPartial): DemoBookingAnswers |
 }
 
 /**
+ * /demo's card (DemoRequestFlow): what the call starts with. The form asks one
+ * thing about the visitor, the work email, and it only becomes email_known
+ * (aiSalesDynamicVariables): the address stays on the page. The three picked
+ * answers are not the agent's options, so they are left out. Pure.
+ */
+export function demoRequestKnown(email: string): DemoRequestPartial {
+  return { email: email.trim() };
+}
+
+/** Where the visitor is on /demo when the call opens. */
+export type DemoRequestStage = "form" | "calendar" | "booked" | "review";
+
+const DEMO_STAGE_CONTEXT: Readonly<Record<DemoRequestStage, string>> = {
+  form: `To get a demo, the visitor picks a goal, then their role, company type and company size, and gives a work email on the page behind this call. Most teams then pick a time on the page: ${DEMO_CALL.minutes} minutes with François, Pancake's co-founder. The team reviews the other requests and, if there is a fit, emails a booking link. Do not collect the form's answers by voice.`,
+  calendar: `The calendar is open on the page behind this call: the visitor picks a ${DEMO_CALL.minutes}-minute time with François, Pancake's co-founder, there. No meeting is booked yet.`,
+  booked: `This visitor booked a ${DEMO_CALL.minutes}-minute call with François, Pancake's co-founder. The invite is in their inbox.`,
+  review: "This visitor already sent a demo request. The team reviews it and, if there is a fit, emails a booking link. No meeting is booked yet.",
+};
+
+/**
+ * What /demo tells the agent as the call connects (AiSalesCall `context`).
+ * The agent's own prompt dates from the days it qualified visitors, opened a
+ * calendar and sent people to sign up. On /demo the page does the booking and
+ * the site offers no sign-up (founders, 2026-12-01, docs/demo-policy.md), so
+ * the page says so. Update it when sign-up reopens. Pure.
+ */
+export function demoRequestContext(stage: DemoRequestStage): string {
+  return [
+    "Context from the pancake.ai/demo page, where this call was opened.",
+    "New customers start with a demo: sign-up is closed on the website for now. Do not offer a sign-up or a free trial, do not propose calendar times, and do not book anything on this call.",
+    DEMO_STAGE_CONTEXT[stage],
+    "Your job here: answer questions about Pancake, briefly and accurately.",
+  ].join(" ");
+}
+
+/** The same rules, as the answer to the two browser tools below if the agent
+    still calls them on /demo. */
+export const DEMO_REQUEST_TOOL_REPLY = {
+  form: "Answers are not taken by voice on this page. The visitor answers on the page behind this call, then picks a time there or gets an email from the team. Do not offer a sign-up.",
+  slot: "No time can be booked on this call. The visitor picks one on the page once its calendar is open; the team emails a booking link to the others if there is a fit.",
+} as const;
+
+/**
  * The browser tool the agent calls with the answers it collected (declared
  * as a Client tool on the agent, "wait for response" on). Parameters, all
  * strings: first_name, last_name, email, company_website, team_size (one of
@@ -337,6 +385,8 @@ export type AiSalesSessionOptions = {
 export interface AiSalesSession {
   endSession(): Promise<void>;
   setMicMuted(isMuted: boolean): void;
+  /** Background for the agent's next turn: never spoken, never answered by itself. */
+  sendContextualUpdate(text: string): void;
   /** 0..1: the mean of the voice-range frequency bins (speech sits low in it). */
   getInputVolume(): number;
   getOutputVolume(): number;

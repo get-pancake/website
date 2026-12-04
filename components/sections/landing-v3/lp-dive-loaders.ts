@@ -20,7 +20,34 @@ import type { PlayOnceRuntime } from "./lp-play-once";
  */
 export type DiveStageLoader = () => Promise<PlayOnceRuntime>;
 
+/** the vision homepage's five problem stories: one builder, which reads the scene from its root */
+const problem: DiveStageLoader = () =>
+  Promise.all([import("@/lib/gsap"), import("./lp-story-problems-timeline")]).then(
+    ([{ gsap }, { buildStoryProblem, buildStoryProblemSteps }]) => ({
+      gsap,
+      build: buildStoryProblem,
+      steps: buildStoryProblemSteps,
+    }),
+  );
+
+/** the vision homepage's four toy pictures: one builder, which reads the story from its root */
+const toy: DiveStageLoader = () =>
+  Promise.all([import("@/lib/gsap"), import("./lp-toy-story-timelines")]).then(([{ gsap }, { buildToyStory, buildToyStorySteps }]) => ({
+    gsap,
+    build: buildToyStory,
+    steps: buildToyStorySteps,
+  }));
+
 export const DIVE_LOADERS: Record<DiveItemId, DiveStageLoader> = {
+  "t-engine": toy,
+  "t-journey": toy,
+  "t-merge": toy,
+  "t-ping": toy,
+  "p-sources": problem,
+  "p-dedup": problem,
+  "p-matching": problem,
+  "p-history": problem,
+  "p-moves": problem,
   context: () =>
     Promise.all([import("@/lib/gsap"), import("./lp-story-context-timeline")]).then(
       ([{ gsap }, { buildStoryContext, buildStoryContextSteps }]) => ({
@@ -43,6 +70,14 @@ export const DIVE_LOADERS: Record<DiveItemId, DiveStageLoader> = {
         gsap,
         build: buildStoryLineage,
         steps: buildStoryLineageSteps,
+      }),
+    ),
+  ping: () =>
+    Promise.all([import("@/lib/gsap"), import("./lp-story-ping-timeline")]).then(
+      ([{ gsap }, { buildStoryPing, buildStoryPingSteps }]) => ({
+        gsap,
+        build: buildStoryPing,
+        steps: buildStoryPingSteps,
       }),
     ),
   mcp: () =>

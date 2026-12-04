@@ -4,8 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
 import { isLevelKey, usePricingLevel } from "./PricingLevel";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
-import { BASE_LEVEL, CREDIT_LEVELS, appHrefForLevel, formatCredits, formatDollars, shortCredits } from "@/lib/pricing";
-import { TRIAL_DAYS, TRIAL_FREE_CREDITS_LABEL } from "@/lib/trial";
+import { BASE_LEVEL, CREDIT_LEVELS, formatCredits, formatDollars, shortCredits } from "@/lib/pricing";
 import { WHITE_GLOVE_MONTHLY_DOLLARS, WHITE_GLOVE_INITIAL_MONTHS, WHITE_GLOVE_PAGE_HREF } from "@/lib/white-glove";
 
 function Feature({ children }: { children: ReactNode }) {
@@ -65,15 +64,17 @@ export function PricingPlans() {
           <p className="pricing-plan__intro">Your outbound, in your hands.</p>
           <ul>
             <Feature>Your GTM Brain</Feature>
-            <Feature>30+ data providers included</Feature>
+            <Feature>50+ data providers included</Feature>
             <Feature>Plays and outreach sequences</Feature>
             <Feature>Messages in your voice</Feature>
             <Feature>Unlimited teammates</Feature>
           </ul>
         </div>
         <footer className="pricing-plan__action">
-          <LpFxLink className="lp-btn--outline" href={appHrefForLevel(level.key)} data-analytics-id="app_pricing_page">Start free</LpFxLink>
-          <p>{TRIAL_DAYS}-day trial · {TRIAL_FREE_CREDITS_LABEL}.<br />Card required to start the trial.</p>
+          {/* 2026-12-01 (founders): new customers start with a demo. Was Start free on the picked
+              level (the app's /signup?package=), over the trial's terms. */}
+          <LpFxLink className="lp-btn--outline lp-btn--demo" href={DEMO_PAGE_PATH} data-analytics-id="call_pricing_page">Book a demo</LpFxLink>
+          <p>We set it up with you.<br />No long-term commitment.</p>
         </footer>
       </article>
 

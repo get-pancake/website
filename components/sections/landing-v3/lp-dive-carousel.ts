@@ -45,8 +45,9 @@ import {
  *   queue, 2026-10-13; item 1 at once when the stage is on screen or within the cue margin),
  *   switch item 1 unseen to its cue as the stage comes within 15 % below the fold,
  *   play once the stage's top crosses 60 % of the viewport (or after a 1 s dwell with half of it
- *   on screen); flying past keeps the picture. Already on screen in its picture when the code
- *   arrives (reload mid-page, an anchor): never rewound — its bar runs over the hold, then item 2.
+ *   on screen); flying past keeps the picture until the scroll settles on it. Since 2026-11-12
+ *   item 1 then plays from its cue (`engage`): until then a stage that was on screen in its
+ *   picture when it engaged was never rewound, its bar ran over the hold, then item 2.
  * - Runs only while ≥ 50 % of the stage is on screen (decision 2026-10-09 §5), the tab is
  *   visible, and the visitor has not pressed Pause; otherwise everything pauses where it is and
  *   resumes from there (never restarted, never rewound on screen).
@@ -63,10 +64,10 @@ import {
  *   Tab from the fourth item to its "See how" link advanced the carousel, which hid the link
  *   under the focus and dropped it to <body> (the bug check's M14). A hovering mouse holds
  *   nothing — founder 2026-09-22 on the demo ("read as blocked while people looked at it").
- * - Pause (WCAG 2.2.2): a toggle every input can reach, under the card's bottom-right corner —
- *   shown on keyboard focus, while it holds the carousel, while a pointer is over the stage,
- *   and always on touch screens (dive.css; it is the only thing a mouse or a finger can stop
- *   the carousel with).
+ * - Pause (WCAG 2.2.2): a toggle under the card's bottom-right corner. Since 2026-11-12 it is a
+ *   keyboard control only: shown on keyboard focus and while it holds the carousel (dive.css has
+ *   why). Until then it also came up under a pointer and on touch screens, and was the only
+ *   thing a mouse or a finger could stop the carousel with: they have none now.
  * - Reduced motion: no GSAP fetched, no autoplay; tabs swap the panels' end pictures instantly
  *   and the bar rests at the Figma pose. Lifting it mid-visit starts the hold-then-advance run.
  * - Layout: the scene box is the desktop 752×489 design box, or the phone 400×520 box ≤599
@@ -119,6 +120,8 @@ const FADE_IN_S = 0.22;
 const BAR_OUT_S = 0.15;
 /** the stack's widths (dive.css's stack block) */
 const STACK_MQ = "(max-width: 767px)";
+/** s a story of the stack holds its end picture before it plays again */
+const STACK_HOLD_S = 2.6;
 /** where the tab list is in the page's flow (dive.css: two fluid columns, then stacked) */
 const FLOW_MQ = "(max-width: 1340px)";
 
@@ -156,6 +159,9 @@ type Item = {
   tl?: Timeline;
   cue: number;
   cleanup?: () => void;
+  /** a story that changes between two turns (its builder's `next`), and how many turns it had */
+  next?: () => void;
+  turns: number;
   failed: boolean;
   queued: boolean;
 };
@@ -194,6 +200,7 @@ export function mountDiveCarousel(row: HTMLElement, o: DiveCarouselOptions): () 
         more: row.querySelector<HTMLElement>(`.lp-dive-more[data-for="${id}"]`),
         hold: Number(tab.dataset.hold) || 2,
         cue: 0,
+        turns: 0,
         failed: false,
         queued: false,
       },
@@ -284,6 +291,34 @@ export function mountDiveCarousel(row: HTMLElement, o: DiveCarouselOptions): () 
     reserveListHeight();
   });
   if (list) listRo.observe(list);
+
+  /* ── an item's link under its own body, whichever item it is (2026-11-12: links under the
+     first and the last item). The link rows come after the tab list in the DOM (a link cannot
+     live in a tab) and sat under the whole list, right only for the last item. Now the open
+     tab keeps the link's room under its body (dive.css, [data-place-more]) and each row is
+     placed over that room, following its tab as the folds open and close. ── */
+  const linked = items.filter((it): it is Item & { more: HTMLElement } => !!it.more);
+  const placeMore = () => {
+    for (const it of linked) {
+      const cb = (it.more.offsetParent as HTMLElement | null) ?? row;
+      const inner = it.more.querySelector<HTMLElement>(".lp-dive-more__inner");
+      const t = it.tab.getBoundingClientRect();
+      const c = cb.getBoundingClientRect();
+      const h = inner?.getBoundingClientRect().height ?? 0;
+      it.more.style.top = `${t.bottom - c.top - cb.clientTop - h}px`;
+      it.more.style.left = `${t.left - c.left - cb.clientLeft}px`;
+      it.more.style.width = `${t.width}px`;
+    }
+  };
+  const moreRo = new ResizeObserver(placeMore);
+  if (linked.length) {
+    row.setAttribute("data-place-more", "");
+    for (const it of linked) it.more.setAttribute("data-placed", "");
+    // border-box: the open tab's padding grows with its fold, and padding is not the content box
+    for (const it of items) moreRo.observe(it.tab, { box: "border-box" });
+    moreRo.observe(row);
+    placeMore();
+  }
   /* 1340 ↔ 1341 the list keeps its 272 px and only changes mode (absolute in the fixed row ↔
      in flow, dive.css): the width guard above sees nothing, so a live resize across it left the
      in-flow list unreserved (the page under the carousel jumped at item 4) or a stale
@@ -347,6 +382,7 @@ export function mountDiveCarousel(row: HTMLElement, o: DiveCarouselOptions): () 
       if (!built) return "more";
       it.tl = built.tl;
       it.cleanup = built.cleanup;
+      it.next = built.next;
       it.cue = Math.min(Math.max(built.cue ?? 0, 0), built.tl.duration());
     } catch (err) {
       it.failed = true;
@@ -379,6 +415,8 @@ export function mountDiveCarousel(row: HTMLElement, o: DiveCarouselOptions): () 
     it.cleanup?.();
     it.ctx = undefined;
     it.cleanup = undefined;
+    it.next = undefined;
+    it.turns = 0;
     it.tl = undefined;
     it.cue = 0;
   };
@@ -492,6 +530,9 @@ export function mountDiveCarousel(row: HTMLElement, o: DiveCarouselOptions): () 
     let p0: number;
     let barS: number;
     if (tl && playable && mode !== "end") {
+      // a story that changes between two turns: its next form, before it plays from its cue again
+      if (mode === "cue" && it.turns > 0) it.next?.();
+      it.turns += 1;
       from = mode === "cue" ? it.cue : Math.min(Math.max(tl.time(), it.cue), tl.duration());
       buildS = tl.duration() - from;
       // the bar is linear over (duration − cue) + hold: start it where the timeline already is
@@ -615,10 +656,21 @@ export function mountDiveCarousel(row: HTMLElement, o: DiveCarouselOptions): () 
     setBar(it, null);
     phase = "rest";
   };
+  /* Engaging on a stage that shows its picture (the visitor flew in, or one step of the scroll
+     brought it on screen: the cue margin is 15 % of a viewport) plays item 1 from its cue. Until
+     2026-11-12 it ran the bar over the hold and moved on to item 2, so that a visitor who
+     arrived fast never saw the first story play (asked on the preview: "vérifie bien que les
+     animations démarrent on viewport", of the first one). */
   const engage = () => {
     if (engaged || posed) return;
     engaged = true;
-    startTurn(phase === "cued" ? "from" : "end");
+    const shown = phase !== "cued";
+    startTurn(shown ? "cue" : "from");
+    // (the picture was on screen: its first scene fades in over it, as on a change of tab)
+    const it = items[active];
+    if (shown && g && it.tl && !isReduced()) {
+      fades.push(g.fromTo(it.panel, { opacity: 0 }, { opacity: 1, duration: FADE_IN_S, ease: "power1.out", clearProps: "opacity" }));
+    }
   };
   const armDwell = () => {
     clearTimeout(dwell);
@@ -900,6 +952,12 @@ export function mountDiveCarousel(row: HTMLElement, o: DiveCarouselOptions): () 
     viewIo.disconnect();
     ro.disconnect();
     listRo.disconnect();
+    moreRo.disconnect();
+    row.removeAttribute("data-place-more");
+    for (const it of linked) {
+      it.more.removeAttribute("data-placed");
+      for (const p of ["top", "left", "width"]) it.more.style.removeProperty(p);
+    }
     flowMq.removeEventListener("change", reserveListHeight);
     list?.style.removeProperty("min-height");
     untrack();
@@ -989,6 +1047,10 @@ function mountDiveStack(row: HTMLElement): () => void {
         designWidth: BOX_WIDTH.desktop,
         load: LOADERS[id],
         restIsEnd: true,
+        // a story a flick brought in plays once the visitor stops on it, and it goes round as
+        // the carousel's do on wider screens (lp-play-once.ts: playWhenStopped, loop)
+        playWhenStopped: true,
+        loop: { hold: STACK_HOLD_S },
         qa: { registry: "__lpStory", key: id },
         layoutRoot: section, // content-visibility: auto (foundation.css)
       }),

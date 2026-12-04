@@ -16,7 +16,7 @@ Vercel takes a website built in any editor, puts it online and keeps it running.
 
 Pancake researches a company from its website and builds a GTM Brain: what it sells, its ideal customers, personas, competitors, messaging and voice. Every Play starts from that Brain, so the customer never re-explains the business.
 
-A Play is one GTM idea turned into a search that runs. The customer tells Pancake who to reach in one sentence, from their agent or in the app. Pancake asks what it needs to know, then builds the Play: who to find, how to find them, and how many leads per search (up to 50). Customers run as many Plays as they want, one per audience. Each Play keeps running on the schedule the customer picks, so new leads keep arriving.
+A Play is one GTM idea turned into a search that runs. The customer tells Pancake who to reach in one sentence, from their agent or in the app. Pancake asks what it needs to know, then builds the Play: who to find, how to find them, and how many leads per search, with no cap. Customers run as many Plays as they want, one per audience. Each Play keeps running on the schedule the customer picks, so new leads keep arriving.
 
 A Play can find:
 
@@ -45,7 +45,7 @@ Claude (web, desktop and mobile), Claude Code, ChatGPT and Codex connect with a 
 
 ## Who it is for
 
-Pancake is for founders who do their own sales, small B2B teams, agencies and GTM engineers, especially those who already work with an AI agent. It gives them a repeatable way to find customers without wiring data providers and sending tools together themselves.
+Pancake is for B2B teams with a GTM engineer, especially those who already work with an AI agent. It gives them a repeatable way to find customers without wiring data providers and sending tools together themselves.
 
 ## Pricing
 
@@ -60,7 +60,7 @@ After the trial, the plan renews monthly on the card the customer added. Canceli
 - A sequence is a light warm-up, then up to 3 messages, sent on weekdays between 09:00 and 18:00 in the customer's time zone.
 - After a lead is added to a sequence, nothing goes out for 10 minutes, so the customer can undo.
 - Delivery: Slack, an 08:30 email digest, and daily, weekday, weekly or custom schedules.
-- MCP server: https://app.pancake.ai/api/mcp (Streamable HTTP, browser OAuth, no API key). About 100 tools, plugins for Claude Code and Codex, and 5 skills.
+- MCP server: https://app.pancake.ai/api/mcp (Streamable HTTP, browser OAuth, no API key). 130+ tools, plugins for Claude Code and Codex, and 5 skills.
 
 ## Product boundaries
 
@@ -259,7 +259,7 @@ The rest of the blog archive, mostly on topics outside the product (see Product 
 - [Pancake vs CoFounder.AI: One Finds Your Buyers, One Works Across the Business](https://pancake.ai/blog/pancake-vs-cofounder-ai) — CoFounder.AI is an AI business partner with six specialists from $39/month. Pancake finds B2B buyers from $99/month per workspace. Scope, pricing and fit.
 - [Pancake vs Doola: One Runs Your GTM, One Files Its Paperwork](https://pancake.ai/blog/pancake-vs-doola) — Doola's AI Co-Founder handles U.S. formation, compliance, and banking for e-commerce founders. Pancake finds B2B buyers and runs outreach. Compare them.
 - [Pancake vs Locus Founder: Same Goal, Different Machines](https://pancake.ai/blog/pancake-vs-locus-founder) — Locus Founder builds an internet business from a text message. Pancake finds B2B buyers and runs outreach for a company you run. Which fits your stage?
-- [Pancake vs OneManCompany: One Runs Your GTM, One Builds a Pixel-Art Office Simulation](https://pancake.ai/blog/pancake-vs-onemancompany) — OneManCompany is a free, open-source agent OS where AI employees work in a pixel-art office. Pancake finds buyers for B2B founders. What each does.
+- [Pancake vs OneManCompany: One Runs Your GTM, One Builds a Pixel-Art Office Simulation](https://pancake.ai/blog/pancake-vs-onemancompany) — OneManCompany is a free, open-source agent OS where AI employees work in a pixel-art office. Pancake finds buyers for B2B teams. What each does.
 - [Pancake vs Polsia: One Finds Your Buyers, One Runs the Whole Company](https://pancake.ai/blog/pancake-vs-polsia) — Pancake vs Polsia: what each one runs, the fees Polsia takes on payments and ad spend, Pancake's plan from $99 a month, and which fits your company.
 - [Pancake vs Startup.Studio: One Runs Your GTM, One Builds a New Company From Scratch](https://pancake.ai/blog/pancake-vs-startup-studio) — Startup.studio staffs a new company with AI agents while you act as the board. Pancake finds B2B buyers and runs outreach for the company you already run.
 - [Pancake vs Thomas: One Is an AI Founder, One Makes You a Better One](https://pancake.ai/blog/pancake-vs-thomas) — Thomas (YC P26) is an AI founder that runs its own companies and isn't for sale. Pancake works for you: it finds your buyers and starts conversations.

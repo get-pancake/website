@@ -29,6 +29,11 @@ export const CALL_CTA_IDS = [
   "call_plays_hero",
   // The 404 page's "Book a demo" (2026-10-07), apart from the nav and hero metrics.
   "call_404",
+  // 2026-12-01: Book a demo took Start free's place on the homepage pricing card and on the
+  // Claude guide's two buttons, each with its own id as app_pricing_card and the guide's had.
+  "call_pricing_card",
+  "call_guide_claude_hero",
+  "call_guide_claude_final",
 ] as const;
 
 /** The "Get started" links to app.getpancake.ai (waitlist retired 2026-08-24). */
@@ -128,13 +133,27 @@ export type AcquisitionEventPayloads = {
   guide_claude_copy: { block_id: string };
   /** /guides/claude: the visitor picked an AI client tab in step 02. */
   guide_claude_tab: { tab_id: GuideClaudeTabId };
-  /** The demo film (LpVideo: the homepage, and /white-glove's hero): the first play of the page load. */
+  /** /demo: the visitor reached this step of the card (2026-12-02), never what they answered. */
+  demo_step: { step_id: DemoStepId };
+  /** The demo film (LpVideo: the search landings, the comparison pages and /white-glove's hero): the first play of the page load. */
   demo_video_started: { video_id: string };
   /** The film's playhead first passed 25, 50 or 75 % of its length in this page load. */
   demo_video_progress: { video_id: string; percent: DemoVideoPercent };
   /** The film reached its end in this page load. */
   demo_video_completed: { video_id: string };
 };
+
+/**
+ * The steps of /demo's card, in order, each sent once per page load. `role`
+ * means the goal was answered (the goal is the page view) and the second
+ * screen shows: the role, the company type, the size and the email, since
+ * 2026-12-03 (`size` and `email` were screens of their own until then). Then
+ * `calendar` or `review`, `booked` when Calendly reports the booking, and
+ * `details` when the optional questions were sent.
+ */
+export const DEMO_STEP_IDS = ["role", "calendar", "review", "booked", "details"] as const;
+export type DemoStepId = (typeof DEMO_STEP_IDS)[number];
+const DEMO_STEP_ID_SET = new Set<string>(DEMO_STEP_IDS);
 
 /** Watch-through milestones the demo film reports (each at most once per page load). */
 export const DEMO_VIDEO_PERCENTS = [25, 50, 75] as const;
@@ -162,6 +181,7 @@ const ACQUISITION_EVENT_NAMES = new Set<AcquisitionEventName>([
   "app_cta_clicked",
   "guide_claude_copy",
   "guide_claude_tab",
+  "demo_step",
   "demo_video_started",
   "demo_video_progress",
   "demo_video_completed",
@@ -189,6 +209,9 @@ const EVENT_METADATA: Record<AcquisitionEventName, EventMetadata> = {
   // Guide engagement, never a conversion: no GTM trigger maps these yet.
   guide_claude_copy: { funnelStage: "app", conversionTier: "diagnostic" },
   guide_claude_tab: { funnelStage: "app", conversionTier: "diagnostic" },
+  // Where visitors stop on /demo. `booked` is the browser's word for it, so it stays micro:
+  // the calendar is the source of truth for meetings. No GTM trigger maps it yet.
+  demo_step: { funnelStage: "meeting", conversionTier: "micro" },
   // Film engagement, never a conversion: PostHog captures these, no GTM trigger maps them yet.
   demo_video_started: { funnelStage: "app", conversionTier: "diagnostic" },
   demo_video_progress: { funnelStage: "app", conversionTier: "diagnostic" },
@@ -198,6 +221,29 @@ const EVENT_METADATA: Record<AcquisitionEventName, EventMetadata> = {
 type DataLayerWindow = Window & {
   dataLayer?: Array<Record<string, unknown>>;
 };
+
+/**
+ * Hands one event to Google Tag Manager. Once the container has loaded,
+ * `dataLayer.push` is Google's own function and runs its tags on the spot, so
+ * an error inside Google's code throws back into the caller: from a React
+ * effect it would swap the whole page for app/error.tsx. The app hit exactly
+ * that on its login page on 2026-11-17 (get-pancake/pancake-cmo#2305). The
+ * event is dropped instead and the page stays. Only the push is guarded: an
+ * error in our own code around it still surfaces. Every push goes through here
+ * (scripts/data-layer-push.test.mjs checks no file pushes on its own).
+ *
+ * @returns whether Google's tag took the event
+ */
+export function pushToDataLayer(event: Record<string, unknown>): boolean {
+  const analyticsWindow = window as DataLayerWindow;
+  analyticsWindow.dataLayer = analyticsWindow.dataLayer || [];
+  try {
+    analyticsWindow.dataLayer.push(event);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * GTM's data model can retain a Data Layer Variable from an earlier push.
@@ -220,6 +266,7 @@ export function emptyMappedEventFields() {
     attribution_id: null,
     block_id: null,
     tab_id: null,
+    step_id: null,
     video_id: null,
     percent: null,
   };
@@ -301,6 +348,12 @@ function sanitizePayload(
     const tabId = typeof raw.tab_id === "string" ? raw.tab_id : null;
     if (tabId === null || !GUIDE_CLAUDE_TAB_ID_SET.has(tabId)) return null;
     return { tab_id: tabId };
+  }
+
+  if (eventName === "demo_step") {
+    const stepId = typeof raw.step_id === "string" ? raw.step_id : null;
+    if (stepId === null || !DEMO_STEP_ID_SET.has(stepId)) return null;
+    return { step_id: stepId };
   }
 
   if (
@@ -391,8 +444,6 @@ export function pushAcquisitionEvent<Name extends AcquisitionEventName>(
   const metadata = EVENT_METADATA[eventName];
   const attributionId = readAttributionId();
   const pagePath = currentPagePath();
-  const analyticsWindow = window as DataLayerWindow;
-  analyticsWindow.dataLayer = analyticsWindow.dataLayer || [];
   const dataLayerEvent = {
     ...emptyMappedEventFields(),
     event: eventName,
@@ -407,7 +458,8 @@ export function pushAcquisitionEvent<Name extends AcquisitionEventName>(
     attribution_id: attributionId,
     ...cleanPayload,
   };
-  analyticsWindow.dataLayer.push(dataLayerEvent);
+  pushToDataLayer(dataLayerEvent);
+  // Our own listeners (the Meta pixel) still get the event if Google's tag failed.
   window.dispatchEvent(
     new CustomEvent(PANCAKE_ACQUISITION_EVENT, {
       detail: dataLayerEvent,

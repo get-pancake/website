@@ -18,11 +18,11 @@
  *   "I need internal approval", outside WG_INSTANT_MARKETS, or 3–10 with
  *   no GTM team             → review: François's queue (/demo/review)
  *   everyone else (the budget works, and a fit)
- *                           → book: the White Glove calendar, at once
+ *                           → book: the demo call's calendar, at once (lib/booking.ts)
  */
 
 import { COUNTRIES, type Country } from "@/lib/countries";
-import { isPersonalEmail } from "@/lib/personal-email";
+import { isEmailAddress, isPersonalEmail } from "@/lib/personal-email";
 import { PANCAKE_DOMAINS } from "@/lib/site-config.mjs";
 import { WHITE_GLOVE_MONTHLY_DOLLARS } from "@/lib/white-glove";
 
@@ -116,7 +116,6 @@ export const WG_EMAIL_MAX = 200;
 /** bytes; a real body is ~250 */
 export const WG_BODY_MAX = 4096;
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function isOneOf<const T extends readonly string[]>(list: T, value: unknown): value is T[number] {
@@ -128,7 +127,7 @@ export function parseWgRequest(input: unknown): WgParse {
   if (!input || typeof input !== "object" || Array.isArray(input)) return { ok: false, field: "email" };
   const body = input as Record<string, unknown>;
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  if (!email || email.length > WG_EMAIL_MAX || !EMAIL_RE.test(email)) return { ok: false, field: "email" };
+  if (email.length > WG_EMAIL_MAX || !isEmailAddress(email)) return { ok: false, field: "email" };
   if (isPersonalEmail(email)) return { ok: false, field: "email", reason: "personal_email" };
   if (!isOneOf(WG_SIZES, body.size)) return { ok: false, field: "size" };
   if (!isOneOf(COUNTRIES, body.country)) return { ok: false, field: "country" };

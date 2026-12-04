@@ -51,7 +51,9 @@ export const SIGNAL_OPT_IN: SignalKind[] = ["hiring", "stack"];
 
 /* ─── page chrome ───────────────────────────────────────────────────────────── */
 
-export const VX_CTA_LABELS = { primary: "Start free", secondary: "Talk to sales" } as const;
+/** The pages' one button. 2026-12-01 (founders): new customers start with a demo, so Book a demo
+ *  replaces the Start free / Talk to sales pair. */
+export const VX_CTA_LABEL = "Book a demo";
 
 /** The breadcrumb (visible in the hero, and the BreadcrumbList JSON-LD): Home › Industries › {name.title}. */
 export const VX_CRUMBS = { home: "Home", hub: "Industries", aria: "Breadcrumb" } as const;

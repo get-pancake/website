@@ -10,15 +10,14 @@ import {
   type SetStateAction,
 } from "react";
 
-import { FxPillLink } from "@/components/sections/landing/FxPill";
-import { BASE_LEVEL, CREDIT_LEVELS, appHrefForLevel, type CreditLevel } from "@/lib/pricing";
+import { BASE_LEVEL, CREDIT_LEVELS, type CreditLevel } from "@/lib/pricing";
 
 /**
- * /pricing — the level picked in the plan card, shared with the page's other
- * Start free (the closing band), so both open the app on it: the FAQ says
- * "Pick your level at the top of this page and Start free opens Pancake on
- * it". The state starts on the first level, so the server HTML of every
- * reader is the first level's link before hydration and without JavaScript.
+ * /pricing — the level picked in the plan card. Until 2026-12-01 it was shared
+ * with the closing band's Start free so both opened the app on it; both
+ * buttons are Book a demo now (founders: new customers start with a demo).
+ * The state starts on the first level, so the server HTML of every reader is
+ * the first level's price before hydration and without JavaScript.
  */
 type LevelKey = CreditLevel["key"];
 type LevelState = { level: LevelKey; setLevel: Dispatch<SetStateAction<LevelKey>> };
@@ -39,14 +38,4 @@ export function usePricingLevel(): LevelState {
   const shared = useContext(PricingLevelContext);
   const [level, setLevel] = useState<LevelKey>(BASE_LEVEL.key);
   return shared ?? { level, setLevel };
-}
-
-/** Start free on the picked level, for a reader outside the plan card. */
-export function StartFreeOnLevel({ children, ...rest }: { children: string; "data-analytics-id": string }) {
-  const { level } = usePricingLevel();
-  return (
-    <FxPillLink href={appHrefForLevel(level)} {...rest}>
-      {children}
-    </FxPillLink>
-  );
 }

@@ -185,7 +185,8 @@
 @media (max-width: 767px) {
   .lp-foot-frame {
     gap: 24px;
-    padding: 40px 24px 20px;
+    /* the page's one phone margin since 2026-11-12 (was 24) */
+    padding: 40px 16px 20px;
   }
   .lp-foot-logo {
     height: auto;
@@ -236,7 +237,7 @@
     padding-block: 10px;
   }
   /* Social: compact wrapped row. Negative left margin re-aligns the first
-     item's text with the 24px gutter; min-width keeps "X" tappable. */
+     item's text with the page's 16px margin; min-width keeps "X" tappable. */
   .lp-foot-col[data-col="social"] .lp-foot-links {
     display: flex;
     flex-wrap: wrap;
@@ -256,5 +257,29 @@
     display: inline-block;
     margin: -12px -6px;
     padding: 12px 6px;
+  }
+}
+
+/* ── Y Combinator badge (2026-11-30; LpYcBadge.tsx; .lp-yc is in hero.css, which loads after this sheet and zeroes the
+   margin: hence the doubled class):
+   the same line in the footer's white, between the logo (bottom edge
+   116.755) and the © lines (top 194.75): the 18px line centred in that 78px
+   gap (2026-12-01; 144px centred the 22px line it was). */
+.lp-yc.lp-foot-yc {
+  color: inherit;
+  left: 0;
+  position: absolute;
+  top: 147px;
+}
+@media (max-width: 1199px) {
+  .lp-yc.lp-foot-yc {
+    /* the © lines follow with no margin of their own at these widths */
+    margin: 20px 0 12px;
+    position: static;
+  }
+}
+@media (max-width: 767px) {
+  .lp-yc.lp-foot-yc {
+    margin: 16px 0 0;
   }
 }
