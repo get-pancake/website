@@ -27,14 +27,10 @@ export const metadata: Metadata = {
   ...social({ path: "/privacy", title: TITLE, description: DESCRIPTION }),
 };
 
-/* Content note: the "Google User Data" section is part of our Google OAuth
-   verification — edit it only with that process in mind.
-   2026-10-13 (launch audit): wording only. "to act as a cofounder" and "our AI
-   cofounder" (the V1 product's name for itself) now say Pancake, and "SEO plans"
-   left the Agent Connector list (AI SEO retired 2026-09-30). The scopes and the
-   three "How we …" statements are untouched. OPEN: pancake-cmo's code no longer
-   names the Gmail, Drive, Docs, Sheets, Calendar or Contacts scopes; whether the
-   list should shrink is a question for whoever owns the Google verification. */
+/* The Google section supports OAuth verification. PAN-3400 adds the separate
+   Warehouse Analytics application's scopes and data lifecycle. The existing
+   Workspace app's scopes and retention commitments remain separate; changing
+   those requires checking that application's owner and current verification. */
 
 export default function PrivacyPolicyPage() {
   return (
@@ -44,7 +40,7 @@ export default function PrivacyPolicyPage() {
       <LpNav />
       <section id="main-content" tabIndex={-1} className="lp-legal" aria-labelledby="privacy-heading">
         <article className="lp-legal__body">
-          <p className="lp-legal__updated">Last updated: December 2, 2026</p>
+          <p className="lp-legal__updated">Last updated: December 3, 2026</p>
           <h1 id="privacy-heading">Privacy Policy</h1>
 
           <p>
@@ -94,6 +90,11 @@ export default function PrivacyPolicyPage() {
               <strong>Demo Request Data (if applicable):</strong> your answers to our demo form,
               recordings and transcripts of calls with our AI voice agent, and the meeting you
               book. See section 10.
+            </li>
+            <li>
+              <strong>Warehouse Source Data (if applicable):</strong> records you choose to
+              import from a connected service, account and resource identifiers, and the
+              authorization needed to keep that import up to date. See section 11.
             </li>
           </ul>
 
@@ -168,6 +169,7 @@ export default function PrivacyPolicyPage() {
               immediately after processing depending on the feature
             </li>
             <li>Demo requests and voice calls: as described in section 10</li>
+            <li>Warehouse source records and connection credentials: as described in section 11</li>
           </ul>
           <p>We may retain certain data longer if required by law.</p>
 
@@ -196,6 +198,7 @@ export default function PrivacyPolicyPage() {
           <p>Data is hosted on GCP infrastructure located in the United States.</p>
 
           <h2>8. Google User Data</h2>
+          <h3>Google Workspace permissions</h3>
           <p>
             Pancake integrates with Google Workspace to work on behalf of our users. With
             your explicit consent, Pancake requests access to the following Google OAuth scopes:
@@ -233,22 +236,47 @@ export default function PrivacyPolicyPage() {
             </li>
           </ul>
 
+          <h3>Google Analytics permissions and data</h3>
+          <p>
+            When you connect Google Analytics to Pancake Warehouse, the separate Pancake
+            Warehouse application requests <code>openid</code>, <code>email</code> and{" "}
+            <code>https://www.googleapis.com/auth/analytics.readonly</code>. We use your Google
+            account identifier and email to identify the account granting access, list the
+            Analytics accounts and properties it can access, and let you choose a GA4 property.
+            This connection does not request the Google Workspace permissions listed above.
+          </p>
+          <p>
+            After you choose a property and confirm an import, Pancake reads the report
+            dimensions and metrics you configure and stores the results in your Pancake
+            workspace. Saved authorization lets scheduled imports update those reports. This
+            access cannot change your Analytics properties or their settings.
+          </p>
+
           <h3>How we use Google user data</h3>
           <p>
             Google user data is used <strong>solely to provide and improve the user-facing
             features of Pancake</strong> — specifically, to let Pancake read, draft,
-            schedule, and edit on your behalf in response to your instructions. Google user
-            data is not used for any other purpose.
+            schedule, and edit on your behalf in response to your instructions, or import and
+            query the Analytics reports you choose in Warehouse. Google user data is not used
+            for any other purpose.
           </p>
 
           <h3>How we share Google user data</h3>
           <p>
-            Google user data is processed by a single sub-processor:{" "}
+            For the Google Workspace features listed above, Google user data is processed by
+            a single sub-processor:{" "}
             <strong>Anthropic, PBC</strong>, the provider of the large language model that
             powers Pancake&apos;s reasoning. Anthropic processes the data only to generate
             responses for Pancake and, per its commercial terms, does not retain prompts or
             completions beyond what is necessary to provide the service and does not use them
-            to train its models. We do not share Google user data with any other third party.
+            to train its models. We do not share Google Workspace data with any other third party.
+          </p>
+          <p>
+            Analytics reports imported into Warehouse are hosted on our GCP infrastructure
+            and are available to authorized members of your Pancake workspace. If you ask an
+            AI client connected to that workspace to query those records, the tool response is
+            sent to that client as described in section 9. The Warehouse controls and retention
+            described in section 11 apply to these imports.
           </p>
 
           <h3>How we protect Google user data</h3>
@@ -260,7 +288,7 @@ export default function PrivacyPolicyPage() {
 
           <h3>How we retain and delete Google user data</h3>
           <p>
-            Google user data fetched to fulfill a user request is retained for{" "}
+            Google Workspace data fetched to fulfill a user request is retained for{" "}
             <strong>up to 14 days</strong> and then automatically deleted. You can revoke
             Pancake&apos;s access at any time from your Google Account&apos;s{" "}
             <a
@@ -272,8 +300,16 @@ export default function PrivacyPolicyPage() {
             </a>{" "}
             page, or by emailing{" "}
             <a href={PRIVACY_EMAIL_URL}>{SUPPORT_EMAIL}</a>. On revocation or
-            account deletion, all stored Google user data is deleted within 14 days, except
+            account deletion, stored Google Workspace data is deleted within 14 days, except
             where retention is required by law.
+          </p>
+          <p>
+            Google Analytics imports are saved Warehouse records, with the retention and
+            deletion controls in section 11. Disconnecting the source stops new imports and
+            removes its saved credentials from Pancake; it does not delete previously imported
+            reports or their history. You can separately remove the application&apos;s access
+            in your Google Account and request deletion of the imported records by contacting{" "}
+            <a href={PRIVACY_EMAIL_URL}>{SUPPORT_EMAIL}</a>.
           </p>
 
           <h3>What we do not do with Google user data</h3>
@@ -418,7 +454,62 @@ export default function PrivacyPolicyPage() {
             <a href={PRIVACY_EMAIL_URL}>{SUPPORT_EMAIL}</a>.
           </p>
 
-          <h2>11. Contact</h2>
+          <h2>11. Warehouse Source Connections</h2>
+          <p>
+            When you connect a source, its connection dialog explains the account access,
+            available records and import choices for that service. You authorize access with
+            the provider and explicitly confirm what Pancake should import into your workspace.
+          </p>
+          <h3>What we collect and use</h3>
+          <ul>
+            <li>
+              <strong>Notion:</strong> content and metadata from the pages and databases you
+              allow, and user information needed to identify people in those records.
+            </li>
+            <li>
+              <strong>PostHog:</strong> project information and the events or query results
+              imported from your selected project.
+            </li>
+            <li>
+              <strong>Google Analytics:</strong> the account, property and report data described
+              in section 8.
+            </li>
+            <li>
+              <strong>Mailchimp:</strong> account, audience, contact, campaign and activity
+              records covered by your import. Connecting a source does not activate exports;
+              using it to write to Mailchimp requires a separate workflow choice.
+            </li>
+            <li>
+              <strong>Grain and Gong:</strong> meeting or call metadata, participants and
+              transcripts available through the access you authorize. The dialog explains
+              whether access belongs to an individual or the company workspace.
+            </li>
+          </ul>
+          <p>
+            We use these records to provide your Warehouse tables, reports and the queries or
+            workflows you request. Records are bound to your Pancake workspace. Connecting an
+            AI client to query them is a separate authorization, described in section 9.
+          </p>
+          <h3>Credentials and disconnecting</h3>
+          <p>
+            Provider access and refresh tokens are encrypted and kept on the server, scoped
+            to the workspace and connection. They are not returned to your browser or to AI
+            clients. Disconnecting removes the saved access and stops new imports and any
+            workflow access that shares that connection. The app explains when you also need
+            to remove access in the provider&apos;s own settings.
+          </p>
+          <h3>Retention and deletion</h3>
+          <p>
+            We retain imported records and their history while they are needed to provide
+            your workspace&apos;s saved tables and reports, including after you disconnect a
+            provider. These saved imports do not have the 14-day automatic expiry described
+            for Google Workspace requests in section 8. To request deletion of imported
+            records or your workspace, contact{" "}
+            <a href={PRIVACY_EMAIL_URL}>{SUPPORT_EMAIL}</a>. Records retained for a legal
+            obligation are subject to that obligation.
+          </p>
+
+          <h2>12. Contact</h2>
           <p>For any questions or requests regarding your data, you can contact us at:</p>
           <p>
             <a href={PRIVACY_EMAIL_URL}>
@@ -426,7 +517,7 @@ export default function PrivacyPolicyPage() {
             </a>
           </p>
 
-          <h2>12. Changes to This Policy</h2>
+          <h2>13. Changes to This Policy</h2>
           <p>
             This policy may be updated at any time. We encourage you to review it regularly.
             Significant changes will be communicated where appropriate.
