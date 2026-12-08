@@ -654,7 +654,7 @@ export const DB_ACCOUNTS: DbTableData = {
     ),
     account("sn", "Snowflake", [lands("sn-visits", "pricing ×6"), "5", play("sn", "Pricing follow-up"), lands("sn-new_exec", "new VP Sales"), "new funding", lands("sn-hiring", "hiring AEs"), "engaged", "4 people", "tier 1", "US", "2025-06-18"]),
     account("st", "Stripe", ["pricing ×4", "4", play("st", "New CRO intro"), lands("st-new_exec", "new CRO"), null, "hiring SDRs", "engaged", "5 people", "tier 1", "US", "2025-03-11"]),
-    account("rv", "Revolut", [lands("rv-visits", "pricing ×2"), "3", play("rv", "Funding follow-up"), null, "new funding", "hiring SDRs", "engaged", "3 people", "tier 2", "EU", "2025-07-01"]),
+    account("rv", "Revolut", [lands("rv-visits", "pricing ×2"), "3", play("rv", "Funding intro"), null, "new funding", "hiring SDRs", "engaged", "3 people", "tier 2", "EU", "2025-07-01"]),
     account("cf", "Cloudflare", ["blog ×2", "3", play("cf", "New CMO intro"), lands("cf-new_exec", "new CMO"), null, lands("cf-hiring", "hiring AEs"), "engaged", "4 people", "tier 1", "US", "2025-01-27"]),
     // fewer than three this week: not in the view the take ends on
     account("mo", "MongoDB", ["blog ×2", "2", null, null, null, lands("mo-hiring", "hiring AEs"), "target", "2 people", "tier 2", "US", "2025-05-30"], out),
