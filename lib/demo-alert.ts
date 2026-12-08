@@ -1,21 +1,24 @@
 import "server-only";
 
-import { DEMO_REVIEW_URL } from "@/lib/demo-qualification";
+import { DEMO_CALL } from "@/lib/booking";
 import { demoReviewerEmails } from "@/lib/demo-reviewers";
 import { rateLimit } from "@/lib/rate-limit";
 
 /**
- * Tells the team that a demo request waits at /demo/review. Until 2026-12-02
- * nothing did, so a request could sit in the queue unseen. Called by /demo
- * (app/api/demo-request) and by the White Glove pages (app/api/white-glove/demo)
- * for the requests that get no calendar at once.
+ * Tells the team about a demo request that waits for a review when the queue
+ * cannot show it in Slack (lib/demo-queue.ts): the queue is down, or it kept
+ * the request but Slack refused the card (a later pass posts it). Called by
+ * /demo (app/api/demo-request) and by the White Glove pages
+ * (app/api/white-glove/demo).
  *
  *   SLACK_DEMO_WEBHOOK_URL set      → a message in that webhook's channel
  *   unset, or Slack refuses it      → an email to the reviewers through SendGrid
- *   neither                         → nothing: the request is in the queue either way
+ *   neither                         → nothing
  *
- * Best effort: it never throws and never changes what the visitor sees. No PII
- * in logs. Plain text only, so no answer can format a message.
+ * The message ends with the calendar link to send. A reply to the email goes
+ * to the person who asked. It never throws and never changes what the visitor
+ * sees by itself: the routes refuse a request that neither the queue nor this
+ * alert took. No PII in logs. Plain text only, so no answer can format a message.
  */
 
 const TIMEOUT_MS = 5000;
@@ -89,8 +92,10 @@ export async function alertDemoReview({ email, reason, facts }: DemoAlert): Prom
   const key = process.env.SENDGRID_API_KEY;
   if (!webhook && !key) return "none";
   if (!rateLimit("demo-review:alert", MAX_ALERTS, WINDOW_MS).ok) return "none";
-  const lines = [`New demo request: ${email}`, `Why it waits: ${reason}`, ...facts, `Review it: ${DEMO_REVIEW_URL}`];
-  if (webhook && (await toSlack(webhook, lines))) return "slack";
-  if (key && (await toReviewers(key, email, lines))) return "email";
+  const lines = [`New demo request: ${email}`, `Why it waits: ${reason}`, ...facts, ""];
+  if (webhook && (await toSlack(webhook, [...lines, `To invite them, send them the calendar: ${DEMO_CALL.url}`]))) return "slack";
+  if (key && (await toReviewers(key, email, [...lines, `To invite them, reply to this email with the calendar: ${DEMO_CALL.url}`]))) {
+    return "email";
+  }
   return "none";
 }

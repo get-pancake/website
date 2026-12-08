@@ -2,7 +2,7 @@
 
 Since November 5, 2026 the White Glove page books its own demos. The hero holds the demo film (left) and a short form (right): a work email, company size, country, whether a GTM team is in place and, since November 8, whether the $3,000 a month works. It replaces the "Talk to sales" buttons that sent visitors to the long `/demo` request. `/demo` has its own form, calendar and rules (`docs/demo-policy.md`); both share the review queue.
 
-The White Glove campaign's own landing page, brain.pancake.ai/white-glove (the separate `pancake-brain` app), shows the same form and posts to the same route from its origin (`lib/white-glove-cors.ts`), so both pages follow one set of rules. Its CRM notes and queue rows name that page.
+The White Glove campaign's own landing page, brain.pancake.ai/white-glove (the separate `pancake-brain` app), shows the same form and posts to the same route from its origin (`lib/white-glove-cors.ts`), so both pages follow one set of rules. Its CRM notes and Slack cards name that page.
 
 ## Why
 
@@ -19,12 +19,12 @@ The White Glove campaign's own landing page, brain.pancake.ai/white-glove (the s
 | Personal email (Gmail, Outlook…) | refused | The form asks for a work email. Same list as `/demo`. |
 | Company of 1–2 | `self_serve` | "White Glove is built for teams" with Book a demo, to `/demo`. No calendar here, nothing stored. |
 | Budget: "Not in our budget" | `self_serve` | "Pancake without White Glove" with Book a demo, to `/demo`. No calendar here, nothing stored. |
-| Budget: "I need internal approval" | `review` | A row in `demo_requests`, shown at `/demo/review` (François approves, then the invitation email books it). |
+| Budget: "I need internal approval" | `review` | A card in the team's Slack (`docs/demo-review-flow.md`): a teammate sends the calendar link, and the invitation email books it. |
 | Country outside `WG_INSTANT_MARKETS` | `review` | Same as above. |
 | Company of 3–10 with no GTM team | `review` | Same as above. |
 | Everyone else (the budget works, and a fit) | `book` | The demo call (François, 30 minutes: `DEMO_CALL` in `lib/booking.ts`) opens in the card, prefilled. |
 
-Since December 2, 2026 every `review` request is announced to the team (`lib/demo-alert.ts`, rules in `docs/demo-review-flow.md`). The same day the calendar became `/demo`'s call, in place of the 45-minute "Pancake Whiteglove" event, and the review invitations of these pages lead to it too. The form and its rules did not change. The brain app copies the call's address and length (`apps/brain/lib/white-glove/`, on its own branch): change them there as well.
+Since December 2, 2026 the calendar is `/demo`'s call, in place of the 45-minute "Pancake Whiteglove" event, and the review invitations of these pages lead to it too. Since December 7 every `review` request is a card in the team's Slack, with an alert as the backup (`docs/demo-review-flow.md`). The form and its rules did not change. The brain app copies the call's address and length (`apps/brain/lib/white-glove/`, on its own branch): change them there as well.
 
 `WG_INSTANT_MARKETS` lists North America, the UK and Ireland, Western and Northern Europe, Israel, Australia, New Zealand and Singapore. Moving a market is one line, and the tests check that every entry is a real country of the list.
 
@@ -45,4 +45,4 @@ node --test scripts/white-glove-demo.test.cjs scripts/demo-policy.test.cjs scrip
 npx tsc --noEmit
 ```
 
-Attio and Supabase are fakes in the tests. Never submit a real address to production to test. Use a pancake.ai address, and cancel the Calendly booking it makes.
+Attio, the Inbox and the alert are fakes in the tests. Never submit a real address to production to test. Use a pancake.ai address, and cancel the Calendly booking it makes.

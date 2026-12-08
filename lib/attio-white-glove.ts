@@ -27,7 +27,7 @@ import { WG_PAGE_URL, isTeamEmail, wgContextLine, wgReviewReason, type WgAnswers
 
 const ROUTE_TEXT: Record<Exclude<WgRoute, "self_serve">, string> = {
   book: "Qualified: the calendar opened on the page",
-  review: "Pending François's review at https://pancake.ai/demo/review (no calendar shown)",
+  review: "Pending François's review in Slack (no calendar shown)",
 };
 
 /** The note on the person: the answers, in plain text so no answer can format it. Pure. */

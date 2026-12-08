@@ -71,7 +71,7 @@ const SWAP_GUARD_MS = 400;
 type Draft = Record<DemoChoiceKey | "email", string>;
 type View =
   | { kind: "form"; step: number }
-  | { kind: "calendar" | "booked" | "review"; id: string; answers: DemoQualification };
+  | { kind: "calendar" | "booked" | "review"; id: string; answers: DemoQualification; detailsToken?: string };
 /** What stops the request, and the field it is about (none: the request as a whole). */
 type Problem = { text: string; field?: Field };
 
@@ -200,7 +200,7 @@ export default function DemoRequestFlow() {
       }
       const kind = result.route === "book" ? "calendar" : "review";
       reached(kind);
-      setView({ kind, id, answers: { ...(draft as DemoQualification), email } });
+      setView({ kind, id, answers: { ...(draft as DemoQualification), email }, detailsToken: result.detailsToken });
     } catch (err) {
       setProblem({ text: err instanceof Error && err.name === "TimeoutError" ? c.errors.timeout : c.errors.failed });
     } finally {
@@ -447,7 +447,10 @@ export default function DemoRequestFlow() {
               <span className="request-badge">{c.booked.badge}</span>
               {title(c.booked.title)}
               <p>{c.booked.body}</p>
-              <DemoDetailsForm id={view.id} email={view.answers.email} onSent={onDetails} />
+              {/* No token (DEMO_DETAILS_SECRET unset): the answers could not be saved, so no questions. */}
+              {view.detailsToken && (
+                <DemoDetailsForm id={view.id} email={view.answers.email} token={view.detailsToken} onSent={onDetails} />
+              )}
               {fine()}
             </div>
           ) : (

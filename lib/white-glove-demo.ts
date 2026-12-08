@@ -16,7 +16,7 @@
  *   company of 1–2, or "not in our budget"
  *                           → self_serve: no meeting, no CRM write
  *   "I need internal approval", outside WG_INSTANT_MARKETS, or 3–10 with
- *   no GTM team             → review: François's queue (/demo/review)
+ *   no GTM team             → review: François's queue (in Slack)
  *   everyone else (the budget works, and a fit)
  *                           → book: the demo call's calendar, at once (lib/booking.ts)
  */

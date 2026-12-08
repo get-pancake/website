@@ -5,21 +5,22 @@ import {
   DEMO_BODY_MAX,
   DEMO_DETAIL_LABELS,
   parseDemoDetails,
-  type DemoAnswers,
   type DemoDetailKey,
   type DemoDetails,
 } from "@/lib/demo-qualification";
+import { isDemoDetailsToken } from "@/lib/demo-details-token";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { hasApprovedOrigin } from "@/lib/request-origin";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isTeamEmail } from "@/lib/white-glove-demo";
 
 /**
  * POST /api/demo-request/details: the optional questions /demo asks once the
  * call is booked (DemoDetailsForm): CRM, outbound tool, volume and timing. They
- * join the request they belong to, found by its id and its email together, and
- * a note on the person in Attio. Skipping them changes nothing. Team addresses
- * write nothing. Guards as /api/demo-request.
+ * become a note on the person in Attio, next to the request's own note, only
+ * with the token /api/demo-request gave for this submission and email
+ * (lib/demo-details-token.ts): nobody else can write on that person. Skipping
+ * them changes nothing. Team addresses write nothing. Guards as
+ * /api/demo-request.
  */
 
 export const runtime = "nodejs";
@@ -51,26 +52,13 @@ export async function POST(request: Request) {
   const parsed = parseDemoDetails(body);
   if (!parsed.ok) return refuse("Pick at least one answer.", 400);
   const { id, email, details } = parsed;
+  if (!isDemoDetailsToken((body as Record<string, unknown>).detailsToken, id, email)) return refuse(FAILED, 403);
   if (isTeamEmail(email)) return NextResponse.json({ ok: true });
 
-  const db = createSupabaseAdminClient();
-  if (!db) return refuse(FAILED, 503);
-  try {
-    const { data } = await db.from("demo_requests").select("answers").eq("id", id).maybeSingle();
-    const answers = data?.answers as DemoAnswers | undefined;
-    if (!answers || answers.email !== email) return refuse(FAILED, 404);
-    const { error } = await db
-      .from("demo_requests")
-      .update({ answers: { ...answers, ...details } })
-      .eq("id", id);
-    if (error) return refuse(FAILED, 503);
-  } catch {
-    return refuse(FAILED, 503);
-  }
   const token = process.env.ATTIO_API_KEY;
-  if (token) {
-    const content = ["Answered on pancake.ai/demo after booking", ...detailLines(details)].join("\n");
-    await writeAttioNote(token, email, { title: "Demo request: more details", content }, "Demo details");
-  }
+  if (!token) return refuse(FAILED, 503);
+  const content = ["Answered on pancake.ai/demo after booking", ...detailLines(details)].join("\n");
+  const saved = await writeAttioNote(token, email, { title: "Demo request: more details", content }, "Demo details");
+  if (saved !== "sent") return refuse(FAILED, 503);
   return NextResponse.json({ ok: true });
 }

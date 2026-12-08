@@ -74,8 +74,8 @@ export function demoBookingDestination(teamSize: string, whiteGlove?: string): D
 /**
  * The demo call since 2026-12-02: one call with François, the same event the
  * team shares by email. /demo and /white-glove open it in their card
- * (demoCallEmbedUrl) and the invitations from /demo/review lead to it
- * (app/demo/book/[token]). It replaces the enterprise and White Glove calendars.
+ * (demoCallEmbedUrl), and the invitations sent from Slack link to it
+ * (lib/demo-invitation.ts). It replaces the enterprise and White Glove calendars.
  *
  * Calendly owns its length. `minutes` repeats it for the pages' copy and for
  * Juicy: change it here when it changes there. It went from 20 to 30 on

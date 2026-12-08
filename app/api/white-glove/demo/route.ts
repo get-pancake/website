@@ -1,10 +1,9 @@
-import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 
 import { writeAttioWhiteGloveRequest } from "@/lib/attio-white-glove";
 import { alertDemoReview } from "@/lib/demo-alert";
+import { queueDemoReview } from "@/lib/demo-queue";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { wgCaller, wgCorsHeaders, wgPageUrlFor, wgPreflight } from "@/lib/white-glove-cors";
 import {
   WG_BODY_MAX,
@@ -12,7 +11,6 @@ import {
   WG_HONEYPOT,
   isTeamEmail,
   parseWgRequest,
-  wgEmailDomain,
   wgReviewReason,
   wgRoute,
   type WgAnswers,
@@ -27,16 +25,16 @@ import {
  * (lib/white-glove-demo.ts wgRoute):
  *   - self_serve: answered at once, nothing stored (= /demo's self-serve path):
  *     a company of 1–2, or a budget that does not stretch to White Glove;
- *   - review: saved to François's private queue (demo_requests, the table
- *     /demo/review reads), then the person and company go to Attio and the team
- *     is told (lib/demo-alert.ts). A success means the queue has it, even when
- *     both are down;
+ *   - review: handed to the team's queue (lib/demo-queue.ts), where a
+ *     teammate sends the calendar link from Slack, then the person and company
+ *     go to Attio. When the queue cannot show it in Slack, the team gets the
+ *     alert (lib/demo-alert.ts) instead. A success means the team has it;
  *   - book: the person and company go to Attio, then the page shows the demo
  *     call's calendar (lib/booking.ts DEMO_CALL). The deal is opened outside this
  *     site once the visitor books (lib/attio-white-glove.ts).
  * Team addresses (pancake.ai) get the same answers and write nothing.
  * Guards as /api/demo-request: origin, size, honeypot, rate limits. The CRM
- * notes and the queue row say which page the visitor used.
+ * notes and the queue say which page the visitor used.
  */
 
 export const runtime = "nodejs";
@@ -58,29 +56,15 @@ export function OPTIONS(request: Request) {
   return wgPreflight(request);
 }
 
-/**
- * The queue row: /demo's answer shape (the queue, the research job and the
- * invitation read it), with what this form does not ask marked as such, and
- * its own answers added (the queue lists every key).
- */
-function reviewAnswers(a: WgAnswers, pageUrl: string) {
-  const notAsked = "Not asked (White Glove page)";
-  return {
-    name: "",
-    email: a.email,
-    website: `https://${wgEmailDomain(a.email)}`,
-    role: notAsked,
-    size: a.size,
-    goal: "Book a White Glove demo",
-    service: "White Glove",
-    budget: WG_BUDGET_DEMO_TEXT[a.budget],
-    salesTeam: a.gtmTeam === "yes" ? "GTM team in place" : "No GTM team yet",
-    sequencer: notAsked,
-    volume: notAsked,
-    country: a.country,
-    source: pageUrl,
-    reviewReason: wgReviewReason(a),
-  };
+/** Every answer, one per line, for the team's card in Slack. */
+function reviewFacts(a: WgAnswers): string[] {
+  return [
+    "Asked for: White Glove",
+    `Company size: ${a.size}`,
+    `Country: ${a.country}`,
+    `GTM team: ${a.gtmTeam === "yes" ? "in place" : "not yet"}`,
+    `Budget: ${WG_BUDGET_DEMO_TEXT[a.budget]}`,
+  ];
 }
 
 export async function POST(request: Request) {
@@ -139,33 +123,20 @@ export async function POST(request: Request) {
 
   if (route === "review") {
     if (test) return reply({ ok: true, route });
-    const db = createSupabaseAdminClient();
-    if (!db) return reply({ ok: false, error: SAVE_ERROR }, 503);
-    const answers = reviewAnswers(a, pageUrl);
-    const hash = createHash("sha256").update(JSON.stringify(answers)).digest("hex");
-    const { error } = await db
-      .from("demo_requests")
-      .insert({ id: parsed.submissionId, answers, request_hash: hash });
-    if (error) {
-      const { data } =
-        error.code === "23505"
-          ? await db.from("demo_requests").select("request_hash,crm_state").eq("id", parsed.submissionId).single()
-          : { data: null };
-      if (data?.request_hash !== hash) return reply({ ok: false, error: SAVE_ERROR }, 503);
-      // The same submission again (a retry after a timeout): already queued. "pending"
-      // means the first try stopped before the CRM and the alert: both follow now.
-      if (data.crm_state !== "pending") return reply({ ok: true, route });
+    const reason = wgReviewReason(a);
+    const facts = reviewFacts(a);
+    const alert = () => alertDemoReview({ email: a.email, reason, facts: [...facts, `Page: ${pageUrl}`] });
+    const toCrm = () => (token ? writeAttioWhiteGloveRequest(token, a, "review", submittedAt, pageUrl) : null);
+    const queued = await queueDemoReview({ id: parsed.submissionId, email: a.email, page: pageUrl, reason, facts });
+    // The same submission again (a retry after a timeout): the team already has it.
+    if (queued.state === "again") return reply({ ok: true, route });
+    if (queued.state === "failed") {
+      // No queue: the team hears it by email instead, or nothing is written and the visitor tries again.
+      if ((await alert()) === "none") return reply({ ok: false, error: SAVE_ERROR }, 503);
+      await toCrm();
+      return reply({ ok: true, route });
     }
-    const [crm] = await Promise.all([
-      token ? writeAttioWhiteGloveRequest(token, a, "review", submittedAt, pageUrl) : "skipped",
-      alertDemoReview({
-        email: a.email,
-        reason: wgReviewReason(a),
-        facts: ["Asked for: White Glove", `Company size: ${a.size}`, `Country: ${a.country}`, `Page: ${pageUrl}`],
-      }),
-    ]);
-    // Last, once the team is told: a retry that still finds "pending" tells it again.
-    if (crm !== "skipped") await db.from("demo_requests").update({ crm_state: crm }).eq("id", parsed.submissionId);
+    await Promise.all([toCrm(), queued.card ? null : alert()]);
     return reply({ ok: true, route });
   }
 

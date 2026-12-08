@@ -1,4 +1,4 @@
-import { DEMO_PAGE_URL, DEMO_REVIEW_URL, demoReviewReason, type DemoQualification, type DemoRoute } from "@/lib/demo-qualification";
+import { DEMO_PAGE_URL, demoReviewReason, type DemoQualification, type DemoRoute } from "@/lib/demo-qualification";
 import { PANCAKE_DOMAINS } from "@/lib/site-config.mjs";
 
 /**
@@ -81,7 +81,7 @@ export function companyDomain(website: string): string | null {
 
 const ROUTE_TEXT: Readonly<Record<DemoRoute, string>> = {
   book: "The calendar opened on the page",
-  review: `Waiting for review at ${DEMO_REVIEW_URL} (no calendar shown)`,
+  review: "Waiting for the team's review in Slack (no calendar shown)",
 };
 
 /** The note for one /demo request: the answers, in plain text so no answer can format it. Pure. */
