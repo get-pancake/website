@@ -235,8 +235,8 @@ export const DB_HERO: DbTableData = {
  *  Their names fit the column's first 120 px with the live dot (the split once scrolled onto,
  *  vision.css data-wide). `drafted`: the Play written and not run. `touch`: the five's last
  *  touch, Pancake's own record of it, before → after: the four follow-ups go out as the Plays go
- *  live, the hero's new VP Sales replies at the end. `crm`: the contacts the visitor's CRM has at
- *  the five, before → after the take's end, the column the camera pans to: the people the Plays
+ *  live, the hero's new VP Sales replies at the end. `crm`: the contacts the visitor's CRM (HubSpot,
+ *  where the take's first line sends the hot accounts) has at the five, before → after the take's end, the column the camera pans to: the people the Plays
  *  reached that it did not have go to it as new contacts (an export adds records and never
  *  changes one already there: no deal or touch of the CRM's changes).
  *  `count`: what the view bar's count says: filtered, deduplicated, after the people's moves.
@@ -282,7 +282,7 @@ export const DB_HERO_STORY = {
     plays: "5 Plays live",
     batch2: "3 signals in",
     rescore3: "2 accounts rescored",
-    crm: "Your CRM: 7 contacts added",
+    crm: "HubSpot: 7 contacts added",
   },
 } as const;
 

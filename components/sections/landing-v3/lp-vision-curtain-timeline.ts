@@ -53,23 +53,25 @@ import {
  *   0.3   CUT to the signals table: a batch of six signals comes in on top, the count ticks
  *   1.5   CUT back to companies: the batch lands on six accounts at once (their signals, their fit
  *         recomputed), and the whole table re-sorts in one move. Meanwhile the first line is
- *         typed: "Which accounts should we work on now?"
- *   3.3   Claude's call. The camera PULLS BACK (thousands of cells), the accounts with a signal
+ *         typed, a standing order (since 2026-12-08; it was a question, which accounts to work):
+ *         "Keep my TAM fresh with new signals every day, and send the hot accounts to HubSpot."
+ *   4.7   Claude's call. The camera PULLS BACK (thousands of cells), the accounts with a signal
  *         are picked all at once, the others go, the kept ones come together; the camera comes
- *         back in and Claude's frame closes around them while the count says 86
- *   6.7   three duplicates merge at once
- *   7.9   CUT to the people table: three people change jobs in one batch and go to the top; the
+ *         back in and Claude's frame closes around them while the count says 86. Then the order
+ *         is set: a workflow sends them to HubSpot every day, live
+ *   9.7   three duplicates merge at once
+ *   10.9  CUT to the people table: three people change jobs in one batch and go to the top; the
  *         first is the VP Sales who bought from you at Notion, now at Ramp
- *   9.6   CUT back to companies: Ramp and Brex come into the view, the table re-sorts. Claude says
+ *   13.0  CUT back to companies: Ramp and Brex come into the view, the table re-sorts. Claude says
  *         it unasked; told "Yes. And launch a HeyReach sequence for everyone I owe a follow-up.",
  *         it opens the Plays' column, writes the five Plays at once (Ramp's, then a follow-up
  *         for each of the four, fitted to its last touch) and they go live together (out of the
  *         camera's sight, the four's last touch says the follow-up went out)
- *   16.8  CUT to signals: three more signals, one a new signup at Linear; Claude flags it
- *   18.0  CUT back to companies: two accounts rescored, the table re-sorts, Linear's Play written
- *   20.1  the camera PANS RIGHT to the CRM's columns: Ramp's new VP Sales replies, and the people
- *         the Plays reached go to the CRM at once as seven new contacts (an export adds records
- *         and never changes one already there); then back
+ *   21.1  CUT to signals: three more signals, one a new signup at Linear; Claude flags it
+ *   22.6  CUT back to companies: two accounts rescored, the table re-sorts, Linear's Play written
+ *   25.2  the camera PANS RIGHT to the CRM's columns: Ramp's new VP Sales replies, and the people
+ *         the Plays reached go to HubSpot, the CRM the first line named, at once as seven new
+ *         contacts (an export adds records and never changes one already there); then back
  * and a beat on the finished picture. No cell is ever selected on its own: Claude's ring goes
  * round groups (the 86, the duplicates, the top five, a column).
  *
@@ -179,7 +181,7 @@ export function buildVisionCurtain(card: HTMLElement): BuiltCurtain {
   const claude = claudeOf($, $$);
   const { greet, phs, caret, send } = claude;
   const bubbles = { ask1: claude.lineEl("ask1"), ask2: claude.lineEl("ask2") };
-  const tools = { filter: claude.tool("filter"), ping: claude.tool("ping"), run: claude.tool("run"), signup: claude.tool("signup") };
+  const tools = { filter: claude.tool("filter"), hubspot: claude.tool("hubspot"), ping: claude.tool("ping"), run: claude.tool("run"), signup: claude.tool("signup") };
   const says = { say1: claude.say("say1"), say2: claude.say("say2"), say3: claude.say("say3"), say4: claude.say("say4"), say5: claude.say("say5") };
   const typed = { ask1: claude.typedOf("ask1"), ask2: claude.typedOf("ask2") };
 
@@ -348,9 +350,10 @@ export function buildVisionCurtain(card: HTMLElement): BuiltCurtain {
   status(SAYS.rescore1, t + THINK);
   settle(C, O.batch1, landed1);
 
-  // asked: which accounts to work. The camera pulls back on the whole table, the accounts that
-  // have a signal are picked all at once, the others go, the kept ones come together, the camera
-  // comes back in and Claude's frame closes around them
+  // asked, a standing order: keep the TAM fresh, send the hot accounts to HubSpot. The camera
+  // pulls back on the whole table, the accounts that have a signal are picked all at once, the
+  // others go, the kept ones come together, the camera comes back in and Claude's frame closes
+  // around them; then the order is set (a workflow to HubSpot, on the schedule asked: live)
   const typed1 = type(typed.ask1, glyphs.ask1, phs[0], START);
   const sent1 = sendAt(typed.ask1, bubbles.ask1, typed1 + TYPED_HOLD);
   tl.to(greet, { autoAlpha: 0, y: -8, duration: 0.2, ease: "power2.in" }, sent1);
@@ -369,7 +372,10 @@ export function buildVisionCurtain(card: HTMLElement): BuiltCurtain {
   O.view.forEach((tr) => off(tr, "data-pick", filtered + 0.15));
   back(tools.filter, filtered);
   on(countEl, "data-lit", filtered);
-  const said1 = stream(says.say1, filtered + 0.2);
+  const set1 = filtered + 0.35;
+  arrive(tools.hubspot.el, set1);
+  back(tools.hubspot, set1 + 0.5);
+  const said1 = stream(says.say1, set1 + 0.7);
   off(panes.companies, "data-ring", said1 + 0.5);
   off(countEl, "data-lit", said1 + 0.5);
 
