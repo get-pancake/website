@@ -104,7 +104,12 @@ function request(body, origin = "http://localhost:3018") {
 const QUEUE = { DEMO_QUEUE_URL: "https://inbox.test/", DEMO_QUEUE_SECRET: "test-secret" };
 /** The key for the token the calendar comes with (lib/demo-details-token.ts). */
 const DETAILS = { DEMO_DETAILS_SECRET: "test-details-secret-0123456789abcdef" };
-const tokenFor = (id, email, env = DETAILS) => runtime({ env })("lib/demo-details-token.ts").demoDetailsToken(id, email);
+const detailsToken = (env) => runtime({ env })("lib/demo-details-token.ts");
+/** The token given at `now` (default: now), as the calendar would. */
+const tokenFor = (id, email, env = DETAILS, now = Date.now()) => detailsToken(env).demoDetailsToken(id, email, now);
+/** Whether the details route would take this token for this id and email. */
+const isToken = (token, id, email, env = DETAILS) => detailsToken(env).isDemoDetailsToken(token, id, email);
+const HOUR = 60 * 60 * 1000;
 /**
  * The team's queue (the Inbox app) behind fetch. It keeps one request per id,
  * answers the same submission again with created: false, and refuses the id
@@ -262,7 +267,9 @@ test("a clear fit gets the calendar: in the CRM, nothing queued, nobody to alert
   const { send, notes, alerts, queue } = site();
   const r = await send(valid);
   assert.equal(r.status, 200);
-  assert.deepEqual(await r.json(), { ok: true, route: "book", detailsToken: tokenFor(ID, valid.email) });
+  const { detailsToken, ...answer } = await r.json();
+  assert.deepEqual(answer, { ok: true, route: "book" });
+  assert.ok(isToken(detailsToken, ID, valid.email), "the calendar comes with the token for this request");
   assert.equal(notes.length, 1);
   assert.equal(notes[0].email, "demo@example.com");
   assert.equal(notes[0].title, "Demo request from pancake.ai");
@@ -280,7 +287,8 @@ test("a CRM that fails or is not set never costs a fit the calendar", async () =
     const { detailsToken, ...answer } = await r.json();
     assert.deepEqual(answer, { ok: true, route: "book" });
     // No DEMO_DETAILS_SECRET: no token, so the page skips the questions after the booking.
-    assert.equal(detailsToken, options.env ? undefined : tokenFor(ID, valid.email));
+    if (options.env) assert.equal(detailsToken, undefined);
+    else assert.ok(isToken(detailsToken, ID, valid.email));
     assert.equal(queue.calls.length, 0);
   }
 });
@@ -361,12 +369,13 @@ test("another address under a request's id is never merged into it: the alert ca
 });
 test("team addresses see both routes and write nothing", async () => {
   const { send, sendDetails, notes, alerts, queue } = site();
-  for (const [body, route, detailsToken] of [
-    [valid, "book", tokenFor(ID, "qa@pancake.ai")],
-    [waits, "review", undefined],
+  for (const [body, route, token] of [
+    [valid, "book", true],
+    [waits, "review", false],
   ]) {
-    const r = await send({ ...body, email: "qa@pancake.ai" });
-    assert.deepEqual(await r.json(), { ok: true, route, ...(detailsToken ? { detailsToken } : {}) });
+    const { detailsToken, ...answer } = await (await send({ ...body, email: "qa@pancake.ai" })).json();
+    assert.deepEqual(answer, { ok: true, route });
+    assert.equal(isToken(detailsToken, ID, "qa@pancake.ai"), token, route);
   }
   const detailsToken = tokenFor(ID, "qa@pancake.ai");
   assert.equal((await sendDetails({ submissionId: ID, email: "qa@pancake.ai", detailsToken, crm: "Attio" })).status, 200);
@@ -409,24 +418,41 @@ test("the optional answers become a note on the person, in the form's order", as
     },
   ]);
 });
-test("the optional answers need the token given with that request's calendar", async () => {
-  const { sendDetails, notes } = site();
+test("the optional answers need the token given with that request's calendar, less than a day ago", async () => {
   const answers = { submissionId: ID, email: valid.email, crm: "HubSpot" };
   const OTHER_ID = "0b6f4c1e-8d1a-4c47-9b1e-2f2d6c1d9a10";
-  for (const detailsToken of [
-    undefined,
-    "",
-    "nope",
-    tokenFor(ID, "someone@example.com"),
-    tokenFor(OTHER_ID, valid.email),
-    tokenFor(ID, valid.email, { DEMO_DETAILS_SECRET: "another-secret-0123456789abcdef0123" }),
-    tokenFor(ID, valid.email).toUpperCase(),
+  const dayOld = tokenFor(ID, valid.email, DETAILS, Date.now() - 25 * HOUR);
+  // Two sites: one address may send 10 answers in ten minutes (lib/rate-limit.ts).
+  for (const tokens of [
+    [
+      undefined,
+      "",
+      "nope",
+      tokenFor(ID, "someone@example.com"),
+      tokenFor(OTHER_ID, valid.email),
+      tokenFor(ID, valid.email, { DEMO_DETAILS_SECRET: "another-secret-0123456789abcdef0123" }),
+      tokenFor(ID, valid.email).toUpperCase(),
+    ],
+    [
+      tokenFor(ID, valid.email).split(".")[1],
+      dayOld,
+      `${Date.now()}.${dayOld.split(".")[1]}`, // a new date on an old token
+      tokenFor(ID, valid.email, DETAILS, Date.now() + HOUR),
+    ],
   ]) {
-    const r = await sendDetails({ ...answers, detailsToken });
-    assert.equal(r.status, 403, String(detailsToken));
-    assert.deepEqual(await r.json(), { ok: false, error: "We could not save this. Tell us on the call." });
+    const { sendDetails, notes } = site();
+    for (const detailsToken of tokens) {
+      const r = await sendDetails({ ...answers, detailsToken });
+      assert.equal(r.status, 403, String(detailsToken));
+      assert.deepEqual(await r.json(), { ok: false, error: "We could not save this. Tell us on the call." });
+    }
+    assert.equal(notes.length, 0, "nobody writes on someone else's address");
   }
-  assert.equal(notes.length, 0, "nobody writes on someone else's address");
+  // A token is good for a day after the calendar.
+  const { sendDetails, notes } = site();
+  const sameDay = tokenFor(ID, valid.email, DETAILS, Date.now() - 23 * HOUR);
+  assert.equal((await sendDetails({ ...answers, detailsToken: sameDay })).status, 200);
+  assert.equal(notes.length, 1);
   // Without DEMO_DETAILS_SECRET no token can match: nothing is written.
   const unset = site({ env: { ATTIO_API_KEY: "test-only", ...QUEUE } });
   assert.equal((await unset.sendDetails({ ...answers, detailsToken: tokenFor(ID, valid.email) })).status, 403);
