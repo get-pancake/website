@@ -36,23 +36,24 @@ import { BASE_LEVEL, formatCredits } from "@/lib/pricing";
    description). */
 
 /**
- * The window under the hero: Claude on the left, Pancake's companies table on the right, a handle
- * between the two (founder 2026-11-11: "un espece de petit rideau qu'on peut deglisser a droite a
- * gauche qui montre Claude d'un cote et l'infra de l'autre", to show Claude runs on Pancake; his
- * last word on the sides, "Claude sur la gauche finalement et Pancake sur la droite").
- * What plays in it, in his words the same day: "plus de dynamisme: filtrage, ajout de colonne,
- * merge de rows", "on doit vraiment se dire waouh, un data model underneath mon Claude", "prends
- * un pattern humain … et mets du oh shit moment dedans"; then, on a take where five commands each
- * moved the table once: "tu fais des commandes one shot qui touchent à la base, il faut qu'on
- * retrouve un côté plus autonome et dynamique où la base vit seule".
- * And on what is asked (a take asked for the lost deals: "super passive, no go"): "je veux plus
- * être sur quels accounts on veut work on, et tous les dérivés".
- * So the table lives by itself (lp-vision-tables.ts DB_HERO: signals land, the Brain rescores,
- * rows change rank, duplicates merge, a deal reopens) and Claude steps in twice. First the
- * question every team asks, which accounts to work: the view narrows to the ones that have a
- * signal. Then the table itself brings the line that stops you: an account you lost hired the
- * buyer of an account you won. Claude says so unasked, and the second thing typed is a standing
- * order: work every account that passes 90. From there Plays go live on their own.
+ * The window under the hero: Claude on the left, Pancake's tables on the right, a handle between
+ * the two (founder 2026-11-11: "un espece de petit rideau qu'on peut deglisser a droite a gauche
+ * qui montre Claude d'un cote et l'infra de l'autre", to show Claude runs on Pancake; his last
+ * word on the sides, "Claude sur la gauche finalement et Pancake sur la droite").
+ * Since 2026-12-08 the window shows three use cases, one at a time, each a tab under the card
+ * (the founders, 2026-12-07: buyers ask what Pancake lets them do; "ça pourrait être 3 tabs … en
+ * fonction des 3 use case", the TAM first). They are the three ways revenue teams use it:
+ *   tam        a sales-led team and its TAM, thousands of companies: which accounts to work now,
+ *              from the signals across all of them
+ *   signups    a product-led team and its signups, about a thousand a day: which ones are worth a
+ *              call (their PQL score: who signed up, their company, what they do in the product)
+ *   accounts   an ABM team and its target accounts, about twenty: every signal on each (visits,
+ *              a new executive, funding, hiring), crossed
+ * Each one is the same story in its own data, told the same way: the tables work by themselves
+ * (lp-vision-tables.ts), Claude is asked the team's own question and narrows the view, the data
+ * brings the account that stops you and Claude says so unasked, it is told to act and the Plays
+ * go live, the team's CRM is updated. VISION_CURTAIN is the window's own chrome, the same in all
+ * three; VISION_CASES is each case's copy, in the tabs' order.
  * `thread` is the conversation, in order. A line is what you type (`ask`), a call Claude makes
  * (`tool`, drawn as the page's Claude scene draws a call: what it is doing, then what came back;
  * `name` is what it is about, `count` ticks up, `run` is a call that acts) or what Claude says
@@ -62,22 +63,35 @@ export type CurtainLine =
   | { id: string; ask: string }
   | { id: string; tool: string; name?: string; doing?: string; done: string; count?: number; run?: true }
   | { id: string; say: string };
-export const VISION_CURTAIN: {
+/** a view bar's sort: the column, the direction */
+export type CurtainSort = { column: string; dir: string };
+export type VisionCaseId = "tam" | "signups" | "accounts";
+export type VisionCase = {
+  id: VisionCaseId;
+  /** its tab under the card, after VISION_CURTAIN.your ("Your TAM"); a phone shows it alone */
+  pill: string;
+  /** what plays in the window for this case, for assistive tech (the window is a picture) */
   label: string;
-  handle: string;
-  greeting: string;
-  placeholder: string;
-  connector: string;
-  model: string;
-  reply: string;
   thread: readonly CurtainLine[];
+  /** The main table's view bar. The filter is a button until Claude sets it; then it is what was
+      set (the column, the test, the value) and the count says how many rows the view holds, at
+      three moments: filtered, then after what the data does next (a merge, a row that comes in).
+      `all` is the table's own count. */
   filter: { idle: string; column: string; test: string; value: string; all: string; some: readonly [string, string, string] };
-  sort: { column: string; dir: string };
-  sorts: { people: { column: string; dir: string }; signals: { column: string; dir: string } };
-  live: string;
-} = {
-  label:
-    "Pancake’s tables work by themselves: batches of signals land, accounts are rescored and the table re-sorts, duplicates merge, people change jobs. Beside them, Claude, connected to Pancake, is asked which accounts to work, and the companies table narrows to the 86 that have a signal. When Ramp’s new VP Sales turns out to be the buyer you had at Notion, Claude says so unasked, then runs a Play for Ramp and a HeyReach sequence for the four accounts you owe a follow-up, each one fitted to its last touch, and flags a new signup at Linear. Ramp replies and its deal opens again.",
+  /** the main table's sort; `before`: the one it has until Claude's filter brings this one */
+  sort: CurtainSort & { before?: CurtainSort };
+  /** the other tables' own sorts, in their view bars, by table */
+  sorts: Readonly<Record<string, CurtainSort>>;
+};
+
+export const VISION_CURTAIN = {
+  /** the section's name (the card is the tab panel: the case on show describes it) */
+  name: "Claude, connected to Pancake, at work on your data",
+  /** the tabs under the card */
+  tabs: "Use cases",
+  your: "Your",
+  /** the keyboard's Pause, after the tabs (the window moves on by itself) */
+  pause: "Pause the window",
   handle: "Resize Claude and Pancake",
   /* Claude's own chrome, the Claude scene's words (lp-demo-data.ts) */
   greeting: "Let’s flip some pancakes",
@@ -85,45 +99,145 @@ export const VISION_CURTAIN: {
   connector: "Pancake",
   model: "Opus 5.5",
   reply: "Reply to Claude…",
-  thread: [
-    { id: "ask1", ask: "Which accounts should we work on now?" },
-    { id: "filter", tool: "Filter companies", doing: "Filtering…", count: 86, done: "accounts" },
-    { id: "say1", say: "86 have a fresh signal." },
-    // Pancake brings it, Claude says it: nobody asked. Ramp and Notion are rows of the tables
-    // (DB_HERO, DB_PEOPLE): the companies are named, never their industry (founder, 2026-11-12)
-    { id: "ping", tool: "New signal", name: "Ramp", done: "new VP Sales" },
-    { id: "say2", say: "Ramp hired the VP who bought from you at Notion. Want me to reach back out?" },
-    // the follow-ups nobody tracks, sent from the tool the team already runs (founder, 2026-11-12:
-    // "launch a Heyreach sequence with anyone i should follow with today", "tu peux le twist").
-    // Pancake knows who is owed one; the Plays' column shows each one fitted to its last touch.
-    // (‑: a hyphen no line breaks at, so "follow-up" never ends a line on "follow-")
-    { id: "ask2", ask: "Yes. And launch a HeyReach sequence for everyone I owe a follow‑up." },
-    { id: "run", tool: "Run Plays", name: "5 accounts", doing: "Starting…", done: "Live", run: true },
-    { id: "say3", say: "Done. Ramp hears from you today. Four follow‑ups are live in HeyReach." },
-    // nothing is typed from here: the table brings the next one, Claude says it
-    { id: "signup", tool: "New signup", name: "Linear", done: "VP Engineering" },
-    { id: "say4", say: "New signup worth checking: a VP at Linear." },
-    { id: "say5", say: "Ramp replied. The deal is open again." },
-  ],
-  /* The table's view bar. The table is ranked by fit all along (the sort). The filter
-     is a button until Claude sets it; then it is what was set (the column, the test, the value)
-     and the count says how many rows the view holds: the accounts that have a signal, then one
-     fewer (a merge), then one more each time a signal lands on an account that had none.
-     `all` is the companies table's own count (DB_HERO_TABS). */
-  filter: {
-    idle: "Filter",
-    column: "signal",
-    test: "is not",
-    value: "NULL",
-    all: "4,812 rows",
-    some: ["86 rows", "83 rows", "85 rows"],
-  },
-  sort: { column: "fit", dir: "desc" },
-  /** the people's and the signals' own sort, in their view bars */
-  sorts: { people: { column: "moved", dir: "desc" }, signals: { column: "at", dir: "desc" } },
-  /* the table's status line: this word, then what the table last did (DB_HERO_STORY.status) */
+  /* the tables' status line: this word, then what the table last did (each case's story) */
   live: "Live",
-};
+} as const;
+
+export const VISION_CASES: readonly VisionCase[] = [
+  /* THE TAM (2026-11-11, reworked 2026-11-12; the window's only story until 2026-12-08). The
+     founder, on what plays: "plus de dynamisme: filtrage, ajout de colonne, merge de rows", "on
+     doit vraiment se dire waouh, un data model underneath mon Claude", "prends un pattern humain
+     … et mets du oh shit moment dedans"; then, on a take where five commands each moved the table
+     once: "tu fais des commandes one shot qui touchent à la base, il faut qu'on retrouve un côté
+     plus autonome et dynamique où la base vit seule". And on what is asked (a take asked for the
+     lost deals: "super passive, no go"): "je veux plus être sur quels accounts on veut work on, et
+     tous les dérivés".
+     So the table lives by itself (lp-vision-tables.ts DB_HERO: signals land, the Brain rescores,
+     rows change rank, duplicates merge, a deal reopens) and Claude steps in twice. First the
+     question every team asks, which accounts to work: the view narrows to the ones that have a
+     signal. Then the table itself brings the line that stops you: an account you lost hired the
+     buyer of an account you won. Claude says so unasked, and the second thing typed is an order
+     for it and for the follow-ups you owe. From there Plays go live on their own. */
+  {
+    id: "tam",
+    pill: "TAM",
+    label:
+      "Pancake’s tables work by themselves: batches of signals land, accounts are rescored and the table re-sorts, duplicates merge, people change jobs. Beside them, Claude, connected to Pancake, is asked which accounts to work, and the companies table narrows to the 86 that have a signal. When Ramp’s new VP Sales turns out to be the buyer you had at Notion, Claude says so unasked, then runs a Play for Ramp and a HeyReach sequence for the four accounts you owe a follow-up, each one fitted to its last touch, and flags a new signup at Linear. Ramp replies and its deal opens again.",
+    thread: [
+      { id: "ask1", ask: "Which accounts should we work on now?" },
+      { id: "filter", tool: "Filter companies", doing: "Filtering…", count: 86, done: "accounts" },
+      { id: "say1", say: "86 have a fresh signal." },
+      // Pancake brings it, Claude says it: nobody asked. Ramp and Notion are rows of the tables
+      // (DB_HERO, DB_PEOPLE): the companies are named, never their industry (founder, 2026-11-12)
+      { id: "ping", tool: "New signal", name: "Ramp", done: "new VP Sales" },
+      { id: "say2", say: "Ramp hired the VP who bought from you at Notion. Want me to reach back out?" },
+      // the follow-ups nobody tracks, sent from the tool the team already runs (founder, 2026-11-12:
+      // "launch a Heyreach sequence with anyone i should follow with today", "tu peux le twist").
+      // Pancake knows who is owed one; the Plays' column shows each one fitted to its last touch.
+      // (‑: a hyphen no line breaks at, so "follow-up" never ends a line on "follow-")
+      { id: "ask2", ask: "Yes. And launch a HeyReach sequence for everyone I owe a follow‑up." },
+      { id: "run", tool: "Run Plays", name: "5 accounts", doing: "Starting…", done: "Live", run: true },
+      { id: "say3", say: "Done. Ramp hears from you today. Four follow‑ups are live in HeyReach." },
+      // nothing is typed from here: the table brings the next one, Claude says it
+      { id: "signup", tool: "New signup", name: "Linear", done: "VP Engineering" },
+      { id: "say4", say: "New signup worth checking: a VP at Linear." },
+      { id: "say5", say: "Ramp replied. The deal is open again." },
+    ],
+    /* The table is ranked by fit all along (the sort). The count: the accounts that have a
+       signal, then three fewer (the merge), then two more (signals land on accounts that had
+       none). `all` is the companies table's own count (DB_HERO_TABS). */
+    filter: {
+      idle: "Filter",
+      column: "signal",
+      test: "is not",
+      value: "NULL",
+      all: "4,812 rows",
+      some: ["86 rows", "83 rows", "85 rows"],
+    },
+    sort: { column: "fit", dir: "desc" },
+    sorts: { people: { column: "moved", dir: "desc" }, signals: { column: "at", dir: "desc" } },
+  },
+  /* THE SIGNUPS (2026-12-08). A product-led team gets about a thousand signups a day and cannot
+     call them all (the founders: "quels sont ceux qui valent le coup d'être contactés"). The
+     table is the day's signups as they come in (lp-vision-tables.ts DB_SIGNUPS): each arrives
+     with an email and a domain, and Pancake fills in the company, the role and the PQL score (a
+     product-qualified lead's score, 0 to 100) from who they are and what they do in the product.
+     Claude is asked which are worth a call: the ten that score 90 or more. Two of them are one
+     person who signed up twice, with a personal email and a work one: they merge. Then the
+     product's own events bring the one that stops you: Plaid's VP Engineering adds four
+     teammates. Told to act on every signup that scores 90 or more, Claude gives each one its next
+     step (a demo, an onboarding call, an AE, the team plan), and the CRM gets the leads. */
+  {
+    id: "signups",
+    pill: "signups",
+    label:
+      "Your signups, about a thousand a day, in Pancake’s tables: each one comes in with an email, and Pancake fills in the company, the role and a PQL score from what they do in your product. Beside them, Claude, connected to Pancake, is asked which of today’s signups are worth a call, and the table narrows to the ten that score 90 or more. Two of them merge: Plaid and Chime each signed up twice. When Plaid’s VP Engineering adds four teammates, Claude says so unasked, then gives every signup that scores 90 or more its next step: an AE, a demo, an onboarding call or the team plan. Your CRM gets nine new leads, and Plaid books a call.",
+    thread: [
+      { id: "ask1", ask: "Which of today’s signups are worth a call?" },
+      { id: "filter", tool: "Filter signups", doing: "Scoring…", count: 10, done: "signups" },
+      { id: "say1", say: "10 of today’s 412 signups are worth a call." },
+      // the product's events bring it, Claude says it: nobody asked
+      { id: "ping", tool: "New activity", name: "Plaid", done: "4 teammates added" },
+      { id: "say2", say: "Plaid’s VP Engineering signed up twice, then added 4 teammates. Want an AE on it?" },
+      { id: "ask2", ask: "Yes. And give every signup at 90 or more its next step." },
+      { id: "run", tool: "Run Plays", name: "9 signups", doing: "Starting…", done: "Live", run: true },
+      { id: "say3", say: "Done. Plaid is with an AE today, and the other eight each have their next step." },
+      // the CRM syncs: nothing is typed, Claude says what came back
+      { id: "say4", say: "Plaid booked a call for tomorrow." },
+    ],
+    /* The day's signups are ranked by when they signed up until Claude filters them; then by
+       their score. The count: the ten that score 90 or more, two fewer once the duplicates merge,
+       one more when a signup passes 90. `all` is the signups table's own count (DB_SIGNUPS_TABS) */
+    filter: {
+      idle: "Filter",
+      column: "pql",
+      test: ">=",
+      value: "90",
+      all: "412 rows",
+      some: ["10 rows", "8 rows", "9 rows"],
+    },
+    sort: { column: "pql", dir: "desc", before: { column: "signed_up", dir: "desc" } },
+    sorts: { events: { column: "at", dir: "desc" } },
+  },
+  /* THE TARGET ACCOUNTS (2026-12-08). An ABM team works about twenty accounts and wants every
+     signal on each, crossed (the founders: a visit to the site or to a page, funding, a new
+     marketing director, "et tu les croises"). The table is the twenty accounts
+     (lp-vision-tables.ts DB_ACCOUNTS), one column a kind of signal and one the week's count.
+     Claude is asked what moved this week: the four accounts with three signals or more. Then the
+     signals bring the one that stops you: Datadog hired a new CMO and is back on the pricing
+     page. Told to act on all five, Claude starts a sequence for each, fitted to its latest signal,
+     and the CRM moves them on. */
+  {
+    id: "accounts",
+    pill: "target accounts",
+    label:
+      "Your target accounts, twenty of them, in Pancake’s tables: every signal on each one, visits to your website, a new executive, funding, hiring, lands in its row and the week’s count goes up. Beside them, Claude, connected to Pancake, is asked what moved on your target accounts this week, and the table narrows to the four with three signals or more. When Datadog hires a new CMO and comes back to your pricing page, Claude says so unasked, then starts a sequence for its buying committee and one for each of the other four, each fitted to its latest signal. Your CRM moves all five to engaged, and Datadog’s CMO books a meeting.",
+    thread: [
+      { id: "ask1", ask: "What moved on our target accounts this week?" },
+      { id: "filter", tool: "Filter accounts", doing: "Filtering…", count: 4, done: "accounts" },
+      { id: "say1", say: "4 of your 20 accounts have three signals or more this week." },
+      // the signals bring it, Claude says it: nobody asked
+      { id: "ping", tool: "New signals", name: "Datadog", done: "new CMO" },
+      { id: "say2", say: "Datadog just hired a new CMO and is back on your pricing page. Want a sequence for its buying committee?" },
+      { id: "ask2", ask: "Yes. And for the other four." },
+      { id: "run", tool: "Run Plays", name: "5 accounts", doing: "Starting…", done: "Live", run: true },
+      { id: "say3", say: "Done. Five sequences are live, each fitted to its latest signal." },
+      { id: "say4", say: "Datadog’s CMO replied. Meeting booked for Thursday." },
+    ],
+    /* The accounts are ranked by the week's signals all along. The count: the four with three or
+       more, then one more when Datadog's land. `all` is the accounts table's own count */
+    filter: {
+      idle: "Filter",
+      column: "signals",
+      test: ">=",
+      value: "3",
+      all: "20 rows",
+      some: ["4 rows", "4 rows", "5 rows"],
+    },
+    sort: { column: "signals", dir: "desc" },
+    sorts: { signals: { column: "at", dir: "desc" } },
+  },
+];
 
 /** what Pancake is, in the founder's line: the statement that opens the dark band. It was the
  *  why-now pair "Revenue is now an engineering job run by non-engineers. / Pancake does the

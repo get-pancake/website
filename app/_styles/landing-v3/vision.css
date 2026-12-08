@@ -103,7 +103,7 @@
   syntax: "*";
   inherits: false;
 }
-.lp-vcut__card :is(.lp-vcut__claude, .lp-vcut__col, .lp-vcut__db, .lp-vcut__pane, .lp-vcut__ring, .lp-vcut__handle) {
+.lp-vcut__card :is(.lp-vcut__claude, .lp-vcut__col, .lp-vcut__db, .lp-vcut__stage, .lp-vcut__pane, .lp-vcut__ring, .lp-vcut__handle) {
   --cut: inherit;
 }
 /* the handle in the visitor's hand: the split follows it at once; moved with the keys, it eases
@@ -137,7 +137,7 @@
   .lp-vcut .lp-vcut__card[data-wide] .lp-db__state span {
     display: none;
   }
-  .lp-vcut .lp-vcut__card[data-wide] [data-pane="people"] .lp-db [data-col="id"] {
+  .lp-vcut .lp-vcut__card[data-wide] .lp-db [data-col="id"] {
     display: none;
   }
 }
@@ -325,11 +325,17 @@
 .lp-vcut__filter[data-filter] .lp-vcut__count {
   color: var(--lp-v-on-dark);
 }
-/* The tables, one pane each (companies, people, signals), under the tab bar and over the status
-   line. The companies' is on show at rest; the take switches the panes as a camera cuts between
-   shots (it fades and slides them: data-on on the tabs says which is in front). Each pane's
-   table sits in a lens, which the take moves to pull back (scale) and to pan (x): origin top left,
-   so a pulled-back table shows more rows and more columns from where it starts */
+/* The tables, one pane each (the TAM's companies, people and signals; each use case has its own),
+   under the tab bar and over the status line, together on a stage (what fades when the window
+   turns to another case). The main one's (data-main) is on show at rest; the take switches the
+   panes as a camera cuts between shots (it fades and slides them: data-on on the tabs says which
+   is in front). Each pane's table sits in a lens, which the take moves to pull back (scale) and
+   to pan (x): origin top left, so a pulled-back table shows more rows and more columns from where
+   it starts */
+.lp-vcut__stage {
+  inset: 0;
+  position: absolute;
+}
 .lp-vcut__pane {
   bottom: 30px;
   left: 0;
@@ -341,7 +347,7 @@
      (the take keeps the panes it hides transparent, not hidden) */
   will-change: opacity, transform;
 }
-.lp-vcut__pane:not([data-pane="companies"]) {
+.lp-vcut__pane:not([data-main]) {
   opacity: 0;
   visibility: hidden;
 }
@@ -357,9 +363,9 @@
   border: 0;
   border-radius: 0;
 }
-/* the companies table is half as wide again as the card: the column a command opens pushes the
-   ones to its right further out, past the card's edge, and its last column takes what is left */
-.lp-vcut__pane[data-pane="companies"] .lp-db table {
+/* the main table is half as wide again as the card: the column a command opens pushes the ones
+   to its right further out, past the card's edge, and its last column takes what is left */
+.lp-vcut__pane[data-main] .lp-db table {
   width: 150%;
 }
 /* the row numbers: wide enough for the handle's grip to sit clear of them */
@@ -1970,6 +1976,167 @@
   justify-content: space-between;
   padding: 0 12px;
   white-space: nowrap;
+}
+
+/* ── the use cases (LpVisionCurtain, 2026-12-08): the window shows three, one at a time ──
+   A turn to another case: what changes from one to the next (Claude's conversation and its
+   composer's lines, the table's tabs, its panes, what the status line says) fades out, then the
+   next case's fades in; the window's chrome (the two bars, the composer's controls, "Live")
+   stays. Animations, not transitions: they hold over what the take writes inline while they run,
+   and leave it alone after */
+@keyframes lp-vcut-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lp-vcut-out {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-vcut__card [data-fresh] :is(.lp-vcut__view, .lp-vcut__tabs, .lp-vcut__stage, .lp-vcut__status-t, .lp-vcut__ph, .lp-vcut__typed, .lp-vcut__caret) {
+    animation: lp-vcut-in 0.34s ease-out backwards;
+  }
+  .lp-vcut__card[data-turn] :is(.lp-vcut__view, .lp-vcut__tabs, .lp-vcut__stage, .lp-vcut__status-t, .lp-vcut__ph, .lp-vcut__typed, .lp-vcut__caret) {
+    animation: lp-vcut-out 0.26s ease-in forwards;
+  }
+}
+/* The tabs under the card, drawn as the demo window's pills (demo.css, V2 4939:2784): one per
+   case, 120 wide at least, gap 8, 24 under the card; the active one's fill (yellow-20) is its
+   take's progress (LpVisionCurtain writes --p on the tablist: no script, reduced motion, paused =
+   full). They take 60 px of the section's room under the card, so the next section stays where it
+   was (video.css: 120 under the card on a desktop, 116 on a tablet, 74.885 on a phone) */
+.lp-video.lp-vcut {
+  padding-bottom: 60px;
+}
+.lp-vcut__pills-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+  position: relative;
+  z-index: 1;
+}
+.lp-vcut__pills-in {
+  display: flex;
+  position: relative;
+}
+.lp-vcut__pills {
+  display: flex;
+  gap: 8px;
+}
+.lp .lp-vcut__pill {
+  background: var(--lp-tinted-surface);
+  border: 0;
+  border-radius: var(--lp-r-xsm);
+  color: var(--lp-text);
+  cursor: pointer;
+  font-size: var(--lp-text-sm);
+  font-weight: 500;
+  height: 36px;
+  line-height: 20px;
+  min-width: 120px;
+  overflow: hidden;
+  padding: 8px 16px;
+  position: relative;
+  white-space: nowrap;
+}
+.lp-vcut__pill-l {
+  position: relative;
+}
+.lp-vcut__fill {
+  background: var(--lp-yellow-20);
+  inset: 0;
+  position: absolute;
+  transform: scaleX(var(--p, 1));
+  transform-origin: 0 50%;
+}
+.lp-vcut__pill[aria-selected="false"] .lp-vcut__fill {
+  transform: scaleX(0);
+}
+.lp-vcut__pill:focus-visible {
+  outline: 2px solid var(--lp-text);
+  outline-offset: 2px;
+}
+/* the keyboard's Pause, after the tabs (the demo window's recipe): clipped to 1 px until it takes
+   keyboard focus or holds the window paused. Under reduced motion nothing moves: no Pause */
+.lp-vcut__ctrl {
+  left: calc(100% + 8px);
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.lp .lp-vcut__ctrl-btn {
+  --ico: 16px;
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: var(--lp-r-sm);
+  color: var(--lp-text);
+  cursor: pointer;
+  display: flex;
+  height: 44px;
+  justify-content: center;
+  width: 44px;
+}
+.lp-vcut__ctrl-btn::before {
+  background: currentColor;
+  content: "";
+  flex: none;
+  height: var(--ico);
+  -webkit-mask: var(--i) center / contain no-repeat;
+  mask: var(--i) center / contain no-repeat;
+  width: var(--ico);
+}
+.lp-vcut__ctrl-btn[data-ico="pause"] {
+  --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2.7' stroke-linecap='round' fill='none'%3E%3Cpath d='M8.25 5.25v13.5m7.5-13.5v13.5'/%3E%3C/svg%3E");
+}
+.lp-vcut__ctrl-btn[data-ico="play"] {
+  --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' fill-rule='evenodd'%3E%3Cpath d='M7.5 4.8v14.4L18.9 12z'/%3E%3C/svg%3E");
+}
+.lp-vcut__ctrl-btn:focus-visible {
+  outline: 2px solid var(--lp-text);
+  outline-offset: -2px;
+}
+.lp-vcut__ctrl-btn:not(:focus-visible):not([aria-pressed="true"]) {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-vcut__ctrl {
+    visibility: hidden;
+  }
+}
+@media (max-width: 1024px) {
+  .lp-video.lp-vcut {
+    padding-bottom: 56px;
+  }
+}
+/* a phone: 16 under the card, and the names alone ("TAM", "Signups", "Target accounts") */
+@media (max-width: 767px) {
+  .lp-video.lp-vcut {
+    padding-bottom: 22.885px;
+  }
+  .lp-vcut__pills-row {
+    margin-top: 16px;
+  }
+  .lp .lp-vcut__pill {
+    min-width: 0;
+    padding: 8px 12px;
+  }
+  .lp-vcut__pill-y {
+    display: none;
+  }
+  .lp-vcut__pill-n {
+    display: inline-block;
+  }
+  .lp-vcut__pill-n::first-letter {
+    text-transform: uppercase;
+  }
 }
 
 /* ── narrower windows ── */
