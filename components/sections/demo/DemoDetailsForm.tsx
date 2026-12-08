@@ -12,9 +12,20 @@ const KEYS = Object.keys(DEMO_DETAILS) as DemoDetailKey[];
  * The optional questions under "You're booked" (DemoRequestFlow): CRM, outbound
  * tool, volume and timing, so the host comes prepared. They were part of the
  * form until 2026-12-02; now they can only add to a booked call, never stand in
- * its way. POST /api/demo-request/details adds them to the request.
+ * its way. POST /api/demo-request/details adds them to the request, with the
+ * token the calendar came with (lib/demo-details-token.ts).
  */
-export function DemoDetailsForm({ id, email, onSent }: { id: string; email: string; onSent: () => void }) {
+export function DemoDetailsForm({
+  id,
+  email,
+  token,
+  onSent,
+}: {
+  id: string;
+  email: string;
+  token: string;
+  onSent: () => void;
+}) {
   const [details, setDetails] = useState<DemoDetails>({});
   const [state, setState] = useState<"open" | "sending" | "sent">("open");
   const [error, setError] = useState("");
@@ -39,7 +50,7 @@ export function DemoDetailsForm({ id, email, onSent }: { id: string; email: stri
       const response = await fetch("/api/demo-request/details", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ submissionId: id, email, ...details }),
+        body: JSON.stringify({ submissionId: id, email, detailsToken: token, ...details }),
         signal: AbortSignal.timeout(20_000),
       });
       const result = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;

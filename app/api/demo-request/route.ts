@@ -14,6 +14,7 @@ import {
   type DemoResponse,
   type DemoRoute,
 } from "@/lib/demo-qualification";
+import { demoDetailsToken } from "@/lib/demo-details-token";
 import { queueDemoReview } from "@/lib/demo-queue";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { hasApprovedOrigin } from "@/lib/request-origin";
@@ -22,7 +23,9 @@ import { isTeamEmail } from "@/lib/white-glove-demo";
 /**
  * POST /api/demo-request: the /demo card (DemoRequestFlow). Routes one request
  * (lib/demo-qualification.ts demoRoute; docs/demo-policy.md):
- *   - book: the person goes to Attio and the page opens the calendar;
+ *   - book: the person goes to Attio and the page opens the calendar, with the
+ *     token that lets the questions after the booking reach Attio
+ *     (lib/demo-details-token.ts);
  *   - review: handed to the team's queue first (lib/demo-queue.ts), where a
  *     teammate sends the calendar link from Slack, then Attio. When the queue
  *     cannot show it in Slack, the team gets the alert (lib/demo-alert.ts)
@@ -47,6 +50,12 @@ const FIELD_ERRORS: Readonly<Record<DemoField, string>> = {
 };
 const PERSONAL_EMAIL_ERROR = "Use your work email. Personal addresses can't book a demo.";
 const SAVE_ERROR = "We could not save your request. Please try again.";
+
+/** The token for the questions after the booking, when DEMO_DETAILS_SECRET is set. */
+function withDetails(id: string, email: string): { detailsToken?: string } {
+  const detailsToken = demoDetailsToken(id, email);
+  return detailsToken ? { detailsToken } : {};
+}
 
 /** The person, the company and a note in Attio. Null without a token. */
 async function toCrm(a: DemoQualification, route: DemoRoute): Promise<AttioResult | null> {
@@ -88,7 +97,7 @@ export async function POST(request: Request) {
   }
   const { id, value: a } = parsed;
   const route = demoRoute(a);
-  if (isTeamEmail(a.email)) return reply({ ok: true, route });
+  if (isTeamEmail(a.email)) return reply({ ok: true, route, ...(route === "book" ? withDetails(id, a.email) : {}) });
   if (!rateLimit("demo-review:global", 600, 600_000).ok) {
     return reply({ ok: false, error: "Please try again shortly." }, 503);
   }
@@ -96,7 +105,7 @@ export async function POST(request: Request) {
   // The calendar opens on the page: only the CRM to write (five seconds at most).
   if (route === "book") {
     await toCrm(a, route);
-    return reply({ ok: true, route });
+    return reply({ ok: true, route, ...withDetails(id, a.email) });
   }
 
   const reason = demoReviewReason(a);

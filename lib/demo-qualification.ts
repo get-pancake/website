@@ -91,8 +91,9 @@ export type DemoParse =
   | { ok: false; field: DemoField; reason?: "personal_email" };
 
 /** The browser's answer to POST /api/demo-request. */
+/** detailsToken: with the calendar, for the optional questions after the booking (lib/demo-details-token.ts). */
 export type DemoResponse =
-  | { ok: true; route: DemoRoute }
+  | { ok: true; route: DemoRoute; detailsToken?: string }
   | { ok: false; error: string; field?: DemoField };
 
 /** The page every answer and CRM note points back to. */

@@ -49,6 +49,7 @@ The alert ends with the calendar link, to send by hand. The Inbox posts a refuse
 | --- | --- | --- |
 | Website | `DEMO_QUEUE_URL` | The Inbox's base URL |
 | Website and Inbox | `DEMO_QUEUE_SECRET` | The same long random string on both: the website sends requests with it, and the Inbox calls `/api/demo-invitation` with it |
+| Website | `DEMO_DETAILS_SECRET` | Signs the optional questions shown after the calendar (32 characters at least). The form sends back the token it got with its calendar, so nobody else can add answers to a request. Unset: the page doesn't ask them |
 | Website | `SENDGRID_API_KEY`, `DEMO_INVITATION_FROM` | The invitations and the email alert |
 | Website | `SLACK_DEMO_WEBHOOK_URL`, `DEMO_REVIEWER_EMAILS` | The alert |
 | Website | `ATTIO_API_KEY` | The CRM notes |

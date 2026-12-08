@@ -102,6 +102,9 @@ function request(body, origin = "http://localhost:3018") {
 }
 /** The website's settings for the team's queue (lib/demo-queue.ts). */
 const QUEUE = { DEMO_QUEUE_URL: "https://inbox.test/", DEMO_QUEUE_SECRET: "test-secret" };
+/** The key for the token the calendar comes with (lib/demo-details-token.ts). */
+const DETAILS = { DEMO_DETAILS_SECRET: "test-details-secret-0123456789abcdef" };
+const tokenFor = (id, email, env = DETAILS) => runtime({ env })("lib/demo-details-token.ts").demoDetailsToken(id, email);
 /**
  * The team's queue (the Inbox app) behind fetch. It keeps one request per id,
  * answers the same submission again with created: false, and refuses the id
@@ -126,7 +129,7 @@ function inbox({ card = true, down = null } = {}) {
 /** The two routes, with the CRM and the alert recorded instead of called, and `queue` as the Inbox. */
 function site({
   queue = inbox(),
-  env = { ATTIO_API_KEY: "test-only", ...QUEUE },
+  env = { ATTIO_API_KEY: "test-only", ...QUEUE, ...DETAILS },
   attio = "sent",
   alertResult = "email",
 } = {}) {
@@ -259,7 +262,7 @@ test("a clear fit gets the calendar: in the CRM, nothing queued, nobody to alert
   const { send, notes, alerts, queue } = site();
   const r = await send(valid);
   assert.equal(r.status, 200);
-  assert.deepEqual(await r.json(), { ok: true, route: "book" });
+  assert.deepEqual(await r.json(), { ok: true, route: "book", detailsToken: tokenFor(ID, valid.email) });
   assert.equal(notes.length, 1);
   assert.equal(notes[0].email, "demo@example.com");
   assert.equal(notes[0].title, "Demo request from pancake.ai");
@@ -274,7 +277,10 @@ test("a CRM that fails or is not set never costs a fit the calendar", async () =
     const { send, queue } = site(options);
     const r = await send(valid);
     assert.equal(r.status, 200);
-    assert.deepEqual(await r.json(), { ok: true, route: "book" });
+    const { detailsToken, ...answer } = await r.json();
+    assert.deepEqual(answer, { ok: true, route: "book" });
+    // No DEMO_DETAILS_SECRET: no token, so the page skips the questions after the booking.
+    assert.equal(detailsToken, options.env ? undefined : tokenFor(ID, valid.email));
     assert.equal(queue.calls.length, 0);
   }
 });
@@ -355,14 +361,15 @@ test("another address under a request's id is never merged into it: the alert ca
 });
 test("team addresses see both routes and write nothing", async () => {
   const { send, sendDetails, notes, alerts, queue } = site();
-  for (const [body, route] of [
-    [valid, "book"],
-    [waits, "review"],
+  for (const [body, route, detailsToken] of [
+    [valid, "book", tokenFor(ID, "qa@pancake.ai")],
+    [waits, "review", undefined],
   ]) {
     const r = await send({ ...body, email: "qa@pancake.ai" });
-    assert.deepEqual(await r.json(), { ok: true, route });
+    assert.deepEqual(await r.json(), { ok: true, route, ...(detailsToken ? { detailsToken } : {}) });
   }
-  assert.equal((await sendDetails({ submissionId: ID, email: "qa@pancake.ai", crm: "Attio" })).status, 200);
+  const detailsToken = tokenFor(ID, "qa@pancake.ai");
+  assert.equal((await sendDetails({ submissionId: ID, email: "qa@pancake.ai", detailsToken, crm: "Attio" })).status, 200);
   assert.equal(notes.length + alerts.length + queue.calls.length, 0);
 });
 test("the hidden field stores nothing; a personal address gets the form's own words", async () => {
@@ -388,8 +395,11 @@ test("cross-origin submissions are refused", async () => {
 // ── POST /api/demo-request/details ──
 
 test("the optional answers become a note on the person, in the form's order", async () => {
-  const { sendDetails, notes } = site();
-  const r = await sendDetails({ submissionId: ID, email: valid.email, timing: "This month", sequencer: "", crm: "HubSpot" });
+  const { send, sendDetails, notes } = site();
+  // The token comes with the calendar.
+  const { detailsToken } = await (await send(valid)).json();
+  notes.length = 0;
+  const r = await sendDetails({ submissionId: ID, email: valid.email, detailsToken, timing: "This month", sequencer: "", crm: "HubSpot" });
   assert.equal(r.status, 200);
   assert.deepEqual(notes, [
     {
@@ -398,6 +408,31 @@ test("the optional answers become a note on the person, in the form's order", as
       content: "Answered on pancake.ai/demo after booking\nCRM: HubSpot\nTiming: This month",
     },
   ]);
+});
+test("the optional answers need the token given with that request's calendar", async () => {
+  const { sendDetails, notes } = site();
+  const answers = { submissionId: ID, email: valid.email, crm: "HubSpot" };
+  const OTHER_ID = "0b6f4c1e-8d1a-4c47-9b1e-2f2d6c1d9a10";
+  for (const detailsToken of [
+    undefined,
+    "",
+    "nope",
+    tokenFor(ID, "someone@example.com"),
+    tokenFor(OTHER_ID, valid.email),
+    tokenFor(ID, valid.email, { DEMO_DETAILS_SECRET: "another-secret-0123456789abcdef0123" }),
+    tokenFor(ID, valid.email).toUpperCase(),
+  ]) {
+    const r = await sendDetails({ ...answers, detailsToken });
+    assert.equal(r.status, 403, String(detailsToken));
+    assert.deepEqual(await r.json(), { ok: false, error: "We could not save this. Tell us on the call." });
+  }
+  assert.equal(notes.length, 0, "nobody writes on someone else's address");
+  // Without DEMO_DETAILS_SECRET no token can match: nothing is written.
+  const unset = site({ env: { ATTIO_API_KEY: "test-only", ...QUEUE } });
+  assert.equal((await unset.sendDetails({ ...answers, detailsToken: tokenFor(ID, valid.email) })).status, 403);
+  assert.equal(unset.notes.length, 0);
+  // A short key is no key.
+  assert.equal(tokenFor(ID, valid.email, { DEMO_DETAILS_SECRET: "too-short" }), null);
 });
 test("the optional answers are refused when unknown or missing, and fail when the CRM does", async () => {
   const { sendDetails, notes } = site();
@@ -410,8 +445,9 @@ test("the optional answers are refused when unknown or missing, and fail when th
   ])
     assert.equal((await sendDetails(body)).status, 400, JSON.stringify(body));
   assert.equal(notes.length, 0);
-  for (const options of [{ env: QUEUE }, { attio: "failed" }]) {
-    const r = await site(options).sendDetails({ submissionId: ID, email: valid.email, crm: "HubSpot" });
+  const detailsToken = tokenFor(ID, valid.email);
+  for (const options of [{ env: { ...QUEUE, ...DETAILS } }, { attio: "failed" }]) {
+    const r = await site(options).sendDetails({ submissionId: ID, email: valid.email, detailsToken, crm: "HubSpot" });
     assert.equal(r.status, 503);
     assert.deepEqual(await r.json(), { ok: false, error: "We could not save this. Tell us on the call." });
   }

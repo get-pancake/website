@@ -8,6 +8,7 @@ import {
   type DemoDetailKey,
   type DemoDetails,
 } from "@/lib/demo-qualification";
+import { isDemoDetailsToken } from "@/lib/demo-details-token";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { hasApprovedOrigin } from "@/lib/request-origin";
 import { isTeamEmail } from "@/lib/white-glove-demo";
@@ -15,8 +16,10 @@ import { isTeamEmail } from "@/lib/white-glove-demo";
 /**
  * POST /api/demo-request/details: the optional questions /demo asks once the
  * call is booked (DemoDetailsForm): CRM, outbound tool, volume and timing. They
- * become a note on the person in Attio, next to the request's own note.
- * Skipping them changes nothing. Team addresses write nothing. Guards as
+ * become a note on the person in Attio, next to the request's own note, only
+ * with the token /api/demo-request gave for this submission and email
+ * (lib/demo-details-token.ts): nobody else can write on that person. Skipping
+ * them changes nothing. Team addresses write nothing. Guards as
  * /api/demo-request.
  */
 
@@ -48,7 +51,8 @@ export async function POST(request: Request) {
   if (!rateLimit(`demo-details:${getClientIp(request)}`, 10, 600_000).ok) return refuse(FAILED, 429);
   const parsed = parseDemoDetails(body);
   if (!parsed.ok) return refuse("Pick at least one answer.", 400);
-  const { email, details } = parsed;
+  const { id, email, details } = parsed;
+  if (!isDemoDetailsToken((body as Record<string, unknown>).detailsToken, id, email)) return refuse(FAILED, 403);
   if (isTeamEmail(email)) return NextResponse.json({ ok: true });
 
   const token = process.env.ATTIO_API_KEY;
