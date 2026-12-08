@@ -1,9 +1,9 @@
 import "server-only";
 
 /**
- * Who can approve a request at /demo/review, and who hears about a new one
- * when no Slack webhook is set (lib/demo-alert.ts): DEMO_REVIEWER_EMAILS, or
- * François's two addresses.
+ * Who gets the email about a demo request when its card cannot reach Slack and
+ * no Slack webhook takes it (lib/demo-alert.ts): DEMO_REVIEWER_EMAILS, or
+ * François's two addresses. The review itself happens in Slack.
  */
 export function demoReviewerEmails(): string[] {
   return (process.env.DEMO_REVIEWER_EMAILS || "francois@pancake.ai,francois@getpancake.ai")

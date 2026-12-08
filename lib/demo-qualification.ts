@@ -17,7 +17,7 @@ import { isEmailAddress, isPersonalEmail } from "@/lib/personal-email";
  * the company type (agency and B2C were roles). Same routing:
  *
  *   personal email                   → refused in the form (lib/personal-email.ts)
- *   agency, or sells to consumers    → review: the team's queue (/demo/review)
+ *   agency, or sells to consumers    → review: the team's queue (in Slack)
  *   11 people or more, or a GTM engineer / RevOps at any size
  *                                    → book: the call's calendar, at once
  *   any other team of 1–10           → review
@@ -81,37 +81,6 @@ export const DEMO_DETAIL_LABELS: Readonly<Record<DemoDetailKey, string>> = {
   timing: "Timing",
 };
 
-/**
- * A stored request (demo_requests.answers), as the queue, the research job and
- * the invitation read it. Rows from before 2026-12-02 and rows from the White
- * Glove pages hold other answers too, so everything past the first six is
- * optional.
- */
-export type DemoAnswers = {
-  /** "" since 2026-12-02: Calendly asks the name */
-  name: string;
-  email: string;
-  website: string;
-  role: string;
-  size: string;
-  goal: string;
-  /** the company type, since 2026-12-03 */
-  business?: string;
-  service?: string;
-  budget?: string;
-  salesTeam?: string;
-  sequencer?: string;
-  volume?: string;
-  crm?: string;
-  timing?: string;
-  country?: string;
-  /** the page the request came from */
-  source?: string;
-  reviewReason?: string;
-  /** what the visitor saw next, for requests that went straight to the calendar */
-  route?: string;
-};
-
 /** book: the calendar opens in the card. review: the team's queue first. */
 export type DemoRoute = "book" | "review";
 
@@ -128,7 +97,6 @@ export type DemoResponse =
 
 /** The page every answer and CRM note points back to. */
 export const DEMO_PAGE_URL = "https://pancake.ai/demo";
-export const DEMO_REVIEW_URL = "https://pancake.ai/demo/review";
 /** Never a real field: bots fill it, humans never see it. */
 export const DEMO_HONEYPOT = "nickname";
 export const DEMO_EMAIL_MAX = 200;

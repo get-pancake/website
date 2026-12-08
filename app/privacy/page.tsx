@@ -40,7 +40,7 @@ export default function PrivacyPolicyPage() {
       <LpNav />
       <section id="main-content" tabIndex={-1} className="lp-legal" aria-labelledby="privacy-heading">
         <article className="lp-legal__body">
-          <p className="lp-legal__updated">Last updated: December 3, 2026</p>
+          <p className="lp-legal__updated">Last updated: December 7, 2026</p>
           <h1 id="privacy-heading">Privacy Policy</h1>
 
           <p>
@@ -424,8 +424,10 @@ export default function PrivacyPolicyPage() {
               with your email and answers filled in. You confirm the booking yourself.
             </li>
             <li>
-              <strong>Supabase</strong>, our database provider, and <strong>Attio</strong>, our
-              CRM, store your form answers. Requests sent before November 2026 may also be in{" "}
+              <strong>Attio</strong>, our CRM, stores your form answers. While a request waits
+              for our team&apos;s review, it is also kept in our own database, hosted by{" "}
+              <strong>Neon</strong>. Requests sent before December 2026 may also be in{" "}
+              <strong>Supabase</strong>, and those sent before November 2026 in{" "}
               <strong>Airtable</strong>.
             </li>
             <li>
@@ -433,11 +435,6 @@ export default function PrivacyPolicyPage() {
               a request to review, with your form answers. SendGrid also sends you the booking
               link. The voice agent posts a short summary of each call to our Slack, with a link
               to the call in ElevenLabs.
-            </li>
-            <li>
-              <strong>Anthropic</strong> provides the AI model that looks up your company in
-              public sources when our team reviews a request. It receives your form answers and
-              the domain of your email, not the address.
             </li>
           </ul>
           <h3>Retention</h3>

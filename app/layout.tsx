@@ -241,11 +241,6 @@ const tagManagerEnabled = productionVendorTrackingEnabled || tagManagerDebugEnab
 // Both domains, apex and www (lib/site-config.mjs): the site answers on
 // getpancake.ai and pancake.ai through the move, and tags run on either.
 const productionHostnameGuard = `var h=window.location.hostname.toLowerCase();if(${JSON.stringify(PRODUCTION_SITE_HOSTS)}.indexOf(h)<0){return;}`;
-// /demo/review (the staff queue of demo requests) has its own Content-Security-Policy
-// (next.config.mjs), which never allowed www.googletagmanager.com. The container now loads
-// from our own domain (Google tag gateway, lib/analytics/google-tag-gateway.mjs), which that
-// policy's 'self' would let through, so it stays off that page here instead.
-const tagManagerPageGuard = `var p=window.location.pathname;if(p==="/demo/review"||p.indexOf("/demo/review/")===0){return;}`;
 
 export default function RootLayout({
   children,
@@ -289,7 +284,7 @@ export default function RootLayout({
         {tagManagerEnabled ? (
           <script
             dangerouslySetInnerHTML={{
-              __html: `(function(){${tagManagerDebugEnabled ? "" : productionHostnameGuard}${tagManagerPageGuard}(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+              __html: `(function(){${tagManagerDebugEnabled ? "" : productionHostnameGuard}(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;${tagManagerSourceJs()}${trackerGate}(function(){f.parentNode.insertBefore(j,f);});
 })(window,document,'script','dataLayer','${googleTagManagerId}');})();`,

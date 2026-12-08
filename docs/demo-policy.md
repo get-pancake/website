@@ -1,5 +1,12 @@
 # Sales consultation policy — PAN-2365
 
+## Update, December 7, 2026: the review happens in Slack
+
+The routing does not change. A request that waits is now a card in the team's Slack, with a
+"Send calendar link" button that emails the person the demo call. The staff page `/demo/review`,
+its AI research step and the website's copy of each request are gone. How it works:
+`docs/demo-review-flow.md`.
+
 ## Update, December 3, 2026: two screens and lists, same routing
 
 Tristan's review of the December 2 card: six goals read like an outbound tool, "Which one is you?"
@@ -29,15 +36,15 @@ the same short call with François, the one the team already sends by hand.
 | Answers | What happens |
 | --- | --- |
 | Personal email | Refused in the form: it asks for a work email |
-| Agency, or sells to consumers (the company type since December 3) | Review: the queue at `/demo/review`, and the team is alerted |
+| Agency, or sells to consumers (the company type since December 3) | Review: a card in the team's Slack, where a teammate sends the calendar link |
 | 11 people or more | The calendar opens in the card |
 | GTM engineer or RevOps, at any size | The calendar opens in the card |
-| Any other team of 1 to 10 | Review, and the team is alerted |
+| Any other team of 1 to 10 | Review, the same way |
 
 - `demoRoute` in `lib/demo-qualification.ts` is this table. The API decides; the form only words its
   last button with it. A bot that fills the hidden field is told "we'll be in touch" and stores nothing.
-- **One call.** `DEMO_CALL` in `lib/booking.ts` is used by the page, by the invitations sent from the
-  queue and by Juicy. Calendly owns the length of the event. `DEMO_CALL.minutes` repeats it for the
+- **One call.** `DEMO_CALL` in `lib/booking.ts` is used by the page, by the invitations sent from
+  Slack and by Juicy. Calendly owns the length of the event. `DEMO_CALL.minutes` repeats it for the
   page's copy and Juicy: change it whenever the event changes. The White Glove pages keep their own form
   and open the same call (`docs/white-glove-demo.md`).
 - **After the booking** the card offers four optional questions (CRM, outbound tool, prospects a

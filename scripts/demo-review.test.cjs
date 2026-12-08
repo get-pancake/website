@@ -1,6 +1,7 @@
 // Run with node --test scripts/demo-review.test.cjs. Compiles the real contract
-// and routes; the database, Attio, Slack and SendGrid are stubbed, so no test
-// ever reaches a provider. Policy: docs/demo-policy.md.
+// and routes; the team's queue (the Inbox app), Attio, Slack and SendGrid are
+// stubbed, so no test ever reaches a provider. Policy: docs/demo-policy.md;
+// the review: docs/demo-review-flow.md.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const ts = require("typescript");
@@ -12,14 +13,11 @@ const { renderToStaticMarkup } = require("react-dom/server");
 const { NextResponse } = require("next/server");
 const root = path.resolve(__dirname, "..");
 function runtime({
-  db = null,
-  session = null,
   fetchImpl = async () => {
     throw Error("Unexpected external request");
   },
   env = {},
   stubs = {},
-  setTimeoutImpl = setTimeout,
 } = {}) {
   const cache = new Map();
   function load(file) {
@@ -38,10 +36,6 @@ function runtime({
       if (n === "server-only" || n.endsWith(".css")) return {};
       if (n === "next/server") return { NextResponse };
       if (n in stubs) return stubs[n];
-      if (n === "@/lib/supabase/admin")
-        return { createSupabaseAdminClient: () => db };
-      if (n === "@/lib/demo-review-auth")
-        return { getDemoReviewer: () => session };
       if (n.startsWith("@/")) {
         const base = path.join(root, n.slice(2));
         return load([base, base + ".ts", base + ".tsx", base + ".mjs"].find(fs.existsSync));
@@ -61,7 +55,7 @@ function runtime({
       Buffer,
       AbortController,
       AbortSignal,
-      setTimeout: setTimeoutImpl,
+      setTimeout,
       clearTimeout,
       fetch: fetchImpl,
       console: { ...console, error() {} },
@@ -83,8 +77,18 @@ const valid = {
 };
 /** A small team without a GTM engineer: the team's review. */
 const waits = { ...valid, size: "1–10" };
+/** What the team reads about `waits`, on the card in Slack or in the alert. */
+const waitsFacts = [
+  "Goal: Track market signals",
+  "Role: Sales",
+  "Company type: B2B (sells to businesses)",
+  "Company size: 1–10",
+];
+/** The demo call (lib/booking.ts DEMO_CALL). */
+const CALL = "https://calendly.com/getpancake/call-with-francois-20-minutes";
 /** Values from the sandbox have other prototypes: compare them as JSON. */
 const plain = (value) => JSON.parse(JSON.stringify(value));
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
 function request(body, origin = "http://localhost:3018") {
   return new Request(origin + "/api/demo-request", {
     method: "POST",
@@ -96,62 +100,60 @@ function request(body, origin = "http://localhost:3018") {
     body: JSON.stringify(body),
   });
 }
-/** The demo_requests table, in memory: insert (crm_state has its default), select by id, update by id. */
-function table({ insertError = null } = {}) {
-  const rows = new Map();
-  const db = {
-    from(name) {
-      assert.equal(name, "demo_requests");
-      return {
-        async insert(row) {
-          if (insertError) return { error: insertError };
-          if (rows.has(row.id)) return { error: { code: "23505" } };
-          rows.set(row.id, { crm_state: "pending", ...plain(row) });
-          return { error: null };
-        },
-        select: () => ({
-          eq: (_column, id) => ({
-            single: async () => ({ data: rows.get(id) ?? null }),
-            maybeSingle: async () => ({ data: rows.get(id) ?? null }),
-          }),
-        }),
-        update: (patch) => ({
-          async eq(_column, id) {
-            if (rows.has(id)) rows.set(id, { ...rows.get(id), ...plain(patch) });
-            return { error: null };
-          },
-        }),
-      };
-    },
-  };
-  return { db, rows };
+/** The website's settings for the team's queue (lib/demo-queue.ts). */
+const QUEUE = { DEMO_QUEUE_URL: "https://inbox.test/", DEMO_QUEUE_SECRET: "test-secret" };
+/**
+ * The team's queue (the Inbox app) behind fetch. It keeps one request per id,
+ * answers the same submission again with created: false, and refuses the id
+ * for another email (409). card: whether Slack showed the card. down: the
+ * status it answers instead, or "throw".
+ */
+function inbox({ card = true, down = null } = {}) {
+  const requests = new Map();
+  const calls = [];
+  async function fetchImpl(url, init) {
+    const body = JSON.parse(init.body);
+    calls.push({ url, method: init.method, auth: init.headers.Authorization, body });
+    if (down === "throw") throw Error("down");
+    if (down) return json({ ok: false }, down);
+    const known = requests.get(body.id);
+    if (known && known.email !== body.email) return json({ ok: false }, 409);
+    if (!known) requests.set(body.id, body);
+    return json({ ok: true, created: !known, card });
+  }
+  return { requests, calls, fetchImpl };
 }
-/** The two routes with the CRM and the alert recorded instead of called. */
-function site({ db = null, env = { ATTIO_API_KEY: "test-only" }, setTimeoutImpl } = {}) {
+/** The two routes, with the CRM and the alert recorded instead of called, and `queue` as the Inbox. */
+function site({
+  queue = inbox(),
+  env = { ATTIO_API_KEY: "test-only", ...QUEUE },
+  attio = "sent",
+  alertResult = "email",
+} = {}) {
   const notes = [];
   const alerts = [];
   const { demoRequestNote } = runtime()("lib/attio-demo-request.ts");
   const load = runtime({
-    db,
     env,
-    setTimeoutImpl,
+    fetchImpl: queue.fetchImpl,
     stubs: {
       "@/lib/attio-demo-request": {
         demoRequestNote,
         writeAttioNote: async (_token, email, note) => {
           notes.push({ email, ...plain(note) });
-          return "sent";
+          return attio;
         },
       },
       "@/lib/demo-alert": {
         alertDemoReview: async (alert) => {
           alerts.push(plain(alert));
-          return "email";
+          return alertResult;
         },
       },
     },
   });
   return {
+    queue,
     notes,
     alerts,
     send: (body) => load("app/api/demo-request/route.ts").POST(request(body)),
@@ -253,115 +255,106 @@ test("the company website comes from the email's domain", () => {
 
 // ── POST /api/demo-request ──
 
-test("a clear fit gets the calendar: stored as handled, in the CRM, nobody to alert", async () => {
-  const { db, rows } = table();
-  const { send, notes, alerts } = site({ db });
+test("a clear fit gets the calendar: in the CRM, nothing queued, nobody to alert", async () => {
+  const { send, notes, alerts, queue } = site();
   const r = await send(valid);
   assert.equal(r.status, 200);
   assert.deepEqual(await r.json(), { ok: true, route: "book" });
-  const row = rows.get(ID);
-  assert.equal(row.status, "approved");
-  assert.equal(row.reviewed_by, "calendar (automatic)");
-  assert.equal(row.crm_state, "sent");
-  assert.deepEqual(row.answers, {
-    name: "",
-    email: "demo@example.com",
-    website: "https://example.com",
-    role: valid.role,
-    business: valid.business,
-    size: valid.size,
-    goal: valid.goal,
-    source: "https://pancake.ai/demo",
-    route: "The calendar opened on the page",
-  });
   assert.equal(notes.length, 1);
   assert.equal(notes[0].email, "demo@example.com");
+  assert.equal(notes[0].title, "Demo request from pancake.ai");
   assert.match(
     notes[0].content,
-    /^Status: The calendar opened on the page\nGoal: Track market signals\nRole: Sales\nCompany type: B2B \(sells to businesses\)\nCompany size: 11–50\n/,
+    /^Status: The calendar opened on the page\nGoal: Track market signals\nRole: Sales\nCompany type: B2B \(sells to businesses\)\nCompany size: 11–50\nWork email: demo@example\.com\nPage: https:\/\/pancake\.ai\/demo\nSubmitted: \d{4}-/,
   );
-  assert.equal(alerts.length, 0);
+  assert.equal(queue.calls.length + alerts.length, 0);
 });
-test("a failed save or a missing database never costs a fit the calendar", async () => {
-  for (const db of [null, table({ insertError: { code: "57014" } }).db]) {
-    const { send, notes } = site({ db });
+test("a CRM that fails or is not set never costs a fit the calendar", async () => {
+  for (const options of [{ attio: "failed" }, { env: QUEUE }]) {
+    const { send, queue } = site(options);
     const r = await send(valid);
     assert.equal(r.status, 200);
     assert.deepEqual(await r.json(), { ok: true, route: "book" });
-    assert.equal(notes.length, 1);
+    assert.equal(queue.calls.length, 0);
   }
 });
-test("a database that hangs never costs a fit the calendar either", async () => {
-  const never = () => new Promise(() => {});
-  const { db } = table();
-  for (const hanging of [
-    { from: () => ({ insert: never }) },
-    { from: (name) => ({ ...db.from(name), update: () => ({ eq: never }) }) },
-  ]) {
-    const { send, notes } = site({ db: hanging, setTimeoutImpl: (run) => setTimeout(run, 5) });
-    const r = await send(valid);
-    assert.deepEqual(await r.json(), { ok: true, route: "book" });
-    assert.equal(notes.length, 1);
-  }
-});
-test("a request that waits is in the queue first, then in the CRM and announced once", async () => {
-  const { db, rows } = table();
-  const { send, notes, alerts } = site({ db });
+test("a request that waits goes to the team's queue, then the CRM; Slack shows it, so no alert", async () => {
+  const { send, notes, alerts, queue } = site();
   const r = await send(waits);
   assert.equal(r.status, 200);
   assert.deepEqual(await r.json(), { ok: true, route: "review" });
-  const row = rows.get(ID);
-  // no status: the column's default is "pending"
-  assert.equal(row.status, undefined);
-  assert.equal(row.answers.reviewReason, "1–10 people, no GTM engineer");
-  assert.match(notes[0].content, /Waiting for review at https:\/\/pancake\.ai\/demo\/review/);
-  assert.deepEqual(alerts, [
+  assert.deepEqual(plain(queue.calls), [
     {
-      email: "demo@example.com",
-      reason: "1–10 people, no GTM engineer",
-      facts: [
-        "Goal: Track market signals",
-        "Role: Sales",
-        "Company type: B2B (sells to businesses)",
-        "Company size: 1–10",
-      ],
+      url: "https://inbox.test/api/demo-requests",
+      method: "POST",
+      auth: "Bearer test-secret",
+      body: {
+        id: ID,
+        email: "demo@example.com",
+        page: "https://pancake.ai/demo",
+        reason: "1–10 people, no GTM engineer",
+        facts: waitsFacts,
+      },
     },
   ]);
-  // The same submission again (a retry after a timeout): same answer, announced once.
-  const again = await send(waits);
-  assert.deepEqual(await again.json(), { ok: true, route: "review" });
-  assert.equal(alerts.length, 1);
   assert.equal(notes.length, 1);
-  // Another request under the same id is refused, never merged.
-  assert.equal((await send({ ...waits, business: "Agency (works for clients)" })).status, 503);
-  assert.equal(alerts.length, 1);
-});
-test("a retry after a first try that stopped halfway still reaches the CRM and the team", async () => {
-  const { db, rows } = table();
-  const { send, notes, alerts } = site({ db });
-  await send(waits);
-  // what the first try leaves behind when it stops right after the save
-  rows.set(ID, { ...rows.get(ID), crm_state: "pending" });
-  notes.length = alerts.length = 0;
+  assert.match(
+    notes[0].content,
+    /^Status: Waiting for the team's review in Slack \(no calendar shown\)\nWhy: 1–10 people, no GTM engineer\n/,
+  );
+  assert.equal(alerts.length, 0);
+  // The same submission again (a retry after a timeout): same answer, written once.
   assert.deepEqual(await (await send(waits)).json(), { ok: true, route: "review" });
+  assert.equal(queue.calls.length, 2);
+  assert.equal(queue.requests.size, 1);
   assert.equal(notes.length, 1);
-  assert.equal(alerts.length, 1);
-  assert.equal(rows.get(ID).crm_state, "sent");
+  assert.equal(alerts.length, 0);
 });
-test("a request that waits is refused when the queue cannot keep it", async () => {
-  const { send, notes, alerts } = site();
+test("when Slack missed the card, the team gets the alert too; a retry sends nothing more", async () => {
+  const { send, notes, alerts } = site({ queue: inbox({ card: false }) });
+  assert.deepEqual(await (await send(waits)).json(), { ok: true, route: "review" });
+  assert.deepEqual(alerts, [{ email: "demo@example.com", reason: "1–10 people, no GTM engineer", facts: waitsFacts }]);
+  assert.equal(notes.length, 1);
+  assert.deepEqual(await (await send(waits)).json(), { ok: true, route: "review" });
+  assert.equal(alerts.length, 1);
+  assert.equal(notes.length, 1);
+});
+test("when the queue is down, refuses or is not set, the alert carries the request, then the CRM", async () => {
+  for (const [queue, env] of [
+    [inbox({ down: 503 }), undefined],
+    [inbox({ down: 401 }), undefined],
+    [inbox({ down: "throw" }), undefined],
+    [inbox(), { ATTIO_API_KEY: "test-only" }],
+    [inbox(), { ATTIO_API_KEY: "test-only", DEMO_QUEUE_URL: "https://inbox.test" }],
+  ]) {
+    const { send, notes, alerts } = site({ queue, ...(env ? { env } : {}) });
+    const r = await send(waits);
+    assert.equal(r.status, 200);
+    assert.deepEqual(await r.json(), { ok: true, route: "review" });
+    assert.deepEqual(alerts, [{ email: "demo@example.com", reason: "1–10 people, no GTM engineer", facts: waitsFacts }]);
+    assert.equal(notes.length, 1);
+    if (env) assert.equal(queue.calls.length, 0, "no call without the address and the secret");
+  }
+});
+test("a request that waits is refused when neither the queue nor the alert takes it", async () => {
+  const { send, notes, alerts } = site({ queue: inbox({ down: 503 }), alertResult: "none" });
   const r = await send(waits);
   assert.equal(r.status, 503);
-  assert.equal((await r.json()).ok, false);
-  assert.equal(notes.length + alerts.length, 0);
+  assert.deepEqual(await r.json(), { ok: false, error: "We could not save your request. Please try again." });
+  assert.equal(alerts.length, 1);
+  assert.equal(notes.length, 0);
+});
+test("another address under a request's id is never merged into it: the alert carries it", async () => {
+  const { send, alerts, queue } = site();
+  await send(waits);
+  const r = await send({ ...waits, email: "other@example.com" });
+  assert.deepEqual(await r.json(), { ok: true, route: "review" });
+  assert.equal(queue.requests.get(ID).email, "demo@example.com");
+  assert.equal(alerts.length, 1);
+  assert.equal(alerts[0].email, "other@example.com");
 });
 test("team addresses see both routes and write nothing", async () => {
-  const db = {
-    from() {
-      throw Error("Must not write");
-    },
-  };
-  const { send, sendDetails, notes, alerts } = site({ db });
+  const { send, sendDetails, notes, alerts, queue } = site();
   for (const [body, route] of [
     [valid, "book"],
     [waits, "review"],
@@ -370,12 +363,11 @@ test("team addresses see both routes and write nothing", async () => {
     assert.deepEqual(await r.json(), { ok: true, route });
   }
   assert.equal((await sendDetails({ submissionId: ID, email: "qa@pancake.ai", crm: "Attio" })).status, 200);
-  assert.equal(notes.length + alerts.length, 0);
+  assert.equal(notes.length + alerts.length + queue.calls.length, 0);
 });
 test("the hidden field stores nothing; a personal address gets the form's own words", async () => {
-  const { db, rows } = table();
-  const { send, alerts } = site({ db });
-  assert.deepEqual(await (await send({ ...valid, nickname: "bot" })).json(), { ok: true, route: "review" });
+  const { send, notes, alerts, queue } = site();
+  assert.deepEqual(await (await send({ ...waits, nickname: "bot" })).json(), { ok: true, route: "review" });
   const r = await send({ ...valid, email: "demo@gmail.com" });
   assert.equal(r.status, 400);
   assert.deepEqual(await r.json(), {
@@ -383,42 +375,99 @@ test("the hidden field stores nothing; a personal address gets the form's own wo
     error: "Use your work email. Personal addresses can't book a demo.",
     field: "email",
   });
-  assert.equal(rows.size + alerts.length, 0);
+  assert.equal(notes.length + alerts.length + queue.calls.length, 0);
+});
+test("cross-origin submissions are refused", async () => {
+  const req = request(waits);
+  req.headers.set("origin", "https://evil.example");
+  const { queue, notes } = site();
+  assert.equal((await runtime({ fetchImpl: queue.fetchImpl })("app/api/demo-request/route.ts").POST(req)).status, 403);
+  assert.equal(queue.calls.length + notes.length, 0);
 });
 
 // ── POST /api/demo-request/details ──
 
-test("the optional answers join the request with the same id and email", async () => {
-  const { db, rows } = table();
-  const { send, sendDetails, notes } = site({ db });
-  await send(valid);
-  const r = await sendDetails({ submissionId: ID, email: valid.email, crm: "HubSpot", sequencer: "", timing: "This month" });
+test("the optional answers become a note on the person, in the form's order", async () => {
+  const { sendDetails, notes } = site();
+  const r = await sendDetails({ submissionId: ID, email: valid.email, timing: "This month", sequencer: "", crm: "HubSpot" });
   assert.equal(r.status, 200);
-  assert.equal(rows.get(ID).answers.crm, "HubSpot");
-  assert.equal(rows.get(ID).answers.timing, "This month");
-  assert.equal(rows.get(ID).answers.goal, valid.goal);
-  assert.equal("sequencer" in rows.get(ID).answers, false);
-  assert.equal(rows.get(ID).status, "approved");
-  assert.equal(notes[1].title, "Demo request: more details");
-  assert.equal(notes[1].content, "Answered on pancake.ai/demo after booking\nCRM: HubSpot\nTiming: This month");
+  assert.deepEqual(notes, [
+    {
+      email: "demo@example.com",
+      title: "Demo request: more details",
+      content: "Answered on pancake.ai/demo after booking\nCRM: HubSpot\nTiming: This month",
+    },
+  ]);
 });
-test("the optional answers are refused for someone else's request, unknown options or none", async () => {
-  const { db, rows } = table();
-  const { send, sendDetails, notes } = site({ db });
-  await send(valid);
-  for (const [body, status] of [
-    [{ submissionId: ID, email: "other@example.com", crm: "HubSpot" }, 404],
-    [{ submissionId: "da87f89e-e51f-4248-9900-fcf6d7e084fd", email: valid.email, crm: "HubSpot" }, 404],
-    [{ submissionId: ID, email: valid.email, crm: "Excel" }, 400],
-    [{ submissionId: ID, email: valid.email }, 400],
-    [{ submissionId: ID, email: valid.email, crm: ["HubSpot"] }, 400],
+test("the optional answers are refused when unknown or missing, and fail when the CRM does", async () => {
+  const { sendDetails, notes } = site();
+  for (const body of [
+    { submissionId: ID, email: valid.email, crm: "Excel" },
+    { submissionId: ID, email: valid.email },
+    { submissionId: ID, email: valid.email, crm: ["HubSpot"] },
+    { submissionId: "nope", email: valid.email, crm: "HubSpot" },
+    { submissionId: ID, email: "demo@gmail.com", crm: "HubSpot" },
   ])
-    assert.equal((await sendDetails(body)).status, status, JSON.stringify(body));
-  assert.equal("crm" in rows.get(ID).answers, false);
-  assert.equal(notes.length, 1);
+    assert.equal((await sendDetails(body)).status, 400, JSON.stringify(body));
+  assert.equal(notes.length, 0);
+  for (const options of [{ env: QUEUE }, { attio: "failed" }]) {
+    const r = await site(options).sendDetails({ submissionId: ID, email: valid.email, crm: "HubSpot" });
+    assert.equal(r.status, 503);
+    assert.deepEqual(await r.json(), { ok: false, error: "We could not save this. Tell us on the call." });
+  }
 });
 
-// ── the alert ──
+// ── the team's queue (lib/demo-queue.ts) ──
+
+const review = { id: ID, email: "demo@example.com", page: "https://pancake.ai/demo", reason: "Agency", facts: ["Goal: x"] };
+function queueClient(env, respond) {
+  const calls = [];
+  const { queueDemoReview } = runtime({
+    env,
+    fetchImpl: async (url, init) => {
+      calls.push({ url, init });
+      return respond();
+    },
+  })("lib/demo-queue.ts");
+  return { calls, queue: () => queueDemoReview(review) };
+}
+test("the queue gets the request with the shared secret, and says whether Slack shows it", async () => {
+  const { calls, queue } = queueClient(QUEUE, () => json({ ok: true, created: true, card: true }));
+  assert.deepEqual(plain(await queue()), { state: "created", card: true });
+  assert.equal(calls.length, 1);
+  const [{ url, init }] = calls;
+  assert.equal(url, "https://inbox.test/api/demo-requests");
+  assert.equal(init.method, "POST");
+  assert.equal(init.headers.Authorization, "Bearer test-secret");
+  assert.equal(init.headers["Content-Type"], "application/json");
+  assert.deepEqual(JSON.parse(init.body), review);
+  assert.ok(init.signal, "a time limit");
+  for (const [body, expected] of [
+    [{ ok: true, created: false, card: true }, { state: "again", card: true }],
+    [{ ok: true, created: true, card: false }, { state: "created", card: false }],
+    [{ ok: true }, { state: "created", card: false }],
+    [{ ok: false }, { state: "failed", card: false }],
+  ])
+    assert.deepEqual(plain(await queueClient(QUEUE, () => json(body)).queue()), expected, JSON.stringify(body));
+});
+test("the queue fails closed: not set, refused, down or unreadable", async () => {
+  for (const env of [{}, { DEMO_QUEUE_URL: "https://inbox.test" }, { DEMO_QUEUE_SECRET: "test-secret" }]) {
+    const { calls, queue } = queueClient(env, () => json({ ok: true, created: true, card: true }));
+    assert.deepEqual(plain(await queue()), { state: "failed", card: false });
+    assert.equal(calls.length, 0, JSON.stringify(env));
+  }
+  for (const respond of [
+    () => json({ ok: true, created: true, card: true }, 401),
+    () => json({ ok: false }, 500),
+    () => new Response("not json"),
+    () => {
+      throw Error("down");
+    },
+  ])
+    assert.deepEqual(plain(await queueClient(QUEUE, respond).queue()), { state: "failed", card: false });
+});
+
+// ── the alert, when the queue cannot show a request in Slack ──
 
 const alert = {
   email: "demo@example.com",
@@ -439,7 +488,7 @@ test("a review alert goes to Slack when its webhook is set, with nothing left to
   assert.equal(calls[0].url, "https://slack.test/hook");
   assert.equal(
     calls[0].body.text,
-    "New demo request: demo@example.com\nWhy it waits: Agency\nGoal: &lt;!channel&gt; &amp; more\nReview it: https://pancake.ai/demo/review",
+    `New demo request: demo@example.com\nWhy it waits: Agency\nGoal: &lt;!channel&gt; &amp; more\n\nTo invite them, send them the calendar: ${CALL}`,
   );
 });
 test("without a webhook, or when Slack refuses, the reviewers get an email they can answer", async () => {
@@ -462,6 +511,7 @@ test("without a webhook, or when Slack refuses, the reviewers get an email they 
     assert.equal(body.subject, "Demo request to review: example.com");
     assert.equal(body.content.length, 1);
     assert.equal(body.content[0].type, "text/plain");
+    assert.ok(body.content[0].value.endsWith(`\n\nTo invite them, reply to this email with the calendar: ${CALL}`));
   }
 });
 test("the alert never throws, and does nothing when nothing is configured", async () => {
@@ -481,7 +531,7 @@ test("the calendar's address carries the email and the answers, never a name", (
   const { demoCallEmbedUrl } = runtime()("lib/booking.ts");
   const { value } = contract.parseQualification(valid);
   const url = new URL(demoCallEmbedUrl(value.email, contract.demoContextLine(value), { compact: true }));
-  assert.equal(url.origin + url.pathname, "https://calendly.com/getpancake/call-with-francois-20-minutes");
+  assert.equal(url.origin + url.pathname, CALL);
   assert.equal(url.searchParams.get("email"), "demo@example.com");
   assert.equal(
     url.searchParams.get("a1"),
@@ -489,25 +539,154 @@ test("the calendar's address carries the email and the answers, never a name", (
   );
   assert.equal(url.searchParams.has("name"), false);
 });
-test("an invitation opens the demo call, whichever page the request came from", async () => {
-  const token = "a".repeat(64);
-  for (const source of [
-    "https://pancake.ai/demo",
-    undefined, // a request from before 2026-12-02 has no source
-    "https://pancake.ai/white-glove",
-    "https://brain.pancake.ai/white-glove",
+test("an invitation links the demo call with the email filled in and the page it came from", () => {
+  const { invitationLink } = runtime()("lib/demo-invitation.ts");
+  for (const [page, from] of [
+    ["https://pancake.ai/demo", "pancake.ai/demo"],
+    ["https://brain.pancake.ai/white-glove/", "brain.pancake.ai/white-glove"],
+    [null, "pancake.ai"],
   ]) {
-    const query = {
-      select: () => query,
-      eq: () => query,
-      gt: () => query,
-      maybeSingle: async () => ({ data: { answers: { service: "White Glove", source } } }),
-    };
-    const { GET } = runtime({ db: { from: () => query } })("app/demo/book/[token]/route.ts");
-    const r = await GET(new Request("https://pancake.ai/demo/book/" + token), { params: { token } });
-    assert.equal(r.status, 303);
-    assert.equal(r.headers.get("location"), "https://calendly.com/getpancake/call-with-francois-20-minutes", String(source));
+    const url = new URL(invitationLink("ada@acme.com", page));
+    assert.equal(url.origin + url.pathname, CALL);
+    assert.equal(url.searchParams.get("email"), "ada@acme.com");
+    assert.equal(url.searchParams.get("a1"), `Invited after a request on ${from}.`);
+    assert.equal(url.searchParams.has("name"), false);
   }
+});
+test("an older invitation's link still opens the demo call; anything else is not found", async () => {
+  const { GET } = runtime()("app/demo/book/[token]/route.ts");
+  const open = (token) => GET(new Request("https://pancake.ai/demo/book/" + token), { params: { token } });
+  const r = await open("a".repeat(64));
+  assert.equal(r.status, 303);
+  assert.equal(r.headers.get("location"), CALL);
+  assert.equal(r.headers.get("referrer-policy"), "no-referrer");
+  assert.equal(r.headers.get("x-robots-tag"), "noindex, nofollow");
+  for (const token of ["nope", "A".repeat(64), "a".repeat(63)]) assert.equal((await open(token)).status, 404, token);
+});
+
+// ── POST /api/demo-invitation (the "Send calendar link" button in Slack) ──
+
+/** The route as the queue calls it, with SendGrid and Attio recorded. */
+function invitations({
+  env = { DEMO_QUEUE_SECRET: "test-secret", SENDGRID_API_KEY: "test-only", ATTIO_API_KEY: "test-only" },
+  sendgrid = () => new Response(null, { status: 202, headers: { "x-message-id": "msg-1" } }),
+} = {}) {
+  const emails = [];
+  const notes = [];
+  const load = runtime({
+    env,
+    fetchImpl: async (url, init) => {
+      emails.push({ url, ...JSON.parse(init.body) });
+      return sendgrid();
+    },
+    stubs: {
+      "@/lib/attio-demo-request": {
+        writeAttioNote: async (_token, email, note) => {
+          notes.push({ email, ...plain(note) });
+          return "sent";
+        },
+      },
+    },
+  });
+  const { POST } = load("app/api/demo-invitation/route.ts");
+  const invite = (body, auth = "Bearer test-secret") =>
+    POST(
+      new Request("https://pancake.ai/api/demo-invitation", {
+        method: "POST",
+        headers: { "content-type": "application/json", ...(auth ? { authorization: auth } : {}) },
+        body: typeof body === "string" ? body : JSON.stringify(body),
+      }),
+    );
+  return { emails, notes, invite };
+}
+const linkIn = (email) => new URL(email.content[0].value.match(/Choose a time here: (\S+)/)[1]);
+test("Send calendar link: one email with the demo call, a reply to François, and a note in Attio", async () => {
+  const { emails, notes, invite } = invitations();
+  const r = await invite({ email: " Ada@Acme.com ", page: "https://pancake.ai/demo", reviewer: "François" });
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await r.json(), { ok: true, state: "sent", messageId: "msg-1", error: null });
+  assert.equal(emails.length, 1);
+  const [email] = emails;
+  assert.equal(email.url, "https://api.sendgrid.com/v3/mail/send");
+  assert.deepEqual(email.personalizations, [{ to: [{ email: "ada@acme.com" }] }]);
+  assert.deepEqual(email.from, { email: "hi@pancake.ai", name: "Pancake" });
+  assert.deepEqual(email.reply_to, { email: "francois@pancake.ai", name: "François" });
+  assert.equal(email.subject, "Your Pancake demo invitation");
+  assert.deepEqual(email.tracking_settings, {
+    click_tracking: { enable: false, enable_text: false },
+    open_tracking: { enable: false },
+  });
+  const link = linkIn(email);
+  assert.equal(link.origin + link.pathname, CALL);
+  assert.equal(link.searchParams.get("email"), "ada@acme.com");
+  assert.equal(link.searchParams.get("a1"), "Invited after a request on pancake.ai/demo.");
+  assert.equal(email.content[1].type, "text/html");
+  assert.ok(email.content[1].value.includes(`href="${link.toString().replace(/&/g, "&amp;")}"`));
+  assert.equal(notes.length, 1);
+  assert.equal(notes[0].email, "ada@acme.com");
+  assert.equal(notes[0].title, "Demo invitation sent");
+  assert.match(
+    notes[0].content,
+    /^The team sent the link to book a demo call with François, by email from hi@pancake\.ai \(a reply goes to François\)\.\nApproved in Slack by: François\nRequest from: https:\/\/pancake\.ai\/demo\nSent: \d{4}-/,
+  );
+});
+test("the invitation refuses a caller without the secret, and a body it cannot use, before any email", async () => {
+  const { emails, notes, invite } = invitations();
+  for (const [body, auth, status] of [
+    [{ email: "ada@acme.com" }, null, 401],
+    [{ email: "ada@acme.com" }, "Bearer wrong", 401],
+    [{ email: "ada@acme.com" }, "test-secret", 401],
+    ["not json", undefined, 400],
+    [[], undefined, 400],
+    [{ email: "ada@acme" }, undefined, 400],
+    [{ email: "https://example.com/login?@acme.com" }, undefined, 400],
+    [{ email: "ada@acme.com", page: "x".repeat(4000) }, undefined, 413],
+  ])
+    assert.equal((await invite(body, auth)).status, status, JSON.stringify([body, auth]).slice(0, 80));
+  const off = invitations({ env: { SENDGRID_API_KEY: "test-only" } });
+  const r = await off.invite({ email: "ada@acme.com" });
+  assert.equal(r.status, 403);
+  assert.equal(emails.length + notes.length + off.emails.length, 0);
+});
+test("the invitation reports what SendGrid did, and notes only what was sent", async () => {
+  for (const [sendgrid, expected] of [
+    [() => json({}, 400), { ok: false, state: "failed", messageId: null, error: "SendGrid refused the email (HTTP 400)" }],
+    [() => json({}, 503), { ok: false, state: "unknown", messageId: null, error: "SendGrid answered HTTP 503" }],
+    [
+      () => {
+        throw Error("down");
+      },
+      { ok: false, state: "unknown", messageId: null, error: "SendGrid did not answer" },
+    ],
+  ]) {
+    const { notes, invite } = invitations({ sendgrid });
+    const r = await invite({ email: "ada@acme.com", page: "https://pancake.ai/demo" });
+    assert.equal(r.status, 200);
+    assert.deepEqual(await r.json(), expected);
+    assert.equal(notes.length, 0);
+  }
+  const keyless = invitations({ env: { DEMO_QUEUE_SECRET: "test-secret", ATTIO_API_KEY: "test-only" } });
+  assert.deepEqual(await (await keyless.invite({ email: "ada@acme.com" })).json(), {
+    ok: false,
+    state: "failed",
+    messageId: null,
+    error: "SENDGRID_API_KEY is not set on the website",
+  });
+  assert.equal(keyless.emails.length + keyless.notes.length, 0);
+});
+test("a team address gets the email but no note; a page that is not https is left out", async () => {
+  const { emails, notes, invite } = invitations();
+  await invite({ email: "qa@pancake.ai", page: "javascript:alert(1)" });
+  assert.equal(emails.length, 1);
+  assert.equal(linkIn(emails[0]).searchParams.get("a1"), "Invited after a request on pancake.ai.");
+  assert.equal(notes.length, 0);
+});
+test("a stuck button cannot turn into a mailing: 60 invitations per 10 minutes", async () => {
+  const { emails, invite } = invitations();
+  for (let i = 0; i < 60; i++) assert.equal((await invite({ email: `a${i}@acme.com` })).status, 200);
+  assert.equal((await invite({ email: "b@acme.com" })).status, 429);
+  assert.equal(emails.length, 60);
 });
 
 // ── the form ──
@@ -576,131 +755,7 @@ test("a list's field and options have no text either; ids hold numbers, never an
   }
 });
 
-// ── the review queue ──
-
-test("the queue lists every request that waits, then the 100 latest others", async () => {
-  const stored = Array.from({ length: 150 }, (_, i) => ({
-    id: i,
-    created_at: new Date(Date.UTC(2026, 11, 1) + i * 60_000).toISOString(),
-    // the two oldest requests still wait
-    status: i < 2 ? "pending" : "approved",
-  }));
-  const db = {
-    from() {
-      let rows = [...stored];
-      const query = {
-        select: () => query,
-        order(column, { ascending }) {
-          rows.sort((a, b) => (a[column] < b[column] ? -1 : 1) * (ascending ? 1 : -1));
-          return query;
-        },
-        eq: (column, value) => ((rows = rows.filter((row) => row[column] === value)), query),
-        neq: (column, value) => ((rows = rows.filter((row) => row[column] !== value)), query),
-        limit: (n) => ((rows = rows.slice(0, n)), query),
-        then: (resolve) => resolve({ data: rows, error: null }),
-      };
-      return query;
-    },
-  };
-  const { default: Page } = runtime({
-    db,
-    session: { email: "francois@pancake.ai" },
-    stubs: { "./queue": { default: () => null } },
-  })("app/demo/review/page.tsx");
-  const { rows } = (await Page()).props;
-  assert.deepEqual(plain(rows.slice(0, 4).map((row) => row.id)), [1, 0, 149, 148]);
-  assert.equal(rows.length, 102);
-});
-
-test("cross-origin submissions and unauthenticated approvals are refused", async () => {
-  const req = request(valid);
-  req.headers.set("origin", "https://evil.example");
-  assert.equal(
-    (await runtime()("app/api/demo-request/route.ts").POST(req)).status,
-    403,
-  );
-  assert.equal(
-    (
-      await runtime()("app/api/demo-review/[id]/route.ts").POST(
-        request({ action: "approve" }),
-        { params: { id: valid.submissionId } },
-      )
-    ).status,
-    403,
-  );
-});
-test("approval refuses to mutate without email configuration", async () => {
-  const load = runtime({
-    db: {
-      from() {
-        throw Error("Must not mutate");
-      },
-    },
-  });
-  assert.equal(
-    (
-      await load("lib/demo-invitation.ts").approveDemo(
-        valid.submissionId,
-        "francois@pancake.ai",
-        "",
-      )
-    ).ok,
-    false,
-  );
-});
-test("concurrent approvals send once and persist email acceptance", async () => {
-  let claimed = false,
-    sends = 0;
-  const updates = [];
-  const db = {
-    from: () => ({
-      update(value) {
-        updates.push(value);
-        const query = {
-          eq() {
-            return query;
-          },
-          select() {
-            return query;
-          },
-          async maybeSingle() {
-            if (claimed) return { data: null };
-            claimed = true;
-            return { data: { answers: valid } };
-          },
-          then(resolve) {
-            return Promise.resolve({ error: null }).then(resolve);
-          },
-        };
-        return query;
-      },
-    }),
-  };
-  const load = runtime({
-    db,
-    env: { SENDGRID_API_KEY: "test-only" },
-    fetchImpl: async () => {
-      sends++;
-      return new Response(null, { status: 202 });
-    },
-  });
-  const results = await Promise.all([
-    load("lib/demo-invitation.ts").approveDemo(
-      valid.submissionId,
-      "francois@pancake.ai",
-      "",
-    ),
-    load("lib/demo-invitation.ts").approveDemo(
-      valid.submissionId,
-      "francois@pancake.ai",
-      "",
-    ),
-  ]);
-  assert.equal(sends, 1);
-  assert.equal(results.filter((r) => r.ok).length, 1);
-  assert.ok(updates.some((u) => u.email_state === "sent"));
-  assert.ok(!JSON.stringify(updates).includes("/demo/book/"));
-});
+// ── the voice agent ──
 
 test("voice startup rejection is a failure even when remote disconnect looks normal", () => {
   const { aiSalesDisconnectPhase } = runtime()("lib/ai-sales.ts");

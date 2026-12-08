@@ -1,6 +1,7 @@
 // Run with node --test scripts/white-glove-demo.test.cjs. Compiles the real
-// /white-glove demo contract, Attio writer and API route; Attio and Supabase
-// are fakes, so no test ever contacts a provider.
+// /white-glove demo contract, Attio writer and API route; Attio, the team's
+// queue (the Inbox app) and the alert are fakes, so no test ever contacts a
+// provider.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const ts = require("typescript");
@@ -10,7 +11,7 @@ const vm = require("node:vm");
 const { NextResponse } = require("next/server");
 const root = path.resolve(__dirname, "..");
 
-function runtime({ env = {}, db = null, stubs = {}, fetchImpl } = {}) {
+function runtime({ env = {}, stubs = {}, fetchImpl } = {}) {
   const cache = new Map();
   const fetchFn =
     fetchImpl ??
@@ -28,7 +29,6 @@ function runtime({ env = {}, db = null, stubs = {}, fetchImpl } = {}) {
     const req = (n) => {
       if (n === "server-only") return {};
       if (n === "next/server") return { NextResponse };
-      if (n === "@/lib/supabase/admin") return { createSupabaseAdminClient: () => db };
       if (stubs[n]) return stubs[n];
       if (n.startsWith("@/") || n.startsWith(".")) {
         const base = n.startsWith("@/") ? path.join(root, n.slice(2)) : path.resolve(path.dirname(file), n);
@@ -257,11 +257,29 @@ test("team addresses never reach Attio; an Attio outage reports failed", async (
 
 // ── the routes ──
 
-function routeRuntime({ env = { ATTIO_API_KEY: "test-only" }, db = null } = {}) {
+/**
+ * The demo route, with Attio and the alert recorded, and the team's queue (the
+ * Inbox app) behind fetch: the same submission again is answered created:
+ * false. card: whether Slack showed the card; down: the status it answers instead.
+ */
+function routeRuntime({
+  env = { ATTIO_API_KEY: "test-only", DEMO_QUEUE_URL: "https://inbox.test", DEMO_QUEUE_SECRET: "test-secret" },
+  card = true,
+  down = null,
+  alertResult = "email",
+} = {}) {
   const writes = [];
+  const queued = [];
+  const alerts = [];
   const load = runtime({
     env,
-    db,
+    fetchImpl: async (url, init) => {
+      const body = JSON.parse(init.body);
+      const created = !queued.some((q) => q.body.id === body.id);
+      queued.push({ url, auth: init.headers.Authorization, body });
+      if (down) return new Response("{}", { status: down });
+      return new Response(JSON.stringify({ ok: true, created, card }));
+    },
     stubs: {
       "@/lib/attio-white-glove": {
         writeAttioWhiteGloveRequest: async (_token, a, route, _at, pageUrl) => {
@@ -269,138 +287,130 @@ function routeRuntime({ env = { ATTIO_API_KEY: "test-only" }, db = null } = {}) 
           return "sent";
         },
       },
+      "@/lib/demo-alert": {
+        alertDemoReview: async (alert) => {
+          alerts.push(plain(alert));
+          return alertResult;
+        },
+      },
     },
   });
-  return { load, writes };
-}
-
-function fakeDb() {
-  const inserts = [];
-  const updates = [];
-  return {
-    inserts,
-    updates,
-    from(table) {
-      assert.equal(table, "demo_requests");
-      return {
-        insert: async (row) => {
-          inserts.push(row);
-          return { error: null };
-        },
-        update: (row) => ({
-          eq: async () => {
-            updates.push(row);
-            return { error: null };
-          },
-        }),
-      };
-    },
-  };
+  const post = (body, origin) => load("app/api/white-glove/demo/route.ts").POST(request("/api/white-glove/demo", body, origin));
+  return { load, post, writes, queued, alerts };
 }
 
 test("demo route: self-serve writes nothing; personal email is refused with its reason", async () => {
-  const db = { from: () => assert.fail("no queue write expected") };
-  const { load, writes } = routeRuntime({ db });
-  const { POST } = load("app/api/white-glove/demo/route.ts");
-  const solo = await POST(request("/api/white-glove/demo", { ...fit, size: "1–2" }));
+  const { post, writes, queued, alerts } = routeRuntime();
+  const solo = await post({ ...fit, size: "1–2" });
   assert.equal(solo.status, 200);
   assert.deepEqual(plain(await solo.json()), { ok: true, route: "self_serve" });
-  const noBudget = await POST(request("/api/white-glove/demo", { ...fit, size: "201+", budget: "no" }));
+  const noBudget = await post({ ...fit, size: "201+", budget: "no" });
   assert.deepEqual(plain(await noBudget.json()), { ok: true, route: "self_serve" });
-  const missing = await POST(request("/api/white-glove/demo", { ...fit, budget: undefined }));
+  const missing = await post({ ...fit, budget: undefined });
   assert.equal(missing.status, 400);
   assert.equal((await missing.json()).field, "budget");
-  const gmail = await POST(request("/api/white-glove/demo", { ...fit, email: "jane@gmail.com" }));
+  const gmail = await post({ ...fit, email: "jane@gmail.com" });
   assert.equal(gmail.status, 400);
   const body = await gmail.json();
   assert.equal(body.field, "email");
   assert.equal(body.reason, "personal_email");
-  assert.equal(writes.length, 0);
+  assert.equal(writes.length + queued.length + alerts.length, 0);
 });
 
 test("demo route: a clear fit writes the request and opens the calendar, with no deal step", async () => {
-  const { load, writes } = routeRuntime();
-  const demo = await load("app/api/white-glove/demo/route.ts").POST(request("/api/white-glove/demo", fit));
+  const { post, writes, queued } = routeRuntime();
+  const demo = await post(fit);
   assert.equal(demo.status, 200);
   assert.deepEqual(plain(await demo.json()), { ok: true, route: "book" });
   assert.deepEqual(plain(writes), [{ email: "jane@acme.io", route: "book", pageUrl: "https://pancake.ai/white-glove" }]);
+  assert.equal(queued.length, 0);
   assert.equal(fs.existsSync(path.join(root, "app/api/white-glove/booked")), false);
 });
 
-test("demo route: borderline answers go to François's queue, with the reason, then Attio", async () => {
-  const db = fakeDb();
-  const { load, writes } = routeRuntime({ db });
-  const r = await load("app/api/white-glove/demo/route.ts").POST(
-    request("/api/white-glove/demo", { ...fit, size: "3–10", gtmTeam: "no" }),
-  );
+test("demo route: borderline answers go to the team's queue in Slack, with the reason, then Attio", async () => {
+  const { post, writes, queued, alerts } = routeRuntime();
+  const r = await post({ ...fit, size: "3–10", gtmTeam: "no" });
   assert.equal(r.status, 200);
   assert.deepEqual(plain(await r.json()), { ok: true, route: "review" });
-  assert.equal(db.inserts.length, 1);
-  const row = db.inserts[0];
-  assert.equal(row.id, ID);
-  assert.equal(row.answers.service, "White Glove");
-  assert.equal(row.answers.website, "https://acme.io");
-  assert.equal(row.answers.country, "United States");
-  assert.equal(row.answers.reviewReason, "Company of 3–10 with no GTM team yet");
-  assert.equal(row.answers.budget, "Yes — this investment works for us");
-  assert.equal(row.answers.name, "");
+  assert.deepEqual(plain(queued), [
+    {
+      url: "https://inbox.test/api/demo-requests",
+      auth: "Bearer test-secret",
+      body: {
+        id: ID,
+        email: "jane@acme.io",
+        page: "https://pancake.ai/white-glove",
+        reason: "Company of 3–10 with no GTM team yet",
+        facts: [
+          "Asked for: White Glove",
+          "Company size: 3–10",
+          "Country: United States",
+          "GTM team: not yet",
+          "Budget: Yes — this investment works for us",
+        ],
+      },
+    },
+  ]);
   assert.deepEqual(plain(writes), [{ email: "jane@acme.io", route: "review", pageUrl: "https://pancake.ai/white-glove" }]);
-  assert.deepEqual(plain(db.updates), [{ crm_state: "sent" }]);
+  assert.equal(alerts.length, 0);
 });
 
-test("demo route: a retry is quiet once the CRM has the request, and finishes a first try that stopped", async () => {
-  for (const [crm_state, expected] of [
-    ["sent", 0],
-    ["pending", 1],
-  ]) {
-    let hash;
-    const db = {
-      from: () => ({
-        insert: async (row) => {
-          hash = row.request_hash;
-          return { error: { code: "23505" } };
-        },
-        select: () => ({ eq: () => ({ single: async () => ({ data: { request_hash: hash, crm_state } }) }) }),
-        update: () => ({ eq: async () => ({ error: null }) }),
-      }),
-    };
-    const { load, writes } = routeRuntime({ db });
-    const r = await load("app/api/white-glove/demo/route.ts").POST(
-      request("/api/white-glove/demo", { ...fit, country: "India" }),
-    );
+test("demo route: a retry is quiet: the team and the CRM have the request once", async () => {
+  const { post, writes, queued, alerts } = routeRuntime();
+  for (let i = 0; i < 2; i++) {
+    const r = await post({ ...fit, country: "India" });
     assert.deepEqual(plain(await r.json()), { ok: true, route: "review" });
-    assert.equal(writes.length, expected, crm_state);
   }
+  assert.equal(queued.length, 2);
+  assert.equal(writes.length, 1);
+  assert.equal(alerts.length, 0);
 });
 
-test("demo route: a budget that needs approval waits for François, in /demo's words", async () => {
-  const db = fakeDb();
-  const { load, writes } = routeRuntime({ db });
-  const r = await load("app/api/white-glove/demo/route.ts").POST(
-    request("/api/white-glove/demo", { ...fit, size: "201+", budget: "approval" }),
-  );
+test("demo route: a budget that needs approval waits for the team, in /demo's words", async () => {
+  const { post, writes, queued } = routeRuntime();
+  const r = await post({ ...fit, size: "201+", budget: "approval" });
   assert.deepEqual(plain(await r.json()), { ok: true, route: "review" });
-  assert.equal(db.inserts[0].answers.budget, "I need internal approval");
-  assert.equal(db.inserts[0].answers.reviewReason, "Needs internal approval for $3,000 a month");
+  assert.equal(queued[0].body.reason, "Needs internal approval for $3,000 a month");
+  assert.equal(queued[0].body.facts.at(-1), "Budget: I need internal approval");
   assert.equal(writes[0].route, "review");
 });
 
-test("demo route: fails closed without the queue; team tests and the honeypot write nothing", async () => {
-  const { load } = routeRuntime({ db: null });
-  const { POST } = load("app/api/white-glove/demo/route.ts");
-  const down = await POST(request("/api/white-glove/demo", { ...fit, country: "India" }));
+test("demo route: when Slack cannot show it, the alert carries the request; with neither, it fails closed", async () => {
+  const india = { ...fit, country: "India" };
+  for (const options of [{ down: 503 }, { card: false }, { env: { ATTIO_API_KEY: "test-only" } }]) {
+    const { post, writes, alerts } = routeRuntime(options);
+    const r = await post(india);
+    assert.deepEqual(plain(await r.json()), { ok: true, route: "review" }, JSON.stringify(options));
+    assert.equal(alerts.length, 1);
+    assert.equal(alerts[0].email, "jane@acme.io");
+    assert.equal(alerts[0].reason, "Country outside the instant-booking markets (India)");
+    assert.deepEqual(alerts[0].facts.slice(-2), [
+      "Budget: Yes — this investment works for us",
+      "Page: https://pancake.ai/white-glove",
+    ]);
+    assert.equal(writes.length, 1);
+  }
+  const { post, writes } = routeRuntime({ down: 503, alertResult: "none" });
+  const down = await post(india);
   assert.equal(down.status, 503);
-  const team = await POST(request("/api/white-glove/demo", { ...fit, country: "India", email: "tristan@pancake.ai" }));
+  assert.equal((await down.json()).ok, false);
+  assert.equal(writes.length, 0);
+});
+
+test("demo route: team tests and the honeypot write nothing; another site is refused", async () => {
+  const { post, writes, queued, alerts } = routeRuntime();
+  const team = await post({ ...fit, country: "India", email: "tristan@pancake.ai" });
   assert.equal((await team.json()).route, "review");
-  const bot = await POST(request("/api/white-glove/demo", { ...fit, nickname: "x" }));
+  const bot = await post({ ...fit, nickname: "x" });
   assert.equal((await bot.json()).route, "review");
-  const foreign = await POST(request("/api/white-glove/demo", fit, "https://evil.example"));
+  const foreign = await post(fit, "https://evil.example");
   assert.equal(foreign.status, 403);
+  assert.equal(writes.length + queued.length + alerts.length, 0);
 });
 
 test("demo route: without an Attio token a clear fit still gets the calendar", async () => {
-  const { load, writes } = routeRuntime({ env: {} });
-  const r = await load("app/api/white-glove/demo/route.ts").POST(request("/api/white-glove/demo", fit));
+  const { post, writes } = routeRuntime({ env: {} });
+  const r = await post(fit);
   assert.deepEqual(plain(await r.json()), { ok: true, route: "book" });
   assert.equal(writes.length, 0);
 });
