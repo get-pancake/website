@@ -1,13 +1,25 @@
 "use client";
 
-import { Fragment, useEffect, useRef, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  Fragment,
+  memo,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MutableRefObject,
+  type PointerEvent as ReactPointerEvent,
+  type RefObject,
+} from "react";
 
 import { ClaudeMark, PancakeMark } from "./LpClaudeScene";
 import { DbTable, DbTableIcon } from "./LpVisionDb";
 import { lpClaudeSerif } from "./lp-claude-font";
-import { mountPlayOnce, type PlayOnceRuntime } from "./lp-play-once";
-import { VISION_CURTAIN } from "./lp-vision-data";
-import { DB_HERO, DB_HERO_STORY, DB_HERO_TABS, DB_PEOPLE, DB_SIGNALS } from "./lp-vision-tables";
+import { mountPlayOnce } from "./lp-play-once";
+import { VISION_CASES, VISION_CURTAIN, type VisionCase, type VisionCaseId } from "./lp-vision-data";
+import { VISION_CASE_TABLES, type CaseTables } from "./lp-vision-tables";
+import type { BuiltCurtain } from "./lp-vision-take-kit";
 
 /**
  * The window under the hero (2026-11-11), in the demo film's slot (the .lp-video section and
@@ -26,8 +38,8 @@ import { DB_HERO, DB_HERO_STORY, DB_HERO_TABS, DB_PEOPLE, DB_SIGNALS } from "./l
  *           (founder: "je dois pouvoir scroll up Claude, comme une réelle app"), it follows its
  *           last line while you have not scrolled up, and a round arrow brings you back to it
  *           (Mobbin: Searchable's assistant panel, the arrow over its composer).
- *   over    Pancake's companies table (LpVisionDb's real table), a whole window as wide as the
- *           card, and it SLIDES: --cut is where its left edge stands.
+ *   over    Pancake's tables (LpVisionDb's real table), a whole window as wide as the card, and
+ *           it SLIDES: --cut is where its left edge stands.
  * THE HANDLE between them resizes the two, as a split view's does (founder: "le bouton rideau
  * doit élargir Claude, pas révéler [une autre vue]"): pulled right, Claude's column is as wide as
  * what the table leaves (its conversation stays a centred column, as the app's does on a wide
@@ -40,28 +52,41 @@ import { DB_HERO, DB_HERO_STORY, DB_HERO_TABS, DB_PEOPLE, DB_SIGNALS } from "./l
  * On a phone the two stack in the same order: Claude on top, the table a sheet under it (no
  * handle there: 358 px is too narrow to share).
  *
- * What plays (lp-vision-curtain-timeline.ts). The table LIVES, asked or not (founder: "il faut
- * qu'on retrouve un côté plus autonome et dynamique où la base vit seule"): signals land in it,
- * the Brain rescores the account and its row goes to its new rank, two rows that are one company
- * merge, a deal reopens and leaves the view; its status line says each thing as it happens.
- * Claude steps in twice: asked which accounts to work, it narrows the view to the ones that have
- * a signal (from then on an account enters the view by itself when a signal lands on it); then,
- * when the table brings the account that stops you and Claude says so unasked, a standing order.
- * That order opens the Brain's column of Plays, and a Play goes live each time a row passes 90.
- * lp-play-once plays it once (prepared ahead, played when the card's top crosses 60 % of the
- * window, the picture on fly-by); then, for as long as the card is on screen, a new chat opens
- * and it plays again (this card's one exception to "nothing loops").
+ * THREE USE CASES (2026-12-08; the founders, 2026-12-07: buyers ask what Pancake lets them do,
+ * "ça pourrait être 3 tabs … en fonction des 3 use case", the TAM first). The window shows one at
+ * a time, each a tab under the card (pills drawn as the demo window's, demo.css): your TAM, your
+ * signups, your target accounts (lp-vision-data.ts VISION_CASES; their tables, lp-vision-tables.ts
+ * VISION_CASE_TABLES). The card is the tabs' panel; a case is the two layers above, in its own
+ * data, mounted afresh each time it comes in (CaseView, keyed): a take always starts on the
+ * server's END markup of its case, as the page's takes do.
+ * What plays (lp-vision-curtain-timeline.ts, the TAM's take; lp-vision-case-timeline.ts, the two
+ * others'). The tables LIVE, asked or not (founder: "il faut qu'on retrouve un côté plus autonome
+ * et dynamique où la base vit seule"): data lands in them, the scores are recomputed and the rows
+ * go to their new rank, duplicates merge; their status line says each thing as it happens.
+ * Claude steps in twice: asked the team's own question, it narrows the view; then, when the data
+ * brings the row that stops you and Claude says so unasked, it is told to act, the Plays go live,
+ * and the camera pans to the team's CRM, updated.
+ * THE FIRST TAKE is lp-play-once's, as every card's: prepared ahead, played when the card's top
+ * crosses 60 % of the window, the picture on fly-by. THEN THE WINDOW GOES ON (this card's one
+ * exception to "nothing loops"): the finished picture rests, what shows of the case fades, the
+ * next case comes in and its take plays, and round again; the active tab's fill is the take's
+ * progress. It waits while the card is off screen (less than a fifth of it on show), while the
+ * visitor has scrolled up the conversation, holds the handle or has the keyboard on the tabs. A
+ * press on a tab goes to its case at once (on the tab on show: its take again). The Pause after
+ * the tabs is the keyboard's (WCAG 2.2.2: the window moves on by itself), revealed on focus: it
+ * stops the take where it is (the first take, lp-play-once's, on its finished picture), and a tab
+ * pressed while paused shows its case's finished picture.
  * The table's pieces are known ones (Mobbin: Twenty's companies grid, Filter and Sort over the
  * rows, a count, a bar under them; folk's "you're about to merge 2 people", two rows that become
  * one; n8n's data table, a column added; Snowflake's lists, the sort in the view's bar).
- * The server markup is the END picture; from the first paint the stylesheet shows the take's
- * first frame instead where a take can play (data-pre, vision.css: the card's top peeks over the
- * first screen's fold, so nothing changes there when the code arrives). Without script and under
- * reduced motion the END stands.
+ * The server markup is the END picture of the first case; from the first paint the stylesheet
+ * shows the take's first frame instead where a take can play (data-pre, vision.css: the card's
+ * top peeks over the first screen's fold, so nothing changes there when the code arrives).
+ * Without script the TAM's END stands; under reduced motion each tab shows its case's END.
  *
  * --cut is var(--cut-user, var(--vc-rest)): the handle writes --cut-user and from then on the
- * split is the visitor's (the take plays on).
- * Copy: lp-vision-data.ts VISION_CURTAIN; rows: lp-vision-tables.ts DB_HERO.
+ * split is the visitor's (the takes play on).
+ * Copy: lp-vision-data.ts VISION_CURTAIN and VISION_CASES; rows: lp-vision-tables.ts.
  */
 
 /** how far a drag or a key may take the handle, % of the card: it stays on the card */
@@ -83,19 +108,42 @@ const FOLLOW_MS = 380;
 const AT_END = 16;
 /** a scroll this soon after a wheel, a touch, a press or a key is the visitor's (ms) */
 const HAND_MS = 2500;
+/** the finished picture's rest before the next use case (s) */
+const LOOP_REST = 3.5;
+/** the share of the card that has to be on screen for the window to go on */
+const ON_SCREEN = 0.2;
+/** a turn to another use case: what shows of the one on show fades for this long (ms; vision.css
+    lp-vcut-out is 0.26 s), then the next comes in */
+const TURN_MS = 280;
+/** held by the visitor (reading up the conversation, the handle in hand, the keyboard on the
+    tabs), the next use case waits and looks again this much later (s) */
+const RETRY = 1;
 
-/** The take measures what it types: it is built once the faces are in (the serif is fetched
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/** The takes measure what they type: they are built once the faces are in (the serif is fetched
     when its first line renders), or after 2 s without them. */
 const fontsIn = () =>
   Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((resolve) => window.setTimeout(resolve, 2000))]);
 
-const loadTake = (): Promise<PlayOnceRuntime> =>
-  Promise.all([import("@/lib/gsap"), import("./lp-vision-curtain-timeline"), fontsIn()]).then(([{ gsap }, { buildVisionCurtain }]) => ({
-    gsap,
-    build: buildVisionCurtain,
-  }));
+type Gsap = typeof import("@/lib/gsap").gsap;
+type Runtime = { gsap: Gsap; takes: Record<VisionCaseId, (card: HTMLElement) => BuiltCurtain> };
+let runtime: Promise<Runtime> | undefined;
+/** GSAP and the three takes, out of the page's first bundle: fetched once, for the first take
+    (lp-play-once) and the ones after it */
+const loadRuntime = (): Promise<Runtime> =>
+  (runtime ??= Promise.all([import("@/lib/gsap"), import("./lp-vision-curtain-timeline"), import("./lp-vision-case-timeline"), fontsIn()]).then(
+    ([{ gsap }, { buildVisionCurtain }, { CASE_TAKES }]) => ({ gsap, takes: { tam: buildVisionCurtain, ...CASE_TAKES } }),
+    (err: unknown) => {
+      runtime = undefined;
+      throw err;
+    },
+  ));
 
 const clamp = (v: number) => Math.min(MAX, Math.max(MIN, v));
+
+/** what the tabs and their Pause ask of the window (LpVisionCurtain's controller) */
+type Controller = { go: (i: number) => void; pause: (on: boolean) => void; mounted: () => void };
 
 /** a line Claude streams: one span a word */
 function Words({ text }: { text: string }) {
@@ -145,6 +193,212 @@ function Plus() {
   );
 }
 
+type CaseViewProps = {
+  uc: VisionCase;
+  tables: CaseTables;
+  /** a case that comes in after the first: what changes from one case to the next fades in
+      (vision.css data-fresh) */
+  fresh: boolean;
+  view: RefObject<HTMLDivElement>;
+  scroller: RefObject<HTMLDivElement>;
+  thread: RefObject<HTMLDivElement>;
+  toLatest: MutableRefObject<() => void>;
+};
+
+/** One use case's two layers, as its take ends: Claude's window with the whole conversation, and
+    Pancake's tables. Mounted afresh each time the case comes in (its key), so a take always
+    starts on the server's END markup. */
+const CaseView = memo(function CaseView({ uc, tables, fresh, view, scroller, thread, toLatest }: CaseViewProps) {
+  const C = VISION_CURTAIN;
+  const { main, more } = tables;
+  const fade = fresh ? "" : undefined;
+  return (
+    <>
+      {/* under: Claude's window */}
+      <div className="lp-vcut__claude" aria-hidden="true" data-fresh={fade}>
+        <div className="lp-vcut__col">
+          {/* the window's bar: Claude's mark alone (founder 2026-11-11: "put right wordmarks or
+              just logos here"; the name typed beside it was neither) */}
+          <p className="lp-vcut__chead">
+            <ClaudeMark id="spark" className="lp-vcut__spark" />
+          </p>
+          <div ref={view} className="lp-vcut__view">
+            {/* a new chat's greeting: the take's first picture of Claude, gone once it is asked */}
+            <p className="lp-vcut__greet">
+              <ClaudeMark id="spark" className="lp-vcut__greet-spark" />
+              {C.greeting}
+            </p>
+            <div ref={scroller} className="lp-vcut__scroll">
+              <div ref={thread} className="lp-vcut__thread">
+                {uc.thread.map((line) =>
+                  "ask" in line ? (
+                    <p key={line.id} className="lp-vcut__bubble" data-line={line.id}>
+                      {line.ask}
+                    </p>
+                  ) : "say" in line ? (
+                    <p key={line.id} className="lp-vcut__say" data-line={line.id}>
+                      <Words text={line.say} />
+                    </p>
+                  ) : (
+                    <p key={line.id} className="lp-vcut__tool" data-line={line.id} data-run={line.run ? "" : undefined}>
+                      <PancakeMark className="lp-vcut__tool-mark" />
+                      <span className="lp-vcut__tool-t">
+                        {line.tool}
+                        {line.name ? <i>{line.name}</i> : null}
+                      </span>
+                      <span className="lp-vcut__tool-r">
+                        {line.doing ? <span className="lp-vcut__tool-doing">{line.doing}</span> : null}
+                        <span className="lp-vcut__tool-done">
+                          {line.count !== undefined ? (
+                            <>
+                              <b data-to={line.count}>{line.count.toLocaleString("en-US")}</b>{" "}
+                            </>
+                          ) : null}
+                          {line.done}
+                        </span>
+                      </span>
+                    </p>
+                  ),
+                )}
+              </div>
+            </div>
+            {/* back to the last line, once the visitor has scrolled up. Not a tab stop: the
+                window is a picture to assistive tech (the case's description tells it) */}
+            <button type="button" className="lp-vcut__latest" tabIndex={-1} onClick={() => toLatest.current()}>
+              <svg viewBox="0 0 13.9744 13.9744" focusable="false">
+                <path d="M6.9878 1.74672V12.2276M2.18408 7.42389L6.9878 12.2276L11.7915 7.42389" />
+              </svg>
+            </button>
+          </div>
+          {/* the composer, docked: its placeholder, what is typed in it, its controls */}
+          <div className="lp-vcut__bar">
+            <p className="lp-vcut__ph" data-n="1">
+              {C.placeholder}
+            </p>
+            <p className="lp-vcut__ph" data-n="2">
+              {C.reply}
+            </p>
+            {uc.thread.map((line) =>
+              "ask" in line ? (
+                <p key={line.id} className="lp-vcut__typed" data-line={line.id}>
+                  {line.ask}
+                </p>
+              ) : null,
+            )}
+            <span className="lp-vcut__caret" />
+            <p className="lp-vcut__ctrls">
+              <span className="lp-vcut__plus">
+                <Plus />
+              </span>
+              <span className="lp-vcut__conn">
+                <PancakeMark className="lp-vcut__conn-mark" />
+                {C.connector}
+                <i />
+              </span>
+              <span className="lp-vcut__model">{C.model}</span>
+              <span className="lp-vcut__send">
+                <ArrowUp />
+              </span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* over: Pancake's tables; they slide with the handle. One tab a table: the take switches
+          between them as a camera would, pulls back to show many more cells and pans to the
+          columns past the edge. The END is the main table, as the take leaves it */}
+      <div className="lp-vcut__db" aria-hidden="true" data-fresh={fade}>
+        <div className="lp-vcut__dbar">
+          {/* Pancake's mark alone, as Claude's is */}
+          <p className="lp-vcut__brand">
+            <PancakeMark className="lp-vcut__pk" />
+          </p>
+          <ul className="lp-vcut__tabs">
+            {tables.tabs.map((tab) => (
+              <li key={tab.name} data-tab={tab.name} data-on={tab.name === main.name ? "" : undefined}>
+                <DbTableIcon />
+                {tab.name}
+                <small>{tab.rows}</small>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {/* the panes, together: what fades when the window turns to another case */}
+        <div className="lp-vcut__stage">
+          <div className="lp-vcut__pane" data-pane={main.name} data-main="">
+            {/* the view bar. The filter is a button until Claude sets it (data-filter: the END
+                has it, the take flips it), then what was set; the sort chip says what the table
+                is sorted by (a feed by when the rows came in until Claude's filter: data-before);
+                the count says how many rows the view holds. Both states of a piece are in the
+                markup, one over the other */}
+            <p className="lp-vcut__filter" data-filter="">
+              <span className="lp-vcut__fset">
+                <span className="lp-vcut__fidle">
+                  <FilterIcon />
+                  {uc.filter.idle}
+                </span>
+                <span className="lp-vcut__chip">
+                  <FilterIcon />
+                  <b>{uc.filter.column}</b>
+                  <i>{uc.filter.test}</i>
+                  <em>{uc.filter.value}</em>
+                </span>
+              </span>
+              <span className="lp-vcut__chip" data-sort="">
+                <SortIcon />
+                <b data-before={uc.sort.before?.column}>{uc.sort.column}</b>
+                <i>{uc.sort.dir}</i>
+              </span>
+              <span className="lp-vcut__count">
+                <span data-when="all">{uc.filter.all}</span>
+                <span data-when="some">{uc.filter.some[2]}</span>
+              </span>
+            </p>
+            {/* the lens: what the camera moves (it pulls back, it pans) */}
+            <div className="lp-vcut__lens">
+              <DbTable table={main} bar={false} tone="yellow" />
+            </div>
+            {/* the frame around the rows Claude keeps when it filters (founder: "je lierais un
+                peu les 86 en montrant que ça les entoure et les filtre dans la database"): the
+                take shows it (data-ring on the pane) */}
+            <span className="lp-vcut__ring" />
+          </div>
+          {more.map((table) => {
+            const sort = uc.sorts[table.name];
+            return (
+              <div key={table.name} className="lp-vcut__pane" data-pane={table.name}>
+                <p className="lp-vcut__filter">
+                  {sort ? (
+                    <span className="lp-vcut__chip" data-sort="">
+                      <SortIcon />
+                      <b>{sort.column}</b>
+                      <i>{sort.dir}</i>
+                    </span>
+                  ) : null}
+                  <span className="lp-vcut__count">
+                    <span>
+                      <span className="lp-vcut__scount">{tables.tabs.find((tab) => tab.name === table.name)?.rows}</span> rows
+                    </span>
+                  </span>
+                </p>
+                <div className="lp-vcut__lens">
+                  <DbTable table={table} bar={false} tone="yellow" />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        {/* the status line, under the tables: the data is live, and what it last did */}
+        <p className="lp-vcut__status">
+          <i />
+          <b>{C.live}</b>
+          <span className="lp-vcut__status-t">{tables.status}</span>
+        </p>
+      </div>
+    </>
+  );
+});
+
 export function LpVisionCurtain() {
   const C = VISION_CURTAIN;
   const card = useRef<HTMLDivElement>(null);
@@ -152,30 +406,334 @@ export function LpVisionCurtain() {
   const view = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const thread = useRef<HTMLDivElement>(null);
+  /** the tabs (the take's progress is written on them: --p), and the row they sit in with Pause */
+  const pills = useRef<HTMLDivElement>(null);
+  const pillsRow = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   /** back to the conversation's last line (the round arrow) */
   const toLatest = useRef<() => void>(() => {});
   /** a drag under way: how far from the handle's centre it was grabbed (px) */
   const grab = useRef<number | null>(null);
+  const ctl = useRef<Controller | null>(null);
+  /** the tab that is selected (at once, on a press), and the case on show with its mount (after
+      the turn's fade) */
+  const [sel, setSel] = useState(0);
+  const [shown, setShown] = useState({ index: 0, key: 0 });
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     const el = card.current;
+    const row = pillsRow.current;
+    const fills = pills.current;
     if (!el) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const seen = el.getBoundingClientRect().top < window.innerHeight * SEEN_ABOVE;
     // already in front of the visitor: the END, at once. Else the stylesheet's stand-in for the
     // take's first frame holds (data-pre) until the builder has set that frame and lifts it
-    if (reduced || seen) el.setAttribute("data-open", "");
-    const unmount = mountPlayOnce({
+    if (motion.matches || seen) el.setAttribute("data-open", "");
+
+    /* ── the use cases: the first take is lp-play-once's, the ones after it this controller's ── */
+    type Timeline = BuiltCurtain["tl"];
+    type Delay = ReturnType<Gsap["delayedCall"]>;
+    const c = {
+      /** the first take's driver while it is in charge (lp-play-once: its unmount), and its
+          timeline once built */
+      first: null as (() => void) | null,
+      firstTl: undefined as Timeline | undefined,
+      rt: undefined as Runtime | undefined,
+      /** a take of this controller's, and the gsap.context its first frame was set in */
+      take: undefined as { built: BuiltCurtain; ctx: ReturnType<Gsap["context"]> } | undefined,
+      /** the finished picture's rest before the next case, or a wait while the visitor holds */
+      rest: undefined as Delay | undefined,
+      /** a turn under way: the fade before the case `target` comes in */
+      turn: 0,
+      target: 0,
+      /** the case on show, and its mount */
+      index: 0,
+      key: 0,
+      paused: false,
+      /** less than a fifth of the card on screen */
+      held: true,
+      /** the keyboard on the tabs or their Pause */
+      focusHold: false,
+      reduced: motion.matches,
+      gone: false,
+    };
+    const stopped = () => c.held || c.paused;
+    const probe = window as unknown as { __lpVision?: Record<string, unknown> };
+    const dev = process.env.NODE_ENV !== "production";
+
+    /** what plays stops, and what it wrote goes (the case's markup is about to be replaced) */
+    const teardown = () => {
+      c.rest?.kill();
+      c.rest = undefined;
+      if (c.first) {
+        const unmount = c.first;
+        c.first = null;
+        c.firstTl = undefined;
+        unmount();
+      }
+      if (c.take) {
+        const { built, ctx } = c.take;
+        c.take = undefined;
+        ctx.kill();
+        built.cleanup();
+        delete probe.__lpVision?.case;
+      }
+    };
+    /** the take is over: its finished picture rests, then the next case */
+    const rest = () => {
+      if (c.gone || c.reduced || c.rest || c.turn || !c.rt) return;
+      c.rest = c.rt.gsap.delayedCall(LOOP_REST, advance);
+      c.rest.paused(stopped());
+    };
+    const advance = () => {
+      c.rest = undefined;
+      if (c.gone || c.reduced) return;
+      // the visitor is reading up the conversation, has the handle in hand or the keyboard on the
+      // tabs: it waits for them
+      const up = el.querySelector(".lp-vcut__view")?.hasAttribute("data-up");
+      if (c.focusHold || up || el.hasAttribute("data-drag")) {
+        c.rest = c.rt?.gsap.delayedCall(RETRY, advance);
+        c.rest?.paused(stopped());
+        return;
+      }
+      go((c.index + 1) % VISION_CASES.length);
+    };
+    /** the case asked last comes in: a new mount of its markup (the layout effect on its key
+        starts its take) */
+    const swap = () => {
+      c.turn = 0;
+      teardown();
+      // (the stylesheet's stand-in is the first paint's alone)
+      el.setAttribute("data-open", "");
+      c.index = c.target;
+      c.key += 1;
+      setShown({ index: c.index, key: c.key });
+    };
+    /** To a use case: its tab at once; what shows of the case on show fades, then the case comes
+        in and its take plays. Asked again during the fade, the turn goes to the case asked last. */
+    const go = (i: number) => {
+      if (c.gone) return;
+      c.rest?.kill();
+      c.rest = undefined;
+      c.target = i;
+      setSel(i);
+      if (c.turn) return;
+      if (c.reduced || c.paused) return swap();
+      el.setAttribute("data-turn", "");
+      c.turn = window.setTimeout(swap, TURN_MS);
+    };
+    /** the case that came in: its take, from its first frame, on the markup React has just put in */
+    const start = () => {
+      const key = c.key;
+      const id = VISION_CASES[c.index].id;
+      const run = (rt: Runtime) => {
+        c.rt = rt;
+        if (c.gone || key !== c.key || c.reduced || c.paused || c.take || c.first) return;
+        const ctx = rt.gsap.context(() => {}, el);
+        let built: BuiltCurtain | undefined;
+        let failure: unknown;
+        // (caught inside: gsap.context does not restore itself when its function throws)
+        ctx.add(() => {
+          try {
+            built = rt.takes[id](el);
+          } catch (err) {
+            failure = err ?? new Error("vision-curtain: the take failed");
+          }
+        });
+        if (!built) {
+          // never a broken window: what was set goes, the case's END picture stands, and the
+          // window goes on after its rest
+          ctx.revert();
+          el.removeAttribute("data-take");
+          if (dev) console.error(failure);
+          return rest();
+        }
+        c.take = { built, ctx };
+        built.tl.eventCallback("onComplete", rest);
+        probe.__lpVision = { ...probe.__lpVision, case: built.tl };
+        if (stopped()) built.tl.pause(0);
+        else built.tl.play(0);
+        fill();
+      };
+      if (c.rt) run(c.rt);
+      else
+        loadRuntime().then(run, (err: unknown) => {
+          if (dev) console.error(err);
+        });
+    };
+    /** what runs, runs only while the card is on show and the visitor has not paused it */
+    const sync = () => {
+      const hold = stopped();
+      c.rest?.paused(hold);
+      const tl = c.take?.built.tl;
+      if (tl && tl.progress() < 1) tl.paused(hold);
+      fill();
+    };
+
+    /* the active tab's fill: the take's progress, read each frame while the card is on show */
+    let frame = 0;
+    let written = "";
+    const progress = () => {
+      if (c.turn) return 0;
+      if (c.take) return c.take.built.tl.progress();
+      if (c.first) {
+        const state = el.dataset.lpAnim;
+        if (state === "playing") return c.firstTl?.progress() ?? 0;
+        if (state === "armed" || state === "cued") return 0;
+        return state || el.hasAttribute("data-open") ? 1 : 0;
+      }
+      return 1;
+    };
+    const tick = () => {
+      frame = 0;
+      const p = progress().toFixed(3);
+      if (p !== written) {
+        written = p;
+        fills?.style.setProperty("--p", p);
+      }
+      if (!c.held && !c.gone && !c.reduced) frame = requestAnimationFrame(tick);
+    };
+    const fill = () => {
+      if (!frame && !c.reduced && !c.gone) frame = requestAnimationFrame(tick);
+    };
+
+    // the first take: lp-play-once's (prepared ahead, played at the focus line, the picture on
+    // fly-by); the controller takes over once it is done
+    c.first = mountPlayOnce({
       host: el,
       stage: el,
       designWidth: 1136,
-      load: loadTake,
+      load: () =>
+        loadRuntime().then((rt) => {
+          c.rt = rt;
+          return {
+            gsap: rt.gsap,
+            build: (stage: HTMLElement) => {
+              const built = rt.takes.tam(stage);
+              c.firstTl = built.tl;
+              return built;
+            },
+          };
+        }),
       restIsEnd: true,
       qa: { registry: "__lpVision", key: "curtain" },
       seenAbove: SEEN_ABOVE,
       // its build is the page's heaviest: after the visitor's first input, in an idle moment
       afterInput: true,
     });
+    // (played, or shown at once to a visitor who arrived on it: the window goes on from there)
+    const onState = new MutationObserver(() => {
+      if (c.first && el.dataset.lpAnim === "done") rest();
+    });
+    onState.observe(el, { attributes: true, attributeFilter: ["data-lp-anim"] });
+    const onScreen = new IntersectionObserver(
+      (entries) => {
+        c.held = entries[entries.length - 1].intersectionRatio < ON_SCREEN;
+        sync();
+      },
+      { threshold: [0, ON_SCREEN] },
+    );
+    onScreen.observe(el);
+    // keyboard focus on the tabs or their Pause holds the next case (what is focused must not
+    // change under the visitor's hand); a press does not
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target as HTMLElement | null;
+      let visible = false;
+      try {
+        visible = !!target?.matches(":focus-visible");
+      } catch {
+        visible = false;
+      }
+      c.focusHold = visible;
+    };
+    const onFocusOut = (event: FocusEvent) => {
+      const next = event.relatedTarget as Node | null;
+      if (!next || !row?.contains(next)) c.focusHold = false;
+    };
+    row?.addEventListener("focusin", onFocusIn);
+    row?.addEventListener("focusout", onFocusOut);
+    const onMotion = () => {
+      c.reduced = motion.matches;
+      if (c.reduced) {
+        c.rest?.kill();
+        c.rest = undefined;
+        // the first take's driver puts it on its finished picture itself; a take of the
+        // controller's, or a turn under way, ends on its case's finished picture at once
+        if (c.turn) {
+          window.clearTimeout(c.turn);
+          swap();
+        } else if (c.take) {
+          c.target = c.index;
+          swap();
+        }
+        cancelAnimationFrame(frame);
+        frame = 0;
+        written = "";
+        fills?.style.removeProperty("--p");
+        return;
+      }
+      // lifted: the window goes on from the picture on show
+      if (!c.first || el.dataset.lpAnim === "done" || el.dataset.lpAnim === "still") rest();
+      fill();
+    };
+    motion.addEventListener("change", onMotion);
+
+    ctl.current = {
+      go,
+      pause: (on) => {
+        c.paused = on;
+        setPaused(on);
+        if (on) {
+          // the first take is lp-play-once's: it stops on its finished picture
+          if (c.first && el.dataset.lpAnim !== "done") {
+            c.target = c.index;
+            return swap();
+          }
+        } else if (!c.first && !c.take && !c.rest && !c.turn) {
+          // Play with nothing under way (stopped on a finished picture): the case on show plays
+          return go(c.index);
+        }
+        sync();
+      },
+      mounted: () => {
+        el.removeAttribute("data-turn");
+        if (!c.reduced && !c.paused) start();
+        else fill();
+      },
+    };
+    // QA: the window's state, a case on demand, and a way to end what is under way at once
+    probe.__lpVision = {
+      ...probe.__lpVision,
+      cases: {
+        go,
+        skip: () => {
+          if (c.rest) {
+            c.rest.kill();
+            advance();
+          } else if (c.take) c.take.built.tl.progress(1);
+          else c.firstTl?.progress(1);
+        },
+        state: () => ({
+          index: c.index,
+          target: c.target,
+          key: c.key,
+          first: !!c.first,
+          anim: el.dataset.lpAnim,
+          paused: c.paused,
+          held: c.held,
+          focusHold: c.focusHold,
+          reduced: c.reduced,
+          resting: !!c.rest,
+          turning: !!c.turn,
+          at: Math.round((c.take?.built.tl.time() ?? c.firstTl?.time() ?? 0) * 100) / 100,
+          progress: Math.round(progress() * 1000) / 1000,
+        }),
+      },
+    };
+    fill();
+
     // Scrolled onto: the split eases from half to about 60 % for Claude, once (founder: "c'est
     // pas au hover la bascule, plutôt quand je scroll sur cette partie"). Not under reduced motion:
     // there the window keeps its half, the end picture whole
@@ -204,9 +762,20 @@ export function LpVisionCurtain() {
       },
       { rootMargin: `0px 0px -${Math.round((1 - WIDE_AT) * 100)}% 0px` },
     );
-    if (!reduced) wide.observe(el);
+    if (!motion.matches) wide.observe(el);
     return () => {
-      unmount();
+      c.gone = true;
+      window.clearTimeout(c.turn);
+      teardown();
+      onState.disconnect();
+      onScreen.disconnect();
+      motion.removeEventListener("change", onMotion);
+      row?.removeEventListener("focusin", onFocusIn);
+      row?.removeEventListener("focusout", onFocusOut);
+      cancelAnimationFrame(frame);
+      fills?.style.removeProperty("--p");
+      delete probe.__lpVision?.cases;
+      ctl.current = null;
       wide.disconnect();
       window.clearTimeout(settle);
       cancelAnimationFrame(instant);
@@ -214,16 +783,23 @@ export function LpVisionCurtain() {
       el.removeAttribute("data-wide");
       el.removeAttribute("data-instant");
       el.removeAttribute("data-user");
+      el.removeAttribute("data-turn");
       el.style.removeProperty("--cut-user");
     };
   }, []);
 
+  // a case has come in (not the first: lp-play-once has that one): its take
+  useIsoLayoutEffect(() => {
+    if (shown.key > 0) ctl.current?.mounted();
+  }, [shown.key]);
+
   /* The conversation scrolls, as the app's does. While the visitor is on its last line it follows
      what arrives (each new line, the take's or a resize's); once they have scrolled up it stays
-     where they left it (data-up on the view: the round arrow shows, and the take waits before it
-     opens a new chat). Only the visitor's hand puts it up: a scroll that comes within HAND_MS of
-     a wheel, a touch, a press or a key is theirs; any other is the layout's (a line in or out)
-     or this code's own. */
+     where they left it (data-up on the view: the round arrow shows, and the window waits before
+     it turns to the next case). Only the visitor's hand puts it up: a scroll that comes within
+     HAND_MS of a wheel, a touch, a press or a key is theirs; any other is the layout's (a line in
+     or out) or this code's own. Each case's conversation is its own: set up again when one comes
+     in. */
   useEffect(() => {
     const box = view.current;
     const sc = scroller.current;
@@ -292,7 +868,7 @@ export function LpVisionCurtain() {
       box.removeAttribute("data-up");
       toLatest.current = () => {};
     };
-  }, []);
+  }, [shown.key]);
 
   /** where the handle stands now, % of the card */
   const where = () => {
@@ -352,194 +928,49 @@ export function LpVisionCurtain() {
     place(clamp(to));
   };
 
+  /** the tabs: a press goes to its case; the arrows, Home and End move along them and go */
+  const pick = (i: number) => ctl.current?.go(i);
+  const onTabKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    const n = VISION_CASES.length;
+    const to =
+      event.key === "ArrowRight"
+        ? (sel + 1) % n
+        : event.key === "ArrowLeft"
+          ? (sel - 1 + n) % n
+          : event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? n - 1
+              : null;
+    if (to === null) return;
+    event.preventDefault();
+    pick(to);
+    tabRefs.current[to]?.focus();
+  };
+
+  const uc = VISION_CASES[shown.index];
   return (
-    <section className="lp-video lp-vcut" data-grow-done="" aria-label={C.label}>
-      <div ref={card} className={`lp-video__card lp-vcut__card ${lpClaudeSerif.variable}`} data-pre="">
-        {/* under: Claude's window */}
-        <div className="lp-vcut__claude" aria-hidden="true">
-          <div className="lp-vcut__col">
-            {/* the window's bar: Claude's mark alone (founder 2026-11-11: "put right wordmarks or
-                just logos here"; the name typed beside it was neither) */}
-            <p className="lp-vcut__chead">
-              <ClaudeMark id="spark" className="lp-vcut__spark" />
-            </p>
-            <div ref={view} className="lp-vcut__view">
-              {/* a new chat's greeting: the take's first picture of Claude, gone once it is asked */}
-              <p className="lp-vcut__greet">
-                <ClaudeMark id="spark" className="lp-vcut__greet-spark" />
-                {C.greeting}
-              </p>
-              <div ref={scroller} className="lp-vcut__scroll">
-                <div ref={thread} className="lp-vcut__thread">
-                  {C.thread.map((line) =>
-                    "ask" in line ? (
-                      <p key={line.id} className="lp-vcut__bubble" data-line={line.id}>
-                        {line.ask}
-                      </p>
-                    ) : "say" in line ? (
-                      <p key={line.id} className="lp-vcut__say" data-line={line.id}>
-                        <Words text={line.say} />
-                      </p>
-                    ) : (
-                      <p key={line.id} className="lp-vcut__tool" data-line={line.id} data-run={line.run ? "" : undefined}>
-                        <PancakeMark className="lp-vcut__tool-mark" />
-                        <span className="lp-vcut__tool-t">
-                          {line.tool}
-                          {line.name ? <i>{line.name}</i> : null}
-                        </span>
-                        <span className="lp-vcut__tool-r">
-                          {line.doing ? <span className="lp-vcut__tool-doing">{line.doing}</span> : null}
-                          <span className="lp-vcut__tool-done">
-                            {line.count !== undefined ? (
-                              <>
-                                <b data-to={line.count}>{line.count.toLocaleString("en-US")}</b>{" "}
-                              </>
-                            ) : null}
-                            {line.done}
-                          </span>
-                        </span>
-                      </p>
-                    ),
-                  )}
-                </div>
-              </div>
-              {/* back to the last line, once the visitor has scrolled up. Not a tab stop: the
-                  window is a picture to assistive tech (the section's label tells it) */}
-              <button type="button" className="lp-vcut__latest" tabIndex={-1} onClick={() => toLatest.current()}>
-                <svg viewBox="0 0 13.9744 13.9744" focusable="false">
-                  <path d="M6.9878 1.74672V12.2276M2.18408 7.42389L6.9878 12.2276L11.7915 7.42389" />
-                </svg>
-              </button>
-            </div>
-            {/* the composer, docked: its placeholder, what is typed in it, its controls */}
-            <div className="lp-vcut__bar">
-              <p className="lp-vcut__ph" data-n="1">
-                {C.placeholder}
-              </p>
-              <p className="lp-vcut__ph" data-n="2">
-                {C.reply}
-              </p>
-              {C.thread.map((line) =>
-                "ask" in line ? (
-                  <p key={line.id} className="lp-vcut__typed" data-line={line.id}>
-                    {line.ask}
-                  </p>
-                ) : null,
-              )}
-              <span className="lp-vcut__caret" />
-              <p className="lp-vcut__ctrls">
-                <span className="lp-vcut__plus">
-                  <Plus />
-                </span>
-                <span className="lp-vcut__conn">
-                  <PancakeMark className="lp-vcut__conn-mark" />
-                  {C.connector}
-                  <i />
-                </span>
-                <span className="lp-vcut__model">{C.model}</span>
-                <span className="lp-vcut__send">
-                  <ArrowUp />
-                </span>
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* over: Pancake's tables; they slide with the handle. One tab a table (companies,
-            people, signals): the take switches between them as a camera would, pulls back to
-            show many more cells and pans to the columns past the edge. The END is the companies
-            table, as the take leaves it */}
-        <div className="lp-vcut__db" aria-hidden="true">
-          <div className="lp-vcut__dbar">
-            {/* Pancake's mark alone, as Claude's is */}
-            <p className="lp-vcut__brand">
-              <PancakeMark className="lp-vcut__pk" />
-            </p>
-            <ul className="lp-vcut__tabs">
-              {DB_HERO_TABS.map((tab) => (
-                <li key={tab.name} data-tab={tab.name} data-on={tab.name === DB_HERO.name ? "" : undefined}>
-                  <DbTableIcon />
-                  {tab.name}
-                  <small>{tab.rows}</small>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="lp-vcut__pane" data-pane="companies">
-            {/* the view bar. The filter is a button until Claude sets it (data-filter: the END has
-                it, the take flips it), then what was set; the table is sorted by fit all along;
-                the count says how many rows the view holds. Both states of a piece are in the
-                markup, one over the other */}
-            <p className="lp-vcut__filter" data-filter="">
-              <span className="lp-vcut__fset">
-                <span className="lp-vcut__fidle">
-                  <FilterIcon />
-                  {C.filter.idle}
-                </span>
-                <span className="lp-vcut__chip">
-                  <FilterIcon />
-                  <b>{C.filter.column}</b>
-                  <i>{C.filter.test}</i>
-                  <em>{C.filter.value}</em>
-                </span>
-              </span>
-              <span className="lp-vcut__chip" data-sort="">
-                <SortIcon />
-                <b>{C.sort.column}</b>
-                <i>{C.sort.dir}</i>
-              </span>
-              <span className="lp-vcut__count">
-                <span data-when="all">{C.filter.all}</span>
-                <span data-when="some">{C.filter.some[2]}</span>
-              </span>
-            </p>
-            {/* the lens: what the camera moves (it pulls back, it pans) */}
-            <div className="lp-vcut__lens">
-              <DbTable table={DB_HERO} bar={false} tone="yellow" />
-            </div>
-            {/* the frame around the rows Claude keeps when it filters (founder: "je lierais un peu
-                les 86 en montrant que ça les entoure et les filtre dans la database"): the take
-                shows it (data-ring on the pane) */}
-            <span className="lp-vcut__ring" />
-          </div>
-          <div className="lp-vcut__pane" data-pane="people">
-            <p className="lp-vcut__filter">
-              <span className="lp-vcut__chip" data-sort="">
-                <SortIcon />
-                <b>{C.sorts.people.column}</b>
-                <i>{C.sorts.people.dir}</i>
-              </span>
-              <span className="lp-vcut__count">{DB_HERO_TABS[1].rows} rows</span>
-            </p>
-            <div className="lp-vcut__lens">
-              <DbTable table={DB_PEOPLE} bar={false} tone="yellow" />
-            </div>
-          </div>
-          <div className="lp-vcut__pane" data-pane="signals">
-            <p className="lp-vcut__filter">
-              <span className="lp-vcut__chip" data-sort="">
-                <SortIcon />
-                <b>{C.sorts.signals.column}</b>
-                <i>{C.sorts.signals.dir}</i>
-              </span>
-              <span className="lp-vcut__count">
-                <span>
-                  <span className="lp-vcut__scount">{DB_HERO_TABS[2].rows}</span> rows
-                </span>
-              </span>
-            </p>
-            <div className="lp-vcut__lens">
-              <DbTable table={DB_SIGNALS} bar={false} tone="yellow" />
-            </div>
-          </div>
-          {/* the status line, under the tables: the data is live, and what it last did */}
-          <p className="lp-vcut__status">
-            <i />
-            <b>{C.live}</b>
-            <span className="lp-vcut__status-t">{DB_HERO_STORY.status.crm}</span>
-          </p>
-        </div>
-
+    <section className="lp-video lp-vcut" data-grow-done="" aria-label={C.name}>
+      <div
+        ref={card}
+        id="lp-vcut-panel"
+        role="tabpanel"
+        aria-labelledby={`lp-vcut-tab-${shown.index}`}
+        className={`lp-video__card lp-vcut__card ${lpClaudeSerif.variable}`}
+        data-pre=""
+      >
+        {/* the case on show, as words: the window is a picture to assistive tech */}
+        <p className="lp-sr-only">{uc.label}</p>
+        <CaseView
+          key={`${uc.id}-${shown.key}`}
+          uc={uc}
+          tables={VISION_CASE_TABLES[uc.id]}
+          fresh={shown.key > 0}
+          view={view}
+          scroller={scroller}
+          thread={thread}
+          toLatest={toLatest}
+        />
         <div
           ref={handle}
           className="lp-vcut__handle"
@@ -561,6 +992,60 @@ export function LpVisionCurtain() {
             <svg viewBox="0 0 20 20" focusable="false">
               <path d="M8 6l-4 4 4 4M12 6l4 4-4 4" />
             </svg>
+          </span>
+        </div>
+      </div>
+
+      {/* the use cases, a tab each, under the window (the demo window's pills, demo.css): the
+          active one's fill is its take's progress */}
+      <div className="lp-vcut__pills-row">
+        <div ref={pillsRow} className="lp-vcut__pills-in">
+          <div ref={pills} className="lp-vcut__pills" role="tablist" aria-label={C.tabs} onKeyDown={onTabKey}>
+            {VISION_CASES.map((it, i) => (
+              <button
+                key={it.id}
+                ref={(node) => {
+                  tabRefs.current[i] = node;
+                }}
+                type="button"
+                role="tab"
+                id={`lp-vcut-tab-${i}`}
+                className="lp-vcut__pill"
+                aria-controls="lp-vcut-panel"
+                // (the pill's two words are laid out apart, and the space between them goes
+                // with the layout: the name says them whole; a phone shows the second alone)
+                aria-label={`${C.your} ${it.pill}`}
+                aria-describedby={`lp-vcut-sum-${i}`}
+                aria-selected={i === sel}
+                tabIndex={i === sel ? 0 : -1}
+                onClick={() => pick(i)}
+              >
+                <i className="lp-vcut__fill" aria-hidden="true" />
+                <span className="lp-vcut__pill-l">
+                  <span className="lp-vcut__pill-y">{C.your} </span>
+                  <span className="lp-vcut__pill-n">{it.pill}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+          {/* each case in words, read with its tab: the window comes before the tabs, so from a
+              tab the keyboard goes on to the Pause and never back through the window's own */}
+          {VISION_CASES.map((it, i) => (
+            <span key={it.id} id={`lp-vcut-sum-${i}`} hidden>
+              {it.label}
+            </span>
+          ))}
+          {/* the keyboard's Pause (WCAG 2.2.2: the window moves on by itself for more than 5 s),
+              revealed on focus or while it holds the window paused (the demo window's recipe) */}
+          <span className="lp-vcut__ctrl">
+            <button
+              type="button"
+              className="lp-vcut__ctrl-btn"
+              aria-pressed={paused}
+              aria-label={C.pause}
+              data-ico={paused ? "play" : "pause"}
+              onClick={() => ctl.current?.pause(!paused)}
+            />
           </span>
         </div>
       </div>
