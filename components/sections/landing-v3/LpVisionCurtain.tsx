@@ -1012,6 +1012,10 @@ export function LpVisionCurtain() {
                 id={`lp-vcut-tab-${i}`}
                 className="lp-vcut__pill"
                 aria-controls="lp-vcut-panel"
+                // (the pill's two words are laid out apart, and the space between them goes
+                // with the layout: the name says them whole; a phone shows the second alone)
+                aria-label={`${C.your} ${it.pill}`}
+                aria-describedby={`lp-vcut-sum-${i}`}
                 aria-selected={i === sel}
                 tabIndex={i === sel ? 0 : -1}
                 onClick={() => pick(i)}
@@ -1024,6 +1028,13 @@ export function LpVisionCurtain() {
               </button>
             ))}
           </div>
+          {/* each case in words, read with its tab: the window comes before the tabs, so from a
+              tab the keyboard goes on to the Pause and never back through the window's own */}
+          {VISION_CASES.map((it, i) => (
+            <span key={it.id} id={`lp-vcut-sum-${i}`} hidden>
+              {it.label}
+            </span>
+          ))}
           {/* the keyboard's Pause (WCAG 2.2.2: the window moves on by itself for more than 5 s),
               revealed on focus or while it holds the window paused (the demo window's recipe) */}
           <span className="lp-vcut__ctrl">

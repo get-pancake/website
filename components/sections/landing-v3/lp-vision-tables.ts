@@ -607,17 +607,17 @@ export const DB_SIGNUPS_STORY: CaseStory = {
 
 /** The accounts table: the twenty accounts an ABM team works, one column a kind of signal (visits
  *  to your website, a new executive, funding, hiring), the week's count of them, the Play once
- *  one runs, and what your CRM and your team know of each (its stage, the buying committee you
- *  have mapped, its tier, its region, since when it is a target). The columns are the TAM's
+ *  one runs, and what your CRM and your team know of each (the contacts your CRM has there, the
+ *  buying committee you have mapped, its tier, its region, since when it is a target). The columns are the TAM's
  *  widths, place for place (DB_HERO, and see DB_SIGNUPS). */
 const account = (
   key: string,
   name: DbCell,
-  rest: readonly [visits: DbCell, signals: DbCell, play: DbCell, exec: DbCell, funding: DbCell, hiring: DbCell, stage: string, committee: string, tier: string, region: string, since: string],
+  rest: readonly [visits: DbCell, signals: DbCell, play: DbCell, exec: DbCell, funding: DbCell, hiring: DbCell, contacts: string, committee: string, tier: string, region: string, since: string],
   more: Pick<DbRow, "mark" | "out"> = {},
 ): DbRow => {
-  const [visits, signals, played, exec, funding, hiring, stage, committee, tier, region, since] = rest;
-  return { key, ...more, c: [name, visits, signals, played, exec, funding, hiring, tag(stage), committee, tag(tier), region, since] };
+  const [visits, signals, played, exec, funding, hiring, contacts, committee, tier, region, since] = rest;
+  return { key, ...more, c: [name, visits, signals, played, exec, funding, hiring, contacts, committee, tag(tier), region, since] };
 };
 
 export const DB_ACCOUNTS_TABS = [
@@ -637,7 +637,7 @@ export const DB_ACCOUNTS: DbTableData = {
     { name: "new_exec", type: "text", w: 120, wm: "13.5%", wp: 98 },
     { name: "funding", type: "text", w: 104, wm: "13.5%", wp: 98, join: "deal" },
     { name: "hiring", type: "text", w: 120, wm: "10%", wp: 84 },
-    { name: "crm_stage", type: "enum", w: 132, wm: "13.8%", wp: 104 },
+    { name: "crm_contacts", type: "int", w: 132, wm: "13.8%", wp: 104, end: true },
     { name: "committee", type: "text", w: 132, wm: "14.3%", wp: 100 },
     { name: "tier", type: "enum", w: 104, wm: "11%", wp: 84 },
     { name: "region", type: "text", w: 88, wm: "10%", wp: 72 },
@@ -649,29 +649,29 @@ export const DB_ACCOUNTS: DbTableData = {
     account(
       "dd",
       hit("Datadog"),
-      [lands("dd-visits", "pricing ×3", { hit: true }), hit("5"), play("dd", "Committee intro", { hit: true }), lands("dd-new_exec", "new CMO", { hit: true }), null, "hiring AEs", "engaged", "6 people", "tier 1", "US", "2025-09-02"],
+      [lands("dd-visits", "pricing ×3", { hit: true }), hit("5"), play("dd", "Committee intro", { hit: true }), lands("dd-new_exec", "new CMO", { hit: true }), null, "hiring AEs", "8", "6 people", "tier 1", "US", "2025-09-02"],
       { mark: "hit" },
     ),
-    account("sn", "Snowflake", [lands("sn-visits", "pricing ×6"), "5", play("sn", "Pricing follow-up"), lands("sn-new_exec", "new VP Sales"), "new funding", lands("sn-hiring", "hiring AEs"), "engaged", "4 people", "tier 1", "US", "2025-06-18"]),
-    account("st", "Stripe", ["pricing ×4", "4", play("st", "New CRO intro"), lands("st-new_exec", "new CRO"), null, "hiring SDRs", "engaged", "5 people", "tier 1", "US", "2025-03-11"]),
-    account("rv", "Revolut", [lands("rv-visits", "pricing ×2"), "3", play("rv", "Funding intro"), null, "new funding", "hiring SDRs", "engaged", "3 people", "tier 2", "EU", "2025-07-01"]),
-    account("cf", "Cloudflare", ["blog ×2", "3", play("cf", "New CMO intro"), lands("cf-new_exec", "new CMO"), null, lands("cf-hiring", "hiring AEs"), "engaged", "4 people", "tier 1", "US", "2025-01-27"]),
+    account("sn", "Snowflake", [lands("sn-visits", "pricing ×6"), "5", play("sn", "Pricing follow-up"), lands("sn-new_exec", "new VP Sales"), "new funding", lands("sn-hiring", "hiring AEs"), "5", "4 people", "tier 1", "US", "2025-06-18"]),
+    account("st", "Stripe", ["pricing ×4", "4", play("st", "New CRO intro"), lands("st-new_exec", "new CRO"), null, "hiring SDRs", "7", "5 people", "tier 1", "US", "2025-03-11"]),
+    account("rv", "Revolut", [lands("rv-visits", "pricing ×2"), "3", play("rv", "Funding intro"), null, "new funding", "hiring SDRs", "4", "3 people", "tier 2", "EU", "2025-07-01"]),
+    account("cf", "Cloudflare", ["blog ×2", "3", play("cf", "New CMO intro"), lands("cf-new_exec", "new CMO"), null, lands("cf-hiring", "hiring AEs"), "4", "4 people", "tier 1", "US", "2025-01-27"]),
     // fewer than three this week: not in the view the take ends on
-    account("mo", "MongoDB", ["blog ×2", "2", null, null, null, lands("mo-hiring", "hiring AEs"), "target", "2 people", "tier 2", "US", "2025-05-30"], out),
-    account("ok", "Okta", [lands("ok-visits", "docs ×3"), "2", null, "new CRO", null, null, "target", "3 people", "tier 2", "US", "2025-02-08"], out),
-    account("db", "Databricks", [null, "2", null, null, "new funding", lands("db-hiring", "hiring AEs"), "target", "2 people", "tier 1", "US", "2025-04-22"], out),
-    account("at", "Atlassian", ["docs ×5", "2", null, lands("at-new_exec", "new VP Sales"), null, null, "target", "3 people", "tier 2", "APAC", "2024-12-12"], out),
-    account("sp", "Spotify", [lands("sp-visits", "blog ×1"), "1", null, null, null, null, "target", "1 person", "tier 3", "EU", "2025-08-14"], out),
-    account("kl", "Klarna", [null, "1", null, null, null, "hiring SDRs", "target", "2 people", "tier 2", "EU", "2024-11-19"], out),
-    account("sh", "Shopify", ["blog ×3", "1", null, null, null, null, "target", "1 person", "tier 3", "US", "2025-10-03"], out),
-    account("ic", "Instacart", [null, "1", null, "new CMO", null, null, "target", "2 people", "tier 2", "US", "2025-10-20"], out),
-    account("ab", "Airbnb", [null, "1", null, null, null, "hiring AEs", "target", "1 person", "tier 3", "US", "2024-09-03"], out),
-    account("dx", "Dropbox", ["pricing ×1", "1", null, null, null, null, "target", "2 people", "tier 3", "US", "2025-04-29"], out),
-    account("ay", "Adyen", [null, "0", null, null, null, null, "target", "1 person", "tier 2", "EU", "2025-08-02"], out),
-    account("mz", "Monzo", [null, "0", null, null, null, null, "target", "1 person", "tier 3", "EU", "2025-09-15"], out),
-    account("ub", "Uber", [null, "0", null, null, null, null, "target", "2 people", "tier 2", "US", "2024-08-21"], out),
-    account("ds", "DoorDash", [null, "0", null, null, null, null, "target", "1 person", "tier 3", "US", "2025-09-12"], out),
-    account("zm", "Zoom", [null, "0", null, null, null, null, "target", "1 person", "tier 3", "US", "2024-06-30"], out),
+    account("mo", "MongoDB", ["blog ×2", "2", null, null, null, lands("mo-hiring", "hiring AEs"), "3", "2 people", "tier 2", "US", "2025-05-30"], out),
+    account("ok", "Okta", [lands("ok-visits", "docs ×3"), "2", null, "new CRO", null, null, "1", "3 people", "tier 2", "US", "2025-02-08"], out),
+    account("db", "Databricks", [null, "2", null, null, "new funding", lands("db-hiring", "hiring AEs"), "2", "2 people", "tier 1", "US", "2025-04-22"], out),
+    account("at", "Atlassian", ["docs ×5", "2", null, lands("at-new_exec", "new VP Sales"), null, null, "4", "3 people", "tier 2", "APAC", "2024-12-12"], out),
+    account("sp", "Spotify", [lands("sp-visits", "blog ×1"), "1", null, null, null, null, "1", "1 person", "tier 3", "EU", "2025-08-14"], out),
+    account("kl", "Klarna", [null, "1", null, null, null, "hiring SDRs", "0", "2 people", "tier 2", "EU", "2024-11-19"], out),
+    account("sh", "Shopify", ["blog ×3", "1", null, null, null, null, "2", "1 person", "tier 3", "US", "2025-10-03"], out),
+    account("ic", "Instacart", [null, "1", null, "new CMO", null, null, "1", "2 people", "tier 2", "US", "2025-10-20"], out),
+    account("ab", "Airbnb", [null, "1", null, null, null, "hiring AEs", "0", "1 person", "tier 3", "US", "2024-09-03"], out),
+    account("dx", "Dropbox", ["pricing ×1", "1", null, null, null, null, "1", "2 people", "tier 3", "US", "2025-04-29"], out),
+    account("ay", "Adyen", [null, "0", null, null, null, null, "0", "1 person", "tier 2", "EU", "2025-08-02"], out),
+    account("mz", "Monzo", [null, "0", null, null, null, null, "1", "1 person", "tier 3", "EU", "2025-09-15"], out),
+    account("ub", "Uber", [null, "0", null, null, null, null, "2", "2 people", "tier 2", "US", "2024-08-21"], out),
+    account("ds", "DoorDash", [null, "0", null, null, null, null, "0", "1 person", "tier 3", "US", "2025-09-12"], out),
+    account("zm", "Zoom", [null, "0", null, null, null, null, "1", "1 person", "tier 3", "US", "2024-06-30"], out),
   ],
 };
 
@@ -709,7 +709,8 @@ export const DB_ACCOUNT_SIGNALS: DbTableData = {
 /** The target accounts' take: fifteen signals land on ten accounts at once and the week's counts
  *  go up; Claude's filter keeps the four with three or more; three signals come in on Datadog
  *  (a new CMO, the pricing page, the case studies) and it comes into the view at the top; the
- *  Plays run on the five, and the CRM moves them on. */
+ *  Plays run on the five, and the people on their buying committees go to your CRM as new
+ *  contacts (an export adds records and never changes one already there). */
 export const DB_ACCOUNTS_STORY: CaseStory = {
   main: "accounts",
   side: "signals",
@@ -733,13 +734,13 @@ export const DB_ACCOUNTS_STORY: CaseStory = {
   sideBatch: ["g1", "g2", "g3"],
   sideCount: [1233, 1236],
   crm: {
-    col: "crm_stage",
+    col: "crm_contacts",
     rows: {
-      dd: ["target", "engaged"],
-      sn: ["target", "engaged"],
-      st: ["target", "engaged"],
-      rv: ["target", "engaged"],
-      cf: ["target", "engaged"],
+      dd: ["2", "8"],
+      sn: ["1", "5"],
+      st: ["2", "7"],
+      rv: ["1", "4"],
+      cf: ["0", "4"],
     },
   },
   count: ["4 rows", "4 rows", "5 rows"],
@@ -750,7 +751,7 @@ export const DB_ACCOUNTS_STORY: CaseStory = {
     side: "3 signals in",
     rescore2: "Datadog: 5 signals",
     plays: "5 Plays live",
-    crm: "Your CRM: 5 accounts updated",
+    crm: "Your CRM: 22 contacts added",
   },
 };
 

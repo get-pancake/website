@@ -52,7 +52,7 @@ import { BASE_LEVEL, formatCredits } from "@/lib/pricing";
  * Each one is the same story in its own data, told the same way: the tables work by themselves
  * (lp-vision-tables.ts), Claude is asked the team's own question and narrows the view, the data
  * brings the account that stops you and Claude says so unasked, it is told to act and the Plays
- * go live, the team's CRM is updated. VISION_CURTAIN is the window's own chrome, the same in all
+ * go live, and what they bring goes to the team's CRM. VISION_CURTAIN is the window's own chrome, the same in all
  * three; VISION_CASES is each case's copy, in the tabs' order.
  * `thread` is the conversation, in order. A line is what you type (`ask`), a call Claude makes
  * (`tool`, drawn as the page's Claude scene draws a call: what it is doing, then what came back;
@@ -182,7 +182,7 @@ export const VISION_CASES: readonly VisionCase[] = [
       { id: "ask2", ask: "Yes. And give every signup at 90 or more its next step." },
       { id: "run", tool: "Run Plays", name: "9 signups", doing: "Starting…", done: "Live", run: true },
       { id: "say3", say: "Done. Plaid is with an AE today, and the other eight each have their next step." },
-      // the CRM syncs: nothing is typed, Claude says what came back
+      // the leads go to the CRM: nothing is typed, Claude says what came back
       { id: "say4", say: "Plaid booked a call for tomorrow." },
     ],
     /* The day's signups are ranked by when they signed up until Claude filters them; then by
@@ -206,12 +206,12 @@ export const VISION_CASES: readonly VisionCase[] = [
      Claude is asked what moved this week: the four accounts with three signals or more. Then the
      signals bring the one that stops you: Datadog hired a new CMO and is back on the pricing
      page. Told to act on all five, Claude starts a sequence for each, fitted to its latest signal,
-     and the CRM moves them on. */
+     and the people on their buying committees go to the CRM as new contacts. */
   {
     id: "accounts",
     pill: "target accounts",
     label:
-      "Your target accounts, twenty of them, in Pancake’s tables: every signal on each one, visits to your website, a new executive, funding, hiring, lands in its row and the week’s count goes up. Beside them, Claude, connected to Pancake, is asked what moved on your target accounts this week, and the table narrows to the four with three signals or more. When Datadog hires a new CMO and comes back to your pricing page, Claude says so unasked, then starts a sequence for its buying committee and one for each of the other four, each fitted to its latest signal. Your CRM moves all five to engaged, and Datadog’s CMO books a meeting.",
+      "Your target accounts, twenty of them, in Pancake’s tables: every signal on each one, visits to your website, a new executive, funding, hiring, lands in its row and the week’s count goes up. Beside them, Claude, connected to Pancake, is asked what moved on your target accounts this week, and the table narrows to the four with three signals or more. When Datadog hires a new CMO and comes back to your pricing page, Claude says so unasked, then starts a sequence for its buying committee and one for each of the other four, each fitted to its latest signal. Pancake adds the twenty-two people on their buying committees to your CRM as new contacts, and Datadog’s CMO books a meeting.",
     thread: [
       { id: "ask1", ask: "What moved on our target accounts this week?" },
       { id: "filter", tool: "Filter accounts", doing: "Filtering…", count: 4, done: "accounts" },
