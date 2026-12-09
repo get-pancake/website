@@ -637,9 +637,11 @@
   height: var(--vc-mark);
   width: var(--vc-mark);
 }
-/* the conversation's view: what has scrolled up leaves through its top, under a short fade */
+/* the conversation's view: what has scrolled up leaves through its top, under a short fade. Its
+   bottom rises as the composer grows (--vc-more: the lines typed past the first, set by the take,
+   lp-vision-take-kit.ts), and the conversation follows its last line up, as the app's does */
 .lp-vcut__view {
-  bottom: calc(var(--vc-dock) + 26px);
+  bottom: calc(var(--vc-dock) + var(--vc-more, 0px) + 26px);
   left: 0;
   overflow: hidden;
   position: absolute;
@@ -683,7 +685,8 @@
   opacity: 0;
   position: absolute;
   right: 0;
-  top: calc(42% - 18px);
+  /* 42% of the view, which is shorter while the composer grows: the greeting stays where it is */
+  top: calc(42% - 18px + var(--vc-more, 0px) * 0.42);
   visibility: hidden;
   white-space: nowrap;
 }
@@ -848,7 +851,7 @@
   box-shadow:
     inset 0 0 0 0.5px var(--lp-claude-ink-16),
     0 4px 48px rgba(0, 0, 0, 0.08);
-  height: var(--vc-dock);
+  height: calc(var(--vc-dock) + var(--vc-more, 0px));
   left: var(--vc-gut);
   position: absolute;
   right: var(--vc-gut);
@@ -873,6 +876,11 @@
 .lp .lp-vcut__typed {
   clip-path: polygon(0 0, 0 0, 0 0, 0 0, 0 0, 0 0);
   color: var(--lp-claude-ink);
+}
+/* what is typed wraps, as it does in the app's composer: the composer grows a line for each line
+   typed (--vc-more). Unwrapped, a long line ran out of the composer's right edge */
+.lp .lp-vcut__bar > p.lp-vcut__typed {
+  white-space: normal;
 }
 .lp-vcut__caret {
   background: var(--lp-claude-ink);
@@ -2294,7 +2302,7 @@
     font-size: 13px;
   }
   .lp-vcut__view {
-    bottom: calc(var(--vc-dock) + 20px);
+    bottom: calc(var(--vc-dock) + var(--vc-more, 0px) + 20px);
   }
   .lp-vcut__thread {
     padding-bottom: 8px;
@@ -2302,7 +2310,8 @@
   }
   .lp .lp-vcut__greet {
     font-size: 21px;
-    top: calc(50% - 26px);
+    /* (half of the view: as on a wide window, it stays where it is while the composer grows) */
+    top: calc(50% - 26px + var(--vc-more, 0px) * 0.5);
   }
   .lp-vcut__greet-spark {
     height: 23px;

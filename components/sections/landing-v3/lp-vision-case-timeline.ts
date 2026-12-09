@@ -488,8 +488,9 @@ export function buildVisionCase(card: HTMLElement, S: CaseStory): BuiltCurtain {
   runs.forEach((tr) => off(tr, "data-rl", live + 0.45));
   const said3 = stream(says.say3, live + 0.3);
 
-  // the CRM syncs: the camera pans right to its column, every row of the view updated at once,
-  // Claude says what came back; and back
+  // the CRM gets what the Plays brought: the camera pans right to its column, the new records
+  // land on every row of the view at once (an export adds records and never changes one already
+  // there), Claude says what came back; and back
   const pan = said3 + 0.5;
   camera(
     {
@@ -505,15 +506,15 @@ export function buildVisionCase(card: HTMLElement, S: CaseStory): BuiltCurtain {
     pan,
   );
   const panOut = tl.recent() as gsap.core.Tween;
-  const sync = pan + CAMERA + 0.1;
+  const toCrm = pan + CAMERA + 0.1;
   for (const { td, before, after } of crm) {
-    if (before === null) landAt(landOf(td), sync);
-    else swapIn(td, after, sync);
+    if (before === null) landAt(landOf(td), toCrm);
+    else swapIn(td, after, toCrm);
   }
-  if (crmTh) pulse(crmTh, "data-lit", sync, 0.9);
-  status(SAYS.crm, sync);
-  const said4 = stream(says.say4, sync + 0.3);
-  const home = Math.max(said4 + 0.6, sync + 1.6);
+  if (crmTh) pulse(crmTh, "data-lit", toCrm, 0.9);
+  status(SAYS.crm, toCrm);
+  const said4 = stream(says.say4, toCrm + 0.3);
+  const home = Math.max(said4 + 0.6, toCrm + 1.6);
   camera({ x: 0 }, home);
   const panBack = tl.recent() as gsap.core.Tween;
   // how far the camera pans depends on the split at that moment: measured again each time the

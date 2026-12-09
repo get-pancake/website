@@ -98,13 +98,20 @@ export function registerFlagPlugins() {
 /* The composer's typing as one seek-safe tween: its ratio is how much of the line is typed. A
    plugin, not an onUpdate: a seek (the driver's progress(1, true), a pause at a time) suppresses
    callbacks, a plugin renders on every render. Ratio 0 shows nothing and puts the caret at the
-   composer's start; any later ratio shows the glyphs typed by then, the caret after the last. */
-type TypeData = { el: HTMLElement; marks: Glyph[]; x: (v: number) => void; y: (v: number) => void };
+   composer's start; any later ratio shows the glyphs typed by then, the caret after the last.
+   What is typed wraps, as it does in the app's composer, and the composer grows a line for each
+   line typed: MORE, on the composer's column, is how far down the caret has gone (the composer
+   and the conversation's view above it both read it: vision.css). Until 2026-12-08 the line did
+   not wrap, and a line longer than the composer ran out of its right edge, the caret with it. */
+export const MORE = "--vc-more";
+type TypeData = { el: HTMLElement; marks: Glyph[]; col: HTMLElement; top: number; x: (v: number) => void; y: (v: number) => void };
 const typePlugin = {
   name: "typeLine",
-  init(this: TypeData, target: HTMLElement, value: { marks: Glyph[]; caret: HTMLElement }) {
+  init(this: TypeData, target: HTMLElement, value: { marks: Glyph[]; caret: HTMLElement; col: HTMLElement }) {
     this.el = target;
     this.marks = value.marks;
+    this.col = value.col;
+    this.top = value.marks.length ? value.marks[0].top : 0;
     this.x = gsap.quickSetter(value.caret, "x", "px") as (v: number) => void;
     this.y = gsap.quickSetter(value.caret, "y", "px") as (v: number) => void;
   },
@@ -115,6 +122,9 @@ const typePlugin = {
     d.el.style.clipPath = g ? clipTo(g) : HIDDEN_CLIP;
     d.x(g ? g.right + 1 : 0);
     d.y(g ? g.top : 0);
+    // (written only when it changes: the column is laid out again)
+    const more = `${g ? Math.round(g.top - d.top) : 0}px`;
+    if (d.col.style.getPropertyValue(MORE) !== more) d.col.style.setProperty(MORE, more);
   },
 };
 
@@ -224,6 +234,11 @@ export type MovePieces = {
 /** The moves every take is made of, on its timeline. */
 export function createMoves(tl: Timeline, p: MovePieces) {
   const { caret, send, phs } = p;
+  /** the composer's column: the composer, and the conversation's view above it (MORE is set there) */
+  const col = caret.closest<HTMLElement>(".lp-vcut__col");
+  if (!col) throw new Error("vision-curtain: .lp-vcut__col missing");
+  // frame 0: the composer one line high, whatever a take before this one left
+  gsap.set(col, { [MORE]: "0px" });
   const step = (targets: gsap.TweenTarget, vars: gsap.TweenVars, t: number) => tl.to(targets, { ...vars, duration: STEP, ease: "none" }, t);
   const on = (el: Element, name: Flag, t: number) => step(el, { flagOn: name }, t);
   const off = (el: Element, name: Flag, t: number) => step(el, { flagOff: name }, t);
@@ -238,7 +253,8 @@ export function createMoves(tl: Timeline, p: MovePieces) {
     on(el, "data-in", t);
     tl.to(el, { autoAlpha: 1, y: 0, duration: 0.28, ease: "power3.out" }, t + STEP);
   };
-  /** what is typed in the composer: the text shows glyph by glyph, the caret follows */
+  /** what is typed in the composer: the text shows glyph by glyph, the caret follows, and the
+      composer grows a line for each line typed */
   const type = (el: HTMLElement, marks: Glyph[], placeholder: HTMLElement, t0: number) => {
     step(placeholder, { autoAlpha: 0 }, t0 - STEP);
     step(caret, { opacity: 1, x: 0, y: 0 }, t0 - 0.25);
@@ -247,17 +263,18 @@ export function createMoves(tl: Timeline, p: MovePieces) {
     // It starts a DT before the first glyph (nothing typed) and ends on the last glyph, so any
     // time, seeked either way, shows the glyphs typed by then and the caret after the last one.
     const n = marks.length;
-    if (n) tl.to(el, { typeLine: { marks, caret }, duration: n * DT, ease: "none" }, t0 - DT);
+    if (n) tl.to(el, { typeLine: { marks, caret, col }, duration: n * DT, ease: "none" }, t0 - DT);
     const done = t0 + Math.max(n - 1, 0) * DT;
     step(el, { clipPath: "none" }, done + 0.08);
     return done;
   };
-  /** sent: the button is pressed, the composer empties, the bubble arrives */
+  /** sent: the button is pressed, the composer empties (one line high again), the bubble arrives */
   const sendAt = (el: HTMLElement, bubble: HTMLElement, press: number) => {
     tl.to(send, { keyframes: [{ scale: 0.86, duration: 0.08, ease: "power2.out" }, { scale: 1, duration: 0.22, ease: "power2.out" }] }, press);
     const t = press + 0.1;
     step(caret, { opacity: 0 }, t);
     step(el, { clipPath: HIDDEN_CLIP }, t);
+    step(col, { [MORE]: "0px" }, t);
     tl.to(send, { opacity: 0.45, duration: 0.2, ease: "power1.out" }, t);
     arrive(bubble, t);
     tl.to(phs[1], { autoAlpha: 1, duration: 0.3, ease: "power1.out" }, t + 0.45);

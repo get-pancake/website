@@ -113,20 +113,28 @@ export const VISION_CASES: readonly VisionCase[] = [
      lost deals: "super passive, no go"): "je veux plus être sur quels accounts on veut work on, et
      tous les dérivés".
      So the table lives by itself (lp-vision-tables.ts DB_HERO: signals land, the Brain rescores,
-     rows change rank, duplicates merge, a deal reopens) and Claude steps in twice. First the
-     question every team asks, which accounts to work: the view narrows to the ones that have a
-     signal. Then the table itself brings the line that stops you: an account you lost hired the
-     buyer of an account you won. Claude says so unasked, and the second thing typed is an order
-     for it and for the follow-ups you owe. From there Plays go live on their own. */
+     rows change rank, duplicates merge) and Claude steps in twice. First a standing order, not a
+     question (2026-12-08; it was "Which accounts should we work on now?"): keep the TAM fresh
+     with new signals every day, and send the hot accounts to HubSpot. What pays is what acts on
+     the data, so the take opens on a workflow, not a query. The view narrows to the ones that
+     have a signal, and a workflow sends them to HubSpot on the schedule asked (the visitor's
+     own: Pancake never states a frequency of its own). Then the table
+     itself brings the line that stops you: an account you lost hired the buyer of an account you
+     won. Claude says so unasked, and the second thing typed is an order for it and for the
+     follow-ups you owe. From there Plays go live on their own, and the people they reach go to
+     HubSpot as new contacts (an export adds records and never changes one already there). */
   {
     id: "tam",
     pill: "TAM",
     label:
-      "Pancake’s tables work by themselves: batches of signals land, accounts are rescored and the table re-sorts, duplicates merge, people change jobs. Beside them, Claude, connected to Pancake, is asked which accounts to work, and the companies table narrows to the 86 that have a signal. When Ramp’s new VP Sales turns out to be the buyer you had at Notion, Claude says so unasked, then runs a Play for Ramp and a HeyReach sequence for the four accounts you owe a follow-up, each one fitted to its last touch, and flags a new signup at Linear. Ramp replies and its deal opens again.",
+      "Pancake’s tables work by themselves: batches of signals land, accounts are rescored and the table re-sorts, duplicates merge, people change jobs. Beside them, Claude, connected to Pancake, is asked to keep the TAM fresh with new signals every day and send the hot accounts to HubSpot: it narrows the companies table to the 86 that have a signal and schedules their send to HubSpot. When Ramp’s new VP Sales turns out to be the buyer you had at Notion, Claude says so unasked, then runs a Play for Ramp and a HeyReach sequence for the four accounts you owe a follow-up, each one fitted to its last touch, and flags a new signup at Linear. Ramp replies, and HubSpot gets seven new contacts.",
     thread: [
-      { id: "ask1", ask: "Which accounts should we work on now?" },
+      { id: "ask1", ask: "Keep my TAM fresh with new signals every day, and send the hot accounts to HubSpot." },
       { id: "filter", tool: "Filter companies", doing: "Filtering…", count: 86, done: "accounts" },
-      { id: "say1", say: "86 have a fresh signal." },
+      // the order stands: a workflow sends the view to HubSpot on the schedule asked (a call that
+      // acts: back, it is live)
+      { id: "hubspot", tool: "Send to HubSpot", name: "Hot accounts", doing: "Scheduling…", done: "Every day", run: true },
+      { id: "say1", say: "Done. Your TAM gets its new signals every day, and the hot accounts go to HubSpot." },
       // Pancake brings it, Claude says it: nobody asked. Ramp and Notion are rows of the tables
       // (DB_HERO, DB_PEOPLE): the companies are named, never their industry (founder, 2026-11-12)
       { id: "ping", tool: "New signal", name: "Ramp", done: "new VP Sales" },
@@ -137,11 +145,11 @@ export const VISION_CASES: readonly VisionCase[] = [
       // (‑: a hyphen no line breaks at, so "follow-up" never ends a line on "follow-")
       { id: "ask2", ask: "Yes. And launch a HeyReach sequence for everyone I owe a follow‑up." },
       { id: "run", tool: "Run Plays", name: "5 accounts", doing: "Starting…", done: "Live", run: true },
-      { id: "say3", say: "Done. Ramp hears from you today. Four follow‑ups are live in HeyReach." },
+      { id: "say3", say: "Ramp hears from you today. Four follow‑ups are live in HeyReach." },
       // nothing is typed from here: the table brings the next one, Claude says it
       { id: "signup", tool: "New signup", name: "Linear", done: "VP Engineering" },
       { id: "say4", say: "New signup worth checking: a VP at Linear." },
-      { id: "say5", say: "Ramp replied. The deal is open again." },
+      { id: "say5", say: "Ramp replied. Its new VP Sales is in HubSpot." },
     ],
     /* The table is ranked by fit all along (the sort). The count: the accounts that have a
        signal, then three fewer (the merge), then two more (signals land on accounts that had

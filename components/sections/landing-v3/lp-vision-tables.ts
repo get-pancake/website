@@ -111,16 +111,17 @@ const won = tag("closed_won");
 const lands = (key: string, v: string, more: Partial<DbCellObj> = {}): DbCellObj => ({ v, land: key, nil: "take", ...more });
 /** a Play written and run while the take plays: NULL, then its name, then live (in one batch) */
 const play = (row: string, v: string, more: Partial<DbCellObj> = {}): DbCellObj => ({ ...lands(`${row}-play`, v), state: "live", ...more });
-type Rest = readonly [deal: DbCell, signal: DbCell, fit: DbCell, play: DbCell, segment: string, touch: DbCell, reason: DbCell, source: string, region: string, created: string];
-/** a row: the company, its industry, then what the visitor's data says of it */
+type Rest = readonly [deal: DbCell, signal: DbCell, fit: DbCell, play: DbCell, contacts: string, touch: DbCell, reason: DbCell, source: string, region: string, created: string];
+/** a row: the company, its industry, then what the visitor's data says of it (`contacts`: how
+ *  many contacts their CRM has there) */
 const row = (key: string, company: DbCell, industry: string, rest: Rest, more: Pick<DbRow, "mark" | "out"> = {}): DbRow => {
-  const [deal, signal, fit, play, segment, touch, reason, source, region, created] = rest;
-  return { key, ...more, c: [company, signal, fit, play, industry, deal, tag(segment), touch, reason, tag(source), region, created] };
+  const [deal, signal, fit, play, contacts, touch, reason, source, region, created] = rest;
+  return { key, ...more, c: [company, signal, fit, play, industry, deal, contacts, touch, reason, tag(source), region, created] };
 };
 const out = { out: true } as const;
 /** an account with no signal: the filter drops it (it fills the table when the camera pulls back) */
-const quiet = (key: string, company: string, industry: string, fit: string, deal: DbCell, segment: string, source: string, region: string, created: string) =>
-  row(key, company, industry, [deal, null, fit, null, segment, null, null, source, region, created], out);
+const quiet = (key: string, company: string, industry: string, fit: string, deal: DbCell, contacts: string, source: string, region: string, created: string) =>
+  row(key, company, industry, [deal, null, fit, null, contacts, null, null, source, region, created], out);
 
 /** The hero's companies table (2026-11-11, reworked 2026-11-12). The founder, on the takes before
  *  this one: "plus de dynamisme: filtrage, ajout de colonne, merge de rows", "un data model
@@ -139,7 +140,8 @@ const quiet = (key: string, company: string, industry: string, fit: string, deal
  *  2026-11-12: "what does it mean to put categories in the name of companies? put hot companies
  *  instead"). None is a customer of Pancake (the logo strip's) and none a tool of its own field.
  *  What the table says of them is the visitor's own data in an example (their deal, their fit, a
- *  signal), not a fact about them: no size, no figure, no date of theirs.
+ *  signal, the contacts their CRM has there), not a fact about them: no size, no figure, no date
+ *  of theirs.
  *  THE ROWS, in the markup's order: first the sixteen accounts the take ends on, in their final
  *  order (their fit, falling); then the rows that are in the table while the take plays and not in
  *  the view it ends on (`out`, not shown at rest): three duplicates, and the accounts with no
@@ -164,7 +166,7 @@ export const DB_HERO: DbTableData = {
     { name: "next_best_play", type: "text", w: 224, wm: "28.5%", wp: 202, join: "play" },
     { name: "industry", type: "text", w: 120, wm: "13.5%", wp: 98 },
     { name: "crm_deal", type: "enum", w: 104, wm: "13.5%", wp: 98, join: "deal" },
-    { name: "segment", type: "enum", w: 120, wm: "10%", wp: 84 },
+    { name: "crm_contacts", type: "int", w: 132, wm: "13.8%", wp: 104, end: true },
     { name: "last_touch", type: "text", w: 132, wm: "13.8%", wp: 104 },
     { name: "lost_reason", type: "enum", w: 132, wm: "14.3%", wp: 100 },
     { name: "source", type: "enum", w: 104, wm: "11%", wp: 84 },
@@ -173,49 +175,50 @@ export const DB_HERO: DbTableData = {
   ],
   rows: [
     // the accounts to work, ranked as the take ends. The first is the one it turns on: a lost
-    // deal, no signal until its new VP Sales lands; its deal is open again at the end
+    // deal, no signal until its new VP Sales lands; at the end, the new VP Sales replies (the deal
+    // is the CRM's: it stays as it was)
     row(
       "fi",
       hit("Ramp"),
       "Fintech",
-      [open, lands("fi-signal", "new VP Sales", { hit: true }), hit("96"), play("fi", "Reach back out", { hit: true }), "growth", "replied", tag("timing"), "crm", "US", "2025-03-11"],
+      [lost, lands("fi-signal", "new VP Sales", { hit: true }), hit("96"), play("fi", "Reach back out", { hit: true }), "3", "replied", tag("timing"), "crm", "US", "2025-03-11"],
       { mark: "hit" },
     ),
-    row("dv", "Linear", "Dev tools", [null, "new signup", "93", lands("dv-play", "Book a demo"), "growth", "asked pricing", null, "website", "US", "2025-06-02"]),
-    row("lg", "Supabase", "Database", [lost, "new funding", "92", null, "growth", null, tag("timing"), "crm", "US", "2025-01-27"]),
-    row("lo", "Mercury", "Fintech", [open, "hiring SDRs", "91", play("lo", "Event follow-up"), "growth", "follow-up sent", null, "event", "US", "2024-11-19"]),
-    row("ro", "Lovable", "AI", [null, lands("ro-signal", "new funding"), "89", play("ro", "Event follow-up"), "growth", "follow-up sent", null, "event", "EU", "2025-10-03"]),
-    row("ba", "Deel", "HR software", [open, lands("ba-signal", "hiring SDRs"), "88", play("ba", "Demo follow-up"), "enterprise", "follow-up sent", null, "product", "US", "2025-10-20"]),
-    row("pp", "Dust", "AI agents", [lost, "new CRO", "86", play("pp", "Pricing follow-up"), "enterprise", "follow-up sent", tag("no budget"), "website", "US", "2025-08-14"]),
-    row("rt", "Framer", "Design", [null, lands("rt-signal", "new CMO"), "84", null, "growth", null, null, "crm", "EU", "2024-09-03"]),
-    row("in", "Retool", "Internal tools", [open, "visits up", "81", null, "growth", "demo request", null, "website", "US", "2025-04-22"]),
-    row("hr", "Rippling", "HR software", [null, "headcount up", "77", null, "enterprise", null, null, "crm", "US", "2025-02-08"]),
-    row("se", "Vanta", "Security", [null, lands("se-signal", "headcount up"), "74", null, "growth", "attended event", null, "event", "US", "2025-05-30"]),
-    row("tr", "Brex", "Fintech", [lost, lands("tr-signal", "new CFO"), "71", null, "enterprise", null, tag("no budget"), "crm", "US", "2024-12-12"]),
-    row("ga", "Replit", "Dev tools", [open, "new funding", "68", null, "growth", "asked pricing", null, "product", "US", "2025-07-01"]),
-    row("bi", "Runway", "AI video", [null, "visits up", "61", null, "growth", null, null, "crm", "US", "2025-03-25"]),
-    row("ed", "Descript", "Media", [lost, "new CMO", "58", null, "growth", null, tag("timing"), "crm", "US", "2024-10-16"]),
-    row("te", "Pitch", "Productivity", [null, "visits up", "49", null, "growth", "attended event", null, "event", "EU", "2025-07-23"]),
+    row("dv", "Linear", "Dev tools", [null, "new signup", "93", lands("dv-play", "Book a demo"), "0", "asked pricing", null, "website", "US", "2025-06-02"]),
+    row("lg", "Supabase", "Database", [lost, "new funding", "92", null, "4", null, tag("timing"), "crm", "US", "2025-01-27"]),
+    row("lo", "Mercury", "Fintech", [open, "hiring SDRs", "91", play("lo", "Event follow-up"), "3", "follow-up sent", null, "event", "US", "2024-11-19"]),
+    row("ro", "Lovable", "AI", [null, lands("ro-signal", "new funding"), "89", play("ro", "Event follow-up"), "2", "follow-up sent", null, "event", "EU", "2025-10-03"]),
+    row("ba", "Deel", "HR software", [open, lands("ba-signal", "hiring SDRs"), "88", play("ba", "Demo follow-up"), "4", "follow-up sent", null, "product", "US", "2025-10-20"]),
+    row("pp", "Dust", "AI agents", [lost, "new CRO", "86", play("pp", "Pricing follow-up"), "3", "follow-up sent", tag("no budget"), "website", "US", "2025-08-14"]),
+    row("rt", "Framer", "Design", [null, lands("rt-signal", "new CMO"), "84", null, "1", null, null, "crm", "EU", "2024-09-03"]),
+    row("in", "Retool", "Internal tools", [open, "visits up", "81", null, "3", "demo request", null, "website", "US", "2025-04-22"]),
+    row("hr", "Rippling", "HR software", [null, "headcount up", "77", null, "2", null, null, "crm", "US", "2025-02-08"]),
+    row("se", "Vanta", "Security", [null, lands("se-signal", "headcount up"), "74", null, "1", "attended event", null, "event", "US", "2025-05-30"]),
+    row("tr", "Brex", "Fintech", [lost, lands("tr-signal", "new CFO"), "71", null, "5", null, tag("no budget"), "crm", "US", "2024-12-12"]),
+    row("ga", "Replit", "Dev tools", [open, "new funding", "68", null, "2", "asked pricing", null, "product", "US", "2025-07-01"]),
+    row("bi", "Runway", "AI video", [null, "visits up", "61", null, "1", null, null, "crm", "US", "2025-03-25"]),
+    row("ed", "Descript", "Media", [lost, "new CMO", "58", null, "3", null, tag("timing"), "crm", "US", "2024-10-16"]),
+    row("te", "Pitch", "Productivity", [null, "visits up", "49", null, "0", "attended event", null, "event", "EU", "2025-07-23"]),
     // the same accounts, entered twice: merged into their rows
-    row("in2", "Retool", "Internal tools", [open, "visits up", "81", null, "growth", null, null, "crm", "US", "2025-04-29"], out),
-    row("bi2", "Runway", "AI video", [null, "visits up", "61", null, "growth", null, null, "website", "US", "2025-08-02"], out),
-    row("te2", "Pitch", "Productivity", [null, "visits up", "49", null, "growth", null, null, "crm", "EU", "2025-09-15"], out),
+    row("in2", "Retool", "Internal tools", [open, "visits up", "81", null, "1", null, null, "crm", "US", "2025-04-29"], out),
+    row("bi2", "Runway", "AI video", [null, "visits up", "61", null, "0", null, null, "website", "US", "2025-08-02"], out),
+    row("te2", "Pitch", "Productivity", [null, "visits up", "49", null, "1", null, null, "crm", "EU", "2025-09-15"], out),
     // no signal: not in the accounts to work
-    quiet("ht", "Notion", "Productivity", "97", won, "enterprise", "crm", "US", "2024-08-21"),
-    quiet("ec", "Cursor", "AI coding", "95", open, "growth", "website", "US", "2025-09-12"),
-    quiet("f1", "Airtable", "No-code", "94", null, "enterprise", "crm", "US", "2024-06-30"),
-    quiet("ad", "Perplexity", "AI search", "92", open, "enterprise", "crm", "US", "2025-09-28"),
-    quiet("cl", "Mistral", "AI", "90", won, "enterprise", "crm", "EU", "2025-02-17"),
-    quiet("f2", "Miro", "Collaboration", "87", lost, "enterprise", "event", "EU", "2024-05-14"),
-    quiet("f3", "Webflow", "Web", "83", null, "growth", "website", "US", "2025-01-09"),
-    quiet("f4", "Zapier", "Automation", "80", open, "growth", "crm", "US", "2024-12-01"),
-    quiet("f5", "Intercom", "Support", "76", null, "enterprise", "crm", "US", "2024-07-22"),
-    quiet("f6", "Mixpanel", "Analytics", "72", lost, "growth", "event", "US", "2025-03-03"),
-    quiet("f7", "Calendly", "Scheduling", "69", null, "growth", "website", "US", "2024-10-28"),
-    quiet("f8", "Typeform", "Forms", "66", null, "growth", "crm", "EU", "2025-05-06"),
-    quiet("f9", "Loom", "Video", "63", won, "growth", "crm", "US", "2024-03-19"),
-    quiet("me", "Hex", "Data", "55", lost, "growth", "event", "US", "2025-06-18"),
-    quiet("f10", "Grammarly", "Writing", "46", null, "enterprise", "website", "US", "2024-02-12"),
+    quiet("ht", "Notion", "Productivity", "97", won, "9", "crm", "US", "2024-08-21"),
+    quiet("ec", "Cursor", "AI coding", "95", open, "2", "website", "US", "2025-09-12"),
+    quiet("f1", "Airtable", "No-code", "94", null, "1", "crm", "US", "2024-06-30"),
+    quiet("ad", "Perplexity", "AI search", "92", open, "3", "crm", "US", "2025-09-28"),
+    quiet("cl", "Mistral", "AI", "90", won, "6", "crm", "EU", "2025-02-17"),
+    quiet("f2", "Miro", "Collaboration", "87", lost, "4", "event", "EU", "2024-05-14"),
+    quiet("f3", "Webflow", "Web", "83", null, "0", "website", "US", "2025-01-09"),
+    quiet("f4", "Zapier", "Automation", "80", open, "2", "crm", "US", "2024-12-01"),
+    quiet("f5", "Intercom", "Support", "76", null, "1", "crm", "US", "2024-07-22"),
+    quiet("f6", "Mixpanel", "Analytics", "72", lost, "3", "event", "US", "2025-03-03"),
+    quiet("f7", "Calendly", "Scheduling", "69", null, "0", "website", "US", "2024-10-28"),
+    quiet("f8", "Typeform", "Forms", "66", null, "1", "crm", "EU", "2025-05-06"),
+    quiet("f9", "Loom", "Video", "63", won, "5", "crm", "US", "2024-03-19"),
+    quiet("me", "Hex", "Data", "55", lost, "2", "event", "US", "2025-06-18"),
+    quiet("f10", "Grammarly", "Writing", "46", null, "0", "website", "US", "2024-02-12"),
   ],
 };
 
@@ -230,7 +233,12 @@ export const DB_HERO: DbTableData = {
  *  on: the first gets its own Play; the four others are the follow-ups the visitor owes, each
  *  fitted to its last touch (an event, a demo, a pricing visit), sent in one HeyReach sequence.
  *  Their names fit the column's first 120 px with the live dot (the split once scrolled onto,
- *  vision.css data-wide). `drafted`: the Play written and not run. `crm`: what the visitor's CRM says of five accounts when it syncs, before → after.
+ *  vision.css data-wide). `drafted`: the Play written and not run. `touch`: the five's last
+ *  touch, Pancake's own record of it, before → after: the four follow-ups go out as the Plays go
+ *  live, the hero's new VP Sales replies at the end. `crm`: the contacts the visitor's CRM (HubSpot,
+ *  where the take's first line sends the hot accounts) has at the five, before → after the take's end, the column the camera pans to: the people the Plays
+ *  reached that it did not have go to it as new contacts (an export adds records and never
+ *  changes one already there: no deal or touch of the CRM's changes).
  *  `count`: what the view bar's count says: filtered, deduplicated, after the people's moves.
  *  `status`: what the table's status line says as each thing happens. */
 export const DB_HERO_STORY = {
@@ -255,13 +263,14 @@ export const DB_HERO_STORY = {
   hero: "fi",
   runs: ["fi", "lo", "ro", "ba", "pp"],
   drafted: "dv",
-  crm: {
-    fi: { touch: ["demo call", "replied"], deal: ["closed_lost", "open"] },
-    lo: { touch: ["attended event", "follow-up sent"] },
-    ro: { touch: ["attended event", "follow-up sent"] },
-    ba: { touch: ["demo call", "follow-up sent"] },
-    pp: { touch: ["visited pricing", "follow-up sent"] },
+  touch: {
+    fi: ["demo call", "replied"],
+    lo: ["attended event", "follow-up sent"],
+    ro: ["attended event", "follow-up sent"],
+    ba: ["demo call", "follow-up sent"],
+    pp: ["visited pricing", "follow-up sent"],
   },
+  crm: { col: "crm_contacts", rows: { fi: ["2", "3"], lo: ["1", "3"], ro: ["0", "2"], ba: ["3", "4"], pp: ["2", "3"] } },
   count: ["86 rows", "83 rows", "85 rows"],
   status: {
     idle: "Synced",
@@ -273,7 +282,7 @@ export const DB_HERO_STORY = {
     plays: "5 Plays live",
     batch2: "3 signals in",
     rescore3: "2 accounts rescored",
-    crm: "Your CRM: 5 accounts updated",
+    crm: "HubSpot: 7 contacts added",
   },
 } as const;
 
