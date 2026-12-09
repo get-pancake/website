@@ -54,9 +54,10 @@ Source: pancake-cmo PR #1220 (ADR 0078, `packages/backend/billing/src/domain/pac
 
 ### CRM export and contact lookups — November 3, 2026
 
-Source: pancake-cmo `main`, checked 2026-11-03 (PAN-2405 #1871, PAN-2280, #1990, PAN-1174).
+Source: pancake-cmo `main`, checked 2026-11-03 (PAN-2405 #1871, PAN-2280, #1990, PAN-1174); workflows checked 2026-12-08 (PAN-3100 #2435, PAN-3071, PAN-1781).
 
 - A member sends the leads they pick to a CRM (HubSpot, Attio, Pipedrive and others) from Settings › Integrations. It is a one-way export: Pancake adds new records and never changes one already there. Say "export", never "sync".
+- A Play's workflow can also send the Play's new and changed results to the CRM (HubSpot, Salesforce, Attio or Pipedrive) by itself, so on the Play's own schedule: daily, or weekly on one day, at the member's time. By default its CRM step does what the export does (adds a new record or links the one already there, changes nothing); a member can choose instead to update records, or to create deals and tasks. Copy may say a workflow sends accounts or contacts to the CRM on the member's own schedule, as the homepage TAM tab does ("every day"), never on a frequency of Pancake's own. The CRM setup guides (`components/support/CrmSetupGuide.tsx`) describe the manual export only.
 - Pancake finds a lead's work email or phone number: Find email and Find phone on chosen leads, or a Play's Email and Phone columns. A Play's leads also download as CSV.
 - Still out: outreach by email, identifying website visitors, calls.
 
