@@ -7,10 +7,12 @@
 /**
  * The demo call: one call with François, the main site's DEMO_CALL (the
  * 45-minute "Pancake Whiteglove" event before 2026-12-02). Calendly owns its
- * length and its address still says 20. WG_CALL_MINUTES repeats the real length
- * for the card's copy: change both when the main site's change.
+ * length. Since 2026-12-09 the event's address says 30 minutes, like its length;
+ * the old call-with-francois-20-minutes address stays open only so links already
+ * sent keep working: never link to it again. WG_CALL_MINUTES repeats the real
+ * length for the card's copy: change both when the main site's change.
  */
-export const WG_CALENDLY_URL = "https://calendly.com/getpancake/call-with-francois-20-minutes";
+export const WG_CALENDLY_URL = "https://calendly.com/getpancake/call-with-francois-30-minutes";
 export const WG_CALL_MINUTES = 30;
 /** The event's prep question; the answers line goes there. */
 const WG_CALENDLY_ANSWER = "a1";
