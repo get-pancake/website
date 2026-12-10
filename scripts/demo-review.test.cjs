@@ -85,7 +85,7 @@ const waitsFacts = [
   "Company size: 1–10",
 ];
 /** The demo call (lib/booking.ts DEMO_CALL). */
-const CALL = "https://calendly.com/getpancake/call-with-francois-20-minutes";
+const CALL = "https://calendly.com/getpancake/call-with-francois-30-minutes";
 /** Values from the sandbox have other prototypes: compare them as JSON. */
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status });

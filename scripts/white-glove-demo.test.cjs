@@ -421,7 +421,7 @@ test("a clear fit books the demo call: the prep line says White Glove, never a n
   const { parseWgRequest, wgContextLine } = load("lib/white-glove-demo.ts");
   const a = parseWgRequest(fit).value;
   const url = new URL(demoCallEmbedUrl(a.email, wgContextLine(a), { compact: true }));
-  assert.equal(url.origin + url.pathname, "https://calendly.com/getpancake/call-with-francois-20-minutes");
+  assert.equal(url.origin + url.pathname, "https://calendly.com/getpancake/call-with-francois-30-minutes");
   assert.equal(url.searchParams.get("email"), "jane@acme.io");
   assert.equal(
     url.searchParams.get("a1"),

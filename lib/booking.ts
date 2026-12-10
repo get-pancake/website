@@ -78,13 +78,15 @@ export function demoBookingDestination(teamSize: string, whiteGlove?: string): D
  * (lib/demo-invitation.ts). It replaces the enterprise and White Glove calendars.
  *
  * Calendly owns its length. `minutes` repeats it for the pages' copy and for
- * Juicy: change it here when it changes there. It went from 20 to 30 on
- * 2026-12-02 and kept its address, which still says 20. The White Glove campaign
- * page (the separate brain app) repeats both: change them there too.
+ * Juicy: change it here when it changes there. Since 2026-12-09 the call is the
+ * event whose address says 30 minutes, like its length. The old address
+ * (call-with-francois-20-minutes) stays open only so links already sent keep
+ * working: never link to it again. The White Glove campaign page (the separate
+ * brain app) repeats both: change them there too.
  */
 export const DEMO_CALL = {
   minutes: 30,
-  url: "https://calendly.com/getpancake/call-with-francois-20-minutes",
+  url: "https://calendly.com/getpancake/call-with-francois-30-minutes",
   /** the event's one optional question, "what would help prepare" */
   answerParam: "a1",
 } as const;
