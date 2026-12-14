@@ -38,7 +38,7 @@ export function LpNewsletter() {
       const response = await fetch(FORM_URL, {
         method: "POST",
         body: new URLSearchParams({ email, source: "Pancake footer", mailingLists: LIST_ID }),
-        signal: AbortSignal.timeout(10000),
+        signal: typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(10000) : undefined,
       });
       if (response.status === 429) {
         setStatus("limited");

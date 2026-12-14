@@ -52,33 +52,8 @@ export const VISION_CURTAIN = {
 } as const;
 
 export const VISION_CASES: readonly VisionCase[] = [
-  {
-    id: "accounts",
-    pill: "customers",
-    caption: "Datadog added three users, taking it from 46 to 49 of 50 seats. It now meets your 95% rule.",
-    label: "Claude checks plan limits against product activity for 20 customers. Three new users take Datadog from 46 to 49 seats. Five accounts now use at least 95% of their seats. The team saves a View showing remaining seats.",
-    thread: [
-      { id: "ask1", ask: "Which customers are using at least 95% of their seats?" },
-      { id: "filter", tool: "Check plan limits", doing: "Matching…", count: 4, done: "customers" },
-      { id: "say1", say: "Four of your 20 customers are close to their limit." },
-      { id: "ping", tool: "Product activity", name: "Datadog", done: "3 more users" },
-      { id: "say2", say: "Datadog went from 46 to 49 seats on a 50-seat plan. Save this View for your team?" },
-      { id: "ask2", ask: "Yes. Show how many seats each customer has left." },
-      { id: "run", tool: "Save View", name: "Seat usage", doing: "Saving…", done: "Saved", run: true },
-      { id: "say3", say: "Five customers now meet your 95% rule. Datadog has one seat left." },
-      { id: "say4", say: "Your team can open the same View in Pancake." },
-    ],
-    filter: {
-      idle: "Filter",
-      column: "seat_pct",
-      test: ">=",
-      value: "95",
-      all: "20 rows",
-      some: ["4 rows", "4 rows", "5 rows"],
-    },
-    sort: { column: "seat_pct", dir: "desc" },
-    sorts: { signals: { column: "at", dir: "desc" } },
-  },
+  /* 2026-12-14: the market first (a past buyer's new job, the brief built from the last
+     conversation), then signups, then customers: the startup's sale, from the first signal on. */
   {
     id: "tam",
     pill: "market",
@@ -135,6 +110,33 @@ export const VISION_CASES: readonly VisionCase[] = [
     },
     sort: { column: "pql", dir: "desc", before: { column: "signed_up", dir: "desc" } },
     sorts: { events: { column: "at", dir: "desc" } },
+  },
+  {
+    id: "accounts",
+    pill: "customers",
+    caption: "Datadog added three users, taking it from 46 to 49 of 50 seats. It now meets your 95% rule.",
+    label: "Claude checks plan limits against product activity for 20 customers. Three new users take Datadog from 46 to 49 seats. Five accounts now use at least 95% of their seats. The team saves a View showing remaining seats.",
+    thread: [
+      { id: "ask1", ask: "Which customers are using at least 95% of their seats?" },
+      { id: "filter", tool: "Check plan limits", doing: "Matching…", count: 4, done: "customers" },
+      { id: "say1", say: "Four of your 20 customers are close to their limit." },
+      { id: "ping", tool: "Product activity", name: "Datadog", done: "3 more users" },
+      { id: "say2", say: "Datadog went from 46 to 49 seats on a 50-seat plan. Save this View for your team?" },
+      { id: "ask2", ask: "Yes. Show how many seats each customer has left." },
+      { id: "run", tool: "Save View", name: "Seat usage", doing: "Saving…", done: "Saved", run: true },
+      { id: "say3", say: "Five customers now meet your 95% rule. Datadog has one seat left." },
+      { id: "say4", say: "Your team can open the same View in Pancake." },
+    ],
+    filter: {
+      idle: "Filter",
+      column: "seat_pct",
+      test: ">=",
+      value: "95",
+      all: "20 rows",
+      some: ["4 rows", "4 rows", "5 rows"],
+    },
+    sort: { column: "seat_pct", dir: "desc" },
+    sorts: { signals: { column: "at", dir: "desc" } },
   },
 ];
 
@@ -229,64 +231,63 @@ export const VISION_BOTTLE = {
   right: ["One shared", "view."],
 } as const;
 
-/** The clouds: "Ask once. Keep the answer up to date." (the meeting: keep the clouds section,
- *  reframe it, four features: the agent-first layer, the lead journey, entity resolution, data
- *  that is proactive and context that improves itself). The designer's deep dive (LpDive) with
- *  four of its stories; `story` is the story's id in the dive's registry (lp-dive-stages.ts). */
+/** The clouds: what a startup runs on its warehouse (2026-12-14; until then "Ask once. Keep the
+ *  answer up to date.", four features: the agent-first layer, the lead journey, entity
+ *  resolution, proactive data). The designer's deep dive (LpDive) with four of its stories;
+ *  `story` is the story's id in the dive's registry (lp-dive-stages.ts). */
 export const VISION_FEATURES: {
   title: string;
-  /** the line under the title: the Brain's benchmark, said as its public paper says it (a
-      synthetic decision score, same model, general vs specialised company context; github
-      get-pancake/marketing-memory-benchmark), and the link to it */
+  /** the line under the title, and a link to the examples */
   lede: { text: string; link: { label: string; href: string } };
-  /* t-engine, t-journey, t-merge, t-ping: the toy pictures of 2026-11-12, in the kitchen's look
-     (LpToyStories.tsx). The pictures they replace stay in the registry: to go back to one,
-     name it here ("mcp", "p-history", "p-dedup", "ping"), nothing else. */
+  /* t-*: the toy pictures of 2026-11-12, in the kitchen's look (LpToyStories.tsx); context and
+     lineage: the dive's own stories of 2026-10-28. Every picture stays in the registry: to swap
+     one, name it here, nothing else. */
   items: readonly {
-    story: "mcp" | "p-history" | "p-dedup" | "ping" | "t-engine" | "t-journey" | "t-merge" | "t-ping";
+    story: "context" | "lineage" | "signals" | "mcp" | "p-history" | "p-dedup" | "ping" | "t-engine" | "t-journey" | "t-merge" | "t-ping";
     title: string;
     body: string;
     /** a link under the body while the item is open (founder 2026-11-12) */
     more?: { href: string; label: string; name: string };
   }[];
 } = {
-  title: "Ask once. Keep the answer up to date.",
+  /* 2026-12-14 (founder: "some use cases in screenshot"): the section is the four jobs a startup
+     runs on its warehouse, the founder's list in its order (dynamic ICP, account prioritization,
+     trigger-based outbound, outreach written from the whole account): one warehouse under many
+     jobs. The title answers who, when and what to say; each item is one of those jobs, with the
+     picture that already shows it. */
+  title: "Know who to sell to, when and what to say.",
   lede: {
-    text: "A Play refreshes your View on your schedule and shows what changed. Your team decides what to do next.",
+    text: "Your team and your AI agents work from the same warehouse, from your ICP to the first message.",
     link: { label: "See examples", href: "/plays" },
   },
-  /* The third title says "records", not "emails": its picture shows a work email, a personal
-     email and a profile with no email (founder, 2026-11-12).
-     Each title answers the section's question (founder, 2026-11-12: "make sure each line answers
-     more to the question 'Ask once. Keep the answer up to date.'", so that a reader thinks "Pancake
-     is what I need for my revenue engineering"): your agent can … */
   items: [
     {
-      story: "t-engine",
-      // the founder, 2026-11-11: "Run everything from Claude (not your agent)"
-      title: "Ask your agent about\nany account",
-      // the vision's next step (the data room: agents write, test and deploy Plays), founder
-      // 2026-11-12
-      body: "Connect Claude, ChatGPT or Codex through MCP. Ask how many seats a customer has left. Your agent uses the same records and rules as your team.",
+      // dynamic ICP: your rules and your CRM go in, the accounts that fit come out, and what
+      // worked loops back (the context story)
+      story: "context",
+      title: "Find the traits\nyour buyers share",
+      body: "Ask your agent which accounts became customers and why. Pancake joins deals, product usage and market data, so your ICP stays current.",
       more: { href: "/claude", label: "Connect Claude", name: "Connect Pancake to Claude" },
     },
     {
-      story: "t-journey",
-      title: "Pick up where the last\nconversation ended",
-      body: "See the event that started the conversation, the signup that followed and the last pricing question. Each has a date, so the next rep can pick up the thread.",
+      // account prioritization: your own signals and market signals meet on one lead (the
+      // lineage story)
+      story: "lineage",
+      title: "Rank every account\nby fit and timing",
+      body: "Fit, product activity and fresh signals add up to one priority per account, with the reasons behind it. Your reps start with the accounts most likely to convert.",
     },
     {
-      story: "t-merge",
-      title: "See one buyer\nbehind three records",
-      body: "A personal email at an event, a work email at signup and a public profile can belong to one buyer. Pancake links the records and keeps the history.",
-    },
-    // its picture is your agent texting you first (lp-story-ping-data.ts), the founder's ask in
-    // place of the context story's schema
-    {
+      // trigger-based outbound: your agent writes first when people who fit sign up (t-ping)
       story: "t-ping",
-      title: "Flag the signups\nthat fit your criteria",
-      body: "Tell your agent which roles and product actions matter. When signups match, it can alert your team and prepare the list for review.",
+      title: "Reach out the day\na signal fires",
+      body: "A new VP of Sales, a funding round or a signup that fits your ICP starts a Play. Your agent texts you first with the list.",
       more: { href: "/plays", label: "Explore Plays", name: "Explore example Plays" },
+    },
+    {
+      // outreach from the whole account: one buyer's touches, each with its date (t-journey)
+      story: "t-journey",
+      title: "Write from the whole\naccount history",
+      body: "Every touch keeps its date: the event, the signup, the pricing question, the last reply. Your agent drafts the next message from all of it.",
     },
   ],
 };

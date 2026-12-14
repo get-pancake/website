@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 };
 
 const WAYS_BACK = [
-  { name: "Home", href: "/", line: "The revenue data warehouse for teams and AI agents." },
+  { name: "Home", href: "/", line: "The revenue data warehouse for startups." },
   { name: "Pricing", href: "/pricing", line: "From $99 a month per workspace." },
   { name: "Industries", href: "/for", line: "Pancake for your industry, with example Plays." },
   { name: "Example Plays", href: PLAYS_PATH, line: "Start from an example, or write your own." },

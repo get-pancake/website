@@ -1,6 +1,6 @@
 # Set up Pancake for me
 
-Pancake is the revenue data warehouse for teams and AI agents. It matches records across CRM,
+Pancake is the revenue data warehouse for startups. It matches records across CRM,
 product and billing tools and keeps one history for each account. The Brain holds the team's
 business rules. Help the user connect their workspace and ask a question. A View saves the
 question. A Play refreshes the results on the team's schedule and reports changes.

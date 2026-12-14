@@ -42,9 +42,12 @@ import {
  * data, adds live market signals, and lets your agent run the next best Play." It is also the
  * site's description (search results, shared links) and the app's (pancake-cmo
  * apps/frontend/index.html mirrors it).
+ * 2026-12-14, the warehouse homepage for startups (founder: "crystal clear on who we are and
+ * what's our added value for startups"): H1 "The revenue data warehouse for startups"; this line
+ * says what a startup gets without a data team, in three verbs.
  */
 export const SITE_DESCRIPTION =
-  "Tell Pancake what to track. It matches CRM, product and billing records by account and keeps your view up to date.";
+  "No data team needed. Pancake connects your tools and market data, matches every account and keeps it current for your team and AI agents.";
 
 export const hero = {
   /** H1 line 1 (break before autonomous) */

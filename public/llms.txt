@@ -1,6 +1,6 @@
 # Pancake
 
-> Pancake is the revenue data warehouse for teams and AI agents. It matches records across CRM, product and billing tools and keeps one history for each account, so teams and their agents can see what changed and why.
+> Pancake is the revenue data warehouse for startups. It matches records across CRM, product and billing tools and keeps one history for each account, so teams and their agents can see what changed and why.
 
 Sales, growth and revenue operations teams use Pancake to decide which accounts need attention. They keep their CRM and the tools they already use. Pancake maintains the connections and matches records across sources so the team can skip building its own database and maintaining scripts.
 
