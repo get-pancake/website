@@ -1,16 +1,6 @@
 import { pricingLead as c } from "@/lib/copy";
 
-/**
- * /pricing — "Leads matched to your business, not to a filter.": what goes
- * into one lead, right under the plan, so the price is read against a
- * researched buyer and not a line in a list. On the left the four things
- * that work on every lead (the GTM Brain, the data providers, the signals,
- * the outreach); on the right an example lead as the customer receives it:
- * who, the signals found and the provider behind each, the Brain's context,
- * the message. Stacked below 1024px (app/pricing/pricing.css).
- * Server-rendered, zero JS. Copy and fact sources: `pricingLead` in
- * lib/copy.ts.
- */
+/** A sample Play with its criteria, account history and next step. */
 export function PricingLead() {
   const e = c.example;
   return (

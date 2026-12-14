@@ -8,13 +8,7 @@ import { social } from "@/lib/social-meta";
 import "@/app/_styles/landing-v3.css";
 import "./compare.css";
 
-/**
- * /compare — the comparisons hub (2026-10-07, founder: make the new pages reachable the way
- * competitors do; this reverses the 2026-09-03 call to keep the comparison pages out of sight).
- * Static; indexable. In app/sitemap.ts and llms.txt; every comparison page links back to it
- * (GtmComparisonPage). Add /compare to scripts/known-urls.txt at ship.
- */
-
+/** Indexable tool directory. Stable route for existing links and bookmarks. */
 // as /for and the comparison pages: iOS paints the island band from body (foundation.css)
 export const viewport: Viewport = { themeColor: "#fbf6f1" };
 

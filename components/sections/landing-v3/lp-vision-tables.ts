@@ -113,7 +113,7 @@ const lands = (key: string, v: string, more: Partial<DbCellObj> = {}): DbCellObj
 const play = (row: string, v: string, more: Partial<DbCellObj> = {}): DbCellObj => ({ ...lands(`${row}-play`, v), state: "live", ...more });
 type Rest = readonly [deal: DbCell, signal: DbCell, fit: DbCell, play: DbCell, contacts: string, touch: DbCell, reason: DbCell, source: string, region: string, created: string];
 /** a row: the company, its industry, then what the visitor's data says of it (`contacts`: how
- *  many contacts their CRM has there) */
+ *  many people matched their account history) */
 const row = (key: string, company: DbCell, industry: string, rest: Rest, more: Pick<DbRow, "mark" | "out"> = {}): DbRow => {
   const [deal, signal, fit, play, contacts, touch, reason, source, region, created] = rest;
   return { key, ...more, c: [company, signal, fit, play, industry, deal, contacts, touch, reason, tag(source), region, created] };
@@ -166,7 +166,7 @@ export const DB_HERO: DbTableData = {
     { name: "next_best_play", type: "text", w: 224, wm: "28.5%", wp: 202, join: "play" },
     { name: "industry", type: "text", w: 120, wm: "13.5%", wp: 98 },
     { name: "crm_deal", type: "enum", w: 104, wm: "13.5%", wp: 98, join: "deal" },
-    { name: "crm_contacts", type: "int", w: 132, wm: "13.8%", wp: 104, end: true },
+    { name: "matched_people", type: "int", w: 132, wm: "13.8%", wp: 104, end: true },
     { name: "last_touch", type: "text", w: 132, wm: "13.8%", wp: 104 },
     { name: "lost_reason", type: "enum", w: 132, wm: "14.3%", wp: 100 },
     { name: "source", type: "enum", w: 104, wm: "11%", wp: 84 },
@@ -174,22 +174,20 @@ export const DB_HERO: DbTableData = {
     { name: "created", type: "date" },
   ],
   rows: [
-    // the accounts to work, ranked as the take ends. The first is the one it turns on: a lost
-    // deal, no signal until its new VP Sales lands; at the end, the new VP Sales replies (the deal
-    // is the CRM's: it stays as it was)
+    // A former buyer joins Ramp. The account keeps its original deal history.
     row(
       "fi",
       hit("Ramp"),
       "Fintech",
-      [lost, lands("fi-signal", "new VP Sales", { hit: true }), hit("96"), play("fi", "Reach back out", { hit: true }), "3", "replied", tag("timing"), "crm", "US", "2025-03-11"],
+      [lost, lands("fi-signal", "new VP Sales", { hit: true }), hit("96"), play("fi", "Brief owner", { hit: true }), "1", "demo call", tag("timing"), "crm", "US", "2025-03-11"],
       { mark: "hit" },
     ),
     row("dv", "Linear", "Dev tools", [null, "new signup", "93", lands("dv-play", "Book a demo"), "0", "asked pricing", null, "website", "US", "2025-06-02"]),
     row("lg", "Supabase", "Database", [lost, "new funding", "92", null, "4", null, tag("timing"), "crm", "US", "2025-01-27"]),
-    row("lo", "Mercury", "Fintech", [open, "hiring SDRs", "91", play("lo", "Event follow-up"), "3", "follow-up sent", null, "event", "US", "2024-11-19"]),
-    row("ro", "Lovable", "AI", [null, lands("ro-signal", "new funding"), "89", play("ro", "Event follow-up"), "2", "follow-up sent", null, "event", "EU", "2025-10-03"]),
-    row("ba", "Deel", "HR software", [open, lands("ba-signal", "hiring SDRs"), "88", play("ba", "Demo follow-up"), "4", "follow-up sent", null, "product", "US", "2025-10-20"]),
-    row("pp", "Dust", "AI agents", [lost, "new CRO", "86", play("pp", "Pricing follow-up"), "3", "follow-up sent", tag("no budget"), "website", "US", "2025-08-14"]),
+    row("lo", "Mercury", "Fintech", [open, "hiring SDRs", "91", play("lo", "Check history"), "2", "attended event", null, "event", "US", "2024-11-19"]),
+    row("ro", "Lovable", "AI", [null, lands("ro-signal", "new funding"), "89", play("ro", "Check history"), "2", "attended event", null, "event", "EU", "2025-10-03"]),
+    row("ba", "Deel", "HR software", [open, lands("ba-signal", "hiring SDRs"), "88", play("ba", "Review demo"), "1", "demo call", null, "product", "US", "2025-10-20"]),
+    row("pp", "Dust", "AI agents", [lost, "new CRO", "86", play("pp", "Review pricing"), "1", "visited pricing", tag("no budget"), "website", "US", "2025-08-14"]),
     row("rt", "Framer", "Design", [null, lands("rt-signal", "new CMO"), "84", null, "1", null, null, "crm", "EU", "2024-09-03"]),
     row("in", "Retool", "Internal tools", [open, "visits up", "81", null, "3", "demo request", null, "website", "US", "2025-04-22"]),
     row("hr", "Rippling", "HR software", [null, "headcount up", "77", null, "2", null, null, "crm", "US", "2025-02-08"]),
@@ -229,16 +227,9 @@ export const DB_HERO: DbTableData = {
  *  `rows`: the fit and the signal of every row that changes, at the four moments (NULL: none); the
  *  last are the cells' own. A row whose signal is NULL at first lands it (its cell is a `lands`
  *  one); another has it replaced.
- *  `pairs`: [the row that stays, its duplicate]. `runs`: the five accounts Claude runs the Plays
- *  on: the first gets its own Play; the four others are the follow-ups the visitor owes, each
- *  fitted to its last touch (an event, a demo, a pricing visit), sent in one HeyReach sequence.
- *  Their names fit the column's first 120 px with the live dot (the split once scrolled onto,
- *  vision.css data-wide). `drafted`: the Play written and not run. `touch`: the five's last
- *  touch, Pancake's own record of it, before → after: the four follow-ups go out as the Plays go
- *  live, the hero's new VP Sales replies at the end. `crm`: the contacts the visitor's CRM (HubSpot,
- *  where the take's first line sends the hot accounts) has at the five, before → after the take's end, the column the camera pans to: the people the Plays
- *  reached that it did not have go to it as new contacts (an export adds records and never
- *  changes one already there: no deal or touch of the CRM's changes).
+ *  `pairs`: [the row that stays, its duplicate]. `runs`: the five accounts in the brief.
+ *  `drafted`: the Play written and not run. The last pan shows how many people matched
+ *  existing account history, alongside each account's previous interaction.
  *  `count`: what the view bar's count says: filtered, deduplicated, after the people's moves.
  *  `status`: what the table's status line says as each thing happens. */
 export const DB_HERO_STORY = {
@@ -263,14 +254,7 @@ export const DB_HERO_STORY = {
   hero: "fi",
   runs: ["fi", "lo", "ro", "ba", "pp"],
   drafted: "dv",
-  touch: {
-    fi: ["demo call", "replied"],
-    lo: ["attended event", "follow-up sent"],
-    ro: ["attended event", "follow-up sent"],
-    ba: ["demo call", "follow-up sent"],
-    pp: ["visited pricing", "follow-up sent"],
-  },
-  crm: { col: "crm_contacts", rows: { fi: ["2", "3"], lo: ["1", "3"], ro: ["0", "2"], ba: ["3", "4"], pp: ["2", "3"] } },
+  crm: { col: "matched_people", rows: { fi: ["0", "1"], lo: ["0", "2"], ro: ["0", "2"], ba: ["0", "1"], pp: ["0", "1"] } },
   count: ["86 rows", "83 rows", "85 rows"],
   status: {
     idle: "Synced",
@@ -279,10 +263,10 @@ export const DB_HERO_STORY = {
     merge: "3 duplicates merged",
     moves: "3 people moved",
     rescore2: "3 accounts rescored",
-    plays: "5 Plays live",
+    plays: "5 accounts ready",
     batch2: "3 signals in",
     rescore3: "2 accounts rescored",
-    crm: "HubSpot: 7 contacts added",
+    crm: "7 people matched",
   },
 } as const;
 
@@ -380,7 +364,7 @@ export const DB_SIGNALS_STORY = {
   count: 38204,
 } as const;
 
-/* ── the window's two other use cases (2026-12-08): the signups and the target accounts ──
+/* ── the window's two other use cases (2026-12-08): signups and customer expansion ──
    The window shows three use cases, one at a time (lp-vision-data.ts VISION_CASES): the TAM
    above, then these two. Each is drawn as the TAM is (a main table the camera moves over, its
    view bar, a second table the take cuts to, the status line) and told the same way, by one take
@@ -419,7 +403,7 @@ export type CaseStory = {
   /** the second table's batch (its rows, the newest first) and its count before and after */
   sideBatch: readonly string[];
   sideCount: readonly [number, number];
-  /** what the CRM says of the rows the Plays run on, before → after: the column the camera pans to */
+  /** the result column revealed by the last camera move, before → after */
   crm: { col: string; rows: Readonly<Record<string, readonly [string | null, string]>> };
   /** the view bar's count: filtered, after the merge, after the second batch */
   count: readonly [string, string, string];
@@ -492,7 +476,7 @@ export const DB_SIGNUPS: DbTableData = {
     signup(
       "pl",
       lands("pl-company", "Plaid", { hit: true }),
-      [lands("pl-role", "VP Engineering"), lands("pl-pql", "98", { hit: true }), play("pl", "Route to AE", { hit: true }), lands("pl-activity", "added 4 teammates", { hit: true }), "plaid.com", "google", lead("pl", "call booked"), "trial", "US", "5", "10:44"],
+      [lands("pl-role", "VP Engineering"), lands("pl-pql", "98", { hit: true }), play("pl", "Route to AE", { hit: true }), lands("pl-activity", "added 4 teammates", { hit: true }), "plaid.com", "google", lead("pl", "routed to AE"), "trial", "US", "5", "10:44"],
       { mark: "hit" },
     ),
     signup("gu", "Gusto", ["Head of Data", "96", play("gu", "Team plan offer"), "plan limit", "gusto.com", "docs", lead("gu"), "free", "US", "3", "09:47"]),
@@ -588,7 +572,7 @@ export const DB_SIGNUPS_STORY: CaseStory = {
   crm: {
     col: "crm_status",
     rows: {
-      pl: [null, "call booked"],
+      pl: [null, "routed to AE"],
       gu: [null, "new lead"],
       ne: [null, "new lead"],
       du: [null, "new lead"],
@@ -612,155 +596,138 @@ export const DB_SIGNUPS_STORY: CaseStory = {
   },
 };
 
-/* ── the target accounts: an ABM team's twenty ── */
+/* ── Customer expansion: compare product activations with contracted seats. ── */
 
-/** The accounts table: the twenty accounts an ABM team works, one column a kind of signal (visits
- *  to your website, a new executive, funding, hiring), the week's count of them, the Play once
- *  one runs, and what your CRM and your team know of each (the contacts your CRM has there, the
- *  buying committee you have mapped, its tier, its region, since when it is a target). The columns are the TAM's
- *  widths, place for place (DB_HERO, and see DB_SIGNUPS). */
-const account = (
-  key: string,
-  name: DbCell,
-  rest: readonly [visits: DbCell, signals: DbCell, play: DbCell, exec: DbCell, funding: DbCell, hiring: DbCell, contacts: string, committee: string, tier: string, region: string, since: string],
-  more: Pick<DbRow, "mark" | "out"> = {},
-): DbRow => {
-  const [visits, signals, played, exec, funding, hiring, contacts, committee, tier, region, since] = rest;
-  return { key, ...more, c: [name, visits, signals, played, exec, funding, hiring, contacts, committee, tag(tier), region, since] };
-};
+const SEAT_THRESHOLD = 95;
+const customers = [
+  // Key, customer, contracted seats, seats active at each of the three moments.
+  ["dd", "Datadog", 50, 45, 46, 49],
+  ["sn", "Snowflake", 100, 94, 97, 97],
+  ["st", "Stripe", 50, 46, 48, 48],
+  ["rv", "Revolut", 20, 18, 19, 19],
+  ["cf", "Cloudflare", 40, 37, 38, 38],
+  ["mo", "MongoDB", 50, 46, 47, 47],
+  ["ok", "Okta", 100, 92, 93, 93],
+  ["db", "Databricks", 50, 45, 46, 46],
+  ["at", "Atlassian", 100, 88, 90, 90],
+  ["sp", "Spotify", 50, 42, 44, 44],
+  ["kl", "Klarna", 100, 86, 86, 86],
+  ["sh", "Shopify", 50, 42, 42, 42],
+  ["ic", "Instacart", 50, 41, 41, 41],
+  ["ab", "Airbnb", 20, 16, 16, 16],
+  ["dx", "Dropbox", 50, 39, 39, 39],
+  ["ay", "Adyen", 100, 76, 76, 76],
+  ["mz", "Monzo", 20, 15, 15, 15],
+  ["ub", "Uber", 50, 36, 36, 36],
+  ["ds", "DoorDash", 50, 34, 34, 34],
+  ["zm", "Zoom", 20, 12, 12, 12],
+] as const;
+
+const percent = (used: number, limit: number) => (used * 100) / limit;
+const seatCount = (used: number, limit: number) => `${used} of ${limit}`;
+const nearLimit = customers.filter(([, , limit, , , used]) => percent(used, limit) >= SEAT_THRESHOLD);
 
 export const DB_ACCOUNTS_TABS = [
   { name: "accounts", rows: "20" },
   { name: "signals", rows: "1,236" },
-  { name: "people", rows: "148" },
+  { name: "plans", rows: "20" },
 ] as const;
 
 export const DB_ACCOUNTS: DbTableData = {
   name: "accounts",
   numbered: true,
   cols: [
-    { name: "account", type: "text", w: 100, wm: "12.5%", wp: 90 },
-    { name: "visits", type: "text", w: 112, wm: "15%", wp: 90, join: "signal" },
-    { name: "signals", type: "int", w: 68, wm: "9%", wp: 56, end: true },
-    { name: "next_best_play", type: "text", w: 224, wm: "28.5%", wp: 202, join: "play" },
-    { name: "new_exec", type: "text", w: 120, wm: "13.5%", wp: 98 },
-    { name: "funding", type: "text", w: 104, wm: "13.5%", wp: 98, join: "deal" },
-    { name: "hiring", type: "text", w: 120, wm: "10%", wp: 84 },
-    { name: "crm_contacts", type: "int", w: 132, wm: "13.8%", wp: 104, end: true },
-    { name: "committee", type: "text", w: 132, wm: "14.3%", wp: 100 },
-    { name: "tier", type: "enum", w: 104, wm: "11%", wp: 84 },
-    { name: "region", type: "text", w: 88, wm: "10%", wp: 72 },
-    { name: "since", type: "date" },
+    { name: "customer", type: "text", w: 100, wm: "12.5%", wp: 90 },
+    { name: "seats", type: "text", w: 92, wm: "13%", wp: 80, join: "signal" },
+    { name: "seat_pct", type: "int", w: 88, wm: "11%", wp: 66, end: true },
+    { name: "saved_view", type: "text", w: 224, wm: "28.5%", wp: 202, join: "play" },
+    { name: "usage_source", type: "enum", w: 120, wm: "13.5%", wp: 98 },
+    { name: "billing", type: "enum", w: 104, wm: "13.5%", wp: 98, join: "deal" },
+    { name: "seat_limit", type: "int", w: 120, wm: "10%", wp: 84, end: true },
+    { name: "seats_left", type: "int", w: 132, wm: "13.8%", wp: 104, end: true },
+    { name: "subscription", type: "enum" },
   ],
-  rows: [
-    // the accounts with three signals or more as the take ends. The first is the one it turns
-    // on: Datadog, back on your pricing page with a new CMO
-    account(
-      "dd",
-      hit("Datadog"),
-      [lands("dd-visits", "pricing ×3", { hit: true }), hit("5"), play("dd", "Committee intro", { hit: true }), lands("dd-new_exec", "new CMO", { hit: true }), null, "hiring AEs", "8", "6 people", "tier 1", "US", "2025-09-02"],
-      { mark: "hit" },
-    ),
-    account("sn", "Snowflake", [lands("sn-visits", "pricing ×6"), "5", play("sn", "Pricing follow-up"), lands("sn-new_exec", "new VP Sales"), "new funding", lands("sn-hiring", "hiring AEs"), "5", "4 people", "tier 1", "US", "2025-06-18"]),
-    account("st", "Stripe", ["pricing ×4", "4", play("st", "New CRO intro"), lands("st-new_exec", "new CRO"), null, "hiring SDRs", "7", "5 people", "tier 1", "US", "2025-03-11"]),
-    account("rv", "Revolut", [lands("rv-visits", "pricing ×2"), "3", play("rv", "Funding intro"), null, "new funding", "hiring SDRs", "4", "3 people", "tier 2", "EU", "2025-07-01"]),
-    account("cf", "Cloudflare", ["blog ×2", "3", play("cf", "New CMO intro"), lands("cf-new_exec", "new CMO"), null, lands("cf-hiring", "hiring AEs"), "4", "4 people", "tier 1", "US", "2025-01-27"]),
-    // fewer than three this week: not in the view the take ends on
-    account("mo", "MongoDB", ["blog ×2", "2", null, null, null, lands("mo-hiring", "hiring AEs"), "3", "2 people", "tier 2", "US", "2025-05-30"], out),
-    account("ok", "Okta", [lands("ok-visits", "docs ×3"), "2", null, "new CRO", null, null, "1", "3 people", "tier 2", "US", "2025-02-08"], out),
-    account("db", "Databricks", [null, "2", null, null, "new funding", lands("db-hiring", "hiring AEs"), "2", "2 people", "tier 1", "US", "2025-04-22"], out),
-    account("at", "Atlassian", ["docs ×5", "2", null, lands("at-new_exec", "new VP Sales"), null, null, "4", "3 people", "tier 2", "APAC", "2024-12-12"], out),
-    account("sp", "Spotify", [lands("sp-visits", "blog ×1"), "1", null, null, null, null, "1", "1 person", "tier 3", "EU", "2025-08-14"], out),
-    account("kl", "Klarna", [null, "1", null, null, null, "hiring SDRs", "0", "2 people", "tier 2", "EU", "2024-11-19"], out),
-    account("sh", "Shopify", ["blog ×3", "1", null, null, null, null, "2", "1 person", "tier 3", "US", "2025-10-03"], out),
-    account("ic", "Instacart", [null, "1", null, "new CMO", null, null, "1", "2 people", "tier 2", "US", "2025-10-20"], out),
-    account("ab", "Airbnb", [null, "1", null, null, null, "hiring AEs", "0", "1 person", "tier 3", "US", "2024-09-03"], out),
-    account("dx", "Dropbox", ["pricing ×1", "1", null, null, null, null, "1", "2 people", "tier 3", "US", "2025-04-29"], out),
-    account("ay", "Adyen", [null, "0", null, null, null, null, "0", "1 person", "tier 2", "EU", "2025-08-02"], out),
-    account("mz", "Monzo", [null, "0", null, null, null, null, "1", "1 person", "tier 3", "EU", "2025-09-15"], out),
-    account("ub", "Uber", [null, "0", null, null, null, null, "2", "2 people", "tier 2", "US", "2024-08-21"], out),
-    account("ds", "DoorDash", [null, "0", null, null, null, null, "0", "1 person", "tier 3", "US", "2025-09-12"], out),
-    account("zm", "Zoom", [null, "0", null, null, null, null, "1", "1 person", "tier 3", "US", "2024-06-30"], out),
-  ],
+  rows: customers.map(([key, name, limit, , , used]): DbRow => {
+    const pct = percent(used, limit);
+    const tracked = pct >= SEAT_THRESHOLD;
+    const label = key === "dd" ? hit : (value: string) => value;
+    return {
+      key,
+      mark: key === "dd" ? "hit" : undefined,
+      out: tracked ? undefined : true,
+      c: [
+        label(name), label(seatCount(used, limit)), label(String(pct)),
+        tracked ? play(key, "Seat usage") : null,
+        tag("PostHog"), tag("Stripe"), String(limit),
+        tracked ? lands(`${key}-left`, String(limit - used)) : null, tag("active"),
+      ],
+    };
+  }),
 };
 
-/** The signals table (the accounts' second tab): every signal on the twenty, the newest first.
- *  Three come in while the take plays, all on Datadog: its new CMO, and two visits. */
+/** The last three seat activations move Datadog from 46 to 49 of its 50 seats. */
+const activation = (key: string, time: string, company: string, seats: number): DbRow => ({
+  key, c: [time, company, "seat activated", String(seats)],
+});
+
 export const DB_ACCOUNT_SIGNALS: DbTableData = {
   name: "signals",
   numbered: true,
   cols: [
     { name: "at", type: "time", w: 60, wp: 52 },
-    { name: "account", type: "text", w: 100, wp: 92 },
-    { name: "signal", type: "text", w: 136, wp: 110 },
-    { name: "source", type: "enum", wp: 80 },
+    { name: "customer", type: "text", w: 100, wp: 92 },
+    { name: "event", type: "text", w: 136, wp: 110 },
+    { name: "active", type: "int", wp: 80, end: true },
   ],
   rows: [
-    { key: "g1", c: ["10:44", "Datadog", "new CMO", tag("team pages")] },
-    { key: "g2", c: ["10:44", "Datadog", "pricing page ×3", tag("your website")] },
-    { key: "g3", c: ["10:43", "Datadog", "case studies ×2", tag("your website")] },
-    { key: "g4", c: ["10:31", "Snowflake", "pricing page ×6", tag("your website")] },
-    { key: "g5", c: ["10:30", "Stripe", "new CRO", tag("team pages")] },
-    { key: "g6", c: ["10:28", "Cloudflare", "new CMO", tag("team pages")] },
-    { key: "g7", c: ["10:27", "Stripe", "pricing page ×4", tag("your website")] },
-    { key: "g8", c: ["10:26", "Revolut", "pricing page ×2", tag("your website")] },
-    { key: "g9", c: ["10:24", "Okta", "docs ×3", tag("your website")] },
-    { key: "g10", c: ["10:21", "Atlassian", "new VP Sales", tag("team pages")] },
-    { key: "g11", c: ["10:19", "Cloudflare", "hiring AEs", tag("job posts")] },
-    { key: "g12", c: ["10:15", "Databricks", "hiring AEs", tag("job posts")] },
-    { key: "g13", c: ["10:12", "MongoDB", "hiring AEs", tag("job posts")] },
-    { key: "g14", c: ["10:09", "Datadog", "docs ×2", tag("your website")] },
-    { key: "g15", c: ["10:05", "Spotify", "blog ×1", tag("your website")] },
-    { key: "g16", c: ["10:02", "Snowflake", "new VP Sales", tag("team pages")] },
+    activation("g1", "10:44", "Datadog", 49),
+    activation("g2", "10:43", "Datadog", 48),
+    activation("g3", "10:42", "Datadog", 47),
+    activation("g4", "10:31", "Snowflake", 97),
+    activation("g5", "10:30", "Stripe", 48),
+    activation("g6", "10:28", "Cloudflare", 38),
+    activation("g7", "10:27", "Stripe", 47),
+    activation("g8", "10:26", "Revolut", 19),
+    activation("g9", "10:24", "Okta", 93),
+    activation("g10", "10:21", "Atlassian", 90),
+    activation("g11", "10:19", "Snowflake", 96),
+    activation("g12", "10:15", "Databricks", 46),
+    activation("g13", "10:12", "MongoDB", 47),
+    activation("g14", "10:09", "Datadog", 46),
+    activation("g15", "10:05", "Spotify", 44),
+    activation("g16", "10:02", "Snowflake", 95),
+    activation("g17", "10:01", "Spotify", 43),
+    activation("g18", "10:00", "Atlassian", 89),
   ],
 };
 
-/** The target accounts' take: fifteen signals land on ten accounts at once and the week's counts
- *  go up; Claude's filter keeps the four with three or more; three signals come in on Datadog
- *  (a new CMO, the pricing page, the case studies) and it comes into the view at the top; the
- *  Plays run on the five, and the people on their buying committees go to your CRM as new
- *  contacts (an export adds records and never changes one already there). */
 export const DB_ACCOUNTS_STORY: CaseStory = {
   main: "accounts",
   side: "signals",
-  order: ["accounts", "signals", "people"],
-  score: "signals",
-  keep: 3,
-  rows: {
-    dd: { signals: [1, 2, 5], visits: [null, "docs ×2", "pricing ×3"], new_exec: [null, null, "new CMO"] },
-    sn: { signals: [2, 5, 5], visits: [null, "pricing ×6", "pricing ×6"], new_exec: [null, "new VP Sales", "new VP Sales"], hiring: [null, "hiring AEs", "hiring AEs"] },
-    st: { signals: [1, 4, 4], visits: ["docs ×1", "pricing ×4", "pricing ×4"], new_exec: [null, "new CRO", "new CRO"] },
-    rv: { signals: [2, 3, 3], visits: [null, "pricing ×2", "pricing ×2"] },
-    cf: { signals: [1, 3, 3], new_exec: [null, "new CMO", "new CMO"], hiring: [null, "hiring AEs", "hiring AEs"] },
-    mo: { signals: [1, 2, 2], hiring: [null, "hiring AEs", "hiring AEs"] },
-    ok: { signals: [1, 2, 2], visits: [null, "docs ×3", "docs ×3"] },
-    db: { signals: [1, 2, 2], hiring: [null, "hiring AEs", "hiring AEs"] },
-    at: { signals: [1, 2, 2], new_exec: [null, "new VP Sales", "new VP Sales"] },
-    sp: { signals: [0, 1, 1], visits: [null, "blog ×1", "blog ×1"] },
-  },
+  order: ["accounts", "signals", "plans"],
+  score: "seat_pct",
+  keep: SEAT_THRESHOLD,
+  rows: Object.fromEntries(customers.map(([key, , limit, a, b, c]) => [key, {
+    seat_pct: [percent(a, limit), percent(b, limit), percent(c, limit)],
+    seats: [seatCount(a, limit), seatCount(b, limit), seatCount(c, limit)],
+  }] as const)),
   pairs: [],
   hero: "dd",
   sideBatch: ["g1", "g2", "g3"],
   sideCount: [1233, 1236],
   crm: {
-    col: "crm_contacts",
-    rows: {
-      dd: ["2", "8"],
-      sn: ["1", "5"],
-      st: ["2", "7"],
-      rv: ["1", "4"],
-      cf: ["0", "4"],
-    },
+    col: "seats_left",
+    rows: Object.fromEntries(nearLimit.map(([key, , limit, , , used]) => [key, [null, String(limit - used)]] as const)),
   },
   count: ["4 rows", "4 rows", "5 rows"],
   status: {
     idle: "Synced",
-    batch: "15 signals in",
-    rescore1: "10 accounts updated",
-    side: "3 signals in",
-    rescore2: "Datadog: 5 signals",
-    plays: "5 Plays live",
-    crm: "Your CRM: 22 contacts added",
+    batch: "15 seats activated",
+    rescore1: "10 customers updated",
+    side: "3 seats activated",
+    rescore2: "Datadog: 49 of 50 seats",
+    plays: "Tracking 5 customers",
+    crm: "Seats left for each customer",
   },
 };
 

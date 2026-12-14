@@ -14,6 +14,7 @@ const description = "Compare Viktor and Pancake: a broad AI employee in Slack an
 export const viewport = comparisonViewport;
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: true },
   title,
   description,
   alternates: { canonical: `${SITE_ORIGIN}/viktor-vs-pancake` },
@@ -25,16 +26,8 @@ export const metadata: Metadata = {
 const config: GtmComparisonConfig = {
   slug: "viktor-vs-pancake",
   competitor: "Viktor",
-  competitorInitial: "V",
   heroLede: "A general AI employee versus a GTM platform built to bring you customers.",
   heroSummary: "Viktor works across many company functions from Slack or Microsoft Teams and connects to thousands of tools. Pancake builds a Play for each audience you sell to, finds the people, and starts the conversations from your own account, all from one Brain.",
-  competitorBody: "A shared AI employee that lives in Slack and Microsoft Teams. Viktor completes broad tasks across reporting, campaigns, operations, engineering, finance, and internal tools, with 3,200+ advertised integrations and scheduled workflows.",
-  competitorChoose: "Choose it when one generalist should work across the company.",
-  pancakeBody: "A GTM platform for B2B teams with a GTM engineer. Its Plays find leads eight ways, and every lead arrives with why they fit. Pancake opens the conversation from your own account.",
-  pancakeChoose: "Choose it when the job is bringing in customers.",
-  verdictTitle: "Choose Viktor for breadth. Choose Pancake for GTM depth.",
-  verdictLede: "Both products do real work on a schedule. The question is whether you need a general AI employee or Plays that keep working on your pipeline.",
-  competitorBestFit: "Viktor is the stronger fit when a team wants one shared AI employee inside Slack or Teams to handle varied work across finance, engineering, operations, reporting, and marketing through a broad integration catalog.",
   differencesLede: "Viktor spreads one AI employee across the whole company. Pancake puts every Play on one outcome: customers.",
   differences: [
     { n: "01", title: "Generalist breadth versus GTM specialization", body: "Viktor accepts a wide range of assignments across the company. Every Pancake Play works toward customers: it finds one audience, qualifies each lead, and starts the conversation.", angle: "Pick the surface area you need, not the largest feature list." },

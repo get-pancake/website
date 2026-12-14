@@ -15,60 +15,32 @@
 
 export const COMPARE_PATH = "/compare";
 
-/** Every group a comparison page can belong to. Labels stay <= 3 words (landing voice). */
-export const COMPARE_GROUPS = ["GTM tools", "AI agents"] as const;
+/** Job order on /compare. Earlier general-purpose assistant guides remain accessible by URL. */
+export const COMPARE_GROUPS = ["Data and platforms", "Research and signals", "Outreach and agents", "AI agents"] as const;
 export type CompareGroup = (typeof COMPARE_GROUPS)[number];
-
-/**
- * The groups the site shows, in hub order: the /compare cards, its ItemList and the footer's
- * Compare column. "AI agents" left the hub on 2026-10-13 (founder: "I would not display this
- * (while keeping pages active) - not competitors anymore!"): since the launch positioning,
- * Claude, OpenClaw and the other agents are what a founder runs Pancake FROM, not what Pancake
- * is weighed against. The four pages stay live, indexable and in the sitemap, keep their entry
- * below (GtmComparisonPage's build check reads it) and still link each other; nothing on the
- * site lists them any more. To show a group again, add its label here.
- */
-export const COMPARE_HUB_GROUPS: readonly CompareGroup[] = ["GTM tools"];
+export const COMPARE_HUB_GROUPS = COMPARE_GROUPS.filter((group) => group !== "AI agents");
 
 export type CompareEntry = {
-  /** The page's route segment = its GtmComparisonConfig.slug. */
   slug: string;
-  /** = GtmComparisonConfig.competitor. The card and every link read "{competitor} vs Pancake", the page's H1. */
   competitor: string;
   group: CompareGroup;
-  /** = GtmComparisonConfig.heroLede, verbatim. */
+  /** Must match the corresponding guide's heroLede. */
   line: string;
 };
 
-/**
- * Page order within each group. The footer's Compare column lists the first six "GTM tools"
- * pages (LpFooter.tsx), and the hub's cards, its ItemList and each page's "More comparisons" line
- * follow the same order.
- *
- * 2026-11-16 (SEO audit): the tools people search for most come first, so the six pages the
- * footer links from every page are the ones with search demand: Clay, Apollo, ZoomInfo,
- * Instantly, Lemlist, then Gojiberry. Before, the footer listed Origami, Unify, Octave and Alta,
- * which few people search for, and the seven pages of 2026-11-10 were linked only from the hub
- * and from each other. HeyReach and Smartlead stay off the footer: their labels are 162 and
- * 163px at 16px, against 156px for "ZoomInfo vs Pancake", the widest of the six.
- */
 export const COMPARISONS: readonly CompareEntry[] = [
-  // the footer's six: the most-searched tools first
-  { slug: "clay-vs-pancake", competitor: "Clay", group: "GTM tools", line: "Tables you build versus Plays you deploy from Claude." },
-  { slug: "apollo-vs-pancake", competitor: "Apollo", group: "GTM tools", line: "A contact database priced per seat versus Plays you ask Claude for." },
-  { slug: "zoominfo-vs-pancake", competitor: "ZoomInfo", group: "GTM tools", line: "GTM data sold by custom quote versus Plays from $99 a month." },
-  { slug: "instantly-vs-pancake", competitor: "Instantly", group: "GTM tools", line: "Cold email at volume versus a personal message per lead." },
-  { slug: "lemlist-vs-pancake", competitor: "Lemlist", group: "GTM tools", line: "A sales platform your team operates versus Plays that run for you." },
-  { slug: "gojiberry-vs-pancake", competitor: "Gojiberry", group: "GTM tools", line: "A focused outreach agent versus a full GTM platform." },
-  // the GTM products buyers weigh Pancake against (audit plan 3.10)
-  { slug: "origami-vs-pancake", competitor: "Origami", group: "GTM tools", line: "Lists on demand versus Plays that keep searching." },
-  { slug: "unify-vs-pancake", competitor: "Unify", group: "GTM tools", line: "A sales platform priced per seat versus one plan per workspace." },
-  { slug: "octave-vs-pancake", competitor: "Octave", group: "GTM tools", line: "A context layer for your GTM stack versus Plays that reach people." },
-  { slug: "alta-vs-pancake", competitor: "Alta", group: "GTM tools", line: "Named AI agents for revenue teams versus Plays your team runs." },
-  // more outreach tools, new on 2026-11-10
-  { slug: "heyreach-vs-pancake", competitor: "HeyReach", group: "GTM tools", line: "Outreach for lists you import versus Plays that find the people." },
-  { slug: "11x-vs-pancake", competitor: "11x", group: "GTM tools", line: "Revenue agents sold by demo versus Plays you start from Claude." },
-  { slug: "smartlead-vs-pancake", competitor: "Smartlead", group: "GTM tools", line: "Mailboxes and warmup to manage versus Plays you ask Claude for." },
+  { slug: "clay-vs-pancake", competitor: "Clay", group: "Data and platforms", line: "Enrich a list without rebuilding the account history." },
+  { slug: "apollo-vs-pancake", competitor: "Apollo", group: "Data and platforms", line: "See which contacts already have a relationship with you." },
+  { slug: "zoominfo-vs-pancake", competitor: "ZoomInfo", group: "Data and platforms", line: "Compare GTM One’s workspace with a managed revenue warehouse." },
+  { slug: "origami-vs-pancake", competitor: "Origami", group: "Research and signals", line: "Keep the research when the next list arrives." },
+  { slug: "unify-vs-pancake", competitor: "Unify", group: "Research and signals", line: "Weigh a new signal against the whole relationship." },
+  { slug: "octave-vs-pancake", competitor: "Octave", group: "Research and signals", line: "Apply your buyer definitions to changing account data." },
+  { slug: "instantly-vs-pancake", competitor: "Instantly", group: "Outreach and agents", line: "Decide who belongs in an email campaign." },
+  { slug: "lemlist-vs-pancake", competitor: "Lemlist", group: "Outreach and agents", line: "Choose an audience before you build a sequence." },
+  { slug: "heyreach-vs-pancake", competitor: "HeyReach", group: "Outreach and agents", line: "Check ownership before assigning a sender." },
+  { slug: "smartlead-vs-pancake", competitor: "Smartlead", group: "Outreach and agents", line: "Check your audience before scaling email volume." },
+  { slug: "11x-vs-pancake", competitor: "11x", group: "Outreach and agents", line: "Give your team one account history across channels." },
+  { slug: "alta-vs-pancake", competitor: "Alta", group: "Outreach and agents", line: "Put an inbound request in context before responding." },
   // general agents and agent runtimes: live pages, off the hub (COMPARE_HUB_GROUPS)
   { slug: "claude-tag-vs-pancake", competitor: "Claude Tag", group: "AI agents", line: "A shared AI teammate versus a GTM platform that finds your buyers." },
   { slug: "viktor-vs-pancake", competitor: "Viktor", group: "AI agents", line: "A general AI employee versus a GTM platform built to bring you customers." },
@@ -76,33 +48,15 @@ export const COMPARISONS: readonly CompareEntry[] = [
   { slug: "pancake-vs-paperclips", competitor: "Paperclip", group: "AI agents", line: "An AI company control plane versus a managed GTM platform." },
 ];
 
-/**
- * The blog's "<tool> alternatives" guides for GTM tools, alphabetical by tool. The hub reads each
- * post's own title (lib/posts) and skips a slug whose post is gone, so a removed post never leaves
- * a dead link. The agent-side guides (viktor-alternatives, cofounder-co-alternatives, OpenClaw
- * hosting) stay off this list: the hub's list is the GTM one.
- */
+/** Practical guides to using account data. */
 export const GTM_ALTERNATIVES_POSTS = [
-  "aisdr-alternatives",
-  "alta-alternatives",
-  "amplemarket-alternatives",
-  // 2026-11-16: the Apollo, Clay and ZoomInfo guides join the list. ZoomInfo's goes live on
-  // 2026-11-25 (scheduled): getPostBySlug skips it until then, and /compare is built at deploy,
-  // so its row appears with the first deploy after that date, never before.
-  "apollo-alternatives",
-  "artisan-alternatives",
-  "clay-alternatives",
-  "dripify-alternatives",
-  "gojiberry-alternatives",
-  "lemlist-alternatives",
-  "origami-alternatives",
-  "trigify-alternatives",
-  "valley-alternatives",
-  "zoominfo-alternatives",
+  "buying-signals-b2b",
+  "ai-account-research",
+  "mcp-for-sales",
 ] as const;
 
 export const comparePath = (c: CompareEntry) => `/${c.slug}`;
-export const compareName = (c: CompareEntry) => `${c.competitor} vs Pancake`;
+export const compareName = (c: CompareEntry) => c.group === "AI agents" ? c.competitor + " vs Pancake" : c.competitor + " and Pancake";
 export const compareEntry = (slug: string) => COMPARISONS.find((c) => c.slug === slug);
 
 /** The hub's groups, in COMPARE_HUB_GROUPS order; an empty group is dropped. */

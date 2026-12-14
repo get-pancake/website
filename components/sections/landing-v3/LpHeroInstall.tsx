@@ -79,7 +79,7 @@ export function LpHeroInstall({ place = "hero" }: { place?: "hero" | "cta" } = {
         aria-label="Install Pancake in Claude Code or Codex"
         onClick={() => setOpen((o) => !o)}
       >
-        <span>or install in</span>
+        <span>Works with</span>
         <span className="lp-hero-install__marks" aria-hidden="true">
           <span className="lp-hero-install__mark">
             <ClaudeMark />

@@ -1,6 +1,6 @@
-# Pancake White Glove: we build your outbound machine
+# Pancake White Glove · A dedicated GTM engineer
 
-> We build your outbound machine. Our team builds your custom GTM Brain and runs your Plays with you: unlimited Plays, unlimited Pancake credits and weekly one-hour office hours with your dedicated GTM engineer. $3,000 a month. Three-month initial commitment, then month to month.
+> A dedicated GTM engineer sets up your Brain with your team’s criteria and builds Plays that flag the accounts worth your time. The service includes unlimited Plays, unlimited Pancake credits and a weekly one-hour review. $3,000 a month. Three-month initial commitment, then month to month.
 
 This file carries the facts of https://pancake.ai/white-glove for AI agents. The page is the source of truth. White Glove is also called Pancake Forward Deployed: the same paid service.
 
@@ -10,7 +10,7 @@ This file carries the facts of https://pancake.ai/white-glove for AI agents. The
 ## What you get
 
 - Custom GTM Brain setup: your ICP, personas, competitors and voice, set up for your market.
-- Dedicated GTM engineer: one engineer from our team builds your machine and runs it with you.
+- Dedicated GTM engineer: work with one engineer to build and refine your Plays.
 - Unlimited Plays: signal-based Plays that act on funding rounds, open roles, tech stacks and posts.
 - Outreach sequences: messages for each Play, written for your buyers in your voice.
 - Unlimited Pancake credits: every search your Plays run is covered. No credit level to pick.
@@ -34,7 +34,7 @@ Yes, once the 3-month initial commitment ends. From then on White Glove is month
 
 ### Who is White Glove for?
 
-Companies of any size that want our team to build their outbound machine and run it with them.
+Companies of any size that want help setting up their Brain and running Plays.
 
 ### Is it the same as Pancake Forward Deployed?
 
@@ -50,4 +50,4 @@ Enterprise is a separate offer with custom pricing. Beyond the build, it adds Cu
 
 ### How do I start?
 
-Book a demo at the top of this page: your work email and four questions. If White Glove fits, you pick a time with our team.
+Request a demo with your work email and four answers. If White Glove fits, you can pick a time with our team.

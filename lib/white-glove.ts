@@ -1,6 +1,6 @@
 /** White Glove offer, confirmed by François on October 18, 2026. */
 export const WHITE_GLOVE_DESCRIPTION =
-  "Our team builds your outbound machine, sets up your Plays and GTM Brain, and gives you unlimited Pancake credits.";
+  "A dedicated GTM engineer sets up your Brain and runs Plays with you on unlimited Pancake credits.";
 
 /** The offer's own page (PAN-2368). /demo's "Learn more" and the pricing card link here. */
 export const WHITE_GLOVE_PAGE_HREF = "/white-glove";

@@ -1,67 +1,41 @@
-// components/sections/compare/compare-copy.ts — the fixed copy of /compare and of the hub links
-// on the comparison pages (2026-10-07). Landing voice: labels <= 3 words, headlines one claim.
-// The cards' lines are not here: each card reads its page's own lede (compare-data.ts).
-
-/** The hub head: the /for hub's head pattern (eyebrow, H1 at H2 scale, lede in the right column). */
+/** Shared language for /compare, guide navigation and their structured data. */
 export const COMPARE_HUB = {
-  eyebrow: "Comparisons",
-  h1: "Pancake compared.",
-  // 2026-11-17: the pages argue for Pancake and no longer end on a "Best fit" card for the other
-  // product (GtmComparisonPage.tsx); each Sources line still links the vendor's own pages.
-  lede: "Pancake next to the GTM tools teams weigh it against. Every fact comes from each product’s public pages.",
+  eyebrow: "Build or buy",
+  h1: "Who builds your revenue data warehouse?",
+  lede: "You can connect your tools, match records and maintain the rules yourself. Pancake does that work for you. Your team keeps the tools it already uses.",
 };
 
-/** The blog's GTM "<tool> alternatives" guides, as Related-style rows (name + line from the post's own title). */
+export const COMPARE_EXAMPLE = {
+  title: "A former prospect starts hiring again",
+  steps: [
+    { name: "Match the account", line: "The CRM has a closed deal. A new job post uses a different company name. Pancake connects both records." },
+    { name: "Keep the history", line: "The buyer put the deal on hold until they hired a sales team. Now the same account has three sales roles open." },
+    { name: "Apply your rules", line: "The Brain checks your criteria and flags the deal for its owner, with the job posts and the original reason it stalled." },
+  ],
+};
+
 export const COMPARE_ALTERNATIVES = {
-  eyebrow: "Alternatives",
-  h2: "Alternatives, tool by tool.",
-  // Each guide states it: "Every price and feature below comes from the vendor's own site".
-  lede: "Each guide sets one tool beside its rivals, with prices from each vendor’s own site.",
+  eyebrow: "Field guides",
+  h2: "Put your data to work",
+  lede: "See how to spot a buying signal, check the evidence and share account data with your AI assistant.",
 };
 
-/** The hub links on every comparison page (GtmComparisonPage). */
 export const COMPARE_LINKS = {
-  /** Under the closing CTA pair. The arrow is drawn aria-hidden, so the link reads its words only. */
-  seeAll: "See all comparisons",
-  /** The line under "Keep reading": the page's group siblings, then the hub. */
-  more: "More comparisons:",
-  /** The same line on a GTM tool's page (2026-11-17): its siblings are the other GTM tools buyers
-   *  weigh Pancake against, so the line says what people search for, "<tool> competitors". */
-  moreCompetitors: "More competitors compared:",
-  moreAll: "see all comparisons",
+  seeAll: "Explore the revenue stack",
+  more: "Related guides",
+  moreAll: "explore the full stack",
 };
 
-/**
- * The words people search for when they look for another tool, "Clay alternative" (2026-11-17).
- * Since the evening of 2026-11-17 they are the badge that opens a GTM tool page's H1, as
- * /claude-for-sales opens on "Claude for sales" (they were an eyebrow over the H1 that morning).
- * Two words with the tool's name (landing voice: labels <= 3 words). The title, the breadcrumb and
- * the canonical keep "X vs Pancake".
- */
-export const COMPARE_HERO = {
-  eyebrow: (competitor: string) => `${competitor} alternative`,
-};
-
-/** The two sections every comparison page adds after the film (2026-11-17): why teams switch
- *  (the differences Pancake wins) and how it works (/claude-for-sales's three steps). */
 export const COMPARE_SWITCH = {
-  eyebrow: "Why switch",
-  h2: (competitor: string) => `Why teams pick Pancake over ${competitor}`,
-  /** An AI agent's page (Claude Tag, Viktor, OpenClaw, Paperclip): what a founder runs Pancake
-   *  from, not a competitor (compare-data.ts), so its head names no rival. */
+  eyebrow: "Your stack",
+  h2: "Where each tool fits",
   h2Agent: "Why GTM teams run on Pancake",
   stepsEyebrow: "How it works",
 };
 
 export const COMPARE_META = {
-  /** <= 60 characters, brand in front (the comparison pages carry none, the hub names every product). */
-  // 2026-11-16 (SEO audit): names the most-searched tools (it named Origami, Unify, Octave and
-  // Alta).
-  title: "Pancake Compared: Clay, Apollo, ZoomInfo and More GTM Tools",
-  ogTitle: "Pancake compared",
-  // 2026-11-10: thirteen pages, too many to name in one line: six of them, then "and more".
-  description:
-    "Pancake compared with Clay, Apollo, ZoomInfo, Lemlist, Unify, Origami and more GTM tools, read from each product’s public pages.",
-  /** = the comparison pages' BreadcrumbList (Pancake > Comparisons > X vs Pancake). */
-  crumbs: { home: "Pancake", page: "Comparisons" },
+  title: "Pancake | Build or buy a revenue data warehouse?",
+  ogTitle: "Where Pancake fits in your revenue stack",
+  description: "See what it takes to build a revenue data warehouse and how Pancake matches records, keeps account history and applies your sales rules across tools.",
+  crumbs: { home: "Pancake", page: "Revenue stack" },
 };

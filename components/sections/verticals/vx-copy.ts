@@ -12,7 +12,7 @@
 // says "campaign" (validate.ts CAMPAIGN).
 // In the repo, import TRIAL_LABEL from "@/lib/trial" instead of the local constant below.
 
-import { BASE_LEVEL, formatCredits, leadsEstimateLabel } from "@/lib/pricing";
+import { BASE_LEVEL, formatCredits } from "@/lib/pricing";
 import { TRIAL_CREDITS_LABEL, TRIAL_LABEL } from "@/lib/trial";
 import type { SignalKind, VerticalConfig } from "@/lib/verticals/types";
 
@@ -74,9 +74,9 @@ export const VX_HERO = {
 export const VX_DEMO = {
   tablistAria: "Pancake, step by step",
   tabs: [
-    { key: "brief", num: "01", label: "Play", title: "Tell Pancake who to reach.", body: "It builds the Play and runs its first search." },
-    { key: "leads", num: "02", label: "Leads", title: "Warm leads keep coming.", body: "Every lead shows why it fits." },
-    { key: "outreach", num: "03", label: "Sequence", title: "A personal message for every lead.", body: "Pancake warms up each lead, then writes as you." },
+    { key: "brief", num: "01", label: "Play", title: "Ask about your market.", body: "A Play keeps the results up to date." },
+    { key: "leads", num: "02", label: "Leads", title: "See who fits.", body: "Check the signal behind each match." },
+    { key: "outreach", num: "03", label: "Sequence", title: "Choose who to contact.", body: "Review a draft based on their activity." },
     { key: "slack", num: "04", label: "Slack", title: "Approve from Slack.", body: "New leads post to your channel. Approve or reject in one click." },
   ],
   controls: { pause: "Pause demo", play: "Play demo" },
@@ -167,10 +167,7 @@ export const VX_SIGNALS = {
   eyebrow: "Signals",
   watching: "Watching",
   more: (n: number) => `+${n} more`,
-  /** 2026-10-07 (audit 6.5): one count site-wide, the eight ways public/llms.txt lists (posts by
-   *  rivals, experts or your brand; one post's reactions; topics; hiring; stack; funding;
-   *  lookalikes; role match). "Six buying signals" undercounted once funding shipped. */
-  lede: (v: VerticalConfig) => `A Play finds leads eight ways. These four signals matter most to ${v.name.short}.`,
+  lede: (v: VerticalConfig) => `Here are four signals ${v.name.short} can track. Your team and AI agents can see each one alongside the account’s history.`,
   /** The 2 kinds NOT on the cards ("can also watch": nothing is watched until set up), then the
    *  opt-in fact, on every page (signal-settings.ts optInSignalKinds = hiring, stack: off by
    *  default). "Both" when the first sentence just named exactly those two (no back-to-back
@@ -190,8 +187,8 @@ export const VX_SIGNALS = {
 
 export const VX_CONTROL = {
   eyebrow: "Control",
-  h2: "You choose who hears from you.",
-  lede: "Pancake contacts only the leads you approve and add to a sequence. Nothing goes out for 10 minutes, so you can undo.",
+  h2: "You decide when to reach out.",
+  lede: "Outreach is optional. If you add a contact to a sequence, you have 10 minutes to undo.",
   facts: [
     { title: "Under your name", body: "Every message goes out as you, in your voice." },
     { title: "No pitch up front", body: "The first touch never sells." },
@@ -229,16 +226,16 @@ export const VX_FAQ = {
    *  JSON-LD carries the vertical items alone, so these 4 don't repeat on 40 URLs). */
   shared: [
     {
-      q: "What does Pancake send?",
-      a: "Up to three short messages under your name, after a light warm-up. No emails, no calls.",
+      q: "What can my team and our AI agents see?",
+      a: "Pancake brings CRM records, product activity and market signals together in a revenue data warehouse. Your team and its AI agents can use the same account history and the sales rules you define in the Brain.",
     },
     {
-      q: "Can I read the messages before they send?",
-      a: "Yes. Each lead gets personal messages in your voice. Read and edit any of them before it goes out, or let them send as written. A reply stops the sequence.",
+      q: "How do we keep track of accounts that fit?",
+      a: "Save a question as a View, such as “Which target accounts are hiring?” A Play keeps the results current on your schedule.",
     },
     {
-      q: "How many leads will I get?",
-      a: `About ${leadsEstimateLabel(BASE_LEVEL.credits)} qualified leads a month on ${formatCredits(BASE_LEVEL.credits)} credits, more on a higher level. Each one is matched to your ICP by your Brain. It is an estimate: a narrow audience costs more, and Pancake shows the real one before a search runs.`,
+      q: "Does a new match trigger outreach?",
+      a: "You choose what happens next. Review the matches with your team, share them in Slack or add selected contacts to a sequence. You can edit each message before it goes out.",
     },
     {
       q: "What does it cost?",
@@ -258,35 +255,30 @@ export const VX_RELATED = {
 
 /* ─── LpCta / LpPricing overrides (optional props, homepage defaults untouched) ─ */
 
-/** 2026-10-07: the same two lines as the homepage band (LpCta CTA_BODY): the promise, then the
- *  price unit and what is not billed. */
 export const VX_CTA_BODY: [string, string] = [
-  "Tell Pancake who to reach. It builds the Play.",
-  "From $99 a month per workspace. Your whole team included.",
+  "Bring a question about your accounts.",
+  "See how your team and its AI agents can answer it.",
 ];
 
-/** The /for pricing checklist: the same six lines on every /for page and the hub. 2026-10-13,
- *  the credit plan: the first and fifth lines are the homepage card's (what the credits do, and
- *  the month rollover saves), in place of "As many Plays and leads as you want." (searches use
- *  credits now); seats are said as the bill you don't get. Each line is what the buyer gets. */
+/** Shared by the industry pages and the Plays directory. */
 export const VX_PRICING_CHECKLIST: readonly string[] = [
-  `${formatCredits(BASE_LEVEL.credits)} credits a month to keep warm leads\u00a0coming.`,
-  "Every lead comes with its reason.",
-  "Outreach from your own account.",
-  "Slow month? Unused credits roll\u00a0over.",
-  "Your whole team, with no seats to\u00a0pay.",
+  "One account history for your team and AI agents.",
+  "Your sales rules in the Brain.",
+  "Plays that run on your schedule.",
+  `${formatCredits(BASE_LEVEL.credits)} credits a month. Unused credits roll\u00a0over.`,
+  "Unlimited teammates.",
 ];
 
 /* ─── /for hub ──────────────────────────────────────────────────────────────── */
 
 /** Hub lede = hub meta description (the vertical pages use description = hero lede too). */
 const HUB_LEDE =
-  "One page per industry, from agencies and consultants to software startups, each with the signals Pancake watches and the leads it finds.";
+  "Which companies are hiring? Which signups fit your market? See how teams and AI agents use the same account history to answer questions like these.";
 
 export const VX_HUB = {
   eyebrow: "Industries",
   /** 2026-10-07 (audit 6.6): the H1 says what the page is for (it read "Pick your industry."). */
-  h1: "Find customers in your industry.",
+  h1: "How your industry uses revenue data.",
   lede: HUB_LEDE,
   draft: "Draft",
   soon: "More industries soon.",
@@ -300,7 +292,7 @@ export const VX_META = {
   /** og:title + twitter:title = the H1's label line, in both modes (/agents precedent, ag-copy META). */
   ogTitle: (v: VerticalConfig) => VX_HERO.label(v),
   /** n = the number of listed pages (the hub passes approvedVerticals().length). */
-  hubTitle: (n: number) => (VX_TITLE_MODE === "brand" ? "Pancake" : `Pancake by Industry: Find B2B Customers in ${n} Markets`),
-  hubOgTitle: "Pancake for your industry",
+  hubTitle: (n: number) => (VX_TITLE_MODE === "brand" ? "Pancake" : `Pancake | Revenue data across ${n} industries`),
+  hubOgTitle: "How your industry uses revenue data with Pancake",
   // og:image:alt comes from lib/social-meta.ts OG_IMAGE_ALT since 2026-10-07 (the shared card).
 };

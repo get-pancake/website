@@ -1,6 +1,6 @@
 # Pancake pricing: from $99 a month
 
-> Start at $99. Scale when it works. Run it yourself, let us build it, or connect your whole GTM stack. Self-serve trial: 30,000 free credits, valid for 7 days. Credit card required to start the trial.
+> Start at $99. Scale when it works. Run your own Plays, work with a GTM engineer or connect custom data sources. New customers start with a demo. The self-serve trial includes 30,000 credits for 7 days and requires a credit card.
 
 This file carries the facts of https://pancake.ai/pricing for AI agents. The page is the source of truth.
 
@@ -8,11 +8,11 @@ This file carries the facts of https://pancake.ai/pricing for AI agents. The pag
 
 ## Self-serve, White Glove and Enterprise
 
-Pancake self-serve: you build your outbound machine with Pancake. Set up your Brain, create your Plays and run them yourself. Choose your monthly credits, starting at $99 a month per workspace.
+On the self-serve plan, you define your team’s criteria in the Brain and run Plays on your schedule. Choose your monthly credits, starting at $99 a month per workspace.
 
-Pancake White Glove: $3,000 per month. Our team builds your outbound machine and runs it with you: a dedicated GTM engineer, custom GTM Brain setup, unlimited Plays, outreach sequences built for your buyers, unlimited Pancake credits and a weekly GTM office hour. Three-month initial commitment, then month to month. This is a paid service for companies of any size. Details: https://pancake.ai/white-glove. Talk to sales: https://pancake.ai/demo
+Pancake White Glove costs $3,000 per month. A dedicated GTM engineer sets up your Brain and runs Plays with you. The service includes unlimited Plays, outreach sequences built for your buyers, unlimited Pancake credits and a weekly GTM office hour. Three-month initial commitment, then month to month. This is a paid service for companies of any size. Details: https://pancake.ai/white-glove. Talk to sales: https://pancake.ai/demo
 
-Pancake Enterprise: custom pricing. We build your outbound machine and custom GTM brain: a dedicated GTM engineer, custom GTM Brain setup, unlimited Plays and custom Plays for your sales motion. Access all data providers through a single endpoint, add custom GTM Brain connectors and keep your GTM Brain in sync with GitHub. Talk to sales: https://pancake.ai/demo
+Pancake Enterprise has custom pricing. A dedicated GTM engineer sets up your Brain and builds custom Plays for your sales team. Unlimited Plays are included. Access all data providers through a single endpoint, add custom GTM Brain connectors and keep your GTM Brain in sync with GitHub. Talk to sales: https://pancake.ai/demo
 
 Compare all three options: https://pancake.ai/pricing#white-glove
 
@@ -28,45 +28,33 @@ One plan, per workspace, billed monthly. Every level is the same product. Only t
 | About 960 to 4,800 | 480,000 | $679 | 14.3% |
 | About 1,920 to 9,600 | 960,000 | $1,299 | 18% |
 
-The leads figures are estimates. A lead as described below takes about 100 to 500 credits of research. A narrow audience costs more, and Pancake shows the real estimate before a search runs. A work email is 50 credits more and a phone number 500, only when Pancake finds one. Building Plays, messages and replies use no credits. Unused credits roll over.
+Lead counts are estimates. Researching a qualified lead takes about 100 to 500 credits. A narrow audience costs more. Pancake shows the estimate before each search. A work email is 50 credits more and a phone number 500, only when Pancake finds one. Building Plays, messages and replies use no credits. Unused credits roll over up to one month’s allowance.
 
 Need more credits or a custom setup? Talk to sales: https://pancake.ai/demo
 
-What you get, at every level:
+Every credit level includes the same features.
 
-- Your GTM Brain, built from your website.
+- Your team’s shared Brain.
 - 50+ data providers included.
-- Leads matched to your ICP.
-- A personal message for each lead.
-- Your whole team. No seats to pay.
+- Plays on your schedule.
+- Agent access via MCP.
+- Unlimited teammates.
 
-Free trial: 7 days and 30,000 credits (about 60 to 300 leads), the same at every level. Signup starts without a card. A credit card is required to start the trial.
+The trial includes 7 days and 30,000 credits at every level. You can begin setup without a card. A credit card is required to start the trial.
 
-## What goes into one lead
+## How a Play works
 
-Leads matched to your business, not to a filter. Your GTM Brain, 50+ data providers and outreach in your voice work on every lead. All in the plan.
-
-- Your GTM Brain: Pancake reads your website and learns your ICP, your personas, your competitors and your voice. Every search and message starts from that context, and it learns from each lead you approve or pass.
-- 50+ data providers, included: Dealroom, TheirStack, Coresignal and more, in one plan. No contract to sign, no API key, no data bill on the side.
-- Live buying signals: funding rounds, open roles, tech stacks, posts and who reacts to them. A Play keeps searching on your schedule, so new leads keep coming.
-- Outreach from your account: a personal message for each lead, in your voice, sent from your own account. A reply stops the sequence.
-
-## What customers say
-
-- Kinro (Pierre-Alexandre Kamienny, CEO): 15 meetings booked in a week.
-- Praxis (Diana Khramina, CEO): 10+ meetings booked a week.
-- Vector Legal (Aurelie, Head of GTM): "Pancake built our pipeline in 7 days."
-- AgentMail (Adi Singh, Co-founder): "One Pancake Play replaced all our inbound tools."
+For example, a team selling to startups wants to prioritize recently funded companies hiring a marketing lead. The team records its criteria in the Brain. A Play checks for changes on the team's schedule, matching funding rounds and open roles to the same accounts. Ask your agent which accounts meet both criteria. Review the matches and export new contacts to your CRM.
 
 ## Self-serve billing questions
 
-### How many leads will I get?
+### How many leads can I research?
 
-About 120 to 600 qualified leads a month on 60,000 credits, and twice that at each level up. Each one is matched to your business by your GTM Brain, on data from 50+ providers, and gets a personal message. It is an estimate: a narrow audience costs more, and Pancake shows the real one before a search runs.
+About 120 to 600 qualified leads a month on 60,000 credits if you use them for research. A narrow audience costs more. Pancake shows the estimate before each search.
 
 ### How does the free trial work?
 
-Sign up free. Pancake reads your website, builds your Brain and shows the first leads it found. Add a card to start the trial: 7 days and 30,000 credits, about 60 to 300 leads.
+Start with a demo. Our team helps you set up your workspace. You need a credit card to start the 7-day trial, which includes 30,000 credits for about 60 to 300 leads if you use them for research.
 
 ### What happens when the trial ends?
 
@@ -112,4 +100,4 @@ Yes, on the same plan. Claude, Claude Code, ChatGPT and Codex use the same Plays
 
 Enter it when you add your card. It applies to your monthly payments after the trial.
 
-See Pancake next to the tools you compare it with: https://pancake.ai/compare
+[Compare Pancake with building your own warehouse](https://pancake.ai/compare)

@@ -219,54 +219,29 @@
   transform: none;
   width: auto; /* the H1 sizes it (V1's 656 box held the 69 px lines) */
 }
-/* The humans H1: "Infrastructure powering / your GTM factory" (2026-10-28, after "should be
-   'Infrastructure powering your GTM factory'?" and "go with this h1"; "Infrastructure to power"
-   that evening, "might be better en fait"; "powering" again since 2026-10-30, when a co-founder
-   asked "to power or powering?" on the preview and the founder answered "Switch to
-   'powering'"; "to run" from 2026-10-27), two lines at V2's place, the left-right layout kept
-   and the H1 as big as it can be ("Gardons cette disposition gauche droite et on met le h1 en
-   plus gros tant que c'est possible", 2026-10-27). Its first line is the longer one, 9.13 × the
-   font size wide at -0.03em ("Infrastructure to power" was 8.85, "Infrastructure to run"
-   7.73), so the left column sets the size: from 1201 wide up it is 768 px from the H1's edge to
-   the right column, and 79.5 px keeps the 40 px "to power" had at 82 between "powering" and the
-   column (founder 2026-10-28: "Can we make h1 on hero bigger you know to make it more
-   juicyyy": 82 was the most this layout allowed that line). 1025–1200 the column narrows with
-   the window (the right column is anchored 48 px from the right edge): width − 48 − 368 − 48
-   − 40, over 9.2.
-   Tablets and phones take their text width, 82 px at most. Line height 0.92: the two lines are
-   151 tall (the 69 px H1 was 160 at normal), so the short-window scale below keeps more room
-   than it needs; the rotating rainbow stays 48 px or more off it (rings tool, WebKit, 1201 to
-   1728 wide, 2026-10-28). The agents headline shares the box (146 tall, bottom-aligned in it,
-   audience-agents.css), under the same toggle. */
+/* Keep the data warehouse together on desktop. On phones the three lines
+   separate the category from its audience. The agent prompt has its own fit. */
 .lp-hero--home #lp-hero-title {
-  font-size: 79.5px;
+  font-size: 66px;
   letter-spacing: -0.03em;
   line-height: 0.92;
 }
 @media (min-width: 1025px) and (max-width: 1200px) {
   .lp-hero--home #lp-hero-title {
-    font-size: min(79.5px, calc((100vw - 504px) / 9.2));
+    font-size: min(66px, calc((100vw - 504px) / 11.1));
   }
 }
 @media (max-width: 1024px) {
   .lp-hero--home #lp-hero-title {
-    font-size: min(79.5px, calc((100vw - 96px) / 9.2));
+    font-size: min(66px, calc((100vw - 96px) / 11.1));
   }
 }
 @media (max-width: 767px) {
-  /* Phones: three lines, "Infrastructure / powering your / revenue factory" (founder 2026-11-12,
-     after devin.ai's phone hero: "2 fois 3 lignes", "faut grossir le h1 … il est trop small",
-     "respecte les proportions de Devin"). Devin: a 32 px H1 on three lines over three lines of a
-     16 px line, the H1 about 1.5 × as tall. Our face is bold and condensed, so its lines are
-     shorter: at 0.123 × the text width (44 px at 390) the longest, "revenue factory" (6.035 em),
-     fills three quarters of it and the H1 is 1.8 × the H2 (48 px got heavy, 40 px left the lines
-     short; compared side by side with Devin's). 56 px at most, from 487 wide. It was
-     (100vw − 64px) / 9.2 on two lines: 35 px at 390, shorter than the H2 under it. */
   .lp-hero--home #lp-hero-title {
     font-size: calc((100vw - 64px) / 9.2); /* the For agents view, as before */
   }
   .lp-audience-page:not([data-audience="agents"]) .lp-hero--home #lp-hero-title {
-    font-size: min(56px, calc((100vw - 32px) * 0.123));
+    font-size: min(56px, calc((100vw - 32px) * 0.111));
   }
   .lp-audience-page:not([data-audience="agents"]) .lp-hero--home #lp-hero-title .lp-hero-br-desk {
     display: none;

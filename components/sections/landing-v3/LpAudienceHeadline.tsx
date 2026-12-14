@@ -7,16 +7,10 @@ import { useAudience } from "./LpAudience";
 // Owner: agents-view package (V2 Figma replication). Moved out of LpAudience.tsx on 2026-10-09
 // (phase 0, code-map §12.3-2); its rules live in audience-agents.css.
 
-// The agent is the reader, named outright: the line says what IT gets, not
-// what it gives its human (founder 2026-09-07: "on comprend pas que c'est
-// l'agent qui devient meilleur" — the previous "give your human gtm
-// superpowers" made the human the one who improved). Plural + comma per
-// François 2026-09-08: "@agents, get gtm superpowers".
-// V2 (Figma 4939:3740, 2026-10-09) sets it on two lines in Geist Mono 56 —
-// production words in V2's composition: "> @agents," / "get gtm superpowers"
-// (V2 draws the squashed ">@agents" / "getgtmsuperpowers", an older copy).
+// The agent view addresses connected agents directly. Keep the two lines
+// separate so the typing animation can time each row independently.
 const AGENT_PROMPT = "> ";
-const AGENT_LINES = ["@agents,", "get gtm superpowers"] as const;
+const AGENT_LINES = ["@agents,", "query the warehouse"] as const;
 const agentHeadline = AGENT_LINES.join(" ");
 
 // Typing bursts: each word types at a steady pace and every space (and the
@@ -45,7 +39,7 @@ const loadAgentFont = (el: Element) =>
 
 /** The H1 is the human headline alone (2026-10-07): LpHero's wrapper is a
     div that keeps the grid both copies overlay in, so crawlers no longer read
-    "…customers > @agents, get gtm superpowers" (plus its glyph spans) as
+    "…customers > @agents, query the warehouse" (plus its glyph spans) as
     the page's H1, and the two lines read as sentences (sr-only periods; the
     artboard has none). The agent line stays a span; in the agents view, where
     the human H1 is aria-hidden, it takes the heading role for screen readers. */
@@ -111,10 +105,8 @@ export function AudienceHeadline() {
 
   return <>
     <h1 id="lp-hero-title" className="lp-hero-title__copy" aria-hidden={agents}>
-      {/* two lines from 768 up (after "powering"), three on phones (founder 2026-11-12, after
-          devin.ai: "sur mobile on peut donc faire 2 fois 3 lignes mais du coup faut grossir le
-          h1"): hero.css hides the breaks a width does not use */}
-      Infrastructure<br className="lp-hero-br-phone" /> powering <br className="lp-hero-br-desk" />your<br className="lp-hero-br-phone" /> revenue factory
+      The revenue <br className="lp-hero-br-phone" />data warehouse <br className="lp-hero-br-desk" />
+      <br className="lp-hero-br-phone" />for teams and AI agents
     </h1>
     <span
       className="lp-hero-title__copy lp-hero-title__copy--agent"

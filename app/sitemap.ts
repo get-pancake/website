@@ -37,10 +37,10 @@ function newest(...dates: (string | undefined)[]): string {
     .at(-1)!;
 }
 
-/** Newest post date — the blog index changes when a post does. */
+/** The blog index changes with both the introduction and the latest published post. */
 function newestPostDate(): Date {
   const dates = getAllPosts().map((p) => safeDate(p.last_updated || p.date).getTime());
-  return dates.length ? new Date(Math.max(...dates)) : new Date();
+  return new Date(Math.max(Date.parse("2026-12-14"), ...dates));
 }
 
 /**
@@ -70,7 +70,7 @@ function newestPostDate(): Date {
  * after 2026-10-13 (#355, #388, #403) and took ERA Group's quote today (#410); /pricing took
  * the three plans (#346, #350) and the copy pass of 2026-11-13 (#403); /white-glove became a
  * booking page (#382, #385, #386, last on 2026-11-08); /claude took the trial's credits
- * (#365, 2026-11-03). /plays and the octave and gojiberry pages say there is no cap on leads per
+ * (#365, 2026-11-03). /plays and the Octave page say there is no cap on leads per
  * search any more, and /compare took a new title, order and alternatives list, all today.
  *
  * 2026-11-17: the thirteen GTM tool comparison pages name the search people make for another
@@ -78,10 +78,10 @@ function newestPostDate(): Date {
  * competitors compared"). The four AI agent pages and /compare did not change.
  */
 const STATIC_PAGES: { path: string; updated: string; priority: number }[] = [
-  { path: "", updated: "2026-11-16", priority: 1.0 },
-  { path: "/pricing", updated: "2026-11-13", priority: 0.8 },
+  { path: "", updated: "2026-12-14", priority: 1.0 },
+  { path: "/pricing", updated: "2026-12-14", priority: 0.8 },
   // the White Glove offer page (PAN-2368), new on 2026-10-18
-  { path: WHITE_GLOVE_PAGE_HREF, updated: "2026-11-08", priority: 0.7 },
+  { path: WHITE_GLOVE_PAGE_HREF, updated: "2026-12-14", priority: 0.7 },
   { path: "/careers", updated: "2026-10-13", priority: 0.5 },
   { path: "/research", updated: "2026-11-05", priority: 0.7 },
   { path: "/research/marketing-memory", updated: "2026-11-05", priority: 0.7 },
@@ -92,40 +92,33 @@ const STATIC_PAGES: { path: string; updated: string; priority: number }[] = [
   { path: "/support/hubspot", updated: "2026-11-18", priority: 0.3 },
   // the guide the site links; its twin with the campaign offer (/guides/claude) is noindex
   // 2026-11-20: the setup steps list the fifth skill (pancake-onboarding), as the plugins ship it
-  { path: "/claude", updated: "2026-11-20", priority: 0.7 },
+  { path: "/claude", updated: "2026-12-14", priority: 0.7 },
   // one page per AI client besides Claude (connect-copy.ts), new on 2026-10-17
-  { path: CONNECT_PATHS.chatgpt, updated: "2026-10-17", priority: 0.7 },
-  { path: CONNECT_PATHS.codex, updated: "2026-10-17", priority: 0.7 },
+  { path: CONNECT_PATHS.chatgpt, updated: "2026-12-14", priority: 0.7 },
+  { path: CONNECT_PATHS.codex, updated: "2026-12-14", priority: 0.7 },
   // example Plays (audit plan 3.7), new on 2026-10-07
-  { path: PLAYS_PATH, updated: newest("2026-11-16", maxUpdated()), priority: 0.7 },
+  { path: PLAYS_PATH, updated: newest("2026-12-14", maxUpdated()), priority: 0.7 },
   // one page per way a Play finds companies (plays-signals.ts), new on 2026-10-17; the hiring and
   // tech-stack pages show /for prompts, so they move with that data too
   { path: SIGNAL_PATHS.funding, updated: "2026-10-17", priority: 0.7 },
   { path: SIGNAL_PATHS.hiring, updated: newest("2026-10-17", maxUpdated()), priority: 0.7 },
   { path: SIGNAL_PATHS.stack, updated: newest("2026-10-17", maxUpdated()), priority: 0.7 },
-  // the comparisons hub (2026-10-07): every comparison page below links back to it;
-  // seven new cards on 2026-11-10. 2026-11-16: every comparison page took the paid search
-  // pages' layout, with the demo film and the customer cards (GtmComparisonPage.tsx).
-  { path: COMPARE_PATH, updated: "2026-11-16", priority: 0.7 },
-  { path: "/viktor-vs-pancake", updated: "2026-11-16", priority: 0.8 },
-  { path: "/claude-tag-vs-pancake", updated: "2026-11-16", priority: 0.8 },
-  { path: "/gojiberry-vs-pancake", updated: "2026-11-17", priority: 0.8 },
-  { path: "/lemlist-vs-pancake", updated: "2026-11-17", priority: 0.8 },
-  { path: "/origami-vs-pancake", updated: "2026-11-17", priority: 0.8 },
+  // Only indexed tool guides appear here. The four archived assistant pages stay at their original URLs.
+  { path: COMPARE_PATH, updated: "2026-12-14", priority: 0.7 },
+  { path: "/lemlist-vs-pancake", updated: "2026-12-14", priority: 0.8 },
+  { path: "/origami-vs-pancake", updated: "2026-12-14", priority: 0.8 },
   // the GTM competitors buyers compare (audit plan 3.10), new on 2026-10-07
-  { path: "/unify-vs-pancake", updated: "2026-11-17", priority: 0.8 },
-  { path: "/octave-vs-pancake", updated: "2026-11-17", priority: 0.8 },
-  { path: "/alta-vs-pancake", updated: "2026-11-17", priority: 0.8 },
+  { path: "/unify-vs-pancake", updated: "2026-12-14", priority: 0.8 },
+  { path: "/octave-vs-pancake", updated: "2026-12-14", priority: 0.8 },
+  { path: "/alta-vs-pancake", updated: "2026-12-14", priority: 0.8 },
   // data, cold email and outreach tools, new on 2026-11-10 (each page's own `modified`)
-  { path: "/clay-vs-pancake", updated: "2026-11-17", priority: 0.8 },
-  { path: "/apollo-vs-pancake", updated: "2026-11-17", priority: 0.8 },
-  { path: "/zoominfo-vs-pancake", updated: "2026-11-17", priority: 0.8 },
-  { path: "/instantly-vs-pancake", updated: "2026-11-17", priority: 0.8 },
-  { path: "/heyreach-vs-pancake", updated: "2026-11-17", priority: 0.8 },
-  { path: "/11x-vs-pancake", updated: "2026-11-17", priority: 0.8 },
-  { path: "/smartlead-vs-pancake", updated: "2026-11-17", priority: 0.8 },
-  { path: "/openclaw-vs-pancake", updated: "2026-11-16", priority: 0.8 },
-  { path: "/pancake-vs-paperclips", updated: "2026-11-16", priority: 0.8 },
+  { path: "/clay-vs-pancake", updated: "2026-12-14", priority: 0.8 },
+  { path: "/apollo-vs-pancake", updated: "2026-12-14", priority: 0.8 },
+  { path: "/zoominfo-vs-pancake", updated: "2026-12-14", priority: 0.8 },
+  { path: "/instantly-vs-pancake", updated: "2026-12-14", priority: 0.8 },
+  { path: "/heyreach-vs-pancake", updated: "2026-12-14", priority: 0.8 },
+  { path: "/11x-vs-pancake", updated: "2026-12-14", priority: 0.8 },
+  { path: "/smartlead-vs-pancake", updated: "2026-12-14", priority: 0.8 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -137,13 +130,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: `${SITE_ORIGIN}/blog`, lastModified: newestPostDate(), priority: 0.8 },
     // /for — the Industries hub + every APPROVED vertical (drafts are noindex and
-    // stay out). lastModified = the config's fixed `updated` date (no daily churn).
+    // stay out). Include the date the shared industry page content changed.
     ...(approvedVerticals().length
-      ? [{ url: `${SITE_ORIGIN}/for`, lastModified: new Date(maxUpdated()), priority: 0.7 }]
+      ? [{ url: `${SITE_ORIGIN}/for`, lastModified: new Date(newest("2026-12-14", maxUpdated())), priority: 0.7 }]
       : []),
     ...approvedVerticals().map((v) => ({
       url: verticalUrl(v),
-      lastModified: new Date(v.updated),
+      lastModified: new Date(newest("2026-12-14", v.updated)),
       priority: 0.7 as number,
     })),
     ...getAllPosts().map((post) => ({

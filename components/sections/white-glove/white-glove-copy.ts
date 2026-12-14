@@ -8,8 +8,7 @@ import { WHITE_GLOVE_INITIAL_MONTHS, WHITE_GLOVE_MONTHLY_DOLLARS } from "@/lib/w
  * from lib/white-glove.ts, the self-serve entry price from lib/pricing.ts.
  * Never add guarantees, capacity, sending volume, Slack, SLAs, integration
  * counts, bespoke terms or results here. Enterprise connectors are a separate
- * offer and are only named to tell the two apart. The hero H1 is François's,
- * verbatim (October 18, 2026). Since November 5, 2026 the hero holds the demo
+ * offer and are only named to tell the two apart. Since November 5, 2026 the hero holds the demo
  * film and the "Book a demo" card (WG_BOOK, the White Glove campaign's ask)
  * where the order ticket was. The offer always leads with the
  * Custom GTM Brain.
@@ -20,17 +19,17 @@ export const WG_TERM = `${WHITE_GLOVE_INITIAL_MONTHS}-month initial commitment, 
 const SELF_SERVE_FROM = formatDollars(BASE_LEVEL.dollars);
 
 export const WG_META = {
-  title: "Pancake White Glove: we build your outbound machine",
-  ogTitle: "Pancake White Glove: we build your outbound machine.",
+  title: "Pancake White Glove · A dedicated GTM engineer",
+  ogTitle: "Pancake White Glove · A dedicated GTM engineer",
   // <= 155 characters so search results show the price (it was 175, cut before it).
-  description: `Our team builds your outbound machine: a custom GTM Brain, unlimited Plays and credits, weekly office hours with a dedicated GTM engineer. ${WG_PRICE} a month.`,
+  description: `A dedicated GTM engineer sets up your Brain, builds Plays and reviews them with you. Unlimited Plays and credits. ${WG_PRICE} a month.`,
 };
 
 export const WG_HERO = {
-  title: "We build your outbound machine.",
+  title: "Your dedicated GTM engineer.",
   /** the same title in two lines, broken where the homepage H1 breaks */
-  lines: ["We build your", "outbound machine."],
-  lede: "Our team builds your custom GTM Brain and runs your Plays with you, on unlimited credits.",
+  lines: ["Your dedicated", "GTM engineer."],
+  lede: "We set up your Brain and build Plays that flag accounts matching your criteria. Unlimited Plays and credits included.",
 };
 
 /**
@@ -100,7 +99,7 @@ export const WG_GET = {
     {
       tone: "engineer",
       title: "Dedicated GTM engineer",
-      body: "One engineer from our team builds your machine and runs it with you.",
+      body: "Work with one engineer to build and refine your Plays.",
     },
     {
       tone: "plays",
@@ -156,7 +155,7 @@ export const WG_FAQ = {
     },
     {
       q: "Who is White Glove for?",
-      a: "Companies of any size that want our team to build their outbound machine and run it with them.",
+      a: "Companies of any size that want help setting up their Brain and running Plays.",
     },
     {
       q: "Is it the same as Pancake Forward Deployed?",
@@ -172,13 +171,13 @@ export const WG_FAQ = {
     },
     {
       q: "How do I start?",
-      a: "Book a demo at the top of this page: your work email and four questions. If White Glove fits, you pick a time with our team.",
+      a: "Request a demo with your work email and four answers. If White Glove fits, you can pick a time with our team.",
     },
   ],
 } as const;
 
 export const WG_CTA = {
-  title: "Hand us the build",
+  title: "Plan your first Play",
   body: "Our team builds your custom GTM Brain and your Plays, and meets you every week.",
   primary: "Book a demo",
   secondary: "See pricing",

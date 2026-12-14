@@ -32,7 +32,7 @@ export function LpVisionSteps() {
         </header>
         <div className="lp-steps__list">
           {VISION_STEPS.map((step) => (
-            <div className="lp-steps__row" key={step.num} data-lp-slot={`step-${step.num}`}>
+            <div id={step.num === "03" ? "brain" : undefined} className="lp-steps__row" key={step.num} data-lp-slot={`step-${step.num}`}>
               <div className="lp-steps__text">
                 <p className="lp-steps__num lp-display">{step.num}</p>
                 <span className="lp-steps__spacer" aria-hidden="true" />

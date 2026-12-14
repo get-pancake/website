@@ -1,5 +1,6 @@
 import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
-import { PLAYS_HEAD, PLAYS_WAYS } from "@/components/sections/plays/plays-copy";
+import { ExampleCards } from "./PlaysWays";
+import { ACCOUNT_EXAMPLES, PLAYS_HEAD, PLAYS_WAYS } from "@/components/sections/plays/plays-copy";
 import type { PlayGroup } from "@/components/sections/plays/plays-data";
 import { VxHead } from "@/components/sections/verticals/VxHead";
 import { SIGNAL_LABEL, VX_CTA_LABEL } from "@/components/sections/verticals/vx-copy";
@@ -22,6 +23,7 @@ export function PlaysHead({ groups }: { groups: PlayGroup[] }) {
             {VX_CTA_LABEL}
           </LpFxLink>
         </div>
+        <ExampleCards cards={ACCOUNT_EXAMPLES} heading="h2" />
         <nav className="pl-jump" aria-labelledby="pl-jump-label">
           <p id="pl-jump-label" className="pl-jump__label">
             {PLAYS_HEAD.jumpLabel}

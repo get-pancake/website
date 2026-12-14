@@ -2025,6 +2025,18 @@
   position: relative;
   z-index: 1;
 }
+.lp .lp-vcut__example {
+  display: grid;
+  font-size: var(--lp-text-md);
+  line-height: 1.5;
+  margin: 1em auto 0;
+  max-width: min(64ch, 90%);
+  text-align: center;
+  text-wrap: balance;
+}
+/* Reserve room for the longest caption as the three examples rotate. */
+.lp-vcut__example > span { grid-area: 1 / 1; }
+.lp-vcut__example > span[aria-hidden="true"] { visibility: hidden; }
 .lp-vcut__pills-in {
   display: flex;
   position: relative;

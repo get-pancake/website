@@ -40,7 +40,7 @@ export function LpVisionFeatures() {
       lede={
         <>
           {lede.text}{" "}
-          <a className="lp-textlink lp-dive-lede__link" href={lede.link.href} target="_blank" rel="noopener noreferrer">
+          <a className="lp-textlink lp-dive-lede__link" href={lede.link.href}>
             {lede.link.label}
             <span aria-hidden="true"> →</span>
           </a>

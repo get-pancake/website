@@ -61,12 +61,12 @@ export function PricingPlans() {
           </fieldset>
         </div>
         <div className="pricing-plan__features">
-          <p className="pricing-plan__intro">Your outbound, in your hands.</p>
+          <p className="pricing-plan__intro">Build and run your own Plays.</p>
           <ul>
-            <Feature>Your GTM Brain</Feature>
+            <Feature>Your team’s shared Brain</Feature>
             <Feature>50+ data providers included</Feature>
-            <Feature>Plays and outreach sequences</Feature>
-            <Feature>Messages in your voice</Feature>
+            <Feature>Plays on your schedule</Feature>
+            <Feature>Agent access via MCP</Feature>
             <Feature>Unlimited teammates</Feature>
           </ul>
         </div>
@@ -85,10 +85,10 @@ export function PricingPlans() {
         </header>
         <div className="pricing-plan__price">
           <p><span className="pricing-plan__amount lp-display">{formatDollars(WHITE_GLOVE_MONTHLY_DOLLARS)}</span><span className="pricing-plan__period">/mo</span></p>
-          <p className="pricing-plan__caption">your outbound machine, built by our team</p>
+          <p className="pricing-plan__caption">with a dedicated GTM engineer</p>
         </div>
         <div className="pricing-plan__choice">
-          <p>We build your outbound machine so your team can focus on closing. <a href={WHITE_GLOVE_PAGE_HREF}>Learn more<span className="lp-sr-only"> about White Glove</span></a></p>
+          <p>We set up your Brain and run your Plays with you. <a href={WHITE_GLOVE_PAGE_HREF}>Learn more<span className="lp-sr-only"> about White Glove</span></a></p>
         </div>
         <div className="pricing-plan__features">
           <p className="pricing-plan__intro">Self-serve, plus our team.</p>
@@ -115,8 +115,7 @@ export function PricingPlans() {
           <p className="pricing-plan__custom lp-display">Custom pricing</p>
         </div>
         <div className="pricing-plan__choice">
-          {/* The founder's sentence, verbatim (October 18, 2026). */}
-          <p>We build your outbound machine and custom GTM brain</p>
+          <p>Connect your data sources and build custom Plays with our team.</p>
         </div>
         <div className="pricing-plan__features">
           <p className="pricing-plan__intro">Built around your stack.</p>

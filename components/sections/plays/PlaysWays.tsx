@@ -1,4 +1,4 @@
-import { PLAYS_WAYS } from "@/components/sections/plays/plays-copy";
+import { PLAYS_WAYS, type PlaysWay } from "@/components/sections/plays/plays-copy";
 import { VxHead } from "@/components/sections/verticals/VxHead";
 import { vxNoWidow } from "@/components/sections/verticals/vx-text";
 
@@ -16,23 +16,29 @@ export function PlaysWays() {
     <section id={PLAYS_WAYS.id} className="vx-sec pl-ways-sec" aria-labelledby="pl-ways-title">
       <div className="vx-col">
         <VxHead id="pl-ways-title" eyebrow={PLAYS_WAYS.eyebrow} title={PLAYS_WAYS.h2} lede={PLAYS_WAYS.lede} />
-        <div className="pl-ways">
-          {PLAYS_WAYS.cards.map((c) => (
-            <article key={c.id} id={c.id} className="pl-way">
-              <span className="vx-badge" data-tone="neutral">
-                {c.label}
-              </span>
-              <h3 className="vx-sig-card__title lp-display">{c.title}</h3>
-              <p className="vx-sig-card__body">{vxNoWidow(c.body)}</p>
-              <div className="vx-watch">
-                <p className="vx-watch__label">{PLAYS_WAYS.exampleLabel}</p>
-                <p className="pl-way__prompt">{vxNoWidow(c.example)}</p>
-              </div>
-            </article>
-          ))}
-        </div>
+        <ExampleCards cards={PLAYS_WAYS.cards} />
         <p className="vx-sig-foot">{vxNoWidow(PLAYS_WAYS.foot)}</p>
       </div>
     </section>
+  );
+}
+
+export function ExampleCards({ cards, heading: Heading = "h3" }: { cards: PlaysWay[]; heading?: "h2" | "h3" }) {
+  return (
+    <div className="pl-ways">
+      {cards.map((c) => (
+        <article key={c.id} id={c.id} className="pl-way">
+          <span className="vx-badge" data-tone="neutral">
+            {c.label}
+          </span>
+          <Heading className="vx-sig-card__title lp-display">{c.title}</Heading>
+          <p className="vx-sig-card__body">{vxNoWidow(c.body)}</p>
+          <div className="vx-watch">
+            <p className="vx-watch__label">{PLAYS_WAYS.exampleLabel}</p>
+            <p className="pl-way__prompt">{vxNoWidow(c.example)}</p>
+          </div>
+        </article>
+      ))}
+    </div>
   );
 }

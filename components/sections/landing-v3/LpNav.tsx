@@ -107,7 +107,7 @@ export function LpNav() {
 const RESOURCES_MENU: LpNavItem[] = [
   { label: "Blog", href: "/blog" },
   { label: "Research", href: "/research" },
-  { label: "Compare", href: "/compare" },
+  { label: "Build vs. buy", href: "/compare" },
   { label: "Support", href: "/support" },
 ];
 

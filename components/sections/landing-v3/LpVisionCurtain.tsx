@@ -611,7 +611,7 @@ export function LpVisionCurtain() {
           return {
             gsap: rt.gsap,
             build: (stage: HTMLElement) => {
-              const built = rt.takes.tam(stage);
+              const built = rt.takes[VISION_CASES[0].id](stage);
               c.firstTl = built.tl;
               return built;
             },
@@ -950,7 +950,7 @@ export function LpVisionCurtain() {
 
   const uc = VISION_CASES[shown.index];
   return (
-    <section className="lp-video lp-vcut" data-grow-done="" aria-label={C.name}>
+    <section id="examples" className="lp-video lp-vcut" data-grow-done="" aria-label={C.name}>
       <div
         ref={card}
         id="lp-vcut-panel"
@@ -1049,6 +1049,13 @@ export function LpVisionCurtain() {
           </span>
         </div>
       </div>
+      <p className="lp-vcut__example">
+        {VISION_CASES.map((item, i) => (
+          <span key={item.id} aria-hidden={i !== shown.index}>
+            <strong>Example</strong> · {item.caption}
+          </span>
+        ))}
+      </p>
     </section>
   );
 }

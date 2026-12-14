@@ -17,3 +17,9 @@
     padding-top: 64px;
   }
 }
+
+/* Example steps reuse the guide cards without the link affordances. */
+.lp-vx-compare .vx-hub-grid div.vx-hubcard {
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--lp-card-cream);
+}

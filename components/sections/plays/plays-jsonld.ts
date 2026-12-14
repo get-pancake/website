@@ -5,7 +5,7 @@
 // the FAQ Q/As are the visible strings, verbatim. No SoftwareApplication (homepage-only, as on
 // /for); Organization and WebSite come from the root layout.
 
-import { PLAYS_FAQ, PLAYS_META, PLAYS_PATH, PLAYS_WAYS } from "@/components/sections/plays/plays-copy";
+import { ACCOUNT_EXAMPLES, PLAYS_FAQ, PLAYS_META, PLAYS_PATH, PLAYS_WAYS } from "@/components/sections/plays/plays-copy";
 import type { PlayGroup } from "@/components/sections/plays/plays-data";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 
@@ -13,6 +13,7 @@ export const PLAYS_URL = `${SITE_ORIGIN}${PLAYS_PATH}`;
 
 export function playsJsonLd(groups: PlayGroup[], description: string) {
   const items = [
+    ...ACCOUNT_EXAMPLES.map((c) => ({ name: c.example, id: c.id })),
     ...groups.flatMap((g) => g.examples.map((e) => ({ name: e.text, id: e.id }))),
     ...PLAYS_WAYS.cards.map((c) => ({ name: c.example, id: c.id })),
   ];

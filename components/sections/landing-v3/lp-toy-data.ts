@@ -44,7 +44,7 @@ export const TOY_RADAR = {
       { id: "team", text: "new CRO" },
     ],
   },
-  alt: "Animation: a radar over one account, Ramp, a lost deal. Its hand turns once and four signals land round the account as it passes, each with the source that found it: a new VP Sales, new funding, visits up, hiring SDRs. A line then connects the dots, into the account. Then the radar scans another account, Deel, an open deal: headcount up, switched CRM, new reviews, a new CRO.",
+  alt: "Animation: a radar over one account, Datadog, using 49 of 50 seats. Its hand turns once and four signals land round the account as it passes, each with the source that found it: a new VP Sales, new funding, visits up, hiring SDRs. A line then connects the dots, into the account. Then the radar scans another account, Deel, an open deal: headcount up, switched CRM, new reviews, a new CRO.",
 } as const;
 
 /* ── 03 · the Brain, as the app draws it and as the designer drew it on the page: a fine, flat
@@ -57,21 +57,13 @@ export const TOY_RADAR = {
    (Ramp and its lost deal, the accounts hiring SDRs): with the three tags and the Play, six labels
    at once round the graph, too many. ── */
 export const TOY_BRAIN = {
-  /** what the Brain draws on for the Play it recommends: a tag each, on three of its hubs
-      (LpToySteps.tsx BRAIN_HUBS: the hubs of the round "a", in their order) */
-  uses: [{ label: "ICP" }, { label: "Signals" }, { label: "Voice" }],
-  /** the Play it recommends (its kicker is VSTEP_BRAIN's) */
-  play: { text: "Contact the 24 people who signed up after your event." },
-  /** The picture goes round (founder, 2026-11-12: "voir le brain qui a des nouveaux trucs qui pop
-      ou qui dépop et d'autres notifications"): on its next round the Brain has changed (a few
-      points have gone, others have come), three other hubs carry a tag, and it recommends
-      another Play. The three tags are the founder's (2026-11-12: "Competitors, Won Deals,
-      Personas"; written as the page writes a label of two words). */
+  uses: [{ label: "Plans" }, { label: "Usage" }, { label: "Rules" }],
+  play: { text: "Customers using at least 95% of their seats." },
   next: {
-    uses: [{ label: "Competitors" }, { label: "Won deals" }, { label: "Personas" }],
-    play: { text: "Reach back out to the 8 lost deals that just raised funding." },
+    uses: [{ label: "Renewals" }, { label: "Accounts" }, { label: "Activity" }],
+    play: { text: "Customers whose usage fell before renewal." },
   },
-  alt: "Animation: your Brain, a fine graph of coloured hubs and dots round a dark centre. Three hubs carry a tag, ICP, signals and voice, and each one's branch into the centre goes dark. Then the next best Play: contact the 24 people who signed up after your event. The Brain then changes, a few points go and others come, three other hubs carry a tag, competitors, won deals and personas, and it recommends another Play: reach back out to the 8 lost deals that just raised funding.",
+  alt: "Your Brain holds the rules for two saved Views. One shows customers using at least 95% of their seats. The other shows customers whose usage fell before renewal.",
 } as const;
 
 /** what each toy picture of the 1-2-3 shows: its stage's aria-label (LpVisionSteps.tsx) */
@@ -124,42 +116,36 @@ export const TOY_PING = {
    Claude: the three steps are the 1-2-3 (your Brain, your tables, the market's signals) and the
    answer is the Play the Brain's card names (VSTEP_BRAIN). No count, no person's name. ── */
 export const TOY_ENGINE = {
-  ask: { text: "Who should I contact today?" },
-  /** the steps, each on a part of the engine (`id`: the part's drawing, toys/studio/scene-engine.js) */
+  ask: { text: "Who’s running out of seats?" },
   steps: [
     { id: "brain", text: "Read your Brain" },
     { id: "tables", text: "Query your tables" },
     { id: "radar", text: "Check market signals" },
   ],
-  say: { text: "Start with Ramp." },
-  /** the Play's two lines under its name */
+  say: { text: "Datadog has one left." },
   rows: [
-    { name: "Who", value: "Head of Sales at Ramp" },
-    { name: "Why", value: "Lost deal, now hiring SDRs" },
+    { name: "Used", value: "49 of 50 seats" },
+    { name: "Why", value: "3 new users" },
   ],
-  /** The story goes round with other questions (founder, 2026-11-12: "qu'il y ait d'autres
-      questions qui soient posées"): each time it plays again, the next one of these is asked,
-      then the first again. Same three steps; another answer, another Play. The accounts and what
-      is known of them are the hero's own (lp-vision-tables.ts: Linear, Supabase). */
   more: [
     {
-      ask: { text: "Who is ready for a demo?" },
-      say: { text: "Linear is ready." },
-      play: { name: "Book a demo" },
+      ask: { text: "Which signups stand out?" },
+      say: { text: "Plaid’s team grew." },
+      play: { name: "Product usage" },
       rows: [
-        { name: "Who", value: "Head of Growth at Linear" },
-        { name: "Why", value: "New signup, asked pricing" },
+        { name: "Who", value: "VP Engineering at Plaid" },
+        { name: "Why", value: "Added 4 teammates" },
       ],
     },
     {
-      ask: { text: "Which lost deals can I reopen?" },
-      say: { text: "Supabase just raised." },
-      play: { name: "Reach back out" },
+      ask: { text: "Where did our buyers move?" },
+      say: { text: "One just joined Ramp." },
+      play: { name: "Past buyers" },
       rows: [
-        { name: "Who", value: "VP Sales at Supabase" },
-        { name: "Why", value: "Lost deal, new funding" },
+        { name: "Who", value: "VP Sales at Ramp" },
+        { name: "Why", value: "Past buyer at Notion" },
       ],
     },
   ],
-  alt: "Animation: in Claude, with the Pancake connector, someone types: Who should I contact today? Claude reads your Brain, queries your tables and checks market signals, and the engine's parts come on as it does. Claude answers: Start with Ramp. The next best Play: reach back out to the Head of Sales at Ramp, a lost deal, now hiring SDRs. When it plays again, other questions are asked: who is ready for a demo, which lost deals can I reopen.",
+  alt: "Claude reads your rules, queries your tables and checks market signals. Datadog has one seat left after three new users joined. The next examples cover Plaid’s signups and a buyer who moved from Notion to Ramp.",
 } as const;
