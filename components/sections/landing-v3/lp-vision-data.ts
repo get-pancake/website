@@ -1,6 +1,6 @@
 /** Homepage copy. The warehouse holds account history. The Brain holds
  * the team's rules. A Play refreshes a View on the team's schedule.
- * Keep example rows and status changes in lp-vision-tables.ts in sync. */
+ * Keep example rows in lp-vision-tables.ts in sync. */
 import { BASE_LEVEL, formatCredits } from "@/lib/pricing";
 
 /** The animated examples share a draggable divider. The user asks a question in
@@ -17,7 +17,6 @@ export type VisionCase = {
   id: VisionCaseId;
   /** its tab under the card, after VISION_CURTAIN.your ("Your TAM"); a phone shows it alone */
   pill: string;
-  caption: string;
   /** what plays in the window for this case, for assistive tech (the window is a picture) */
   label: string;
   thread: readonly CurtainLine[];
@@ -47,31 +46,32 @@ export const VISION_CURTAIN = {
   connector: "Pancake",
   model: "Opus 5.5",
   reply: "Reply to Claude…",
-  /* the tables' status line: this word, then what the table last did (each case's story) */
-  live: "Live",
 } as const;
 
 export const VISION_CASES: readonly VisionCase[] = [
   /* 2026-12-14: the market first (a past buyer's new job, the brief built from the last
-     conversation), then signups, then customers: the startup's sale, from the first signal on. */
+     conversation), then signups, then customers: the startup's sale, from the first signal on.
+     The same day (founder: "formule un prompt a gauche qui inspire plus de la long running task
+     que du back and forth"): each case opens on ONE standing order, the kind a team gives its
+     agent once, and Claude carries it out by itself as the data moves. Nothing more is asked: its
+     lines say what it found and what it does next, never a question back. What the warehouse does
+     on its own (signals in, duplicates merged, people moved) stays Pancake's, on the tables. */
   {
     id: "tam",
     pill: "market",
-    caption: "Ramp’s new VP of Sales bought from you at Notion. Both roles belong to one person.",
-    label: "In this example, Claude looks for changes across your market. Pancake links a new executive to a previous purchase at another company. Claude prepares five account briefs. Pancake matches seven people to their accounts.",
+    label: "In this example, Claude is told once to watch your market for past buyers. Pancake links a new executive at Ramp to a previous purchase at Notion. Claude briefs the owners of five accounts by itself. Pancake matches seven people to their accounts in HubSpot.",
     thread: [
-      { id: "ask1", ask: "Which companies in our market hired someone who bought from us before?" },
+      { id: "ask1", ask: "Watch our market. When someone who bought from us joins an account in our ICP, brief its owner and add them to HubSpot." },
       { id: "filter", tool: "Check account history", doing: "Matching…", count: 86, done: "accounts" },
       { id: "hubspot", tool: "Match new hires", name: "Past buyers", doing: "Matching…", done: "Matched", run: true },
-      { id: "say1", say: "I checked new hires against your deal history." },
+      { id: "say1", say: "I’m watching 86 accounts in your ICP for people who bought from you." },
       { id: "ping", tool: "New signal", name: "Ramp", done: "new VP Sales" },
-      { id: "say2", say: "Ramp paused the deal over timing. Their new VP of Sales bought from you at Notion. Brief the owner?" },
-      { id: "ask2", ask: "Yes. Include our last conversation. Do the same for the other four accounts." },
+      { id: "say2", say: "Ramp’s new VP of Sales bought from you at Notion. Four more accounts have a past buyer, so I’m briefing all five owners." },
       { id: "run", tool: "Prepare briefs", name: "5 accounts", doing: "Preparing…", done: "Ready", run: true },
       { id: "say3", say: "Each brief includes the last conversation and what changed since then." },
       { id: "signup", tool: "New signup", name: "Linear", done: "VP Engineering" },
-      { id: "say4", say: "Linear’s VP of Engineering signed up after asking about pricing." },
-      { id: "say5", say: "Seven people now match an account, including Ramp’s new VP." },
+      { id: "say4", say: "Linear’s VP of Engineering signed up after asking about pricing. Briefing that owner too." },
+      { id: "say5", say: "Seven people now match an account in HubSpot. I’ll keep watching your market." },
     ],
     filter: {
       idle: "Filter",
@@ -87,18 +87,16 @@ export const VISION_CASES: readonly VisionCase[] = [
   {
     id: "signups",
     pill: "signups",
-    caption: "One buyer at Plaid signed up twice, then added four teammates. The team sees one record.",
-    label: "Claude uses your qualification rules to rank signups by product activity and company fit. Duplicate signups merge. Plaid’s VP of Engineering adds four teammates. The sales team gets nine qualified contacts in its CRM.",
+    label: "In this example, Claude is told once to score every signup against your sales criteria. Duplicate signups merge in Pancake. Plaid’s VP of Engineering adds four teammates. Claude routes nine qualified people to sales in your CRM by itself.",
     thread: [
-      { id: "ask1", ask: "Flag signups that meet our sales criteria. Show me what they did in the product." },
+      { id: "ask1", ask: "Watch our signups. Score each one against our sales criteria and route anyone at 90 or higher to their account owner." },
       { id: "filter", tool: "Check signups", doing: "Scoring…", count: 10, done: "signups" },
-      { id: "say1", say: "10 of 412 signups scored at least 90. I’m matching duplicate accounts." },
+      { id: "say1", say: "10 of 412 signups score at least 90. I’m checking what each one did in the product." },
       { id: "ping", tool: "New activity", name: "Plaid", done: "4 teammates added" },
-      { id: "say2", say: "Plaid’s VP of Engineering signed up twice, then added four teammates. Route this to sales?" },
-      { id: "ask2", ask: "Yes. Keep routing signups that score 90 or higher." },
+      { id: "say2", say: "Plaid’s VP of Engineering signed up twice, then added four teammates. I’m routing Plaid to sales." },
       { id: "run", tool: "Run Play", name: "9 signups", doing: "Routing…", done: "Active", run: true },
-      { id: "say3", say: "After matching duplicates and checking new activity, nine people qualify." },
-      { id: "say4", say: "All nine are in your CRM. Plaid is with the account owner." },
+      { id: "say3", say: "With duplicates merged and new activity in, nine people qualify." },
+      { id: "say4", say: "All nine are in your CRM with their owners. I’ll route new signups as they come in." },
     ],
     filter: {
       idle: "Filter",
@@ -114,18 +112,16 @@ export const VISION_CASES: readonly VisionCase[] = [
   {
     id: "accounts",
     pill: "customers",
-    caption: "Datadog added three users, taking it from 46 to 49 of 50 seats. It now meets your 95% rule.",
-    label: "Claude checks plan limits against product activity for 20 customers. Three new users take Datadog from 46 to 49 seats. Five accounts now use at least 95% of their seats. The team saves a View showing remaining seats.",
+    label: "In this example, Claude is told once to watch seat usage across 20 customers. Three new users take Datadog from 46 to 49 seats on a 50-seat plan. Claude saves a View of the five customers past 95% of their seats, with the seats each has left.",
     thread: [
-      { id: "ask1", ask: "Which customers are using at least 95% of their seats?" },
+      { id: "ask1", ask: "Watch seat usage across our customers. When one passes 95% of its plan, add it to a View with the seats left." },
       { id: "filter", tool: "Check plan limits", doing: "Matching…", count: 4, done: "customers" },
       { id: "say1", say: "Four of your 20 customers are close to their limit." },
       { id: "ping", tool: "Product activity", name: "Datadog", done: "3 more users" },
-      { id: "say2", say: "Datadog went from 46 to 49 seats on a 50-seat plan. Save this View for your team?" },
-      { id: "ask2", ask: "Yes. Show how many seats each customer has left." },
+      { id: "say2", say: "Datadog went from 46 to 49 seats on a 50-seat plan. I’m adding it to a View for your team." },
       { id: "run", tool: "Save View", name: "Seat usage", doing: "Saving…", done: "Saved", run: true },
       { id: "say3", say: "Five customers now meet your 95% rule. Datadog has one seat left." },
-      { id: "say4", say: "Your team can open the same View in Pancake." },
+      { id: "say4", say: "The View stays current as seats change. Your team can open it in Pancake." },
     ],
     filter: {
       idle: "Filter",

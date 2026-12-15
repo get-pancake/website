@@ -62,7 +62,7 @@ import type { BuiltCurtain } from "./lp-vision-take-kit";
  * What plays (lp-vision-curtain-timeline.ts, the TAM's take; lp-vision-case-timeline.ts, the two
  * others'). The tables LIVE, asked or not (founder: "il faut qu'on retrouve un côté plus autonome
  * et dynamique où la base vit seule"): data lands in them, the scores are recomputed and the rows
- * go to their new rank, duplicates merge; their status line says each thing as it happens.
+ * go to their new rank, duplicates merge.
  * Claude steps in twice: asked the team's own question, it narrows the view; then, when the data
  * brings the row that stops you and Claude says so unasked, it is told to act, the Plays go live,
  * and the camera pans to the team's CRM, updated.
@@ -167,6 +167,15 @@ function ArrowUp() {
   );
 }
 
+/** the app's Stop, in the send button's place while Claude works (data-busy): a square */
+function StopSquare() {
+  return (
+    <svg className="lp-vcut__stop" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <rect x="4.5" y="4.5" width="7" height="7" rx="1.25" />
+    </svg>
+  );
+}
+
 /** the filter's mark: three lines, each shorter than the one above */
 function FilterIcon() {
   return (
@@ -260,6 +269,11 @@ const CaseView = memo(function CaseView({ uc, tables, fresh, view, scroller, thr
                     </p>
                   ),
                 )}
+                {/* Claude's mark under its last line, as the app keeps it under its latest
+                    answer: the standing order runs on (the composer's button is Stop) */}
+                <p className="lp-vcut__end" data-line="end">
+                  <ClaudeMark id="spark" className="lp-vcut__end-spark" />
+                </p>
               </div>
             </div>
             {/* back to the last line, once the visitor has scrolled up. Not a tab stop: the
@@ -293,11 +307,13 @@ const CaseView = memo(function CaseView({ uc, tables, fresh, view, scroller, thr
               <span className="lp-vcut__conn">
                 <PancakeMark className="lp-vcut__conn-mark" />
                 {C.connector}
-                <i />
               </span>
               <span className="lp-vcut__model">{C.model}</span>
-              <span className="lp-vcut__send">
+              {/* the send button; Stop while Claude carries out the standing order (data-busy: the
+                  END picture has it, the take sets it once the order is sent) */}
+              <span className="lp-vcut__send" data-busy="">
                 <ArrowUp />
+                <StopSquare />
               </span>
             </p>
           </div>
@@ -388,12 +404,6 @@ const CaseView = memo(function CaseView({ uc, tables, fresh, view, scroller, thr
             );
           })}
         </div>
-        {/* the status line, under the tables: the data is live, and what it last did */}
-        <p className="lp-vcut__status">
-          <i />
-          <b>{C.live}</b>
-          <span className="lp-vcut__status-t">{tables.status}</span>
-        </p>
       </div>
     </>
   );
@@ -1049,13 +1059,6 @@ export function LpVisionCurtain() {
           </span>
         </div>
       </div>
-      <p className="lp-vcut__example">
-        {VISION_CASES.map((item, i) => (
-          <span key={item.id} aria-hidden={i !== shown.index}>
-            <strong>Example</strong> · {item.caption}
-          </span>
-        ))}
-      </p>
     </section>
   );
 }

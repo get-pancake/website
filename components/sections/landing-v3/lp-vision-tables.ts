@@ -16,9 +16,9 @@
 
 export type DbCellObj = {
   v: string;
-  /** how the value is drawn: a flat tag (one value of a few), a reference to another row, a live
-   *  state, a ticked or an empty box */
-  as?: "tag" | "ref" | "live" | "check" | "uncheck";
+  /** how the value is drawn: a flat tag (one value of a few), a reference to another row, a ticked
+   *  or an empty box */
+  as?: "tag" | "ref" | "check" | "uncheck";
   /** the cell the picture points at */
   hit?: true;
   /** a value that no longer holds, struck out */
@@ -31,8 +31,6 @@ export type DbCellObj = {
   /** the agent that works from this cell: its ring and its mark on the ring's corner, as a shared
    *  canvas shows a collaborator's selection (the hero's table: the cells Claude ran) */
   by?: string;
-  /** a state the value takes once the agent has acted on it, printed after it (the hero's table) */
-  state?: string;
   /** the agent has moved on from this cell: its ring and its mark are not on it at rest (the
    *  hero's table: they are on the last cell it ran) */
   idle?: true;
@@ -110,7 +108,7 @@ const won = tag("closed_won");
 /** a value that lands while the take plays: NULL until then, the value at rest */
 const lands = (key: string, v: string, more: Partial<DbCellObj> = {}): DbCellObj => ({ v, land: key, nil: "take", ...more });
 /** a Play written and run while the take plays: NULL, then its name, then live (in one batch) */
-const play = (row: string, v: string, more: Partial<DbCellObj> = {}): DbCellObj => ({ ...lands(`${row}-play`, v), state: "live", ...more });
+const play = (row: string, v: string, more: Partial<DbCellObj> = {}): DbCellObj => ({ ...lands(`${row}-play`, v), ...more });
 type Rest = readonly [deal: DbCell, signal: DbCell, fit: DbCell, play: DbCell, contacts: string, touch: DbCell, reason: DbCell, source: string, region: string, created: string];
 /** a row: the company, its industry, then what the visitor's data says of it (`contacts`: how
  *  many people matched their account history) */
@@ -230,8 +228,7 @@ export const DB_HERO: DbTableData = {
  *  `pairs`: [the row that stays, its duplicate]. `runs`: the five accounts in the brief.
  *  `drafted`: the Play written and not run. The last pan shows how many people matched
  *  existing account history, alongside each account's previous interaction.
- *  `count`: what the view bar's count says: filtered, deduplicated, after the people's moves.
- *  `status`: what the table's status line says as each thing happens. */
+ *  `count`: what the view bar's count says: filtered, deduplicated, after the people's moves. */
 export const DB_HERO_STORY = {
   rows: {
     fi: { fit: [64, 64, 96, 96], signal: [null, null, "new VP Sales", "new VP Sales"] },
@@ -256,18 +253,6 @@ export const DB_HERO_STORY = {
   drafted: "dv",
   crm: { col: "matched_people", rows: { fi: ["0", "1"], lo: ["0", "2"], ro: ["0", "2"], ba: ["0", "1"], pp: ["0", "1"] } },
   count: ["86 rows", "83 rows", "85 rows"],
-  status: {
-    idle: "Synced",
-    batch1: "6 signals in",
-    rescore1: "6 accounts rescored",
-    merge: "3 duplicates merged",
-    moves: "3 people moved",
-    rescore2: "3 accounts rescored",
-    plays: "5 accounts ready",
-    batch2: "3 signals in",
-    rescore3: "2 accounts rescored",
-    crm: "7 people matched",
-  },
 } as const;
 
 /** The people table (a tab of the window): one row a person, by role, never by name; the company
@@ -367,7 +352,7 @@ export const DB_SIGNALS_STORY = {
 /* ── the window's two other use cases (2026-12-08): signups and customer expansion ──
    The window shows three use cases, one at a time (lp-vision-data.ts VISION_CASES): the TAM
    above, then these two. Each is drawn as the TAM is (a main table the camera moves over, its
-   view bar, a second table the take cuts to, the status line) and told the same way, by one take
+   view bar, a second table the take cuts to) and told the same way, by one take
    (lp-vision-case-timeline.ts). The companies are well-known ones by name, as in the TAM, and
    what the tables say of them is the visitor's own data in an example (who signed up, a score,
    a visit, a signal), never a fact of theirs: no size, no figure, no date. */
@@ -407,18 +392,14 @@ export type CaseStory = {
   crm: { col: string; rows: Readonly<Record<string, readonly [string | null, string]>> };
   /** the view bar's count: filtered, after the merge, after the second batch */
   count: readonly [string, string, string];
-  /** what the status line says as each thing happens */
-  status: { idle: string; batch: string; rescore1: string; merge?: string; side: string; rescore2: string; plays: string; crm: string };
 };
 
 /** a use case's tables as the window draws them: the bar's tabs (the main table first), the main
- *  table, the others the take cuts to (by their names; a tab without one is only in the bar), and
- *  the status line at the end of the take */
+ *  table, the others the take cuts to (by their names; a tab without one is only in the bar) */
 export type CaseTables = {
   tabs: readonly { name: string; rows: string }[];
   main: DbTableData;
   more: readonly DbTableData[];
-  status: string;
 };
 
 /* ── the signups: a product-led team's day of signups ── */
@@ -584,16 +565,6 @@ export const DB_SIGNUPS_STORY: CaseStory = {
     },
   },
   count: ["10 rows", "8 rows", "9 rows"],
-  status: {
-    idle: "Synced",
-    batch: "6 signups in",
-    rescore1: "6 signups scored",
-    merge: "2 duplicates merged",
-    side: "3 product events in",
-    rescore2: "3 signups rescored",
-    plays: "9 Plays live",
-    crm: "Your CRM: 9 leads created",
-  },
 };
 
 /* ── Customer expansion: compare product activations with contracted seats. ── */
@@ -720,20 +691,11 @@ export const DB_ACCOUNTS_STORY: CaseStory = {
     rows: Object.fromEntries(nearLimit.map(([key, , limit, , , used]) => [key, [null, String(limit - used)]] as const)),
   },
   count: ["4 rows", "4 rows", "5 rows"],
-  status: {
-    idle: "Synced",
-    batch: "15 seats activated",
-    rescore1: "10 customers updated",
-    side: "3 seats activated",
-    rescore2: "Datadog: 49 of 50 seats",
-    plays: "Tracking 5 customers",
-    crm: "Seats left for each customer",
-  },
 };
 
 /** the three use cases' tables, as the window draws each (LpVisionCurtain.tsx) */
 export const VISION_CASE_TABLES: Readonly<Record<"tam" | "signups" | "accounts", CaseTables>> = {
-  tam: { tabs: DB_HERO_TABS, main: DB_HERO, more: [DB_PEOPLE, DB_SIGNALS], status: DB_HERO_STORY.status.crm },
-  signups: { tabs: DB_SIGNUPS_TABS, main: DB_SIGNUPS, more: [DB_EVENTS], status: DB_SIGNUPS_STORY.status.crm },
-  accounts: { tabs: DB_ACCOUNTS_TABS, main: DB_ACCOUNTS, more: [DB_ACCOUNT_SIGNALS], status: DB_ACCOUNTS_STORY.status.crm },
+  tam: { tabs: DB_HERO_TABS, main: DB_HERO, more: [DB_PEOPLE, DB_SIGNALS] },
+  signups: { tabs: DB_SIGNUPS_TABS, main: DB_SIGNUPS, more: [DB_EVENTS] },
+  accounts: { tabs: DB_ACCOUNTS_TABS, main: DB_ACCOUNTS, more: [DB_ACCOUNT_SIGNALS] },
 };
