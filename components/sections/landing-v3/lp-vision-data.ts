@@ -1,11 +1,66 @@
-/** Homepage copy. The warehouse holds account history. The Brain holds
- * the team's rules. A Play refreshes a View on the team's schedule.
- * Keep example rows in lp-vision-tables.ts in sync. */
+/**
+ * The vision homepage's copy (2026-11-09). Every sentence the vision sections render lives here,
+ * and every table they draw lives in lp-vision-tables.ts, so scripts/homepage-lint.mjs reads both
+ * (FILES). Rendered by LpVision.tsx.
+ *
+ * The story, in the founder's words: revenue is now an engineering job run by non-engineers; the
+ * best revenue teams build their own data warehouse; someone has to do the engineering, and
+ * Pancake does. Pancake is the "unified context and data layer for the best revenue teams". The page says "revenue" where it first said "GTM" (founder, the same day): the
+ * headline, the lede and every section line.
+ * Since the landing page meeting of 2026-11-11 the page is: the window (Claude beside Pancake's
+ * table), the statement and the 1-2-3 (connect your sources, connect the dots with market
+ * signals, find who to contact and when), the bottle ("tons of data, a fraction used"), the
+ * clouds ("What your agent can do with Pancake", four features), what customers got, the close,
+ * the pricing. (The three cards "Pancake is the revenue data warehouse." came off the page the
+ * same day, on the founder's word.)
+ * The two layers stay the story: the data layer (the tables of companies and people, a datapoint
+ * each time a signal lands) and, on top of it, the Brain, the context layer that makes the next
+ * best Play possible (founder: "the brain is a context layer on top of a datalayer (enabling
+ * next best play)").
+ *
+ * Rules kept: "your agent" is the visitor's own (Claude, Codex); no person is named and no real
+ * company carries an invented fact; the founder's figures are written exactly so: "50+ data
+ * providers" (on every page since 2026-11-12; it was "30+") and "130+ tools" (it was "about
+ * 100"). Vendors: a source or a kind of signal is shown with a tool's own mark.
+ *
+ * 2026-11-12, the founder's copy pass (his wording, word for word): the bodies of steps 01 and 02
+ * and of three features open on Pancake and a verb, not on a list; a body says what its picture
+ * shows (the texting picture is new signups and a list; the merge picture is three records, two
+ * of them with an email).
+ */
+
 import { BASE_LEVEL, formatCredits } from "@/lib/pricing";
 
-/** The animated examples share a draggable divider. The user asks a question in
- * Claude and inspects the supporting records in Pancake. Line IDs are timing
- * hooks shared with lp-vision-curtain-timeline.ts, including legacy tool IDs. */
+/* The hero is the designer's (LpHero): its H1, "The revenue data warehouse for agents" since
+   2026-12-14, is in LpAudienceHeadline.tsx, and its lede is SITE_DESCRIPTION (lib/copy.ts: it is
+   also the page's description). The sections under the window are the 2026-11-12 ones: on
+   2026-12-14 the founder kept them over a rewrite ("keep from the current landing page what's
+   below", "I dont like the new copies like 'Which customers are running out of seats?'"). */
+
+/**
+ * The window under the hero: Claude on the left, Pancake's tables on the right, a handle between
+ * the two (founder 2026-11-11: "un espece de petit rideau qu'on peut deglisser a droite a gauche
+ * qui montre Claude d'un cote et l'infra de l'autre", to show Claude runs on Pancake; his last
+ * word on the sides, "Claude sur la gauche finalement et Pancake sur la droite").
+ * Since 2026-12-08 the window shows three use cases, one at a time, each a tab under the card
+ * (the founders, 2026-12-07: buyers ask what Pancake lets them do; "ça pourrait être 3 tabs … en
+ * fonction des 3 use case", the TAM first). They are the three ways revenue teams use it:
+ *   tam        a sales-led team and its TAM, thousands of companies: which accounts to work now,
+ *              from the signals across all of them
+ *   signups    a product-led team and its signups, about a thousand a day: which ones are worth a
+ *              call (their PQL score: who signed up, their company, what they do in the product)
+ *   accounts   an ABM team and its target accounts, about twenty: every signal on each (visits,
+ *              a new executive, funding, hiring), crossed
+ * Each one is the same story in its own data, told the same way: the tables work by themselves
+ * (lp-vision-tables.ts); Claude is given one standing order and narrows the view; the data brings
+ * the account that stops you; Claude says so and acts on it by itself, nothing more asked (since
+ * 2026-12-14); and what it brings goes to the team's CRM. VISION_CURTAIN is the window's own chrome, the same in all
+ * three; VISION_CASES is each case's copy, in the tabs' order.
+ * `thread` is the conversation, in order. A line is what you type (`ask`), a call Claude makes
+ * (`tool`, drawn as the page's Claude scene draws a call: what it is doing, then what came back;
+ * `name` is what it is about, `count` ticks up, `run` is a call that acts) or what Claude says
+ * (`say`, one or two short sentences). `id` is the name the take knows the line by.
+ */
 export type CurtainLine =
   | { id: string; ask: string }
   | { id: string; tool: string; name?: string; doing?: string; done: string; count?: number; run?: true }
@@ -41,7 +96,7 @@ export const VISION_CURTAIN = {
   pause: "Pause the window",
   handle: "Resize Claude and Pancake",
   /* Claude's own chrome, the Claude scene's words (lp-demo-data.ts) */
-  greeting: "Which accounts need attention?",
+  greeting: "Let’s flip some pancakes",
   placeholder: "How can I help you today?",
   connector: "Pancake",
   model: "Opus 5.5",
@@ -49,16 +104,18 @@ export const VISION_CURTAIN = {
 } as const;
 
 export const VISION_CASES: readonly VisionCase[] = [
-  /* 2026-12-14: the market first (a past buyer's new job, the brief built from the last
-     conversation), then signups, then customers: the startup's sale, from the first signal on.
-     The same day (founder: "formule un prompt a gauche qui inspire plus de la long running task
-     que du back and forth"): each case opens on ONE standing order, the kind a team gives its
+  /* 2026-12-14: the TAM first (a past buyer's new job, the brief built from the last
+     conversation), then signups, then target accounts. The same day (founder: "formule un
+     prompt a gauche qui inspire plus de la long running task que du back and forth"): each case opens on ONE standing order, the kind a team gives its
      agent once, and Claude carries it out by itself as the data moves. Nothing more is asked: its
      lines say what it found and what it does next, never a question back. What the warehouse does
-     on its own (signals in, duplicates merged, people moved) stays Pancake's, on the tables. */
+     on its own (signals in, duplicates merged, people moved) stays Pancake's, on the tables. A
+     seat-usage story took the third tab that day and came off the same evening (founder: "I dont
+     like the new copies like 'Which customers are running out of seats?'"): the third tab is the
+     target accounts of 2026-12-08 again, told as a standing order. */
   {
     id: "tam",
-    pill: "market",
+    pill: "TAM",
     label: "In this example, Claude is told once to watch your market for past buyers. Pancake links a new executive at Ramp to a previous purchase at Notion. Claude briefs the owners of five accounts by itself. Pancake matches seven people to their accounts in HubSpot.",
     thread: [
       { id: "ask1", ask: "Watch our market. When someone who bought from us joins an account in our ICP, brief its owner and add them to HubSpot." },
@@ -111,37 +168,59 @@ export const VISION_CASES: readonly VisionCase[] = [
   },
   {
     id: "accounts",
-    pill: "customers",
-    label: "In this example, Claude is told once to watch seat usage across 20 customers. Three new users take Datadog from 46 to 49 seats on a 50-seat plan. Claude saves a View of the five customers past 95% of their seats, with the seats each has left.",
+    pill: "target accounts",
+    label: "In this example, Claude is told once to watch your target accounts. Every signal lands on its account: visits to your website, a new executive, funding, hiring. Datadog hires a new CMO and comes back to your pricing page. Claude starts sequences for the buying committees of five accounts by itself, each fitted to its latest signal. Pancake adds 22 people from those committees to your CRM.",
     thread: [
-      { id: "ask1", ask: "Watch seat usage across our customers. When one passes 95% of its plan, add it to a View with the seats left." },
-      { id: "filter", tool: "Check plan limits", doing: "Matching…", count: 4, done: "customers" },
-      { id: "say1", say: "Four of your 20 customers are close to their limit." },
-      { id: "ping", tool: "Product activity", name: "Datadog", done: "3 more users" },
-      { id: "say2", say: "Datadog went from 46 to 49 seats on a 50-seat plan. I’m adding it to a View for your team." },
-      { id: "run", tool: "Save View", name: "Seat usage", doing: "Saving…", done: "Saved", run: true },
-      { id: "say3", say: "Five customers now meet your 95% rule. Datadog has one seat left." },
-      { id: "say4", say: "The View stays current as seats change. Your team can open it in Pancake." },
+      { id: "ask1", ask: "Watch our target accounts. When one gets three signals or more in a week, start a sequence for its buying committee." },
+      { id: "filter", tool: "Filter accounts", doing: "Filtering…", count: 4, done: "accounts" },
+      { id: "say1", say: "4 of your 20 accounts have three signals or more this week." },
+      { id: "ping", tool: "New signals", name: "Datadog", done: "new CMO" },
+      { id: "say2", say: "Datadog just hired a new CMO and is back on your pricing page. Starting a sequence for its buying committee, and for the other four." },
+      { id: "run", tool: "Run Plays", name: "5 accounts", doing: "Starting…", done: "Active", run: true },
+      { id: "say3", say: "Five sequences are running, each fitted to its latest signal." },
+      { id: "say4", say: "Your CRM has 22 new contacts from their buying committees. I’ll keep watching your accounts." },
     ],
+    /* The accounts are ranked by the week's signals all along. The count: the four with three or
+       more, then one more when Datadog's land. `all` is the accounts table's own count */
     filter: {
       idle: "Filter",
-      column: "seat_pct",
+      column: "signals",
       test: ">=",
-      value: "95",
+      value: "3",
       all: "20 rows",
       some: ["4 rows", "4 rows", "5 rows"],
     },
-    sort: { column: "seat_pct", dir: "desc" },
+    sort: { column: "signals", dir: "desc" },
     sorts: { signals: { column: "at", dir: "desc" } },
   },
 ];
 
-export const VISION_STATEMENT: readonly string[] = ["Which customers are running out of seats?"];
+/** what Pancake is, in the founder's line: the statement that opens the dark band. It was the
+ *  why-now pair "Revenue is now an engineering job run by non-engineers. / Pancake does the
+ *  engineering." until the founder replaced it (2026-11-09, later the same night). One string per line. */
+export const VISION_STATEMENT: readonly string[] = ["Unified context and data layer for the best revenue teams."];
 
 export type VisionTone = "yellow" | "purple" | "pink";
 
-/** The three illustrated steps follow the customer example. Keep both
- * the animated cards and their accessible descriptions in sync. */
+/* ── the 1-2-3 (2026-11-11, the landing page meeting): the four table rows and the three steps of
+   today's product became ONE section on the designer's step cards. "1-2-3 steps to replace the
+   current table layout": 1. connect your sources (their logos, not a table), 2. "connect the dots
+   with market signals" (not "external data"; category labels, each with its best-known logo),
+   3. next best action, "find who to contact and when". The founder, on the first take of 3 (Claude
+   coming to you with an insight): "le 3/ doit vraiment tourner autour du brain qui recommande le
+   next best play", then "for brain reuse the components we had initially from the designer". So 3
+   is the designer's Brain (the graph of the step card "Watch it get better", in the pose it took
+   beside its leads): an account reaches it, it pings and grows, and the next best Play comes up
+   beside it, with who, when and why.
+   The statement above them is the section's title. Drawn by LpVisionSteps.tsx; the three
+   pictures: LpVisionStepMocks.tsx, lp-vision-step-timelines.ts.
+   Since 2026-11-12 the page shows these three as toy pictures, in the kitchen's look (t1, t2, t3:
+   LpToySteps.tsx, lp-toy-step-timelines.ts, their own words in lp-toy-data.ts): the same sources
+   and tables, the same signals and account, the Brain as the app draws it. ── */
+
+/** v1, v2, v3: the flat pictures of 2026-11-11 (LpVisionStepMocks.tsx). t1, t2, t3: the toy
+    pictures of 2026-11-12 (LpToySteps.tsx), in the kitchen's look. A step shows the one it names:
+    to go back to a flat picture, change its `variant` here, nothing else. */
 export type VisionFlatVariant = "v1" | "v2" | "v3";
 export type VisionToyVariant = "t1" | "t2" | "t3";
 export type VisionStepVariant = VisionFlatVariant | VisionToyVariant;
@@ -150,26 +229,34 @@ export const VISION_STEPS: readonly { num: "01" | "02" | "03"; variant: VisionSt
   {
     num: "01",
     variant: "t1",
-    title: "Start with the tools\nyou already use.",
-    body: "Your CRM knows who bought the plan. Your product knows who uses it. Pancake links people, companies and activity in one account history.",
-    alt: "HubSpot, Luma, PostHog and Google Analytics feed two linked tables of companies and people.",
+    // "\n" = the desktop line break (white-space: pre-line), as the steps before these
+    title: "Connect your sources.\nPancake builds the tables.",
+    body: "Pancake builds connectors for your CRM, events, product and website, then matches records into unified tables of companies and people.",
+    // the flat picture's (v1), retells VSTEP_SOURCES and VSTEP_TABLES: keep in sync. A toy
+    // picture has its own (lp-toy-data.ts TOY_STEP_ALT)
+    alt: "Animation: four sources connect one after the other: HubSpot for the CRM, Luma for events, PostHog for the product, Google Analytics for the website. Their lines join into Pancake, which fills two tables: companies, 4,812 rows, and people, 12,960 rows.",
   },
   {
     num: "02",
     variant: "t2",
-    title: "See what changed\noutside your CRM.",
-    body: "Billing shows a 50-seat plan. Product usage shows 49 active users. Add market signals like job openings to see if the team is still growing.",
-    alt: "Hiring, a new VP of Sales, funding and web traffic appear together on one example account.",
+    title: "Connect the dots\nwith market signals.",
+    body: "Pancake watches funding, hiring, tech stack, reviews and web traffic across 50+ data providers. Each signal lands on its account, sourced and dated.",
+    // retells VSTEP_SIGNALS and VSTEP_ACCOUNT: keep in sync
+    alt: "Animation: six kinds of market signal, each beside a well-known source: funding, hiring, tech stack, team, reviews and web traffic. Four of them land as dots on one account, Ramp, a fintech with a lost deal: hiring SDRs, a new VP Sales, new funding, visits up. A line connects the dots.",
   },
   {
     num: "03",
     variant: "t3",
-    title: "Set the rule once\nfor your team.",
-    body: "Your Brain holds the rules you choose. Save a View of customers using at least 95% of their seats. Your team and its agents can check the records behind each match.",
-    alt: "The team’s rules turn plan limits and product usage into a saved View of accounts running low on seats.",
+    title: "Your Brain recommends\nthe next best Play.",
+    // founder 2026-11-12: the Brain learns from every run (the deck's "learns from every run")
+    body: "It knows your ICP and learns from every run. When signals cross on an account, it tells your agent who to contact, when, and which Play to run.",
+    // retells VSTEP_BRAIN: keep in sync
+    alt: "Animation: beside your Brain, a graph of coloured branches around a dark centre, an account comes up: Ramp, a fintech with a lost deal, now hiring SDRs. A ping runs through the Brain and it grows new branches. Then the next best Play appears, Reach back out. Who: the Head of Sales. When: today at 10:00. Why: a lost deal, now hiring.",
   },
 ];
 
+/** 01: your own sources, each a kind and the mark of a tool that holds it (the vendor's own mark,
+ *  unmodified), and the two tables Pancake fills from them (the hero's own counts) */
 export const VSTEP_SOURCES = [
   { id: "crm", label: "CRM", logo: "/lp/vendor-logos/hubspot.svg" },
   { id: "events", label: "Events", logo: "/lp/vendor-logos/luma.svg" },
@@ -198,7 +285,7 @@ export const VSTEP_SIGNALS: readonly { id: string; label: string; logo: string; 
 /** the account the dots land on: what you already know of it comes from your own data */
 /** the company by its name, its industry beside it (founder, 2026-11-12: "what does it mean to put
  *  categories in the name of companies? put hot companies instead"): the hero window's own account */
-export const VSTEP_ACCOUNT = { name: "Datadog", size: "Software", own: "49 of 50 seats" } as const;
+export const VSTEP_ACCOUNT = { name: "Ramp", size: "Fintech", own: "lost deal" } as const;
 
 /** 03: the Brain, the context layer, as the designer drew it (lp-step-data.ts s1Graph): the
  *  account and what crossed on it come up beside it, it pings and grows, and the next best Play
@@ -206,14 +293,14 @@ export const VSTEP_ACCOUNT = { name: "Datadog", size: "Software", own: "49 of 50
  *  (lp-vision-tables.ts DB_HERO row "fi", Ramp). */
 export const VSTEP_BRAIN = {
   brain: "Your Brain",
-  account: { name: "Datadog", facts: "49 of 50 seats" },
+  account: { name: "Ramp", facts: "Lost deal · hiring SDRs" },
   play: {
-    kicker: "Saved View",
-    name: "Seat usage",
+    kicker: "Next best Play",
+    name: "Reach back out",
     rows: [
-      { k: "Plan", v: "50 seats" },
-      { k: "Used", v: "49 seats" },
-      { k: "Why", v: "3 new users" },
+      { k: "Who", v: "Head of Sales" },
+      { k: "When", v: "Today, 10:00" },
+      { k: "Why", v: "Lost deal, now hiring" },
     ],
   },
 } as const;
@@ -222,76 +309,83 @@ export const VSTEP_BRAIN = {
  *  of data but use a fraction", as the two lines on either side of the neck. Each line as its
  *  two halves (the break). */
 export const VISION_BOTTLE = {
-  left: ["Your data.", "Your rules."],
+  left: ["You have", "tons of data."],
   // founder, 2026-11-12: "comment rendre 'You use a fraction.' un poil plus revenue oriented"
-  right: ["One shared", "view."],
+  right: ["A fraction", "drives revenue."],
 } as const;
 
-/** The clouds: what a startup runs on its warehouse (2026-12-14; until then "Ask once. Keep the
- *  answer up to date.", four features: the agent-first layer, the lead journey, entity
- *  resolution, proactive data). The designer's deep dive (LpDive) with four of its stories;
- *  `story` is the story's id in the dive's registry (lp-dive-stages.ts). */
+/** The clouds: "What your agent can do with Pancake" (the meeting: keep the clouds section,
+ *  reframe it, four features: the agent-first layer, the lead journey, entity resolution, data
+ *  that is proactive and context that improves itself). The designer's deep dive (LpDive) with
+ *  four of its stories; `story` is the story's id in the dive's registry (lp-dive-stages.ts). */
 export const VISION_FEATURES: {
   title: string;
-  /** the line under the title, and a link to the examples */
+  /** the line under the title: the Brain's benchmark, said as its public paper says it (a
+      synthetic decision score, same model, general vs specialised company context; github
+      get-pancake/marketing-memory-benchmark), and the link to it */
   lede: { text: string; link: { label: string; href: string } };
-  /* t-*: the toy pictures of 2026-11-12, in the kitchen's look (LpToyStories.tsx); context and
-     lineage: the dive's own stories of 2026-10-28. Every picture stays in the registry: to swap
-     one, name it here, nothing else. */
+  /* t-engine, t-journey, t-merge, t-ping: the toy pictures of 2026-11-12, in the kitchen's look
+     (LpToyStories.tsx). The pictures they replace stay in the registry: to go back to one,
+     name it here ("mcp", "p-history", "p-dedup", "ping"), nothing else. */
   items: readonly {
-    story: "context" | "lineage" | "signals" | "mcp" | "p-history" | "p-dedup" | "ping" | "t-engine" | "t-journey" | "t-merge" | "t-ping";
+    story: "mcp" | "p-history" | "p-dedup" | "ping" | "t-engine" | "t-journey" | "t-merge" | "t-ping";
     title: string;
     body: string;
     /** a link under the body while the item is open (founder 2026-11-12) */
     more?: { href: string; label: string; name: string };
   }[];
 } = {
-  /* 2026-12-14 (founder: "some use cases in screenshot"): the section is the four jobs a startup
-     runs on its warehouse, the founder's list in its order (dynamic ICP, account prioritization,
-     trigger-based outbound, outreach written from the whole account): one warehouse under many
-     jobs. The title answers who, when and what to say; each item is one of those jobs, with the
-     picture that already shows it. */
-  title: "Know who to sell to, when and what to say.",
+  title: "What your agent can do with Pancake",
+  // founder 2026-11-12, after the deck's slide 6, his own wording ("pour simplifier"): the paper's
+  // decision score, never "right answers" or "a wiki"
   lede: {
-    text: "Your team and your AI agents work from the same warehouse, from your ICP to the first message.",
-    link: { label: "See examples", href: "/plays" },
+    text: "Our context scored 88%, versus 48% for general context.",
+    link: { label: "Read the paper", href: "https://github.com/get-pancake/marketing-memory-benchmark" },
   },
+  /* The third title says "records", not "emails": its picture shows a work email, a personal
+     email and a profile with no email (founder, 2026-11-12).
+     Each title answers the section's question (founder, 2026-11-12: "make sure each line answers
+     more to the question 'What your agent can do with Pancake'", so that a reader thinks "Pancake
+     is what I need for my revenue engineering"): your agent can … */
   items: [
     {
-      // dynamic ICP: your rules and your CRM go in, the accounts that fit come out, and what
-      // worked loops back (the context story)
-      story: "context",
-      title: "Find the traits\nyour buyers share",
-      body: "Ask your agent which accounts became customers and why. Pancake joins deals, product usage and market data, so your ICP stays current.",
+      story: "t-engine",
+      // the founder, 2026-11-11: "Run everything from Claude (not your agent)"
+      title: "Run your revenue engine\nfrom Claude",
+      // the vision's next step (the data room: agents write, test and deploy Plays), founder
+      // 2026-11-12
+      body: "One install in Claude, Claude Code, ChatGPT or Codex. Your agent queries every table, then writes, tests and deploys Plays with 130+ tools.",
       more: { href: "/claude", label: "Connect Claude", name: "Connect Pancake to Claude" },
     },
     {
-      // account prioritization: your own signals and market signals meet on one lead (the
-      // lineage story)
-      story: "lineage",
-      title: "Rank every account\nby fit and timing",
-      body: "Fit, product activity and fresh signals add up to one priority per account, with the reasons behind it. Your reps start with the accounts most likely to convert.",
-    },
-    {
-      // trigger-based outbound: your agent writes first when people who fit sign up (t-ping)
-      story: "t-ping",
-      title: "Reach out the day\na signal fires",
-      body: "A new VP of Sales, a funding round or a signup that fits your ICP starts a Play. Your agent texts you first with the list.",
-      more: { href: "/plays", label: "Explore Plays", name: "Explore example Plays" },
-    },
-    {
-      // outreach from the whole account: one buyer's touches, each with its date (t-journey)
       story: "t-journey",
-      title: "Write from the whole\naccount history",
-      body: "Every touch keeps its date: the event, the signup, the pricing question, the last reply. Your agent drafts the next message from all of it.",
+      title: "Remember every touch\nwith every buyer",
+      body: "Pancake keeps every event, signup, pricing question and reply with its date. Your agent picks up where the relationship left off.",
+    },
+    {
+      story: "t-merge",
+      title: "See one buyer\nbehind three records",
+      body: "The same person is at your event, in your product and on a social profile. Pancake keeps one record, so nobody is pitched twice.",
+    },
+    // its picture is your agent texting you first (lp-story-ping-data.ts), the founder's ask in
+    // place of the context story's schema
+    {
+      story: "t-ping",
+      title: "Bring you the next deal\nbefore you ask",
+      body: "Pancake learns from every reply and every deal. Your agent spots new signups matching your ICP, texts you first, and builds the list.",
+      more: { href: "/plays", label: "Explore Plays", name: "Explore example Plays" },
     },
   ],
 };
 
 /** the close */
 export const VISION_CLOSE = {
-  title: "What would you ask your data?",
-  body: "Bring one question to the demo. We’ll show you the records behind the answer and how to keep it current.",
+  // founder 2026-11-12: context AND data, as the page's own line says ("Unified context and data
+  // layer for the best revenue teams.")
+  title: "The context and data layer every revenue agent runs on.",
+  // 2026-12-01 (founders): new customers start with a demo; was "Start free. Your agent is one
+  // sign-in away."
+  body: "Book a demo. We set it up with you.",
 } as const;
 
 /** Pricing, back on the page (the meeting, 2026-11-11), as two plans. The starter is the site's
@@ -301,16 +395,16 @@ export const VISION_CLOSE = {
 export const VISION_PLANS = {
   starter: [
     // \u00a0 keeps the last two words together when a narrow phone wraps the line (LpPricing)
-    "One history for each\u00a0account.",
-    `${formatCredits(BASE_LEVEL.credits)} research credits per\u00a0month.`,
+    "Your tables of companies and people, built for\u00a0you.",
+    `${formatCredits(BASE_LEVEL.credits)} credits a month. Every lead checked against your\u00a0ICP.`,
     "Slow month? Unused credits roll\u00a0over.",
-    "Build and test Plays for\u00a0free.",
-    "Connect your agents through\u00a0MCP.",
+    "Try any idea. Building a Play is\u00a0free.",
+    "A personal message for each lead, in your\u00a0voice.",
   ],
   full: {
-    title: "Need custom data sources?",
+    title: "Need your own data warehouse?",
     // founder 2026-11-12: "The full plan" read as jargon; say what it adds
-    body: "Talk to us about custom connectors, your own market signals and direct access to query your warehouse.",
+    body: "Custom connectors for your CRM, product and events, custom signals, and one warehouse you can query yourself.",
     cta: "Talk to sales",
   },
 } as const;

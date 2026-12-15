@@ -36,7 +36,7 @@ const CTA_TITLE = "See Pancake live";
    (as /pricing since #326) plus what is NOT billed: teammates are free. The
    /for pages pass the same two lines (VX_CTA_BODY). */
 const CTA_BODY: readonly [string, string] = [
-  "See how Pancake keeps your account data current.",
+  "Tell Pancake who to reach. It builds the Play.",
   "From $99 a month per workspace. Your whole team included.",
 ];
 

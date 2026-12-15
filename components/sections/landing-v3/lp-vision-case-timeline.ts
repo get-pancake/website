@@ -161,8 +161,7 @@ export function buildVisionCase(card: HTMLElement, S: CaseStory): BuiltCurtain {
   const hero = C.row(S.hero);
   // the Plays run on every row of the view the take ends on
   const runs = O.end;
-  const resultColumn = S.main === "accounts" ? "saved_view" : "next_best_play";
-  const plays = runs.map((tr) => landOf(cellOf(tr, resultColumn)));
+  const plays = runs.map((tr) => landOf(cellOf(tr, "next_best_play")));
   const crm = Object.entries(S.crm.rows).map(([key, [before, after]]) => {
     const td = cellOf(C.row(key), S.crm.col);
     if (read(td) !== after || (before === null) !== td.hasAttribute("data-land")) throw new Error(`vision-case: ${key}'s CRM cell`);
@@ -468,7 +467,7 @@ export function buildVisionCase(card: HTMLElement, S: CaseStory): BuiltCurtain {
   step(db, { "--open-play": 1, "--keep-narrow": 0 }, OPEN);
   off(db, "data-keep-narrow", OPEN + STEP);
   tl.to(lenses[S.main], { opacity: 1, duration: 0.3, ease: "power1.out" }, OPEN + STEP * 2);
-  const playTh = C.col(resultColumn);
+  const playTh = C.col("next_best_play");
   if (playTh) pulse(playTh, "data-lit", o, 1.3);
   plays.forEach((land) => landAt(land, o + 0.45));
   const live = o + 1.0;

@@ -300,7 +300,7 @@ export const pricingV2 = {
       page that explained credits: "you're being soooo conceptual and
       answering things no one asks … user centric, value oriented, see what
       your customer gets"). */
-  blurb: "Run your own Plays, work with a GTM engineer or connect custom data sources.",
+  blurb: "Buyers found for you, a personal message for each, sent from your account. One plan for your whole team.",
   /** "per workspace", not "flat" (2026-10-06): billing is per workspace in the
       app (pancake-cmo `subscribe-additional-workspace.ts`). */
   perMonth: "/ month per workspace",
@@ -318,13 +318,20 @@ export const pricingV2 = {
   save: (percent: number) => `Save ${percent}% per credit`,
   /** Intro to the value list: the same list whatever the level. */
   includedIntro: "What you get, at every level:",
-  /** Features shared by all monthly credit levels. */
+  /** The six things a customer has at every level: their GTM Brain, the
+      data, leads matched to their ICP, a message for each, the approval, the
+      whole team. Each holds on one line in the card's three columns. "Why
+      they fit" is not a selling line (founder 2026-10-13: "stop making 'the
+      reason' such a power argument"). Rollover and the rest of the credit
+      mechanics are in the levels table and the questions, not here. Reading
+      a message before it sends is optional, so never "approvals on
+      messages". */
   value: [
-    { rest: "Your team’s shared Brain." },
+    { rest: "Your GTM Brain, built from your website." },
     { rest: "50+ data providers included." },
-    { rest: "Plays on your schedule." },
-    { rest: "Agent access via MCP." },
-    { rest: "Unlimited teammates." },
+    { rest: "Leads matched to your ICP." },
+    { rest: "A personal message for each lead." },
+    { rest: "Your whole team. No seats to pay." },
   ],
   /** The line under the CTA (Okara's "Cancel anytime" slot): the trial is
       the same whatever the level picked above. */
@@ -335,42 +342,73 @@ export const pricingV2 = {
   enterprise: { text: "Need more credits or a custom setup?", cta: "Talk to sales" },
 } as const;
 
-/** A sample Play for the pricing page. The account and signals are illustrative. */
+/**
+ * "Leads matched to your business, not to a filter." — what goes into ONE
+ * lead, before any count of them (PricingLead.tsx). Founder 2026-10-13: say
+ * that it is "pas que des leads mais vraiment des trucs de ouf ultra précis",
+ * "car sinon ça fait cher juste le lead"; then, on a first version built on
+ * "why they fit": "talk gtm brain (context etc), talk data providers … stop
+ * making 'the reason' such a power argument while I am not sure it's the
+ * case". So the four things are the homepage's own triad (the brain, the
+ * data, the tools) plus the signals, each said as what the buyer gets, and
+ * "why they fit" is not a claim anywhere on the page.
+ * Facts:
+ * - GTM Brain: built from the customer's website; it holds their ICP,
+ *   personas, competitors, messaging and voice, every Play starts from it,
+ *   and it learns from the leads they approve or pass (not from replies:
+ *   lp-steps-content.ts).
+ * - "50+ data providers" is the homepage's own label (lp-story-signals-data.ts,
+ *   the dive's signals story; the founder's figure: 50+ since 2026-11-12, on every page; it was
+ *   30+ from 2026-10-13, his "Mets 30+ data provider sur pancake.ai"); the three named here are the ones behind funding, open
+ *   roles and people data, as the dive's signals story draws them (Dealroom
+ *   on the seed round's disc). No contract or API key on the customer's side.
+ * - Signals: the ways a Play finds people (/plays). Job changes and news are
+ *   NOT among them.
+ * - Outreach: a personal message per lead in the customer's voice, sent from
+ *   their own account once they approve the lead; a reply stops the sequence.
+ * The example is one lead of the homepage's invented seller Acme, which
+ * designs websites for startups: a role at a real startup, never an invented
+ * person's name (founder 2026-10-28: "get rid of those fake people looks
+ * cheap af", then roles at real companies; the signals are illustrative).
+ * It is the page's one lead, Mastra (lp-step-data.ts S1_LEADS). Its open role's badge is TheirStack's and its
+ * seed round's Dealroom's, as the dive's signals story draws them. Labelled
+ * as one lead. Keep them in step.
+ */
 export const pricingLead = {
-  title: "Which accounts should we prioritize?",
-  lede: "Here’s how a Play answers that question for a team selling to startups.",
+  title: "Leads matched to your business, not to a filter.",
+  lede: "Your GTM Brain, 50+ data providers and outreach in your voice work on every lead. All in the plan.",
   points: [
     {
-      title: "Define a good fit",
-      body: "Your Brain holds your team’s rules. For this Play, look for startups that just raised funding and are hiring a marketing lead.",
+      title: "Your GTM Brain",
+      body: "Pancake reads your website and learns your ICP, your personas, your competitors and your voice. Every search and message starts from that context, and it learns from each lead you approve or pass.",
     },
     {
-      title: "Check for new signals",
-      body: "A Play checks for changes on your schedule. Check funding on Dealroom and open roles on TheirStack, two of the 50+ data providers in your plan.",
+      title: "50+ data providers, included",
+      body: "Dealroom, TheirStack, Coresignal and more, in one plan. No contract to sign, no API key, no data bill on the side.",
     },
     {
-      title: "See what changed",
-      body: "Pancake matches the funding round and the job opening to the same account. Ask your agent which accounts meet both criteria.",
+      title: "Live buying signals",
+      body: "Funding rounds, open roles, tech stacks, posts and who reacts to them. A Play keeps searching on your schedule, so new leads keep coming.",
     },
     {
-      title: "Bring the results to sales",
-      body: "Review the matching accounts and export new contacts to your CRM. Your sales team can follow up where they already work.",
+      title: "Outreach from your account",
+      body: "A personal message for each lead, in your voice, sent from your own account. A reply stops the sequence.",
     },
   ],
   example: {
-    kicker: "Example Play",
+    kicker: "One lead, as you get it",
     initials: "M",
-    name: "Mastra",
+    name: "Founder @ Mastra",
     role: "AI agent framework",
-    signalsLabel: "Account history",
+    signalsLabel: "Signals found",
     signals: [
       { text: "Raised a seed round this month", source: "Dealroom" },
       { text: "Hiring a marketing lead", source: "TheirStack" },
     ],
-    brainLabel: "Your team’s criteria",
-    brain: "Recently funded startups building a marketing team.",
-    messageLabel: "Next step",
-    message: "Check whether the founder is in your CRM before adding a new contact.",
+    brainLabel: "Matched by your GTM Brain",
+    brain: "You design websites for startups that just raised.",
+    messageLabel: "Message, in your voice",
+    message: "Congrats on Mastra’s seed round. Want a new website live before your marketing lead starts?",
   },
 } as const;
 
@@ -432,8 +470,8 @@ export const pricingProof = {
  * (founder OK; Find phone, pancake-cmo PAN-2280).
  */
 export const pricingLevels = {
-  title: "Choose your monthly credits.",
-  lede: `Researching a qualified lead takes about ${CREDITS_PER_LEAD.low} to ${CREDITS_PER_LEAD.high} credits. A narrow audience costs more. Pancake shows the estimate before each search.`,
+  title: "More credits, more leads.",
+  lede: `A lead like the one above takes about ${CREDITS_PER_LEAD.low} to ${CREDITS_PER_LEAD.high} credits of research. A narrow audience costs more, and Pancake shows the real estimate before a search runs.`,
   columns: { credits: "Monthly credits", leads: "Qualified leads a month", price: "Price", saving: "Saving" },
   leads: (range: string) => `About ${range}`,
   perMonth: "/ month",
@@ -449,9 +487,9 @@ export const pricingLevels = {
  * pay nothing.").
  */
 export const pricingClose = {
-  title: "What would you ask about your accounts?",
-  body: "Bring a question to the demo. We’ll show you which records answer it and how to keep the answer current.",
-  compare: "Compare Pancake with building your own warehouse",
+  title: "See Pancake on your own buyers.",
+  body: "Book a demo. We set it up with you.",
+  compare: "See Pancake next to the tools you compare it with",
 } as const;
 
 /**
@@ -492,12 +530,12 @@ export const pricingFaq = {
   more: { text: "Another question?", cta: "Ask support" },
   items: [
     {
-      q: "How many leads can I research?",
-      a: `About ${leadsEstimateLabel(BASE_LEVEL.credits)} qualified leads a month on ${formatCredits(BASE_LEVEL.credits)} credits if you use them for research. A narrow audience costs more. Pancake shows the estimate before each search.`,
+      q: "How many leads will I get?",
+      a: `About ${leadsEstimateLabel(BASE_LEVEL.credits)} qualified leads a month on ${formatCredits(BASE_LEVEL.credits)} credits, and twice that at each level up. Each one is matched to your business by your GTM Brain, on data from 50+ providers, and gets a personal message. It is an estimate: a narrow audience costs more, and Pancake shows the real one before a search runs.`,
     },
     {
       q: "How does the free trial work?",
-      a: `Start with a demo. Our team helps you set up your workspace. You need a credit card to start the ${TRIAL_DAYS}-day trial, which includes ${TRIAL_CREDITS_LABEL} for about ${leadsEstimateLabel(TRIAL_CREDITS)} leads if you use them for research.`,
+      a: `Sign up free. Pancake reads your website, builds your Brain and shows the first leads it found. Add a card to start the trial: ${TRIAL_DAYS} days and ${TRIAL_CREDITS_LABEL}, about ${leadsEstimateLabel(TRIAL_CREDITS)} leads.`,
     },
     {
       q: "What happens when the trial ends?",

@@ -30,7 +30,7 @@ import "./pricing.css";
 /* "from": the first level's price. "per workspace" since 2026-10-06, the
    unit the plan is billed on. The description says what
    the price buys and the one choice a buyer makes. */
-const DESCRIPTION = `Compare Pancake self-serve from ${pricingV2.currencySymbol}${BASE_LEVEL.dollars}/month, White Glove with a dedicated GTM engineer and Enterprise with custom connectors.`;
+const DESCRIPTION = `Compare Pancake self-serve from ${pricingV2.currencySymbol}${BASE_LEVEL.dollars}/month, White Glove outbound setup and Enterprise with custom pricing, data access and GTM Brain connectors.`;
 
 const TITLE = `Pancake Pricing: from $${BASE_LEVEL.dollars}/month per workspace`;
 const URL = `${SITE_ORIGIN}/pricing`;
@@ -153,7 +153,7 @@ export default function PricingPage() {
                 <span className="lp-sr-only">{pricingV2.srTitle} </span>
                 {pricingV2.title}
               </h1>
-              <p className="lv2-section-lede">{pricingV2.blurb}</p>
+              <p className="lv2-section-lede">Run it yourself, let us build it, or connect your whole GTM stack.</p>
             </header>
 
             <PricingPlans />
@@ -162,7 +162,11 @@ export default function PricingPage() {
             <PricingLogos />
           </div>
         </section>
-        {/* A worked example followed by the credit estimates and billing terms. */}
+        {/* What ONE lead is (so the price is read against a researched buyer,
+            not a name), what customers got, every level by what it gets you,
+            then the questions buyers ask (founder 2026-10-13: "user centric,
+            value oriented, see what your customer gets"). The sections that
+            explained the credit mechanics and drew the workspace are gone. */}
         <PricingLead />
         <PricingProof />
         <PricingLevels />

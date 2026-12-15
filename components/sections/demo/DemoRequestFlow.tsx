@@ -400,15 +400,15 @@ export default function DemoRequestFlow() {
         <a href="/" aria-label="Pancake home">
           <img src="/lp/lp-nav-logo.svg" alt="Pancake" width={115} height={56} />
         </a>
-        <span>Book a demo</span>
+        <span>Let’s build your GTM factory.</span>
       </header>
       <section className="request-layout" data-view={view.kind}>
         <div className="request-brand-left">
           <div className="request-brand-pitch">
             <LpYcBadge placement="demo" />
-            <h1 className="lp-display request-brand-title">The revenue data warehouse for agents</h1>
+            <h1 className="lp-display request-brand-title">Create your GTM factory</h1>
             <h2 className="request-brand-lede">
-              See how Pancake matches records across your CRM, product and billing tools so your team and its agents can see what changed at each account.
+              Give your agent the brain, the data and the tools to run your go-to-market
             </h2>
           </div>
           <DemoTrustBand />

@@ -74,7 +74,7 @@ export function ConnectPage({ id }: { id: ConnectClientId }) {
           <VxHead id="cn-prompts-title" eyebrow={CONNECT_SHARED.prompts.eyebrow} title={CONNECT_SHARED.prompts.h2} />
           <div className="cn-prompts__list">
             <p className="cn-prompts__intro">{CONNECT_SHARED.prompts.intro}</p>
-            {connectPrompts().map((p) => (
+            {connectPrompts(c.name).map((p) => (
               <Fragment key={p.id}>
                 <CopyBlock id={p.id} text={p.text} />
                 {p.note ? <p className="gd-prompts__note">{p.note}</p> : null}

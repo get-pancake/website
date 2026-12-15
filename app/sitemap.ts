@@ -79,9 +79,9 @@ function newestPostDate(): Date {
  */
 const STATIC_PAGES: { path: string; updated: string; priority: number }[] = [
   { path: "", updated: "2026-12-14", priority: 1.0 },
-  { path: "/pricing", updated: "2026-12-14", priority: 0.8 },
+  { path: "/pricing", updated: "2026-11-13", priority: 0.8 },
   // the White Glove offer page (PAN-2368), new on 2026-10-18
-  { path: WHITE_GLOVE_PAGE_HREF, updated: "2026-12-14", priority: 0.7 },
+  { path: WHITE_GLOVE_PAGE_HREF, updated: "2026-11-08", priority: 0.7 },
   { path: "/careers", updated: "2026-10-13", priority: 0.5 },
   { path: "/research", updated: "2026-11-05", priority: 0.7 },
   { path: "/research/marketing-memory", updated: "2026-11-05", priority: 0.7 },
@@ -92,12 +92,12 @@ const STATIC_PAGES: { path: string; updated: string; priority: number }[] = [
   { path: "/support/hubspot", updated: "2026-11-18", priority: 0.3 },
   // the guide the site links; its twin with the campaign offer (/guides/claude) is noindex
   // 2026-11-20: the setup steps list the fifth skill (pancake-onboarding), as the plugins ship it
-  { path: "/claude", updated: "2026-12-14", priority: 0.7 },
+  { path: "/claude", updated: "2026-11-20", priority: 0.7 },
   // one page per AI client besides Claude (connect-copy.ts), new on 2026-10-17
-  { path: CONNECT_PATHS.chatgpt, updated: "2026-12-14", priority: 0.7 },
-  { path: CONNECT_PATHS.codex, updated: "2026-12-14", priority: 0.7 },
+  { path: CONNECT_PATHS.chatgpt, updated: "2026-10-17", priority: 0.7 },
+  { path: CONNECT_PATHS.codex, updated: "2026-10-17", priority: 0.7 },
   // example Plays (audit plan 3.7), new on 2026-10-07
-  { path: PLAYS_PATH, updated: newest("2026-12-14", maxUpdated()), priority: 0.7 },
+  { path: PLAYS_PATH, updated: newest("2026-11-16", maxUpdated()), priority: 0.7 },
   // one page per way a Play finds companies (plays-signals.ts), new on 2026-10-17; the hiring and
   // tech-stack pages show /for prompts, so they move with that data too
   { path: SIGNAL_PATHS.funding, updated: "2026-10-17", priority: 0.7 },
@@ -130,13 +130,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: `${SITE_ORIGIN}/blog`, lastModified: newestPostDate(), priority: 0.8 },
     // /for — the Industries hub + every APPROVED vertical (drafts are noindex and
-    // stay out). Include the date the shared industry page content changed.
+    // stay out). lastModified = the config's fixed `updated` date (no daily churn).
     ...(approvedVerticals().length
-      ? [{ url: `${SITE_ORIGIN}/for`, lastModified: new Date(newest("2026-12-14", maxUpdated())), priority: 0.7 }]
+      ? [{ url: `${SITE_ORIGIN}/for`, lastModified: new Date(maxUpdated()), priority: 0.7 }]
       : []),
     ...approvedVerticals().map((v) => ({
       url: verticalUrl(v),
-      lastModified: new Date(newest("2026-12-14", v.updated)),
+      lastModified: new Date(v.updated),
       priority: 0.7 as number,
     })),
     ...getAllPosts().map((post) => ({

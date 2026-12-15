@@ -23,10 +23,10 @@ const PLAYS_EXAMPLES = (n: number) => (n === 1 ? "example" : "examples");
 
 export const PLAYS_HEAD = {
   eyebrow: "Example Plays",
-  h1: "What changed across your accounts?",
-  lede: "Save a question as a View. A Play checks it on your schedule and reports what changed.",
+  h1: "Tell Pancake who to reach.",
+  lede: "It builds the Play. Start from an example, or write your own.",
   /** The caps label over the jump links (one per group, then "More ways"). */
-  jumpLabel: "Explore market signals for prospecting",
+  jumpLabel: "How the Play finds people",
   /** A group's count ("38 examples"); the jump links show the number and read the word. */
   count: (n: number) => `${n} ${PLAYS_EXAMPLES(n)}`,
   examples: (n: number) => PLAYS_EXAMPLES(n),
@@ -84,37 +84,13 @@ export type PlaysWay = {
   id: string;
 };
 
-export const ACCOUNT_EXAMPLES: PlaysWay[] = [
-  {
-    id: "seat-usage",
-    label: "Expansion",
-    title: "Who needs more seats?",
-    body: "Match product activity to plan limits. Show the account owner how many seats each customer has left.",
-    example: "Which customers are using at least 95% of their seats? Show me who crossed that line this week.",
-  },
-  {
-    id: "renewal-risk",
-    label: "Retention",
-    title: "Whose usage is falling?",
-    body: "Bring renewal dates and product usage together. Check the change against each customer’s usual activity.",
-    example: "Which accounts renew next month and had fewer active users this month than last month?",
-  },
-  {
-    id: "past-buyers",
-    label: "Sales",
-    title: "Where did our buyers go?",
-    body: "Match new hires to the people behind past deals. Keep each person’s history when they change jobs.",
-    example: "Which companies in our market hired a past buyer? Show me the last deal and the new role.",
-  },
-];
-
 export const PLAYS_WAYS = {
   id: "more-ways",
   eyebrow: "Also in Plays",
   /** The jump link's badge in the head. */
   jump: "More ways",
-  h2: "More signals for your market map.",
-  lede: "Add funding, roles or web research to the accounts you track.",
+  h2: "More ways Pancake finds people.",
+  lede: "Ask for any of them in your own words. Pancake builds the Play.",
   exampleLabel: "Example",
   cards: [
     {
@@ -164,31 +140,42 @@ export const PLAYS_FAQ = {
   items: [
     {
       q: "What is a Play?",
-      a: "A View saves a question about your data. A Play refreshes the result on your schedule and reports changes since the previous run.",
+      a: "A saved search for one audience. Tell Pancake who to reach in one sentence. It plans who to find, how to find them and how many, then keeps searching on your schedule.",
     },
     {
-      q: "Which data do I need?",
-      a: "Start with one question. For seat usage, connect product activity and plan limits. For a job change, use deal history and current roles.",
+      q: "Do I need to know what to run?",
+      a: "No. Say who you want to reach, in your own words. Pancake asks what it needs, then builds the Play: who to find, how to find them and how many.",
     },
     {
-      q: "Can I use a Play for prospecting?",
-      a: "Yes. Define your market, choose the signals you want to track and review the people who match. Searches use credits from your workspace.",
+      q: "How many leads does a Play find?",
+      a: "There is no cap: you pick how many leads each search keeps. Create as many Plays as you want: a search uses credits from your plan.",
     },
     {
-      q: "Does a Play contact customers?",
-      a: "A saved View and a scheduled refresh work on their own. Your team can review changes, export selected contacts or set up a separate follow-up workflow.",
+      q: "How does Pancake reach out to a lead?",
+      a: "Pancake writes a personal message from why the lead fits, then sends it under your name after a light warm-up. Read or edit any draft first. A reply stops the sequence.",
     },
     {
-      q: "Can I use my AI agent?",
-      a: "Yes. Connect Claude, Claude Code, ChatGPT or Codex to your Pancake workspace. Your agent can query the same account history your team sees in the app.",
+      q: "Can I start a Play from Claude or Codex?",
+      a: "Yes. Connect Pancake to Claude, Claude Code, ChatGPT or Codex with a browser sign-in, no API key. Ask for a Play in the chat, and Pancake builds it.",
+    },
+    {
+      q: "What doesn’t Pancake do?",
+      a: "It doesn’t send outreach by email, identify website visitors, make calls or sync with your CRM. It can find a lead’s work email or phone number and export the leads you pick to your CRM.",
     },
   ],
 };
 
+/* ─── closing CTA card (LpCta props; the pricing card keeps the /for checklist) ─ */
+
+/** "From $99 a month per workspace": the entry price of the credit plan (2026-10-13,
+ *  lib/pricing.ts). "per workspace" since 2026-10-06: a second company is a second workspace. The first search starts when the Play is created (pancake-cmo PAN-1574), so
+ *  "runs right away" replaces "First leads arrive tomorrow morning" (audit plan §5). */
 export const PLAYS_CTA = {
-  title: "Bring one question.",
-  body: ["We’ll show you the data behind the answer.", "From $99 a month per workspace."] as [string, string],
+  title: "Write your first Play.",
+  body: ["From $99 a month per workspace.", "Your first search runs right away."] as [string, string],
 };
+
+/* ─── titles / meta ─────────────────────────────────────────────────────────── */
 
 export const PLAYS_META = {
   title: "Example Plays · Pancake",
@@ -196,7 +183,7 @@ export const PLAYS_META = {
   /** n = example prompts, m = /for audiences they come from (both counted from the registry).
    *  "kinds of B2B business", not "industries": several audiences are roles (2026-10-07). */
   description: (n: number, m: number) =>
-    `Track seat usage, renewal risk and buyer moves with Pancake. Explore ${n} prospecting examples across ${m} types of B2B business.`,
+    `${n} example Plays for ${m} kinds of B2B business, sorted by how Pancake finds people. Pick one, or tell Pancake who to reach in your own words.`,
   /** Every page on the shared card describes the text in that image (audit plan 8.4). */
   ogImageAlt: OG_IMAGE_ALT,
   /** The X account the footer and the Organization sameAs link to. */

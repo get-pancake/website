@@ -10,7 +10,33 @@ import {
 } from "@/lib/pricing";
 import { TRIAL_CARD_REQUIREMENT, TRIAL_CREDITS_LABEL, TRIAL_LABEL } from "@/lib/trial";
 
-/** Each paid-search URL keeps its own search intent. The routes remain unlisted and noindex. */
+/**
+ * The paid search landing pages (2026-11-13): one page per search intent the ads answer, so the
+ * searcher lands on the words they typed and the promise the ad made, instead of the homepage or
+ * the /claude setup guide. The ads lead with Claude ("Tell Claude who to reach", "Deploy GTM
+ * Plays from Claude", "Make Claude your sales machine"), so every page does too, except the
+ * ChatGPT page, which leads with ChatGPT the same way.
+ *
+ *   /claude-for-sales          Claude and MCP for sales, prospecting and lead generation
+ *   /ai-sales-agents           AI sales agents, outbound sales automation, AI prospecting
+ *   /lead-generation-software  lead generation software, B2B and AI lead generation
+ *   /chatgpt-for-sales         ChatGPT for sales, prospecting and lead generation (2026-11-16:
+ *                              the Claude page's twin for people who work in ChatGPT, with
+ *                              ChatGPT's own setup from connect-copy.ts)
+ *
+ * Competitor searches keep their /<tool>-vs-pancake pages and /compare.
+ *
+ * 2026-11-17: the Claude and ChatGPT pages say the words their searches use, each where it
+ * reads naturally: "prospecting" in the lede, "outbound" over the steps, the MCP server in the
+ * Claude page's first step (the ChatGPT page's already named it), "lead generation" over the
+ * Plays, and "Run your GTM from …" on the closing card.
+ *
+ * noindex, out of the sitemap and llms.txt, linked from no page (SearchLandingPage.tsx says
+ * why). Every figure comes from lib/trial.ts and lib/pricing.ts; the customer proof is the
+ * homepage's own cards (lp-bento-data.ts); the eight ways, the control cards and two FAQ answers
+ * are the Claude guide's (guide-copy.ts). Linted with the homepage copy (scripts/homepage-lint.mjs).
+ */
+
 export type SearchLandingId = "claude-for-sales" | "ai-sales-agents" | "lead-generation-software" | "chatgpt-for-sales";
 
 type Card = { title: string; body: string };
@@ -55,21 +81,24 @@ export const SL_PROOF: { eyebrow: string; h2: string; slots: readonly BentoSlotI
   slots: ["quoteA", "kpiB", "kpiA"],
 };
 
+/** The left column of the Plays section: what people ask for (the demo film's Play, two of the
+ *  app's own new-Play suggestions, play-suggestions.ts, and two of /plays/recently-funded-startups'
+ *  examples, plays-signals.ts). */
 export const SL_EXAMPLES = {
   label: "Example Plays",
   items: [
-    "Flag new signups from companies with an open deal.",
-    "Show accounts where several teammates started using our product.",
-    "Find target companies hiring a sales leader.",
-    "Watch for new funding at accounts we spoke to last quarter.",
-    "Send matching contacts to our CRM and skip existing customers.",
+    "Heads of sales at Series A startups hiring SDRs",
+    "Founders of Series A B2B software companies in the US",
+    "Heads of sales engaging with posts about outbound",
+    "We recruit engineers. Find CTOs at US startups that raised a Series A in the last 90 days.",
+    "We design brands. Find marketing heads at New York startups under 50 people that raised a round.",
   ],
 } as const;
 
 export const SL_FAQ_HEAD = { eyebrow: "FAQ", h2: "Questions" } as const;
 
-/** The examples also appear on the ChatGPT and market research pages. */
-export const SL_WAYS = { title: "Questions to ask your agent", items: WHAT.ways } as const;
+/** The Claude guide's eight ways a Play finds leads (public/llms.txt's list). */
+export const SL_WAYS = { title: WHAT.cardTitle, items: WHAT.ways } as const;
 
 /** One of the Claude guide's FAQ answers, by its question: a renamed question fails the build. */
 function guideQa(q: string): Qa {
@@ -85,15 +114,10 @@ const COST: Qa = {
 
 const WHO: Qa = {
   q: "Who is it for?",
-  a: "Sales, growth and revenue operations teams that want people and AI agents to work from the same account history and sales rules.",
+  a: "B2B teams with a GTM engineer. If yours already works in Claude, start there.",
 };
 
-const SAVED_QUESTIONS: Qa = {
-  q: "Can we keep the results up to date?",
-  a: "Save the question as a View. A Play keeps the results current on the schedule you choose. You decide whether to share the results or take action.",
-};
-
-const PLAYS_LEDE = "Save a question as a View. Run a Play on your schedule to keep the results current.";
+const FIRST_SEARCH = FINAL.title;
 
 /* ── the pages ──────────────────────────────────────────────────────────────────────── */
 
@@ -102,38 +126,40 @@ export const SEARCH_LANDINGS: Record<SearchLandingId, SearchLandingCopy> = {
     id: "claude-for-sales",
     path: "/claude-for-sales",
     meta: {
-      title: "Claude for Sales | Prioritize Accounts with Pancake",
-      description: "Ask Claude which deals to revisit. Pancake brings CRM history, product usage and market signals into a revenue data warehouse for your team and its agents.",
+      title: "Claude for Sales: Prospecting and Lead Generation in Claude | Pancake",
+      description:
+        "Use Claude for sales prospecting. Connect Pancake once, then ask Claude for real leads, why each one fits and outreach from your own account.",
       ogTitle: "Claude for sales",
     },
     hero: {
       badge: "Claude for sales",
-      title: "Ask Claude which deals to revisit",
-      lede: "Pancake gives Claude the account history your sales team uses. See which stalled deals show new activity and what changed since your last call.",
+      title: "Make Claude your sales machine",
+      lede: "Connect Pancake once. Then Claude does your prospecting: it finds real leads, tells you why each one fits and writes to them from your own account.",
     },
     steps: {
-      eyebrow: "Account research",
-      h2: "Find a reason to follow up",
+      eyebrow: "Outbound from Claude",
+      h2: "Tell Claude who to reach",
       items: [
         {
           title: "Connect Pancake",
-          body: "Add Pancake’s MCP server in Claude and sign in. Claude can now use the CRM records, product activity and market signals in your revenue data warehouse.",
+          // Claude's custom connector is Pancake's MCP server (guide-copy.ts STEP_CONNECT.claude: MCP_URL)
+          body: "Add Pancake's MCP server as a connector in Claude and sign in with your browser. No API key. Pancake reads your website and builds your Brain.",
         },
         {
-          title: "Ask what changed",
-          body: "Claude checks each account against your team’s rules in the Brain.",
-          ask: "Which accounts we lost last quarter are hiring sales reps now?",
+          title: "Ask in plain English",
+          body: "Pancake turns your request into a Play, a search that keeps running. Claude shows you the cost before it starts.",
+          ask: "Find heads of sales at Series A startups hiring SDRs.",
         },
         {
-          title: "Read the evidence",
-          body: "Review the new job openings alongside the last conversation. Decide which deals to reopen and who should follow up.",
+          title: "Pancake reaches out",
+          body: "Every lead comes with why it fits. Add the ones you want to a sequence: Pancake writes each a personal message in your voice, sent from your own account.",
         },
       ],
     },
     plays: {
-      eyebrow: "Plays",
-      h2: "Keep your account list current",
-      lede: PLAYS_LEDE,
+      eyebrow: "Lead generation",
+      h2: "Deploy GTM Plays from Claude",
+      lede: "A Play is one GTM idea turned into a search that keeps running. Run one per audience.",
     },
     cards: { eyebrow: CONTROL.eyebrow, h2: CONTROL.h2, items: CONTROL.cards },
     faq: [
@@ -143,75 +169,81 @@ export const SEARCH_LANDINGS: Record<SearchLandingId, SearchLandingCopy> = {
       },
       guideQa("Do I need an API key?"),
       guideQa("Is it the same data as the app?"),
-      SAVED_QUESTIONS,
       COST,
       WHO,
     ],
-    final: { title: FINAL.title, body: FINAL.body },
+    final: { title: "Run your GTM from Claude", body: FINAL.body },
   },
 
   "ai-sales-agents": {
     id: "ai-sales-agents",
     path: "/ai-sales-agents",
     meta: {
-      title: "Account Data for AI Sales Agents | Pancake",
-      description: "Give your AI sales agent the CRM history, product activity and sales rules it needs to explain which accounts deserve attention.",
-      ogTitle: "Account data for AI sales agents",
+      title: "AI Sales Agents for Outbound: Find Buyers and Reach Out | Pancake",
+      description:
+        "An AI sales agent for outbound. Tell Pancake who to reach, from Claude or the app: it finds the people, checks each one fits and writes from your own account.",
+      ogTitle: "AI sales agents",
     },
     hero: {
       badge: "AI sales agents",
-      title: "Give your agent the full account history",
-      lede: "Pancake is the revenue data warehouse your team and its AI agents share. Ask which accounts to prioritize and see the evidence behind each answer.",
+      title: "Find buyers. Start the conversation.",
+      lede: "Tell Pancake who to reach, from Claude or in the app. It finds the people, checks each one fits and writes to them from your own account.",
     },
     steps: {
       eyebrow: "How it works",
-      h2: "Give your agent the rules your reps use",
+      h2: "Outbound from one sentence",
       items: [
         {
-          title: "Match the records",
-          body: "Pancake connects people and companies across your CRM, product activity and market data. Each account has one history.",
+          title: "Say who to reach",
+          body: "From Claude, ChatGPT, Codex or the Pancake Agent in the app. Pancake builds the Play: who to find and how to find them.",
+          ask: "Find heads of sales at Series A startups hiring SDRs.",
         },
         {
-          title: "Define a good fit",
-          body: "Your Brain holds your team’s criteria and exclusions. Your agent applies them to each account.",
-          ask: "Which new trials match our buyer profile? Leave out customers and open deals.",
+          title: "Every lead checked for fit",
+          body: "Pancake checks each lead against the ideal customer in your Brain. Every lead comes with why it fits: an open role, a funding round, a post they engaged with.",
         },
         {
-          title: "Choose the next step",
-          body: "See which criteria each account met. Review the list with your team or send selected contacts to your CRM.",
+          title: "A personal message per lead",
+          body: "Written from why they fit, in your voice, and sent from your own account. A reply stops the sequence and comes back to you.",
         },
       ],
     },
     plays: {
       eyebrow: "Plays",
-      h2: "Keep your agent up to date",
-      lede: PLAYS_LEDE,
+      h2: "Warm leads from buying signals",
+      lede: "Each Play watches for one kind of signal and keeps searching on its own.",
     },
     cards: {
-      eyebrow: "Control",
-      h2: "You set the rules",
+      eyebrow: CONTROL.eyebrow,
+      h2: CONTROL.h2,
       items: [
-        { title: "Your criteria.", body: "Define which accounts qualify and who to leave out." },
-        { title: "Your schedule.", body: "Decide when to check for changes and when to pause a Play." },
-        { title: "Your actions.", body: "Keep a list for review, share it in Slack or choose who to contact." },
+        { title: "Your account.", body: "Messages go out under your name, from your own account." },
+        { title: "Your voice.", body: "Read and edit any message before it goes out." },
+        { title: "Your replies.", body: "Pancake labels each reply and hands it to you. It never answers for you." },
       ],
     },
     faq: [
       {
-        q: "Which AI agents can use Pancake?",
-        a: "Connect Claude, Claude Code, ChatGPT or Codex to a Pancake workspace over MCP. You can also work directly in Pancake.",
+        q: "Who sends the messages?",
+        a: "You do. Pancake writes each message from why the lead fits, and it goes out under your name, from your own account.",
       },
       {
-        q: "Does a match trigger outreach?",
-        a: "You choose whether to reach out. Your team can review the results without starting a sequence.",
+        q: "What happens when someone replies?",
+        a: "The sequence stops for that person. Pancake labels the reply and hands it to you to answer.",
       },
-      SAVED_QUESTIONS,
-      guideQa("Where can I review results?"),
+      {
+        q: "Can it find emails and phone numbers?",
+        a: "Yes. Pancake finds a lead's work email or phone number when you ask, and charges nothing when none is found.",
+      },
+      {
+        q: "Does it work from Claude?",
+        a: "Yes. Claude, Claude Code, ChatGPT and Codex connect with a browser sign-in. In the app, the same work happens in a chat with the Pancake Agent.",
+      },
       COST,
     ],
     final: {
-      title: "Bring your qualification rules",
-      body: "See how your agent can apply them to an account and explain the result.",
+      title: FIRST_SEARCH,
+      body: "Book a demo, say who you want to reach, and your first Play starts searching.",
     },
   },
 
@@ -219,44 +251,44 @@ export const SEARCH_LANDINGS: Record<SearchLandingId, SearchLandingCopy> = {
     id: "lead-generation-software",
     path: "/lead-generation-software",
     meta: {
-      title: "B2B Lead Generation from Market Signals | Pancake",
-      description: "Find companies showing buying signals, check the history in your CRM and see which contacts match your sales team’s rules.",
-      ogTitle: "B2B lead generation from market signals",
+      title: "Lead Generation Software for B2B: Warm Leads That Keep Coming | Pancake",
+      description: `B2B lead generation software. Tell Pancake who you want to reach: it finds them, checks they fit and keeps searching. From ${formatDollars(BASE_LEVEL.dollars)} a month, with a ${TRIAL_LABEL}.`,
+      ogTitle: "Lead generation software",
     },
     hero: {
-      badge: "B2B lead generation",
-      title: "Find the companies that fit right now",
-      lede: "Pancake matches hiring and funding signals to your CRM and product data. See which companies meet your criteria, who you already know and why each account fits.",
+      badge: "Lead generation software",
+      title: "Warm leads that keep coming",
+      lede: "Tell Pancake who you want to reach. It finds them, checks they fit and keeps searching, with a reason on every lead.",
     },
     steps: {
       eyebrow: "How it works",
-      h2: "Turn market changes into a shortlist",
+      h2: "From one sentence to warm leads",
       items: [
         {
-          title: "Define your market",
-          body: "Your team sets the buyer profile and exclusions in the Brain. Your AI agent can use the same rules.",
+          title: "Add your website",
+          body: "Pancake reads it and builds your Brain: what you sell, who buys it, your competitors and your voice.",
         },
         {
-          title: "Look for a change",
-          body: "Pancake connects market signals to the account history in your revenue data warehouse.",
-          ask: "Find US software companies that raised a Series A and are hiring a sales leader.",
+          title: "Say who you want",
+          body: "One sentence, in the app or from Claude. Pancake builds the Play, and it keeps searching on its own.",
+          ask: "Find founders of Series A B2B software companies in the US.",
         },
         {
-          title: "Review the matches",
-          body: "Check the evidence and prior conversations. Choose which people to research further or export to your CRM.",
+          title: "Get leads with a reason",
+          body: "Every lead comes with why it fits. Find a work email or phone number, export the leads to your CRM, or let Pancake write to them from your own account.",
         },
       ],
     },
     plays: {
       eyebrow: "Plays",
-      h2: "Track new accounts as they qualify",
-      lede: PLAYS_LEDE,
+      h2: "B2B leads from live signals",
+      lede: "One Play per audience. Each keeps searching on its own, and every lead comes with why it fits.",
     },
     cards: {
       eyebrow: "Pricing",
       h2: `One plan, from ${formatDollars(BASE_LEVEL.dollars)} a month`,
       items: [
-        { title: "Your whole team.", body: "Teammates share the same account history, Plays and monthly credits." },
+        { title: "Your whole team.", body: "One plan per workspace, with every Play and one sending account." },
         {
           title: `About ${leadsEstimateLabel(BASE_LEVEL.credits)} leads a month.`,
           body: `On ${formatCredits(BASE_LEVEL.credits)} credits. A narrow audience costs more, and Pancake shows the estimate before a search runs.`,
@@ -284,8 +316,8 @@ export const SEARCH_LANDINGS: Record<SearchLandingId, SearchLandingCopy> = {
       WHO,
     ],
     final: {
-      title: "Bring your target market",
-      body: "See which signals matter to your team and how to track them.",
+      title: FIRST_SEARCH,
+      body: "Book a demo, add your website and say who you want. New leads keep coming.",
     },
   },
 
@@ -293,39 +325,42 @@ export const SEARCH_LANDINGS: Record<SearchLandingId, SearchLandingCopy> = {
     id: "chatgpt-for-sales",
     path: "/chatgpt-for-sales",
     meta: {
-      title: "ChatGPT for Sales | Qualify Signups with Pancake",
-      description: "Ask ChatGPT which signups need sales attention. Pancake connects product usage, CRM records and your team’s qualification rules.",
+      title: "ChatGPT for Sales: Prospecting and Lead Generation in ChatGPT | Pancake",
+      description:
+        "Use ChatGPT for sales prospecting. Connect Pancake once, then ask ChatGPT for real leads, why each one fits and outreach from your own account.",
       ogTitle: "ChatGPT for sales",
     },
     hero: {
       badge: "ChatGPT for sales",
-      title: "Ask ChatGPT which signups to prioritize",
-      lede: "Pancake brings product activity and CRM history into one revenue data warehouse. ChatGPT can see which teams are using your product and which already have a deal in progress.",
+      title: "Make ChatGPT your sales machine",
+      lede: "Connect Pancake once. Then ChatGPT does your prospecting: it finds real leads, tells you why each one fits and writes to them from your own account.",
     },
-    filmNote: "The demo shows Claude. You can ask the same questions in ChatGPT once you connect Pancake.",
+    // The film is recorded in Claude. (No "@Pancake" here: homepage-lint reads it as a Slack mention.)
+    filmNote: "The film shows Claude. ChatGPT works the same way once Pancake is connected.",
     steps: {
-      eyebrow: "Signup qualification",
-      h2: "Find the trials your sales team should review",
+      eyebrow: "Outbound from ChatGPT",
+      h2: "Tell ChatGPT who to reach",
       items: [
         {
+          // The setup is connect-copy.ts's ChatGPT steps (custom MCP server, OAuth sign-in).
           title: "Connect Pancake",
-          body: "Add Pancake as a custom MCP server in ChatGPT and sign in. Your agent uses the same workspace as your team.",
+          body: "Add Pancake to ChatGPT as a custom MCP server and sign in with your browser. No API key. Pancake reads your website and builds your Brain.",
         },
         {
-          title: "Ask about usage",
-          body: "ChatGPT checks product activity against your team’s qualification rules in the Brain.",
-          ask: "Which new trials have several active teammates and no open deal?",
+          title: "Ask in plain English",
+          body: "Say who to reach in a ChatGPT chat. Pancake turns it into a Play, a search that keeps running. ChatGPT shows you the cost before it starts.",
+          ask: "Find heads of sales at Series A startups hiring SDRs.",
         },
         {
-          title: "Check the history",
-          body: "Review the people, product activity and past conversations behind each match. Decide which accounts deserve a follow-up.",
+          title: "Pancake reaches out",
+          body: "Every lead comes with why it fits. Add the ones you want to a sequence: Pancake writes each a personal message in your voice, sent from your own account.",
         },
       ],
     },
     plays: {
-      eyebrow: "Plays",
-      h2: "See which trials qualify over time",
-      lede: PLAYS_LEDE,
+      eyebrow: "Lead generation",
+      h2: "Deploy GTM Plays from ChatGPT",
+      lede: "A Play is one GTM idea turned into a search that keeps running. Run one per audience.",
     },
     // The guide's control cards, with ChatGPT in the credit line (connect-copy.ts sharedKnow).
     cards: {
@@ -349,12 +384,14 @@ export const SEARCH_LANDINGS: Record<SearchLandingId, SearchLandingCopy> = {
       },
       guideQa("Do I need an API key?"),
       COST,
-      SAVED_QUESTIONS,
-      WHO,
+      {
+        q: WHO.q,
+        a: "B2B teams with a GTM engineer. If yours already works in ChatGPT, start there.",
+      },
     ],
     final: {
-      title: "Bring a signup question",
-      body: "See how ChatGPT can answer it with the same account history your team uses.",
+      title: "Run your GTM from ChatGPT",
+      body: "Book a demo, connect ChatGPT, create one Play. New leads keep coming.",
     },
   },
 };

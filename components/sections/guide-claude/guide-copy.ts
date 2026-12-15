@@ -15,6 +15,21 @@ import { TRIAL_CREDITS_LABEL, TRIAL_LABEL } from "@/lib/trial";
  * appears from our landing page menu". The site linked /guides/claude itself from #330 to that
  * day. The two pages are one component; the offer (promo bar, coupon, the FAQ's aside, the
  * closing note, one line of the Markdown) shows on /guides/claude only.
+ * The brief's copy is final and used word for word, with three house-rule
+ * edits:
+ *   - the trial is TRIAL_DAYS long (lib/trial.ts: 7 days, card required, with 30,000 credits
+ *     since 2026-10-21; it was 3 days when the brief, which said 7, came in);
+ *   - "20%" without the French space before the sign;
+ *   - the competitor prompt says "profile URL", never the platform's name
+ *     (compliance rule, website PR #315);
+ *   - Control and FAQ lines fact-checked against the app (see CONTROL), and
+ *     the FAQ's cost answer gives the price.
+ * 2026-10-07 (site audit 1.5, 5, 6.5, 7.5, 7.7, 8.5): "the people who fit", not "ready to
+ * buy"; "sequence", never "campaign"; "Every draft." (not "Every message.", which reads as
+ * approving every message); eight ways a Play finds leads, the public/llms.txt list (it said
+ * six); the first search runs right away (not "first leads tomorrow morning"); the "Other
+ * agents" line names only clients with browser sign-in and says Cursor can't connect yet; a
+ * descriptive title and an og:title of its own. The credit lines wait on the founder (D6).
  * The agent version of this guide is public/guides/claude.md (same edits);
  * the page embeds it at build time so "Copy as Markdown" never awaits the
  * network (the Instagram in-app browser blocks clipboard writes after an
@@ -44,11 +59,11 @@ export function withOfferMarkdown(markdown: string): string {
 
 export const GUIDE_META = {
   /** <title>: the clients and the protocol people search for (audit 7.7; ChatGPT since 2026-10-13). */
-  title: "Ask Claude about your accounts · Pancake MCP guide",
+  title: "Use Pancake in Claude, ChatGPT, Claude Code or Codex (MCP)",
   description:
-    "Connect Claude or Claude Code to Pancake over MCP. Ask which accounts match your sales criteria and what changed since your last conversation.",
+    "Connect Pancake to Claude, ChatGPT, Claude Code or Codex in five minutes. Ask for warm leads, build Plays and edit any message from one chat. No API key.",
   /** og:title / twitter:title (audit 8.5): og:site_name already says Pancake. */
-  ogTitle: "Ask Claude about your accounts",
+  ogTitle: "Use Pancake in Claude",
   /** The card is the homepage's (brief §2), so the alt is the text in that image. */
   ogImageAlt: OG_IMAGE_ALT,
   /** BreadcrumbList: Home → this guide (there is no /guides index page). */
@@ -63,9 +78,9 @@ export const PROMO_BAR = {
 } as const;
 
 export const HERO = {
-  title: "Ask Claude about your accounts",
-  lede: "Which target accounts started hiring since our last call? Claude checks the account history in your Pancake warehouse against the sales rules in your Brain.",
-  setup: "Connect through MCP with your Pancake sign-in. No API key required.",
+  title: "Find customers from your Claude chat",
+  lede: "Connect Pancake to Claude once. Then ask for warm leads, build Plays and edit your outreach in plain English, on the same Brain and the same leads as the app.",
+  setup: "Setup takes five minutes and needs no API key.",
   // 2026-12-01 (founders): new customers start with a demo; was "Start free"
   primary: "Book a demo",
   copySetup: "Copy setup for your AI",
@@ -81,29 +96,32 @@ export const COUPON = {
 
 export const WHAT = {
   eyebrow: "What Pancake does",
-  h2: "How Claude knows which accounts fit",
+  h2: "Pancake finds the people who fit",
   paragraphs: [
-    "The warehouse brings CRM records, product activity, conversations and market signals into one history per account.",
-    "Your Brain holds your team’s sales rules. It tells Claude which companies fit, who to leave out and how to handle common objections.",
-    "A Play repeats a question on your schedule. For example, check for new job openings at target accounts and send matching contacts to your CRM.",
+    "Pancake reads your website and builds your GTM Brain: who buys from you, what to say to them, where to find them.",
+    "Plays use that Brain. You tell Pancake who you want to reach, it builds the search with you, and you run it. The Play keeps searching on its own, and each new lead comes with one line on why it fits.",
+    "Pancake writes a personal message from that reason, in your voice, and sends it from your own account. A reply stops the sequence.",
   ],
-  cardTitle: "Questions to ask Claude",
+  /** The public/llms.txt list, in the same count (the site said "six" in places, llms.txt eight). */
+  cardTitle: "Eight ways a Play finds leads",
   ways: [
-    "Which target accounts just opened a sales role?",
-    "Who signed up from a company we already know?",
-    "Which signups match our criteria and have teammates using the product?",
-    "Which accounts have we already spoken to?",
-    "What changed since the last call?",
-    "Which accounts should we leave out, and why?",
+    "People who engage with posts by a competitor, an expert or your brand",
+    "Everyone who reacted to one specific post",
+    "People who engage with topics you choose",
+    "Companies using a given technology",
+    "Companies hiring for a given role",
+    "Companies that just raised money",
+    "Companies that look like your best customers",
+    "A direct match on role, industry, company size and location",
   ],
 } as const;
 
 export const WHY = {
   eyebrow: "Why Claude",
-  h2: "Follow up in the same chat",
+  h2: "Brief Claude like a colleague",
   paragraphs: [
-    "Ask Claude to narrow the list to accounts that also started using your product. Ask for the evidence behind each match.",
-    "If you want to repeat the check, ask Claude to draft a Play. Review its criteria, schedule and estimated cost before you run it.",
+    "Type what you want in plain English. Claude reads your Pancake workspace before it answers and asks before it changes anything.",
+    "Before a search spends credits, Claude shows you the cost and waits for your yes.",
   ],
 } as const;
 
@@ -132,11 +150,11 @@ export const STEP_ACCOUNT = {
   title: "Get your Pancake account",
   items: [
     // 2026-12-01 (founders): accounts open after a demo; was "click Start free. You get a 7-day free trial."
-    { before: "Go to pancake.ai and click ", strong: "Book a demo", after: ". Our team helps you set up your workspace." },
+    { before: "Go to pancake.ai and click ", strong: "Book a demo", after: ". We open your account with you." },
     { before: "Add your website." },
     { before: "Pancake researches it and builds your Brain in a few minutes." },
   ],
-  note: "Review the criteria and exclusions in your Brain. Check which data sources are connected before you run a Play.",
+  note: "Read the Brain once and fix what is wrong. Every Play starts from it.",
 } as const;
 
 export const MCP_URL = "https://app.pancake.ai/api/mcp";
@@ -158,15 +176,15 @@ export const STEP_CONNECT = {
   claude: {
     caption: "claude.ai, desktop app",
     steps: {
-      openSettings: { before: "In Claude, open ", strong: "Customize → Connectors", mid: " and choose ", strong2: "+ Add → Add custom connector", after: "." },
+      openSettings: { before: "In Claude, open ", strong: "Settings → Connectors", mid: " and click ", strong2: "Add custom connector", after: "." },
       name: { before: "Name it ", code: "Pancake", after: " and paste this URL:" },
-      add: { before: "Click ", strong: "Continue", after: ". Sign in to Pancake, pick your workspace and approve access." },
-      check: "In a new chat, enable Pancake under + → Connectors and check the connection:",
+      add: { before: "Click ", strong: "Add", after: ". A Pancake window opens: pick your workspace and approve." },
+      check: "Open a new chat and check the connection:",
     },
     url: MCP_URL,
-    checkPrompt: "Read my Pancake workspace. Show its name and summarize the fit criteria in its Brain.",
+    checkPrompt: "What's in my Pancake Brain? Answer in five lines.",
     after:
-      "Confirm Claude used the right workspace. Add the connector on the web or desktop app first; you can then use it from Claude on your phone.",
+      "If Claude answers with your company, you're connected. Add the connector on the web or desktop app first; you can then use it from Claude on your phone.",
   },
   claudeCode: {
     intro: "Paste this line into Claude Code:",
@@ -194,15 +212,15 @@ export const STEP_CONNECT = {
       check: { before: "Install the plugin. In a new chat, type ", code: "@Pancake", after: " and check the connection:" },
     },
     url: MCP_URL,
-    checkPrompt: "Read my Pancake workspace. Show its name and summarize the fit criteria in its Brain.",
+    checkPrompt: "What's in my Pancake Brain? Answer in five lines.",
     after:
-      "Confirm ChatGPT used the right workspace. Custom servers depend on your ChatGPT plan and workspace settings. If the option is missing, use Claude or Codex.",
+      "If ChatGPT answers with your company, you're connected. Custom servers depend on your ChatGPT plan and workspace settings. If the option is missing, use Claude or Codex.",
   },
   codex: {
     intro: "Paste this line into Codex:",
     line: SETUP_LINE,
-    manualIntro: "For manual setup, run codex mcp list first. If Pancake is missing, run this command and complete browser sign-in:",
-    manual: `codex mcp add pancake --url ${MCP_URL} --oauth-client-id https://app.pancake.ai/.well-known/mcp-clients/pancake-cli.json --oauth-resource ${MCP_URL}`,
+    manualIntro: "To do it by hand:",
+    manual: `codex mcp add pancake --url ${MCP_URL}\ncodex mcp login pancake`,
   },
   other: {
     // 2026-10-07 (audit 7.5): only clients with browser sign-in. The plugin repo marks Cursor
@@ -244,7 +262,7 @@ export const STEP_ASK = {
     {
       title: "Check your Brain",
       prompts: [
-        { id: "prompt-brain", text: "Read my Pancake Brain. Which accounts fit our sales criteria and who should we leave out?" },
+        { id: "prompt-brain", text: "Read my Pancake Brain. Who do you think my best customers are, and what would you change?" },
       ],
     },
     {
@@ -252,17 +270,16 @@ export const STEP_ASK = {
       prompts: [
         {
           id: "prompt-first-play",
-          text: "Draft a Play to flag target accounts hiring for [role]. Exclude existing customers. Show me the schedule and estimated cost, then wait for my approval.",
-          note: "Check that your CRM is connected before using customer status as an exclusion.",
+          text: "I sell [what you sell] to [who you sell to]. Build me a Pancake Play that finds [the people you want] who [what they are doing right now]. Show me the plan and what it will cost before you run it.",
         },
         {
           id: "prompt-example",
-          lead: "For a product-led team:",
-          text: "Which new signups match our criteria and have teammates using the product? Show the product activity behind each match.",
+          lead: "Example from a video studio:",
+          text: "We make SaaS launch videos. Find US product marketers posting about an upcoming release.",
         },
         {
           id: "prompt-track",
-          text: "What changed at [account] since our last conversation? Check CRM history, product activity and market signals. Flag anything you cannot verify.",
+          text: "Track [profile URL of a competitor or an expert]. I want the people who engage with their posts.",
         },
       ],
       // 2026-10-07 (founder: "inspire-toi de la compet pour rendre accessible les pages que t'as
@@ -271,16 +288,21 @@ export const STEP_ASK = {
       more: { label: "More ideas: example Plays", href: PLAYS_PATH },
     },
     {
-      title: "Review the results",
+      title: "When new leads come in",
       prompts: [
-        { id: "prompt-morning", text: "Which target accounts started hiring since our last call? Show me the role and the evidence for each match." },
-        { id: "prompt-daily", text: "Show the accounts that matched our Play since its previous run. What changed for each one?" },
+        { id: "prompt-morning", text: "Show me the new leads, best fit first, with the reason for each one." },
+        { id: "prompt-daily", text: "Find me [10] new leads today. Stay under [3,000] credits and tell me what you spent." },
       ],
     },
     {
-      title: "Prepare a follow-up",
+      title: "Your outreach",
       prompts: [
-        { id: "prompt-message", text: "Draft a short follow-up for [account] in our voice. Use the objection from our last conversation and show me the draft without sending it." },
+        { id: "prompt-message", text: "Show me the message Pancake wrote for [name]. Make it shorter and open on their post." },
+        {
+          id: "prompt-campaign",
+          text: "Add [name] to my sequence.",
+          note: "Adding a lead to a sequence starts the outreach from your own account. Claude asks you to confirm first.",
+        },
       ],
     },
     {
@@ -298,7 +320,7 @@ export const CONTROL = {
   eyebrow: "Control",
   h2: "You stay in charge",
   cards: [
-    { title: "Every Play.", body: "Review the criteria, exclusions and schedule before you run a Play." },
+    { title: "Every draft.", body: "Read and edit any message before it goes out. It leaves from your own account, under your name." },
     // Fact-checked against pancake-cmo main (2026-10-06): per-AI credit ceilings exist but run in
     // shadow mode, and the per-client Pause switch hides behind the creditsUiEnabled flag (off),
     // so the brief's "own daily and monthly credit ceiling" and "Pause" lines are out; the
@@ -316,7 +338,7 @@ export const FAQ = {
     { q: "Do I need an API key?", a: "No. You sign in to Pancake in your browser and pick a workspace." },
     {
       q: "Is it the same data as the app?",
-      a: "Yes. Claude uses the account history, Brain and Plays in the workspace you connect.",
+      a: "Yes. Same Brain, same Plays, same leads.",
     },
     {
       q: "Can Claude send messages without me?",
@@ -332,15 +354,16 @@ export const FAQ = {
       inJsonLd: false,
     },
     {
-      q: "Where can I review results?",
-      a: "Review results in Pancake. You can connect Slack for alerts or export selected contacts to your CRM.",
+      q: "Where else do my leads show up?",
+      a: "In the app, in Slack if you connect it, and in a morning email that sums up what is waiting.",
     },
   ],
 } as const;
 
 export const FINAL = {
-  title: "Bring one account question",
-  body: "See how Claude can answer it with your account history and sales rules.",
+  // a new Play's first search starts as soon as it exists (2026-10-07), then on the Play's schedule
+  title: "Your first search runs right away",
+  body: "Book a demo, connect Claude, create one Play. New leads keep coming.",
   cta: "Book a demo",
   /** the campaign copy only */
   note: `Code ${PROMO_CODE} · 20% off for a year`,

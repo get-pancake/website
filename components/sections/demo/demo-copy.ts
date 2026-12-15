@@ -18,7 +18,7 @@ export const META = {
   // Tab title is EXACTLY "Pancake" on the landings (founder rule, app/page.tsx).
   title: "Pancake",
   ogTitle: "Talk to Pancake sales",
-  description: "See how Pancake keeps CRM, product and billing data up to date for teams and AI agents. Request a demo.",
+  description: "See Pancake run your go-to-market. Tell us about your team and request a demo.",
 } as const;
 
 /**
@@ -32,10 +32,10 @@ export const META = {
  * change this block too.
  */
 export const HERO = {
-  titleLine1: "The revenue data warehouse",
-  titleLine2: "for agents",
-  ledeBefore: "Give your team and its agents a shared history for each ",
-  ledeNowrap: "account",
+  titleLine1: "Infrastructure powering",
+  titleLine2: "your GTM factory",
+  ledeBefore: "Pancake gives your agent the brain, the data and the tools to run your ",
+  ledeNowrap: "go-to-market",
   ledeAfter: ".",
 } as const;
 
@@ -232,9 +232,9 @@ export const REQUEST = {
     title: "What do you want first?",
     /** the line under each goal: the homepage's 1-2-3 (lp-vision-data.ts VISION_STEPS), shortened */
     details: {
-      "Unify our GTM data": "Match CRM records, product activity and billing data to the same accounts.",
-      "Track market signals": "See which accounts are hiring, raising funds or changing their tech stack.",
-      "Run the next best Play": "Save a question as a View. A Play refreshes the results on your schedule and reports changes.",
+      "Unify our GTM data": "Pancake connects your CRM, product, events and website into tables of companies and people.",
+      "Track market signals": "Pancake watches funding, hiring, tech stack, reviews and web traffic across 50+ data providers.",
+      "Run the next best Play": "Your Brain tells your agent who to contact, and when.",
     } satisfies Record<DemoQualification["goal"], string>,
   },
   about: {

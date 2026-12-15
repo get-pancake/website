@@ -13,13 +13,13 @@
 // An `icon` is a logo of logos.js or a glyph of overlay.js. It is never copy.
 
 export const WORDS = {
-  title: "We maintain your warehouse.",
+  title: "We keep the kitchen clean.",
   // the switch above the picture, for a screen reader
   switchLabel: "The kitchen",
   with: {
     option: "With Pancake",
     // what the picture shows, for someone who cannot see it
-    alt: "A small kitchen runs by itself. Signals from your tools ride in on three belts as ingredients. Three chefs mix, flip and plate. Each stack represents a result, like an account brief or a change in usage.",
+    alt: "A small kitchen runs by itself. Signals from your tools ride in on three belts as ingredients. Three chefs mix, flip and plate. Stacks of pancakes leave as new leads.",
   },
   without: {
     option: "Without Pancake",
@@ -48,9 +48,9 @@ export const WORDS = {
   ],
   // with Pancake: what a plate that leaves becomes, in turn
   results: [
-    { icon: "lead", text: "Account brief" },
-    { icon: "play", text: "Usage drop" },
-    { icon: "message", text: "Seats running low" },
+    { icon: "lead", text: "Lead to contact" },
+    { icon: "play", text: "Next best Play" },
+    { icon: "message", text: "Message drafted" },
   ],
 
   // without Pancake: a belt gave way, the pipe out of the tank leaks

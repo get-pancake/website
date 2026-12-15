@@ -38,9 +38,9 @@ const COLUMNS: { id: string; title: string; links: FootLink[] }[] = [
     id: "warehouse",
     title: "Warehouse",
     links: [
+      // the homepage's own sections (How it works is under Product) and the build-or-buy hub
       { label: "See it in action", href: "/#examples" },
-      { label: "Account history", href: "/#how-it-works" },
-      { label: "Business rules", href: "/#brain" },
+      { label: "Your Brain", href: "/#brain" },
       { label: "Build vs. buy", href: COMPARE_PATH },
     ],
   },
