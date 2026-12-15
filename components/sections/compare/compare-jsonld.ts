@@ -1,7 +1,7 @@
 // components/sections/compare/compare-jsonld.ts — structured data for /compare, one @graph:
 //   WebPage + BreadcrumbList (Pancake → Comparisons, the first two crumbs of every comparison
 //   page's own trail) + ItemList of the comparison pages, in the order the hub shows them.
-// Names are the cards' visible names ("Origami vs Pancake" = each page's H1). No
+// Names match the visible card labels. No
 // SoftwareApplication (homepage-only); Organization and WebSite come from the root layout.
 
 import { COMPARE_META } from "@/components/sections/compare/compare-copy";

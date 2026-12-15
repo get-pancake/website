@@ -219,83 +219,71 @@
   transform: none;
   width: auto; /* the H1 sizes it (V1's 656 box held the 69 px lines) */
 }
-/* The humans H1: "Infrastructure powering / your GTM factory" (2026-10-28, after "should be
-   'Infrastructure powering your GTM factory'?" and "go with this h1"; "Infrastructure to power"
-   that evening, "might be better en fait"; "powering" again since 2026-10-30, when a co-founder
-   asked "to power or powering?" on the preview and the founder answered "Switch to
-   'powering'"; "to run" from 2026-10-27), two lines at V2's place, the left-right layout kept
-   and the H1 as big as it can be ("Gardons cette disposition gauche droite et on met le h1 en
-   plus gros tant que c'est possible", 2026-10-27). Its first line is the longer one, 9.13 × the
-   font size wide at -0.03em ("Infrastructure to power" was 8.85, "Infrastructure to run"
-   7.73), so the left column sets the size: from 1201 wide up it is 768 px from the H1's edge to
-   the right column, and 79.5 px keeps the 40 px "to power" had at 82 between "powering" and the
-   column (founder 2026-10-28: "Can we make h1 on hero bigger you know to make it more
-   juicyyy": 82 was the most this layout allowed that line). 1025–1200 the column narrows with
-   the window (the right column is anchored 48 px from the right edge): width − 48 − 368 − 48
-   − 40, over 9.2.
-   Tablets and phones take their text width, 82 px at most. Line height 0.92: the two lines are
-   151 tall (the 69 px H1 was 160 at normal), so the short-window scale below keeps more room
-   than it needs; the rotating rainbow stays 48 px or more off it (rings tool, WebKit, 1201 to
-   1728 wide, 2026-10-28). The agents headline shares the box (146 tall, bottom-aligned in it,
-   audience-agents.css), under the same toggle. */
+/* The For agents view (?audience=agents) hides this H1, but the H1 still sizes the title box its
+   prompt is placed on, so that view keeps its two 66 px lines. */
 .lp-hero--home #lp-hero-title {
-  font-size: 79.5px;
+  font-size: 66px;
   letter-spacing: -0.03em;
   line-height: 0.92;
 }
 @media (min-width: 1025px) and (max-width: 1200px) {
   .lp-hero--home #lp-hero-title {
-    font-size: min(79.5px, calc((100vw - 504px) / 9.2));
+    font-size: min(66px, calc((100vw - 504px) / 11.1));
   }
 }
 @media (max-width: 1024px) {
   .lp-hero--home #lp-hero-title {
-    font-size: min(79.5px, calc((100vw - 96px) / 9.2));
+    font-size: min(66px, calc((100vw - 96px) / 11.1));
   }
 }
 @media (max-width: 767px) {
-  /* Phones: three lines, "Infrastructure / powering your / revenue factory" (founder 2026-11-12,
-     after devin.ai's phone hero: "2 fois 3 lignes", "faut grossir le h1 … il est trop small",
-     "respecte les proportions de Devin"). Devin: a 32 px H1 on three lines over three lines of a
-     16 px line, the H1 about 1.5 × as tall. Our face is bold and condensed, so its lines are
-     shorter: at 0.123 × the text width (44 px at 390) the longest, "revenue factory" (6.035 em),
-     fills three quarters of it and the H1 is 1.8 × the H2 (48 px got heavy, 40 px left the lines
-     short; compared side by side with Devin's). 56 px at most, from 487 wide. It was
-     (100vw − 64px) / 9.2 on two lines: 35 px at 390, shorter than the H2 under it. */
   .lp-hero--home #lp-hero-title {
-    font-size: calc((100vw - 64px) / 9.2); /* the For agents view, as before */
+    font-size: calc((100vw - 64px) / 9.2);
   }
+}
+/* The humans view's H1, "The revenue data warehouse / for agents" (founder 2026-12-14: "Make H1
+   much bigger using best practice conventions", then take the hero of one of the year's breakout
+   software companies, then "for teams and agents i like it in the h1", then "mettons que 'for
+   agents'"). engine.com's hero is the model: a 96 px H1 on two lines on a 1440 window. Display
+   type set tight: line height 0.95, tracking -0.03em. "The revenue data warehouse" is the long
+   line (11.06 em): 96 px wherever the text column has room (1136 px from 1201 wide up), else the
+   column over 11.3 (2 % over its width: Safari draws text wider). Phones: "The revenue / data
+   warehouse / for agents", "data warehouse" (6.16 em) filling the column, at most 56 px. */
+.lp-audience-page:not([data-audience="agents"]) .lp-hero--home #lp-hero-title {
+  font-size: 96px;
+  line-height: 0.95;
+}
+@media (max-width: 1200px) {
   .lp-audience-page:not([data-audience="agents"]) .lp-hero--home #lp-hero-title {
-    font-size: min(56px, calc((100vw - 32px) * 0.123));
-  }
-  .lp-audience-page:not([data-audience="agents"]) .lp-hero--home #lp-hero-title .lp-hero-br-desk {
-    display: none;
+    font-size: min(96px, calc((100vw - 96px) / 11.3));
   }
 }
-/* The phone breaks are the humans view's only: the For agents view (?audience=agents) hides this
-   H1 but it still sizes the title box, so it keeps the two lines its headline was placed on. */
+@media (max-width: 767px) {
+  .lp-audience-page:not([data-audience="agents"]) .lp-hero--home #lp-hero-title {
+    font-size: min(56px, calc((100vw - 32px) / 6.3));
+  }
+}
+/* "data warehouse" ends the H1's first line at every width (a plain <br>); phones also break
+   after "The revenue" (.lp-hero-br-phone). The H2 breaks after "data," on desktop
+   (.lp-hero-br-desk, from 1025); tablets and phones wrap it. The agents view keeps the H1's two
+   lines, and the hidden human column it is sized by keeps the three wrapped lines of 15 px it
+   had. */
 @media (min-width: 768px) {
-  .lp-hero--home #lp-hero-title .lp-hero-br-phone {
+  .lp-hero--home .lp-hero-br-phone {
     display: none;
   }
 }
-.lp-audience-page[data-audience="agents"] .lp-hero--home #lp-hero-title .lp-hero-br-phone {
+@media (max-width: 1024px) {
+  .lp-hero--home .lp-hero-lede .lp-hero-br-desk {
+    display: none;
+  }
+}
+.lp-audience-page[data-audience="agents"] .lp-hero--home #lp-hero-title .lp-hero-br-phone,
+.lp-audience-page[data-audience="agents"] .lp-hero--home .lp-hero-lede .lp-hero-br-desk {
   display: none;
 }
-/* "go-to-market" in the lede never breaks at a hyphen (LpHero.tsx) */
-.lp-hero-nobr { white-space: nowrap; }
-/* The homepage H2 (founder 2026-11-12, after devin.ai's hero: "2 lignes ça serait mieux",
-   "inspire-toi des proportions de texte de Devin sur mobile aussi, ton h2 mobile est trop
-   gros"). Devin's line under its H1 is 16 px on a 1.4 line height: two lines on a desktop, and
-   on a phone about two thirds of the H1's height. Ours, with his sentence: 15 px, 1.4, a hair
-   of tracking holds two lines in the designer's 368 column at every desktop width, still two
-   if the text draws 2 % wider (Safari's margin), so nothing around it moves; 16 px would need
-   about 400 px and hang past the window card's right edge. Phones 14.5 px: two lines from 390
-   wide up, the H2 about 0.6 of the H1's height (it was taller than the H1); three from 375
-   down. Then, the same day: "sur mobile on peut donc faire 2 fois 3 lignes mais du coup faut
-   grossir le h1": phones keep Devin's own 16 px on 1.4, three lines at every phone width, under
-   a three-line H1 (its size rule is above). The column's anchor below moved 6 px with the
-   desktop H2, so its first line stays on the H1's cap line. */
+/* The agents view lays the human column out, hidden, to size its own: there the lede keeps the
+   type it had (three lines of 15 px in the 368 column, as before). */
 .lp-hero--home .lp-hero-col--human .lp-hero-lede {
   font-size: 15px;
   letter-spacing: -0.015em;
@@ -305,6 +293,26 @@
   .lp-hero--home .lp-hero-col--human .lp-hero-lede {
     font-size: var(--lp-text-md);
     letter-spacing: normal;
+  }
+}
+/* The H2 (SITE_DESCRIPTION, 2026-12-14): engine.com's sizes, 22 px on a 1.4 line height under
+   its 96 px H1 (20 on tablets, 18 on a phone). On desktop, two lines of 745 and 503 px at 22,
+   broken after "data,"; tablets and phones wrap it, without a lone word on the last line. */
+.lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-col--human .lp-hero-lede {
+  font-size: 22px;
+  letter-spacing: normal;
+  max-width: none;
+  width: auto;
+}
+@media (max-width: 1024px) {
+  .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-col--human .lp-hero-lede {
+    font-size: 20px;
+    text-wrap: pretty;
+  }
+}
+@media (max-width: 767px) {
+  .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-col--human .lp-hero-lede {
+    font-size: 18px;
   }
 }
 .lp-hero--home .lp-hero-aside {
@@ -353,33 +361,65 @@
     right: 48px;
   }
 }
-/* The humans view, side by side (≥1025): the right column's first line sits on the H1's cap line
-   (founder 2026-11-12, "alignement pas ouf là"). Since the install row went under the buttons
-   (2026-11-11) and the toggle left this view, the column (lede, buttons, install row: 176 tall,
-   170 since the H2 went to 15 px on a 1.4 line height, 2026-11-12, hence 102 for 108 below)
-   is taller than the H1, and bottom-aligned it started 40 px above the H1's caps (66 at 1100
-   wide, where the H1 shrinks). So its bottom follows the H1's size: the H1's cap line stands
-   63 + 1.75 × its size above the hero's bottom (two lines at 0.92, the caps 0.09 × the size
-   into the first), the lede's first line 171 above the column's bottom. The install row hangs
-   under the H1's last line. --lp-h1 is the H1's own size rule, above. */
+/* The humans view's column is as wide as the hero's text at every width (the designer's 368 px
+   column held the two-column hero's right side): the H2's two lines fit from 768 up. */
+.lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-swap {
+  max-width: none;
+}
+/* The humans view on desktop (≥1025), 2026-12-14: the H1 centred under the rainbow's arch, on
+   its two lines, with "Backed by Y Combinator" centred over it ("h1 au dessus centré", the
+   founder, after a stack on the H1's left edge and the designer's left-right split). Under it,
+   centred and as wide as the H1: the H2 on its two lines, then the button row (Book a demo, the
+   "Works with" row and, from 1025 to 1279, the Product Hunt badge the nav carries from 1280).
+   Until the founder's own H2 and the five agent marks (same day), the H2 and the buttons shared
+   one row from 1280; a 745 px line, Book a demo and five marks no longer fit the H1's 1,062.
+   The block stands on the hero's bottom, 32 px up, and scales about its bottom centre; the
+   rainbow keeps its place above it ("Homepage first screen" sizes the hero so the two never
+   meet). The agents view keeps its two columns (rules above). */
 @media (min-width: 1025px) {
-  .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-aside {
-    --lp-h1: 79.5px;
-    bottom: calc(1.75 * var(--lp-h1) - 102px);
+  .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-inner {
+    align-content: end;
+    display: grid;
+    grid-template-columns: minmax(48px, 1fr) max-content minmax(48px, 1fr);
+    padding-bottom: 32px;
+    row-gap: 24px;
   }
-}
-@media (min-width: 1025px) and (max-width: 1200px) {
+  .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-title,
   .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-aside {
-    --lp-h1: min(79.5px, calc((100vw - 504px) / 9.2));
+    grid-column: 2;
+    inset: auto;
+    position: relative;
+    width: auto;
   }
-}
-/* 1025–1279 the Product Hunt badge hangs under the column (the nav carries it from 1280): the
-   column stays high enough for the badge (14 + 44 under it) to clear the window card, 26 under
-   the hero. There the first line sits at most 13 px over the caps from 1201 up, more as the H1
-   shrinks */
-@media (min-width: 1025px) and (max-width: 1279px) {
+  .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-title {
+    text-align: center;
+  }
+  /* the H1 sets the column's width; the block under it takes that width and never widens it */
   .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-aside {
-    bottom: max(44px, calc(1.75 * var(--lp-h1) - 102px));
+    min-width: 100%;
+    width: 0;
+  }
+  .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-col--human {
+    align-items: center;
+    column-gap: 28px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 32px;
+  }
+  .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-col--human .lp-hero-lede {
+    flex: 0 0 100%;
+    text-align: center;
+  }
+  .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-install {
+    margin-top: 0;
+  }
+  .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-yc {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-ph {
+    position: static;
   }
 }
 /* ── Homepage first screen (≥1025) — founder 2026-10-12, _decisions §10 ──
@@ -469,6 +509,62 @@
       --lp-hero-s: clamp(
         0.66,
         tan(atan2(var(--lp-hero-h) - 223px + var(--lp-hero-lift), 434px)),
+        1
+      );
+    }
+  }
+}
+/* The humans view's block (2026-12-14, "humans view on desktop" above) stands on the hero's
+   bottom and the rainbow keeps its place above it. "t'es trop proche la" (founder, same day, on
+   the green band at the H1's "T"): the rings stay at least 48 px off the copy over their whole
+   20 s turn. Measured frame by frame (the WebGL phase hook, 160 phases, Chromium): the binding
+   point is the H1's top-left corner, where the rainbow's left leg comes lowest, and the leg
+   rises as the corner moves in with a smaller scale. For 48 px, plus 5 of margin, the H1's top
+   stays under y = 293 + 257 × s on the page (minus LIFT, the short windows' art lift; up to
+   1654 wide, where the art is the same about the centre; wider, it stretches sideways and the
+   leg moves out: 0.15 px higher per px of width, up to 1920). The H1's top is D × s above the
+   hero's bottom: D = 316 from 1280 up (H1, the 40 gap, the row, the 32 under it), 380 from
+   1025 to 1279 (H1, 24, the H2, 32, the button row, 32). So, with K = 293 − 120 = 173 and
+   SPAN = 257 + D (573, or 637):
+     H = clamp(380, max(svh − 120, K − LIFT + 0.6 × SPAN), K + SPAN)
+         the hero fills the window down to the fold; never shorter than the block needs at its
+         smallest scale; never taller than it needs at full size (from about 866 px tall the
+         demo window starts to show under it)
+     s = clamp(0.6, (H − K + LIFT) / SPAN, 1), about the block's bottom centre
+   The H1 as it shows (its size times the scale, 2026-12-14, the centred stack): 70 px at
+   1280×720, 76 at 1366×768, 78 at 1440×780, 83 at 1470×830, 86 at 1512×860 and 1536×864, 92 at
+   1440×900, 96 from 1728×1117; 80 at 1200×800, 61 at 1100×700, 59 at 1366×650. Measured the same
+   way on twelve windows from 1100×700 to 1920×1080, the closest ring passes 55 to 78 px from the
+   copy. The rainbow does not move for it. The steps serve engines without CSS trig: each band's smallest
+   value for both layouts. */
+@media (min-width: 1025px) {
+  .lp-audience-page:not([data-audience="agents"]) .lp-hero.lp-hero--home {
+    --lp-hero-k: calc(173px - max(0px, min(100vw, 1920px) - 1654px) * 0.15);
+    --lp-hero-span: 637px;
+    --lp-hero-h: clamp(
+      380px,
+      max(var(--lp-svh, 100svh) - 120px, var(--lp-hero-k) - var(--lp-hero-lift) + var(--lp-hero-span) * 0.6),
+      var(--lp-hero-k) + var(--lp-hero-span)
+    );
+    --lp-hero-s: 1;
+  }
+}
+@media (min-width: 1025px) and (max-height: 929px) {
+  .lp-audience-page:not([data-audience="agents"]) .lp-hero.lp-hero--home {
+    --lp-hero-s: 0.72;
+  }
+}
+@media (min-width: 1025px) and (max-height: 719px) {
+  .lp-audience-page:not([data-audience="agents"]) .lp-hero.lp-hero--home {
+    --lp-hero-s: 0.6;
+  }
+}
+@supports (transform: scale(tan(atan2(1px, 1px)))) {
+  @media (min-width: 1025px) {
+    .lp-audience-page:not([data-audience="agents"]) .lp-hero.lp-hero--home {
+      --lp-hero-s: clamp(
+        0.6,
+        tan(atan2(var(--lp-hero-h) - var(--lp-hero-k) + var(--lp-hero-lift), var(--lp-hero-span))),
         1
       );
     }

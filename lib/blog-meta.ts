@@ -8,7 +8,7 @@ import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 export const BLOG_TITLE = "The Pancake blog";
 
 export const BLOG_DESCRIPTION =
-  "Guides and tool comparisons for GTM teams: buying signals, warm leads, outreach and the AI tools that run go-to-market.";
+  "How teams and AI agents use shared revenue data to research accounts, spot buying signals and decide which deals to revisit.";
 
 /** RSS 2.0 feed of every post, linked from <head> via `alternates.types`. */
 export const BLOG_FEED_URL = `${SITE_ORIGIN}/blog/rss.xml`;

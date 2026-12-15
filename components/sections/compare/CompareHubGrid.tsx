@@ -1,16 +1,10 @@
-import { COMPARE_HUB } from "@/components/sections/compare/compare-copy";
+import { COMPARE_EXAMPLE, COMPARE_HUB } from "@/components/sections/compare/compare-copy";
 import { compareGroups, compareName, comparePath } from "@/components/sections/compare/compare-data";
 import { VxArrow } from "@/components/sections/verticals/VxRelated";
 import { VxHead } from "@/components/sections/verticals/VxHead";
 import { vxNoWidow } from "@/components/sections/verticals/vx-text";
 
-/**
- * /compare head + cards: the /for hub's grid (VxHubGrid, hub.css), read-only reuse. The head is
- * the eyebrow, the H1 at H2 scale and the lede; then one group per COMPARE_HUB_GROUPS label, each a
- * grid of cream link cards (3 / 2 / 1 columns, equal heights, the whole card is the link). A card
- * reads its page's H1 ("Origami vs Pancake") and that page's own hero lede. Server, zero JS:
- * every link is in the HTML for crawlers.
- */
+/** The example and the directory use the same card grid. Only the guides are links. */
 export function CompareHubGrid() {
   const groups = compareGroups();
   return (
@@ -18,6 +12,19 @@ export function CompareHubGrid() {
       <div className="vx-col">
         <VxHead as="h1" id="cmp-title" eyebrow={COMPARE_HUB.eyebrow} title={COMPARE_HUB.h1} lede={COMPARE_HUB.lede} />
         <div className="vx-hub__groups">
+          <div>
+            <h2 className="vx-hub__group">{COMPARE_EXAMPLE.title}</h2>
+            <ol className="vx-hub-grid">
+              {COMPARE_EXAMPLE.steps.map((step) => (
+                <li key={step.name}>
+                  <div className="vx-hubcard">
+                    <h3 className="vx-hubcard__name lp-display">{step.name}</h3>
+                    <p className="vx-hubcard__line">{vxNoWidow(step.line)}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
           {groups.map((g, gi) => (
             <div key={g.group} role="group" aria-labelledby={`cmp-g${gi}`}>
               <h2 id={`cmp-g${gi}`} className="vx-hub__group">

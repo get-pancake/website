@@ -2,9 +2,8 @@ import type { Viewport } from "next";
 import Link from "next/link";
 import { LuCheck, LuX } from "react-icons/lu";
 
-import { COMPARE_HERO, COMPARE_LINKS, COMPARE_META, COMPARE_SWITCH } from "@/components/sections/compare/compare-copy";
+import { COMPARE_LINKS, COMPARE_META, COMPARE_SWITCH } from "@/components/sections/compare/compare-copy";
 import {
-  COMPARE_HUB_GROUPS,
   COMPARE_PATH,
   compareEntry,
   compareName,
@@ -19,10 +18,8 @@ import { LpNav } from "@/components/sections/landing-v3/LpNav";
 import { LpVideo } from "@/components/sections/landing-v3/LpVideo";
 import { SlProof } from "@/components/sections/search-landing/SlProof";
 import {
-  SEARCH_LANDINGS,
   SL_CTA,
   SL_DEMO_ID,
-  SL_PRICE_LINE,
 } from "@/components/sections/search-landing/search-landing-copy";
 import { VxHead } from "@/components/sections/verticals/VxHead";
 import { vxNoWidow } from "@/components/sections/verticals/vx-text";
@@ -35,8 +32,11 @@ import "@/app/_styles/guide-claude.css";
 import "@/app/_styles/search-landing.css";
 import "./comparison.css";
 
-/** /claude-for-sales's "how it works" (search-landing-copy.ts), shown on every comparison page. */
-const CLAUDE_STEPS = SEARCH_LANDINGS["claude-for-sales"].steps;
+const ACCOUNT_STEPS = [
+  { title: "Connect the sources", body: "Match companies and people across your CRM, product signups and event lists." },
+  { title: "Keep a timeline", body: "A new signup appears alongside the last conversation, the account owner and any open deal." },
+  { title: "Decide what happens", body: "The Brain checks the rules your team sets. An existing deal goes to its owner. A new buyer can enter a different workflow." },
+];
 
 // Two different dates, kept apart on purpose:
 // - PAGE_MODIFIED: when Pancake's side of these pages last changed (JSON-LD dateModified).
@@ -68,7 +68,7 @@ const CLAUDE_STEPS = SEARCH_LANDINGS["claude-for-sales"].steps;
 //   steps show how it works, and the table marks Pancake's column only. Gone: the two neutral
 //   cards, the "Choose <Tool> · Best fit" card, the "<Tool> wins on …" differences and the
 //   table rows where Pancake has no answer. The competitor facts are unchanged, word for word.
-const PAGE_MODIFIED = "2026-11-17";
+const PAGE_MODIFIED = "2026-12-14";
 const FACTS_REVIEWED = "October 7, 2026";
 
 /** Status-bar zone matches the landing cream (the Dynamic Island fix every main.lp page carries). */
@@ -84,18 +84,10 @@ export type ComparisonRow = {
 export type GtmComparisonConfig = {
   slug: string;
   competitor: string;
-  competitorInitial: string;
   heroLede: string;
   heroSummary: string;
-  competitorBody: string;
-  competitorChoose: string;
-  pancakeBody: string;
-  pancakeChoose: string;
-  verdictTitle: string;
-  verdictLede: string;
-  competitorBestFit: string;
   differencesLede: string;
-  differences: { n: string; title: string; body: string; angle: string }[];
+  differences: { n: string; title: string; body: string; angle?: string }[];
   rows: ComparisonRow[];
   closingTitle: string;
   closingLede: string;
@@ -106,10 +98,7 @@ export type GtmComparisonConfig = {
   modified?: string;
   /** The date under Sources ("November 10, 2026"), for a page checked after FACTS_REVIEWED. */
   factsReviewed?: string;
-  /** The hero of a GTM tool's page (2026-11-17): why to pick Pancake, in the searcher's frame.
-   *  title: one claim, <= 8 words. lede: <= 30 words, Pancake as the actor, ends on the payoff.
-   *  Every fact in it is already on the page (the differences, the table). Without it the hero
-   *  shows heroLede and heroSummary. */
+  /** A guide can open with a concrete question and the same summary as its metadata. */
   pitch?: { title: string; lede: string };
 };
 
@@ -145,44 +134,13 @@ function hubEntry(config: GtmComparisonConfig) {
   return entry;
 }
 
-/**
- * Every /<tool>-vs-pancake page (and /pancake-vs-paperclips). Since 2026-11-16 it wears the paid
- * search pages' layout (SearchLandingPage.tsx), the ad landing pages that start the most trials:
- * they show the product, the customers and the trial line where these showed two text cards and
- * three badges. The comparison itself is unchanged, word for word.
- *
- *   nav → hero (H1 = the badge + the promise: on a GTM tool's page "<Tool> alternative" + its
- *   pitch, on an AI agent's page its name + its heroLede; the lede, Start free and Watch demo,
- *   the trial line) → the demo film → customer logos → why teams pick Pancake (the differences
- *   Pancake wins, as numbered cards) → how it works (/claude-for-sales's three steps) → the
- *   feature table (Pancake's column marked, the rows where Pancake has an answer) → customer
- *   proof → FAQ (+ keep reading, more comparisons, sources) → closing card (Start free and Talk to
- *   sales) → footer.
- *
- * 2026-11-17 evening: the pages argue for Pancake (PAGE_MODIFIED says what changed). The
- * searches that land here ("clay alternative", "lemlist competitors") read their own words in
- * the H1's badge, in an "Is Pancake a <Tool> alternative?" question in each page's FAQ, and in
- * "More competitors compared" on the siblings line. Only on the GTM tools the site lists
- * (COMPARE_HUB_GROUPS): the AI agents off the hub (Claude Tag, Viktor, OpenClaw, Paperclip) are
- * what a founder runs Pancake from, not competitors (founder, 2026-10-13, compare-data.ts), so
- * their pages keep their name as the badge.
- *
- * The kits: the /for kit and the Claude guide's sheet (.lp-vx, .lp-guide), the search pages'
- * sheet (.lp-search), and comparison.css for the few pieces only these pages have (.lp-cmp).
- * The design kit (components.css) no longer loads here.
- *
- * Analytics: Start free keeps the comparison ids (app_compare_hero, app_compare_final), Talk to
- * sales its own (call_compare_final); page_path tells the pages apart. The film's anchor (#demo)
- * is a plain in-page link, not tracked, as on the search pages.
- */
+/** Keep the original URLs. The guide and its structured data describe each tool’s role. */
 export function GtmComparisonPage({ config }: { config: GtmComparisonConfig }) {
   const entry = hubEntry(config);
   const canonicalUrl = `${SITE_ORIGIN}/${config.slug}`;
   const pageName = compareName(entry);
-  // a GTM tool the site lists, so a competitor: the "<Tool> alternative" words (comment above)
-  const isCompetitor = COMPARE_HUB_GROUPS.includes(entry.group);
-  const heroBadge = isCompetitor ? COMPARE_HERO.eyebrow(config.competitor) : pageName;
-  // the differences Pancake wins: a "<Tool> wins on …" difference stays out of the page
+  const isAssistant = entry.group === "AI agents";
+  // The four earlier assistant guides contain additional cards for a retired layout.
   const switchReasons = config.differences.filter((d) => !d.title.startsWith(`${config.competitor} wins`));
   // the rows where Pancake has an answer; the competitor's column is read as plain text
   const tableRows = config.rows.filter((row) => row.pancake.mark !== "no");
@@ -250,11 +208,9 @@ export function GtmComparisonPage({ config }: { config: GtmComparisonConfig }) {
 
       <section id="main-content" tabIndex={-1} className="vx-hero sl-hero" aria-labelledby="cmp-hero-title">
         <div className="vx-col">
-          {/* as /claude-for-sales: H1 = the badge (the searcher's words, "Clay alternative") + the
-              page's promise; an AI agent's page keeps its name and heroLede. */}
           <h1 id="cmp-hero-title" className="vx-hero__h1">
             <span className="vx-badge vx-badge--hero" data-tone="brand">
-              {heroBadge}
+              {pageName}
             </span>
             <span className="vx-sr">: </span>
             <span className="vx-hero__title">{config.pitch?.title ?? config.heroLede}</span>
@@ -268,7 +224,7 @@ export function GtmComparisonPage({ config }: { config: GtmComparisonConfig }) {
               {SL_CTA.demo}
             </LpFxLink>
           </div>
-          <p className="sl-trial">{SL_PRICE_LINE}</p>
+          <p className="sl-trial">We’ll map your first workflow together.</p>
         </div>
       </section>
 
@@ -280,14 +236,12 @@ export function GtmComparisonPage({ config }: { config: GtmComparisonConfig }) {
         <LpMarquee labelled />
       </div>
 
-      {/* why to switch: the differences Pancake wins, as the search pages' numbered cards, each
-          ending on its one-line angle */}
       <section className="vx-sec cmp-switch-sec" aria-labelledby="cmp-switch-title">
         <div className="vx-col">
           <VxHead
             id="cmp-switch-title"
             eyebrow={COMPARE_SWITCH.eyebrow}
-            title={isCompetitor ? COMPARE_SWITCH.h2(config.competitor) : COMPARE_SWITCH.h2Agent}
+            title={isAssistant ? COMPARE_SWITCH.h2Agent : COMPARE_SWITCH.h2}
             lede={config.differencesLede}
           />
           <ol className="sl-steps__list cmp-switch">
@@ -298,30 +252,24 @@ export function GtmComparisonPage({ config }: { config: GtmComparisonConfig }) {
                 </p>
                 <h3 className="sl-step__title lp-display">{reason.title}</h3>
                 <p className="sl-step__body">{vxNoWidow(reason.body)}</p>
-                <p className="cmp-switch__angle">{reason.angle}</p>
+                {reason.angle && <p className="cmp-switch__angle">{reason.angle}</p>}
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      {/* how it works: /claude-for-sales's three steps, the example request drawn as a chat message */}
       <section className="vx-sec sl-steps" aria-labelledby="cmp-steps-title">
         <div className="vx-col">
-          <VxHead id="cmp-steps-title" eyebrow={COMPARE_SWITCH.stepsEyebrow} title={CLAUDE_STEPS.h2} />
+          <VxHead id="cmp-steps-title" eyebrow={COMPARE_SWITCH.stepsEyebrow} title="How Pancake handles a new signup" />
           <ol className="sl-steps__list">
-            {CLAUDE_STEPS.items.map((s, i) => (
+            {ACCOUNT_STEPS.map((s, i) => (
               <li key={s.title} className="gd-card sl-step">
                 <p className="sl-step__num" aria-hidden="true">
                   {String(i + 1).padStart(2, "0")}
                 </p>
                 <h3 className="sl-step__title lp-display">{s.title}</h3>
                 <p className="sl-step__body">{vxNoWidow(s.body)}</p>
-                {s.ask ? (
-                  <div className="sl-step__ask">
-                    <p className="sl-ask">{s.ask}</p>
-                  </div>
-                ) : null}
               </li>
             ))}
           </ol>
@@ -331,7 +279,7 @@ export function GtmComparisonPage({ config }: { config: GtmComparisonConfig }) {
       {/* the id keeps the old "See how they compare" anchor (#vvp-compare) working */}
       <section id="vvp-compare" className="vx-sec cmp-table-sec" aria-labelledby="cmp-table-title">
         <div className="vx-col">
-          <VxHead id="cmp-table-title" eyebrow="Features" title="Head to head, feature by feature" />
+          <VxHead id="cmp-table-title" eyebrow="Features" title="What each tool handles" />
           <div className="cmp-table-wrap">
             <table className="cmp-table">
               <thead>
@@ -391,7 +339,7 @@ export function GtmComparisonPage({ config }: { config: GtmComparisonConfig }) {
             </p>
             {moreComparisons.length > 0 ? (
               <p>
-                {isCompetitor ? COMPARE_LINKS.moreCompetitors : COMPARE_LINKS.more}{" "}
+                {COMPARE_LINKS.more} include{" "}
                 {moreComparisons.map((c) => (
                   <span key={c.slug}>
                     <Link href={comparePath(c)}>{compareName(c)}</Link>,{" "}
@@ -430,7 +378,7 @@ export function GtmComparisonPage({ config }: { config: GtmComparisonConfig }) {
                 {SL_CTA.primary}
               </LpFxLink>
             </div>
-            <p className="sl-trial">{SL_PRICE_LINE}</p>
+            <p className="sl-trial">We’ll map your first workflow together.</p>
             {/* back to the /compare hub (2026-10-07); the arrow is aria-hidden, so the link reads its words only */}
             <p className="cmp-all">
               <Link href={COMPARE_PATH}>

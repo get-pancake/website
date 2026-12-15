@@ -14,6 +14,7 @@ const description = "Compare OpenClaw and Pancake: an open-source agent runtime 
 export const viewport = comparisonViewport;
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: true },
   title, description,
   alternates: { canonical: `${SITE_ORIGIN}/openclaw-vs-pancake` },
   // Share card via lib/social-meta.ts (2026-10-07, audit 8.1/8.4): the shared
@@ -22,16 +23,9 @@ export const metadata: Metadata = {
 };
 
 const config: GtmComparisonConfig = {
-  slug: "openclaw-vs-pancake", competitor: "OpenClaw", competitorInitial: "O",
+  slug: "openclaw-vs-pancake", competitor: "OpenClaw",
   heroLede: "An agent runtime you assemble versus Plays that run for you.",
   heroSummary: "OpenClaw is open-source infrastructure for configuring agents, models, tools, channels, memory, and schedules. Pancake is a managed GTM platform: it builds a Play for each audience you sell to, finds the leads, and starts the conversations, all from one Brain.",
-  competitorBody: "An open-source agent runtime for technical users who want control over providers, models, channels, tools, skills, workspaces, schedules, and deployment. You decide what the agent should do and maintain the system that does it.",
-  competitorChoose: "Choose it when you want to build and own the agent stack.",
-  pancakeBody: "A finished GTM platform for B2B teams with a GTM engineer. Add your website and Pancake builds the Brain. Tell it who you want to reach, and it builds a Play to find them. There is no runtime, model, or server to manage.",
-  pancakeChoose: "Choose it when you want customer acquisition running, not an agent project.",
-  verdictTitle: "Choose OpenClaw to build. Choose Pancake to run GTM.",
-  verdictLede: "OpenClaw offers flexibility and infrastructure ownership. Pancake packages the GTM expertise, runs it for you, and aims every Play at finding customers.",
-  competitorBestFit: "OpenClaw is the better fit for developers who want to self-host, select models and runtimes, create custom skills, control channels, and maintain an agent system for use cases beyond GTM.",
   differencesLede: "The useful comparison is infrastructure versus application, not two versions of the same product.",
   differences: [
     { n: "01", title: "Runtime versus finished job", body: "OpenClaw supplies primitives for an agent loop and its environment. Pancake supplies a Brain and ready-made Plays: find the leads, say why each one fits, start the conversations.", angle: "The engine versus the GTM vehicle." },

@@ -58,7 +58,6 @@ export const FLAGS = [
   "data-unlit",
   "data-flash",
   "data-lit",
-  "data-nostate",
   "data-filter",
   "data-rt",
   "data-rb",
@@ -69,6 +68,7 @@ export const FLAGS = [
   "data-pick",
   "data-ring",
   "data-on",
+  "data-busy",
 ] as const;
 export type Flag = (typeof FLAGS)[number];
 
@@ -217,9 +217,6 @@ export type MovePieces = {
   send: HTMLElement;
   /** the composer's placeholders: a new chat's, then the reply's */
   phs: readonly [HTMLElement, HTMLElement];
-  /** the table's status line, and its words */
-  statusLine: HTMLElement;
-  statusText: HTMLElement;
   /** the panes and their tabs, by name; `order` is the tabs' (a cut comes from the side of its
       tab); `shown` is the pane in front on the take's first frame */
   panes: Record<string, HTMLElement>;
@@ -268,14 +265,16 @@ export function createMoves(tl: Timeline, p: MovePieces) {
     step(el, { clipPath: "none" }, done + 0.08);
     return done;
   };
-  /** sent: the button is pressed, the composer empties (one line high again), the bubble arrives */
+  /** sent: the button is pressed, the composer empties (one line high again), the bubble arrives.
+      The order is a standing one (2026-12-14): Claude is at work from then on, and the button is
+      the app's Stop while it works (data-busy, vision.css), as the END picture has it */
   const sendAt = (el: HTMLElement, bubble: HTMLElement, press: number) => {
     tl.to(send, { keyframes: [{ scale: 0.86, duration: 0.08, ease: "power2.out" }, { scale: 1, duration: 0.22, ease: "power2.out" }] }, press);
     const t = press + 0.1;
     step(caret, { opacity: 0 }, t);
     step(el, { clipPath: HIDDEN_CLIP }, t);
     step(col, { [MORE]: "0px" }, t);
-    tl.to(send, { opacity: 0.45, duration: 0.2, ease: "power1.out" }, t);
+    on(send, "data-busy", t);
     arrive(bubble, t);
     tl.to(phs[1], { autoAlpha: 1, duration: 0.3, ease: "power1.out" }, t + 0.45);
     return t;
@@ -296,11 +295,6 @@ export function createMoves(tl: Timeline, p: MovePieces) {
     if (num) for (let k = 1; k <= 6; k++) step(num, { txt: fmt(Math.round((it.to * k) / 6)) }, t + 0.06 + (k - 1) * 0.05);
   };
   /* Pancake's side */
-  /** the status line says what the data did */
-  const status = (text: string, t: number) => {
-    step(p.statusText, { txt: text }, t);
-    pulse(p.statusLine, "data-lit", t, 0.7);
-  };
   /** a value lands: NULL gives way to it, the cell flashes */
   const landAt = (land: Land, t: number) => {
     tl.to(land.was, { opacity: 0, duration: 0.16, ease: "power1.in" }, t);
@@ -344,5 +338,5 @@ export function createMoves(tl: Timeline, p: MovePieces) {
   };
   /** the camera on the main table: pulled back (scale) or panned (x) */
   const camera = (vars: gsap.TweenVars, t: number) => tl.to(p.lens, { ...vars, duration: CAMERA, ease: "power2.inOut", force3D: false }, t);
-  return { step, on, off, pulse, arrive, type, sendAt, stream, back, status, landAt, swap, settle, cutTo, camera };
+  return { step, on, off, pulse, arrive, type, sendAt, stream, back, landAt, swap, settle, cutTo, camera };
 }

@@ -30,21 +30,10 @@ const columns: { title: string; links: FooterLink[] }[] = [
     ],
   },
   {
-    title: "Compare",
-    links: [
-      { href: "/gojiberry-vs-pancake", label: "vs Gojiberry" },
-      { href: "/lemlist-vs-pancake", label: "vs Lemlist" },
-      { href: "/origami-vs-pancake", label: "vs Origami" },
-      { href: "/viktor-vs-pancake", label: "vs Viktor" },
-      { href: "/claude-tag-vs-pancake", label: "vs Claude Tag" },
-      { href: "/openclaw-vs-pancake", label: "vs OpenClaw" },
-      { href: "/pancake-vs-paperclips", label: "vs Paperclips" },
-    ],
-  },
-  {
     title: "Resources",
     links: [
       { href: "/blog", label: "Blog" },
+      { href: "/compare", label: "Compare tools" },
       { href: "/careers", label: "Careers" },
       // /demo, same tab (François, 2026-09-16): its form routes the visitor
       // to the right Calendly calendar (lib/booking.ts).

@@ -45,16 +45,18 @@ import {
  *         comes in at the top, the counts tick, and Pancake fills in what it knows of each (the
  *         company, the role, the score). Else (the accounts): a batch of signals lands on several
  *         rows at once, their scores count up, the table re-sorts in one move
- *   1.5   the team's own question is typed. Claude's call: the camera PULLS BACK, the rows that
+ *   1.5   the team's standing order is typed (2026-12-14: one order, carried out by itself; the
+ *         founder: "un prompt ... qui inspire plus de la long running task que du back and
+ *         forth"). Claude's call: the camera PULLS BACK, the rows that
  *         score enough are picked all at once, the others go, the kept ones come together (by
  *         their score: a feed's sort turns to it), the camera comes back in, Claude's frame
  *         closes around them and it says how many
  *         then, if the story has pairs, the duplicates merge, all at once
  *         CUT to the second table: a batch comes in on top; Claude's call says what it brought
  *         CUT back: the batch rescores the rows it is about, the one that stops you comes into
- *         the view and the table re-sorts. Claude says it unasked; told to act, it opens the
- *         Plays' column, writes a Play for every row of the view at once, and they go live
- *         together
+ *         the view and the table re-sorts. Claude says it unasked and acts on it by itself: it
+ *         opens the Plays' column, writes a Play for every row of the view at once, and they go
+ *         live together
  *         the camera PANS RIGHT to the CRM's column: every one of them updated at once, Claude
  *         says what came back; then back
  * and a beat on the finished picture. No cell is ever selected on its own: Claude's ring goes
@@ -63,7 +65,7 @@ import {
  * What it reads of the markup (LpVisionCurtain's CaseView): the main table's pane and the second
  * table's (`.lp-vcut__pane[data-pane]`), their lenses, the bar's tabs, the main pane's view bar
  * (its filter, its sort chip, whose column's `data-before` is the one the view is sorted by
- * before Claude's filter, its two counts), the status line, and Claude's side as the TAM's take reads it.
+ * before Claude's filter, its two counts), and Claude's side as the TAM's take reads it.
  * Every value the story gives is checked against the cell's own at the end (a story out of step
  * with its table throws, and the server's picture stands).
  */
@@ -74,7 +76,6 @@ type Moment = 0 | 1 | 2;
 export function buildVisionCase(card: HTMLElement, S: CaseStory): BuiltCurtain {
   const { $, $$ } = finder(card, "vision-case");
   const { cellOf, numOf, landOf } = cellsOf($);
-  const SAYS = S.status;
   const PANES = [S.main, S.side];
 
   /* ── the pieces ── */
@@ -91,8 +92,6 @@ export function buildVisionCase(card: HTMLElement, S: CaseStory): BuiltCurtain {
   const countAll = $('[data-when="all"]', countEl);
   const sortCol = $(".lp-vcut__chip[data-sort] b", main);
   const mainTabCount = $("small", tabEls[S.main]);
-  const statusLine = $(".lp-vcut__status");
-  const statusText = $(".lp-vcut__status-t");
   const G = tableOf($(".lp-db", panes[S.side]), $);
   const sideTabCount = $("small", tabEls[S.side]);
   const sideCount = $(".lp-vcut__scount", panes[S.side]);
@@ -187,13 +186,15 @@ export function buildVisionCase(card: HTMLElement, S: CaseStory): BuiltCurtain {
   // Claude's side
   const claude = claudeOf($, $$);
   const { greet, phs, caret, send } = claude;
-  const bubbles = { ask1: claude.lineEl("ask1"), ask2: claude.lineEl("ask2") };
+  const bubbles = { ask1: claude.lineEl("ask1") };
   const tools = { filter: claude.tool("filter"), ping: claude.tool("ping"), run: claude.tool("run") };
   const says = { say1: claude.say("say1"), say2: claude.say("say2"), say3: claude.say("say3"), say4: claude.say("say4") };
-  const typed = { ask1: claude.typedOf("ask1"), ask2: claude.typedOf("ask2") };
+  const typed = { ask1: claude.typedOf("ask1") };
+  /** Claude's mark under its last line: it is at work (the app's, under its latest answer) */
+  const endMark = claude.lineEl("end");
 
   /* ── the geometry, read on the untouched END layout ── */
-  const glyphs = { ask1: measureGlyphs(typed.ask1), ask2: measureGlyphs(typed.ask2) };
+  const glyphs = { ask1: measureGlyphs(typed.ask1) };
   const crmTh = C.col(S.crm.col);
 
   registerTxtPlugin();
@@ -234,7 +235,6 @@ export function buildVisionCase(card: HTMLElement, S: CaseStory): BuiltCurtain {
   if (feed) set(countAll, { txt: allText(feed.total[0]) });
   if (sortBefore) set(sortCol, { txt: sortBefore });
   set(countSome, { txt: S.count[0] });
-  set(statusText, { txt: SAYS.idle });
   // (the server's picture has the filter on: off, until it is asked for)
   set(filterBar, { flagOff: "data-filter" });
   // the Plays' column is shut, its Plays not written; the columns a narrow window folds away when
@@ -245,7 +245,6 @@ export function buildVisionCase(card: HTMLElement, S: CaseStory): BuiltCurtain {
   for (const land of plays) {
     set(land.was, { opacity: 0.72 });
     set(land.now, { opacity: 0 });
-    flag(land.td, "data-nostate");
   }
   // what the CRM says before the take runs the Plays
   for (const { td, before } of crm) {
@@ -283,18 +282,16 @@ export function buildVisionCase(card: HTMLElement, S: CaseStory): BuiltCurtain {
   set(phs[1], { autoAlpha: 0 });
   set(Object.values(typed), { clipPath: HIDDEN_CLIP });
   set(caret, { opacity: 1, x: 0, y: 0 });
-  set(send, { opacity: 0.45, scale: 1 });
+  set(send, { opacity: 0.45, scale: 1, flagOff: "data-busy" });
   card.setAttribute("data-take", "");
   card.setAttribute("data-open", "");
 
   /* ── the moves ── */
   const tl = gsap.timeline({ paused: true });
-  const { step, on, off, pulse, arrive, type, sendAt, stream, back, status, landAt, swap, settle, cutTo, camera } = createMoves(tl, {
+  const { step, on, off, pulse, arrive, type, sendAt, stream, back, landAt, swap, settle, cutTo, camera } = createMoves(tl, {
     caret,
     send,
     phs,
-    statusLine,
-    statusText,
     panes,
     tabs: tabEls,
     order: S.order,
@@ -342,7 +339,6 @@ export function buildVisionCase(card: HTMLElement, S: CaseStory): BuiltCurtain {
   /* ── the take ── */
   // the data at work before anything is asked
   const t1 = CUT_1;
-  status(SAYS.batch, t1);
   let landed1: number;
   let sorted1: number;
   if (feed) {
@@ -361,16 +357,14 @@ export function buildVisionCase(card: HTMLElement, S: CaseStory): BuiltCurtain {
     }
     const filled = t1 + 0.55;
     landed1 = apply(1, filled);
-    status(SAYS.rescore1, filled + THINK);
     sorted1 = landed1;
   } else {
     // the batch lands on rows that are there, their scores count up, the table re-sorts at once
     landed1 = apply(1, t1);
-    status(SAYS.rescore1, t1 + THINK);
     sorted1 = settle(C, O.m1, landed1);
   }
 
-  // asked: the team's own question. The camera pulls back on the table, the rows that score
+  // asked: the team's standing order. The camera pulls back on the table, the rows that score
   // enough are picked all at once, the others go, the kept ones come together, the camera comes
   // back in and Claude's frame closes around them
   const typed1 = type(typed.ask1, glyphs.ask1, phs[0], START);
@@ -378,6 +372,7 @@ export function buildVisionCase(card: HTMLElement, S: CaseStory): BuiltCurtain {
   tl.to(greet, { autoAlpha: 0, y: -8, duration: 0.2, ease: "power2.in" }, sent1);
   const call1 = Math.max(sent1 + CALL, sorted1 + 0.1);
   arrive(tools.filter.el, call1);
+  on(endMark, "data-in", call1);
   const f = call1 + MOVE;
   camera({ scale: PULL }, f);
   O.view.forEach((tr) => on(tr, "data-pick", f + CAMERA * 0.8));
@@ -418,7 +413,6 @@ export function buildVisionCase(card: HTMLElement, S: CaseStory): BuiltCurtain {
       for (const name of ["data-rb", "data-rl"] as const) off(dup, name, pair + 0.82);
       pulse(keep, "data-flash", pair + 0.7, FLASH);
     }
-    if (SAYS.merge) status(SAYS.merge, pair);
     settle(C, O.dedup, pair + 0.4, 0.5, "power3.out");
     step(countSome, { txt: S.count[1] }, pair + 0.6);
     next = pair + 1.2;
@@ -427,7 +421,6 @@ export function buildVisionCase(card: HTMLElement, S: CaseStory): BuiltCurtain {
   // CUT to the second table: its batch comes in on top, the rows under move down together, the
   // counts tick; Claude's call says what it brought
   const side = cutTo(S.side, next);
-  status(SAYS.side, side);
   const sideOrder = [...sNew, ...sOld];
   settle(G, sideOrder, side, 0.45, "power3.out", sNew);
   for (const tr of sNew) {
@@ -444,7 +437,6 @@ export function buildVisionCase(card: HTMLElement, S: CaseStory): BuiltCurtain {
   // comes into the view, the table re-sorts in one move; Claude names it
   const back2 = cutTo(S.main, sLanded + 0.8);
   const landed2 = apply(2, back2);
-  status(SAYS.rescore2, back2 + THINK);
   const entering = O.end.filter((tr) => !O.dedup.includes(tr));
   for (const tr of entering) {
     step(tr, { y: yAt(C, tr, O.end.indexOf(tr)) }, landed2);
@@ -456,19 +448,19 @@ export function buildVisionCase(card: HTMLElement, S: CaseStory): BuiltCurtain {
   off(hero, "data-unlit", sorted2);
   const said2 = stream(says.say2, sorted2 - 0.3);
 
-  // told to act: the Plays' column opens, Claude's ring takes the rows of the view, their Plays
-  // are written at once and go live together. The column opens under a short dip of the table:
-  // its width changes in one frame, so the table is laid out once (lp-vision-curtain-timeline.ts)
-  const typed2 = type(typed.ask2, glyphs.ask2, phs[1], said2 + 0.6);
-  const sent2 = sendAt(typed.ask2, bubbles.ask2, typed2 + TYPED_HOLD);
-  arrive(tools.run.el, sent2 + CALL);
-  const o = sent2 + CALL + MOVE;
+  // Claude acts on it by itself (its standing order: nothing more is asked): the Plays' column
+  // opens, Claude's ring takes the rows of the view as it opens, their Plays are written at once
+  // and go live together. The column opens under a short dip of the table: its width changes in
+  // one frame, so the table is laid out once (lp-vision-curtain-timeline.ts)
+  const goOn = said2 + 0.55;
+  arrive(tools.run.el, goOn);
+  const o = goOn + MOVE;
   const first = runs[0];
   const last = runs[runs.length - 1];
-  on(first, "data-rt", o);
-  on(last, "data-rb", o);
-  runs.forEach((tr) => on(tr, "data-rl", o));
   const OPEN = o + DIP;
+  on(first, "data-rt", OPEN);
+  on(last, "data-rb", OPEN);
+  runs.forEach((tr) => on(tr, "data-rl", OPEN));
   tl.to(lenses[S.main], { opacity: 0.3, duration: DIP, ease: "power1.in" }, o);
   off(db, "data-shut-play", OPEN);
   on(db, "data-wr-play", OPEN);
@@ -479,13 +471,11 @@ export function buildVisionCase(card: HTMLElement, S: CaseStory): BuiltCurtain {
   if (playTh) pulse(playTh, "data-lit", o, 1.3);
   plays.forEach((land) => landAt(land, o + 0.45));
   const live = o + 1.0;
-  plays.forEach((land) => off(land.td, "data-nostate", live));
-  status(SAYS.plays, live);
   back(tools.run, live);
   off(db, "data-wr-play", live + 0.35);
-  off(first, "data-rt", live + 0.45);
-  off(last, "data-rb", live + 0.45);
-  runs.forEach((tr) => off(tr, "data-rl", live + 0.45));
+  off(first, "data-rt", live + 0.35);
+  off(last, "data-rb", live + 0.35);
+  runs.forEach((tr) => off(tr, "data-rl", live + 0.35));
   const said3 = stream(says.say3, live + 0.3);
 
   // the CRM gets what the Plays brought: the camera pans right to its column, the new records
@@ -512,7 +502,6 @@ export function buildVisionCase(card: HTMLElement, S: CaseStory): BuiltCurtain {
     else swapIn(td, after, toCrm);
   }
   if (crmTh) pulse(crmTh, "data-lit", toCrm, 0.9);
-  status(SAYS.crm, toCrm);
   const said4 = stream(says.say4, toCrm + 0.3);
   const home = Math.max(said4 + 0.6, toCrm + 1.6);
   camera({ x: 0 }, home);
@@ -535,6 +524,7 @@ export function buildVisionCase(card: HTMLElement, S: CaseStory): BuiltCurtain {
       card.removeAttribute("data-take");
       filterBar.setAttribute("data-filter", "");
       tabEls[S.main].setAttribute("data-on", "");
+      send.setAttribute("data-busy", "");
     },
   };
 }

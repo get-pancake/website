@@ -49,11 +49,7 @@ export default function BlogIndex() {
           <h1 id="blog-heading" className="lp-blog-hero__title lp-title-section">
             {BLOG_TITLE}
           </h1>
-          {/* 2026-10-07 (audit 3.14): the V1 "recipes" intro ("help small teams achieve great
-              things with AI") no longer said what Pancake does. */}
-          <p className="lp-blog-lede">
-            Guides, comparisons and notes on finding B2B customers with Plays.
-          </p>
+          <p className="lp-blog-lede">{BLOG_DESCRIPTION}</p>
         </div>
       </section>
 

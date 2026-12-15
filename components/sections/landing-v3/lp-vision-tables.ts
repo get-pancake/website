@@ -16,9 +16,9 @@
 
 export type DbCellObj = {
   v: string;
-  /** how the value is drawn: a flat tag (one value of a few), a reference to another row, a live
-   *  state, a ticked or an empty box */
-  as?: "tag" | "ref" | "live" | "check" | "uncheck";
+  /** how the value is drawn: a flat tag (one value of a few), a reference to another row, a ticked
+   *  or an empty box */
+  as?: "tag" | "ref" | "check" | "uncheck";
   /** the cell the picture points at */
   hit?: true;
   /** a value that no longer holds, struck out */
@@ -31,8 +31,6 @@ export type DbCellObj = {
   /** the agent that works from this cell: its ring and its mark on the ring's corner, as a shared
    *  canvas shows a collaborator's selection (the hero's table: the cells Claude ran) */
   by?: string;
-  /** a state the value takes once the agent has acted on it, printed after it (the hero's table) */
-  state?: string;
   /** the agent has moved on from this cell: its ring and its mark are not on it at rest (the
    *  hero's table: they are on the last cell it ran) */
   idle?: true;
@@ -110,10 +108,10 @@ const won = tag("closed_won");
 /** a value that lands while the take plays: NULL until then, the value at rest */
 const lands = (key: string, v: string, more: Partial<DbCellObj> = {}): DbCellObj => ({ v, land: key, nil: "take", ...more });
 /** a Play written and run while the take plays: NULL, then its name, then live (in one batch) */
-const play = (row: string, v: string, more: Partial<DbCellObj> = {}): DbCellObj => ({ ...lands(`${row}-play`, v), state: "live", ...more });
+const play = (row: string, v: string, more: Partial<DbCellObj> = {}): DbCellObj => ({ ...lands(`${row}-play`, v), ...more });
 type Rest = readonly [deal: DbCell, signal: DbCell, fit: DbCell, play: DbCell, contacts: string, touch: DbCell, reason: DbCell, source: string, region: string, created: string];
 /** a row: the company, its industry, then what the visitor's data says of it (`contacts`: how
- *  many contacts their CRM has there) */
+ *  many people matched their account history) */
 const row = (key: string, company: DbCell, industry: string, rest: Rest, more: Pick<DbRow, "mark" | "out"> = {}): DbRow => {
   const [deal, signal, fit, play, contacts, touch, reason, source, region, created] = rest;
   return { key, ...more, c: [company, signal, fit, play, industry, deal, contacts, touch, reason, tag(source), region, created] };
@@ -166,7 +164,7 @@ export const DB_HERO: DbTableData = {
     { name: "next_best_play", type: "text", w: 224, wm: "28.5%", wp: 202, join: "play" },
     { name: "industry", type: "text", w: 120, wm: "13.5%", wp: 98 },
     { name: "crm_deal", type: "enum", w: 104, wm: "13.5%", wp: 98, join: "deal" },
-    { name: "crm_contacts", type: "int", w: 132, wm: "13.8%", wp: 104, end: true },
+    { name: "matched_people", type: "int", w: 132, wm: "13.8%", wp: 104, end: true },
     { name: "last_touch", type: "text", w: 132, wm: "13.8%", wp: 104 },
     { name: "lost_reason", type: "enum", w: 132, wm: "14.3%", wp: 100 },
     { name: "source", type: "enum", w: 104, wm: "11%", wp: 84 },
@@ -174,22 +172,20 @@ export const DB_HERO: DbTableData = {
     { name: "created", type: "date" },
   ],
   rows: [
-    // the accounts to work, ranked as the take ends. The first is the one it turns on: a lost
-    // deal, no signal until its new VP Sales lands; at the end, the new VP Sales replies (the deal
-    // is the CRM's: it stays as it was)
+    // A former buyer joins Ramp. The account keeps its original deal history.
     row(
       "fi",
       hit("Ramp"),
       "Fintech",
-      [lost, lands("fi-signal", "new VP Sales", { hit: true }), hit("96"), play("fi", "Reach back out", { hit: true }), "3", "replied", tag("timing"), "crm", "US", "2025-03-11"],
+      [lost, lands("fi-signal", "new VP Sales", { hit: true }), hit("96"), play("fi", "Brief owner", { hit: true }), "1", "demo call", tag("timing"), "crm", "US", "2025-03-11"],
       { mark: "hit" },
     ),
     row("dv", "Linear", "Dev tools", [null, "new signup", "93", lands("dv-play", "Book a demo"), "0", "asked pricing", null, "website", "US", "2025-06-02"]),
     row("lg", "Supabase", "Database", [lost, "new funding", "92", null, "4", null, tag("timing"), "crm", "US", "2025-01-27"]),
-    row("lo", "Mercury", "Fintech", [open, "hiring SDRs", "91", play("lo", "Event follow-up"), "3", "follow-up sent", null, "event", "US", "2024-11-19"]),
-    row("ro", "Lovable", "AI", [null, lands("ro-signal", "new funding"), "89", play("ro", "Event follow-up"), "2", "follow-up sent", null, "event", "EU", "2025-10-03"]),
-    row("ba", "Deel", "HR software", [open, lands("ba-signal", "hiring SDRs"), "88", play("ba", "Demo follow-up"), "4", "follow-up sent", null, "product", "US", "2025-10-20"]),
-    row("pp", "Dust", "AI agents", [lost, "new CRO", "86", play("pp", "Pricing follow-up"), "3", "follow-up sent", tag("no budget"), "website", "US", "2025-08-14"]),
+    row("lo", "Mercury", "Fintech", [open, "hiring SDRs", "91", play("lo", "Check history"), "2", "attended event", null, "event", "US", "2024-11-19"]),
+    row("ro", "Lovable", "AI", [null, lands("ro-signal", "new funding"), "89", play("ro", "Check history"), "2", "attended event", null, "event", "EU", "2025-10-03"]),
+    row("ba", "Deel", "HR software", [open, lands("ba-signal", "hiring SDRs"), "88", play("ba", "Review demo"), "1", "demo call", null, "product", "US", "2025-10-20"]),
+    row("pp", "Dust", "AI agents", [lost, "new CRO", "86", play("pp", "Review pricing"), "1", "visited pricing", tag("no budget"), "website", "US", "2025-08-14"]),
     row("rt", "Framer", "Design", [null, lands("rt-signal", "new CMO"), "84", null, "1", null, null, "crm", "EU", "2024-09-03"]),
     row("in", "Retool", "Internal tools", [open, "visits up", "81", null, "3", "demo request", null, "website", "US", "2025-04-22"]),
     row("hr", "Rippling", "HR software", [null, "headcount up", "77", null, "2", null, null, "crm", "US", "2025-02-08"]),
@@ -229,18 +225,10 @@ export const DB_HERO: DbTableData = {
  *  `rows`: the fit and the signal of every row that changes, at the four moments (NULL: none); the
  *  last are the cells' own. A row whose signal is NULL at first lands it (its cell is a `lands`
  *  one); another has it replaced.
- *  `pairs`: [the row that stays, its duplicate]. `runs`: the five accounts Claude runs the Plays
- *  on: the first gets its own Play; the four others are the follow-ups the visitor owes, each
- *  fitted to its last touch (an event, a demo, a pricing visit), sent in one HeyReach sequence.
- *  Their names fit the column's first 120 px with the live dot (the split once scrolled onto,
- *  vision.css data-wide). `drafted`: the Play written and not run. `touch`: the five's last
- *  touch, Pancake's own record of it, before → after: the four follow-ups go out as the Plays go
- *  live, the hero's new VP Sales replies at the end. `crm`: the contacts the visitor's CRM (HubSpot,
- *  where the take's first line sends the hot accounts) has at the five, before → after the take's end, the column the camera pans to: the people the Plays
- *  reached that it did not have go to it as new contacts (an export adds records and never
- *  changes one already there: no deal or touch of the CRM's changes).
- *  `count`: what the view bar's count says: filtered, deduplicated, after the people's moves.
- *  `status`: what the table's status line says as each thing happens. */
+ *  `pairs`: [the row that stays, its duplicate]. `runs`: the five accounts in the brief.
+ *  `drafted`: the Play written and not run. The last pan shows how many people matched
+ *  existing account history, alongside each account's previous interaction.
+ *  `count`: what the view bar's count says: filtered, deduplicated, after the people's moves. */
 export const DB_HERO_STORY = {
   rows: {
     fi: { fit: [64, 64, 96, 96], signal: [null, null, "new VP Sales", "new VP Sales"] },
@@ -263,27 +251,8 @@ export const DB_HERO_STORY = {
   hero: "fi",
   runs: ["fi", "lo", "ro", "ba", "pp"],
   drafted: "dv",
-  touch: {
-    fi: ["demo call", "replied"],
-    lo: ["attended event", "follow-up sent"],
-    ro: ["attended event", "follow-up sent"],
-    ba: ["demo call", "follow-up sent"],
-    pp: ["visited pricing", "follow-up sent"],
-  },
-  crm: { col: "crm_contacts", rows: { fi: ["2", "3"], lo: ["1", "3"], ro: ["0", "2"], ba: ["3", "4"], pp: ["2", "3"] } },
+  crm: { col: "matched_people", rows: { fi: ["0", "1"], lo: ["0", "2"], ro: ["0", "2"], ba: ["0", "1"], pp: ["0", "1"] } },
   count: ["86 rows", "83 rows", "85 rows"],
-  status: {
-    idle: "Synced",
-    batch1: "6 signals in",
-    rescore1: "6 accounts rescored",
-    merge: "3 duplicates merged",
-    moves: "3 people moved",
-    rescore2: "3 accounts rescored",
-    plays: "5 Plays live",
-    batch2: "3 signals in",
-    rescore3: "2 accounts rescored",
-    crm: "HubSpot: 7 contacts added",
-  },
 } as const;
 
 /** The people table (a tab of the window): one row a person, by role, never by name; the company
@@ -383,7 +352,7 @@ export const DB_SIGNALS_STORY = {
 /* ── the window's two other use cases (2026-12-08): the signups and the target accounts ──
    The window shows three use cases, one at a time (lp-vision-data.ts VISION_CASES): the TAM
    above, then these two. Each is drawn as the TAM is (a main table the camera moves over, its
-   view bar, a second table the take cuts to, the status line) and told the same way, by one take
+   view bar, a second table the take cuts to) and told the same way, by one take
    (lp-vision-case-timeline.ts). The companies are well-known ones by name, as in the TAM, and
    what the tables say of them is the visitor's own data in an example (who signed up, a score,
    a visit, a signal), never a fact of theirs: no size, no figure, no date. */
@@ -419,22 +388,18 @@ export type CaseStory = {
   /** the second table's batch (its rows, the newest first) and its count before and after */
   sideBatch: readonly string[];
   sideCount: readonly [number, number];
-  /** what the CRM says of the rows the Plays run on, before → after: the column the camera pans to */
+  /** the result column revealed by the last camera move, before → after */
   crm: { col: string; rows: Readonly<Record<string, readonly [string | null, string]>> };
   /** the view bar's count: filtered, after the merge, after the second batch */
   count: readonly [string, string, string];
-  /** what the status line says as each thing happens */
-  status: { idle: string; batch: string; rescore1: string; merge?: string; side: string; rescore2: string; plays: string; crm: string };
 };
 
 /** a use case's tables as the window draws them: the bar's tabs (the main table first), the main
- *  table, the others the take cuts to (by their names; a tab without one is only in the bar), and
- *  the status line at the end of the take */
+ *  table, the others the take cuts to (by their names; a tab without one is only in the bar) */
 export type CaseTables = {
   tabs: readonly { name: string; rows: string }[];
   main: DbTableData;
   more: readonly DbTableData[];
-  status: string;
 };
 
 /* ── the signups: a product-led team's day of signups ── */
@@ -492,7 +457,7 @@ export const DB_SIGNUPS: DbTableData = {
     signup(
       "pl",
       lands("pl-company", "Plaid", { hit: true }),
-      [lands("pl-role", "VP Engineering"), lands("pl-pql", "98", { hit: true }), play("pl", "Route to AE", { hit: true }), lands("pl-activity", "added 4 teammates", { hit: true }), "plaid.com", "google", lead("pl", "call booked"), "trial", "US", "5", "10:44"],
+      [lands("pl-role", "VP Engineering"), lands("pl-pql", "98", { hit: true }), play("pl", "Route to AE", { hit: true }), lands("pl-activity", "added 4 teammates", { hit: true }), "plaid.com", "google", lead("pl", "routed to AE"), "trial", "US", "5", "10:44"],
       { mark: "hit" },
     ),
     signup("gu", "Gusto", ["Head of Data", "96", play("gu", "Team plan offer"), "plan limit", "gusto.com", "docs", lead("gu"), "free", "US", "3", "09:47"]),
@@ -588,7 +553,7 @@ export const DB_SIGNUPS_STORY: CaseStory = {
   crm: {
     col: "crm_status",
     rows: {
-      pl: [null, "call booked"],
+      pl: [null, "routed to AE"],
       gu: [null, "new lead"],
       ne: [null, "new lead"],
       du: [null, "new lead"],
@@ -600,16 +565,6 @@ export const DB_SIGNUPS_STORY: CaseStory = {
     },
   },
   count: ["10 rows", "8 rows", "9 rows"],
-  status: {
-    idle: "Synced",
-    batch: "6 signups in",
-    rescore1: "6 signups scored",
-    merge: "2 duplicates merged",
-    side: "3 product events in",
-    rescore2: "3 signups rescored",
-    plays: "9 Plays live",
-    crm: "Your CRM: 9 leads created",
-  },
 };
 
 /* ── the target accounts: an ABM team's twenty ── */
@@ -753,20 +708,11 @@ export const DB_ACCOUNTS_STORY: CaseStory = {
     },
   },
   count: ["4 rows", "4 rows", "5 rows"],
-  status: {
-    idle: "Synced",
-    batch: "15 signals in",
-    rescore1: "10 accounts updated",
-    side: "3 signals in",
-    rescore2: "Datadog: 5 signals",
-    plays: "5 Plays live",
-    crm: "Your CRM: 22 contacts added",
-  },
 };
 
 /** the three use cases' tables, as the window draws each (LpVisionCurtain.tsx) */
 export const VISION_CASE_TABLES: Readonly<Record<"tam" | "signups" | "accounts", CaseTables>> = {
-  tam: { tabs: DB_HERO_TABS, main: DB_HERO, more: [DB_PEOPLE, DB_SIGNALS], status: DB_HERO_STORY.status.crm },
-  signups: { tabs: DB_SIGNUPS_TABS, main: DB_SIGNUPS, more: [DB_EVENTS], status: DB_SIGNUPS_STORY.status.crm },
-  accounts: { tabs: DB_ACCOUNTS_TABS, main: DB_ACCOUNTS, more: [DB_ACCOUNT_SIGNALS], status: DB_ACCOUNTS_STORY.status.crm },
+  tam: { tabs: DB_HERO_TABS, main: DB_HERO, more: [DB_PEOPLE, DB_SIGNALS] },
+  signups: { tabs: DB_SIGNUPS_TABS, main: DB_SIGNUPS, more: [DB_EVENTS] },
+  accounts: { tabs: DB_ACCOUNTS_TABS, main: DB_ACCOUNTS, more: [DB_ACCOUNT_SIGNALS] },
 };

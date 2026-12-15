@@ -86,11 +86,12 @@ const softwareApplicationJsonLd = {
   url: SITE_ORIGIN,
   description: SITE_DESCRIPTION,
   featureList: [
-    "Plays built from one sentence",
-    "Searches that run on your schedule, with no cap on leads per search",
-    "A reason on every lead",
-    "Personal messages you can edit",
-    "New leads in Slack and a morning email",
+    "A revenue data warehouse for startups, with one history per account",
+    "Matching across CRM records, product activity and market signals",
+    "An account priority from fit, product activity and signals, with its reasons",
+    "Plays that start when a signal fires or run on your schedule",
+    "A shared Brain with your ICP, business rules and definitions",
+    "Contact exports to your CRM",
     "MCP server for Claude, Claude Code, ChatGPT and Codex",
   ],
   offers: {

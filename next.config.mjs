@@ -67,6 +67,8 @@ const nextConfig = {
       // Removed or moved pages → the closest live page, 301 (founder rule
       // 2026-09-24: never leave a known URL on a 404; every removal or URL
       // change ships with a 301 here).
+      { source: "/gojiberry-vs-pancake", destination: "/compare", statusCode: 301 },
+      { source: "/blog/gojiberry-alternatives", destination: "/blog/buying-signals-b2b", statusCode: 301 },
       // Deleted in 7d4437e (duplicate of the Cofounder.AI comparison).
       { source: "/blog/pancake-vs-cofounder", destination: "/blog/pancake-vs-cofounder-ai", statusCode: 301 },
       // Deleted in 222b8e8 (unverifiable revenue claim).

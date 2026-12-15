@@ -1,55 +1,5 @@
-/**
- * Landing v3 — Footer (Figma node 4258:253, 1654×515, bg #000).
- * Brand block at x259; right-aligned link columns (the artboard had three,
- * right edges at frame x1011/1203/1395). Internal targets use relative hrefs
- * (same tab); external targets open in a new tab. Contact opens the support
- * page so visitors can reach us without a configured desktop mail client.
- * "Affiliate program" is a founder addition (2026-09-03: "Affiliate should
- * appear in the footer of the landing page") — the artboard's Company column
- * has four links; don't drop it to match Figma.
- * 2026-10-07: four columns instead of three. Product gains Industries,
- * Pancake in Claude and "Sign in" (was "Open the app": same app link, same
- * tab, signin_footer id); a Resources column links the Blog, Support and the
- * agent setup; "About" points at the team on /careers
- * instead of the /#why banner. The bottom line reads "© 2026 Pancake".
- * 2026-10-07 (founder: "inspire-toi de la compet pour rendre accessible les
- * pages que t'as créées"): the fat footer Unify and Origami run. Product links
- * the example Plays, Resources the /compare hub, and a
- * Compare column lists the GTM-tool comparison pages plus "All comparisons".
- * This reverses the 2026-09-03 call to keep the comparison pages out of the
- * link tree, and drops this header's "No Compare column (D13)" note. The
- * column reads compare-data.ts (the hub's own list), so a page added to the
- * "GTM tools" group shows up here too; the "AI agents" pages (Claude Tag,
- * Viktor, OpenClaw, Paperclip) are live but listed nowhere since 2026-10-13
- * (founder: not competitors any more; COMPARE_HUB_GROUPS in compare-data.ts).
- * footer.css lays the columns out in flow (no fixed height), so a longer list
- * or another column never overflows. Social is unchanged ("LinkedIn" label:
- * open founder decision D23).
- * 2026-10-17 (founder: a "Features" column "like Gojiberry's", whose column
- * lists one connect page per assistant and a recently-funded-startups page):
- * Features = the three connect pages (/claude, /chatgpt, /codex) and the three
- * signal pages under /plays (funding, hiring, tech stack), every entry a real
- * page. It takes the Resources column's place: six columns need ~1,050px beside
- * the brand block and the ≥1200 band leaves 863. Resources' four links all
- * still have a home: Blog moved to Company, "Comparisons" was a second
- * "All comparisons" (/compare), "Support" a second "Contact" (/support), and
- * "Connect your agent" (/claude#setup) is what the connect entries are now.
- * "Pancake in Claude" left Product for the same reason: it is "Connect Claude".
- * Labels stay ≤ 156px at 16px ("ZoomInfo vs Pancake", the widest since 2026-11-16;
- * "Gojiberry vs Pancake" is 153px), so none wraps: on 2026-11-16 the six labels were checked
- * at 320, 375, 768, 1004, 1200 and 1280px with no wrap, no overflow and the same footer height.
- * 2026-11-10: seven more comparison pages (Clay, Apollo, ZoomInfo, Instantly,
- * HeyReach, 11x, Smartlead) make thirteen in the "GTM tools" group. For a few
- * hours the column listed them all (#389): the desktop footer was about 260px
- * taller, a phone had to hide seven of the links, and the tablet grid needed
- * wider columns ("Smartlead vs Pancake" is 163px at 16px). Since the same day
- * Compare shows the first FOOTER_COMPARE_MAX of them, in hub order, and "All
- * comparisons" leads to the rest; footer.css is back to what it was. To show
- * other pages here, reorder COMPARISONS in compare-data.ts: the hub's cards
- * follow the same order.
- */
-
-import { COMPARE_PATH, COMPARISONS, compareName, comparePath } from "@/components/sections/compare/compare-data";
+import { COMPARE_PATH } from "@/components/sections/compare/compare-data";
+import { LpNewsletter } from "./LpNewsletter";
 import { CONNECT_PATHS } from "@/components/sections/guide-claude/connect-copy";
 import { GUIDE_PATH } from "@/components/sections/guide-claude/guide-copy";
 import { PLAYS_PATH } from "@/components/sections/plays/plays-copy";
@@ -57,13 +7,8 @@ import { SIGNAL_PAGE_ORDER, SIGNAL_PAGES } from "@/components/sections/plays/pla
 import { LpYcBadge } from "@/components/sections/landing-v3/LpYcBadge";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { SUPPORT_PATH } from "@/lib/contact";
-import { APP_ORIGIN } from "@/lib/site-config.mjs";
 
 type FootLink = { label: string; href: string; external?: boolean; analyticsId?: string };
-
-/** How many comparison pages the Compare column lists before "All comparisons" (header note,
- *  2026-11-10). footer.css sizes its columns for these labels: check widths before raising it. */
-const FOOTER_COMPARE_MAX = 6;
 
 const COLUMNS: { id: string; title: string; links: FootLink[] }[] = [
   {
@@ -74,7 +19,7 @@ const COLUMNS: { id: string; title: string; links: FootLink[] }[] = [
       { label: "Example Plays", href: PLAYS_PATH },
       { label: "Pricing", href: "/pricing" },
       { label: "Industries", href: "/for" },
-      { label: "Sign in", href: APP_ORIGIN, analyticsId: "signin_footer" },
+      // "Sign in" left on 2026-12-14 with every sign-in flow (LpNav)
     ],
   },
   {
@@ -90,19 +35,13 @@ const COLUMNS: { id: string; title: string; links: FootLink[] }[] = [
     ],
   },
   {
-    id: "compare",
-    title: "Compare",
+    id: "warehouse",
+    title: "Warehouse",
     links: [
-      // The first six "GTM tools" pages, in hub order: Clay, Apollo, ZoomInfo, Instantly, Lemlist,
-      // Gojiberry since 2026-11-16 (the searched-for tools first, compare-data.ts). Each label is
-      // the page's H1 ("Clay vs Pancake").
-      ...COMPARISONS.filter((c) => c.group === "GTM tools")
-        .slice(0, FOOTER_COMPARE_MAX)
-        .map((c) => ({
-          label: compareName(c),
-          href: comparePath(c),
-        })),
-      { label: "All comparisons", href: COMPARE_PATH },
+      // the homepage's own sections (How it works is under Product) and the build-or-buy hub
+      { label: "See it in action", href: "/#examples" },
+      { label: "Your Brain", href: "/#brain" },
+      { label: "Build vs. buy", href: COMPARE_PATH },
     ],
   },
   {
@@ -137,6 +76,7 @@ const COLUMNS: { id: string; title: string; links: FootLink[] }[] = [
 export function LpFooter() {
   return (
     <footer className="lp-foot">
+      <LpNewsletter />
       <div className="lp-foot-frame">
         <div className="lp-foot-brand">
           <img

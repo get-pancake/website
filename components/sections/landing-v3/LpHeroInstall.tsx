@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { GuideCopyButton } from "@/components/sections/guide-claude/GuideCopyButton";
 
-import { ClaudeMark, CodexMark } from "./LpAgentMarks";
+import { ClaudeMark, CodexMark, GrokBotMark, MuseMark } from "./LpAgentMarks";
 import { SETUP_LINE } from "./LpSetupLine";
 
 /**
@@ -36,6 +36,14 @@ import { SETUP_LINE } from "./LpSetupLine";
  * the outlined "Copy the setup line" pill it had since 2026-10-21: the founder had called an
  * outlined install pill ugly in the hero (2026-11-11), and the page showed the same action in two
  * looks. There the row is centred and its card opens centred over the card's buttons (setup.css).
+ *
+ * SINCE 2026-12-14 (the founder: "mets les agents les plus connus avec le works with (grok bot,
+ * muse etc) enfin ceux que les best in class companies mettent", then "j enleverai les openclaw
+ * hermes hein on est plutot a une aire grokbot muse quoi"): Claude, Codex, Grok Bot and Muse.
+ * Muse (Meta) has no "add MCP server" setting: it builds a custom connector from the server's
+ * address when asked in chat, and Muse Code reads MCP servers from its settings; Pancake's
+ * sign-in had not been tried there on that day. Cursor stays out until it can connect
+ * (LpAgentStart). The card says "your agent" since it is more than two.
  */
 export function LpHeroInstall({ place = "hero" }: { place?: "hero" | "cta" } = {}) {
   const [open, setOpen] = useState(false);
@@ -76,10 +84,10 @@ export function LpHeroInstall({ place = "hero" }: { place?: "hero" | "cta" } = {
         className="lp-hero-install__row"
         aria-expanded={open}
         aria-controls={cardId}
-        aria-label="Install Pancake in Claude Code or Codex"
+        aria-label="Install Pancake in Claude Code, Codex, Grok Bot or Muse"
         onClick={() => setOpen((o) => !o)}
       >
-        <span>or install in</span>
+        <span>Works with</span>
         <span className="lp-hero-install__marks" aria-hidden="true">
           <span className="lp-hero-install__mark">
             <ClaudeMark />
@@ -87,16 +95,22 @@ export function LpHeroInstall({ place = "hero" }: { place?: "hero" | "cta" } = {
           <span className="lp-hero-install__mark">
             <CodexMark />
           </span>
+          <span className="lp-hero-install__mark">
+            <GrokBotMark />
+          </span>
+          <span className="lp-hero-install__mark">
+            <MuseMark />
+          </span>
         </span>
       </button>
-      <div id={cardId} className="lp-hero-install__card" role="group" aria-label="Install Pancake in Claude Code or Codex">
+      <div id={cardId} className="lp-hero-install__card" role="group" aria-label="Install Pancake in your agent">
         <div className="lp-hero-install__head">
-          <p className="lp-hero-install__title">Paste in Claude Code or Codex</p>
+          <p className="lp-hero-install__title">Paste in your agent</p>
           <GuideCopyButton
             text={SETUP_LINE}
             blockId={`home-${place}-install`}
             label="Copy"
-            ariaLabel="Copy the one-line setup for Claude Code or Codex"
+            ariaLabel="Copy the one-line setup for your agent"
             track={false}
           />
         </div>

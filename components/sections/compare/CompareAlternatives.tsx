@@ -5,14 +5,14 @@ import { VxHead } from "@/components/sections/verticals/VxHead";
 import { vxNoWidow } from "@/components/sections/verticals/vx-text";
 import { getPostBySlug } from "@/lib/posts";
 
-/** "Origami Alternatives: 6 AI Tools to Find Buyers in 2026" → name + line, both the post's own words. */
+/** "Buying Signals in B2B: 18 Examples and How to Act on Each" → name + line, both the post's own words. */
 function splitTitle(title: string): { name: string; line: string } {
   const at = title.indexOf(": ");
   return at < 0 ? { name: title, line: "" } : { name: title.slice(0, at), line: title.slice(at + 2) };
 }
 
 /**
- * /compare: the blog's GTM "<tool> alternatives" guides, in the /for Related rows (related.css,
+ * /compare: the blog’s account data guides, in the /for Related rows (related.css,
  * read-only reuse): name, line, arrow; the row is the link. Each row reads its post's own title,
  * split at the colon, so the hub writes no copy for a post, and a slug whose post is gone is
  * skipped (no dead link). Server, zero JS.

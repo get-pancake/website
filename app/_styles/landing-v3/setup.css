@@ -58,6 +58,11 @@
   height: 23px;
   width: 23px;
 }
+/* Muse's looping "M" is wide and low: a size up, so it stands as tall as the marks beside it */
+.lp-hero-install .lp-hero-install__mark svg[data-mark="muse"] {
+  height: 24px;
+  width: 24px;
+}
 .lp-hero-install .lp-hero-install__card {
   background: var(--lp-surface);
   border-radius: var(--lp-r-sm);

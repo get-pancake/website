@@ -53,25 +53,21 @@ import {
  *   0.3   CUT to the signals table: a batch of six signals comes in on top, the count ticks
  *   1.5   CUT back to companies: the batch lands on six accounts at once (their signals, their fit
  *         recomputed), and the whole table re-sorts in one move. Meanwhile the first line is
- *         typed, a standing order (since 2026-12-08; it was a question, which accounts to work):
- *         "Keep my TAM fresh with new signals every day, and send the hot accounts to HubSpot."
+ *         typed, asking Pancake to flag past buyers who move to a target account.
  *   4.7   Claude's call. The camera PULLS BACK (thousands of cells), the accounts with a signal
  *         are picked all at once, the others go, the kept ones come together; the camera comes
  *         back in and Claude's frame closes around them while the count says 86. Then the order
- *         is set: a workflow sends them to HubSpot every day, live
+ *         is set to track those people.
  *   9.7   three duplicates merge at once
  *   10.9  CUT to the people table: three people change jobs in one batch and go to the top; the
  *         first is the VP Sales who bought from you at Notion, now at Ramp
  *   13.0  CUT back to companies: Ramp and Brex come into the view, the table re-sorts. Claude says
- *         it unasked; told "Yes. And launch a HeyReach sequence for everyone I owe a follow-up.",
- *         it opens the Plays' column, writes the five Plays at once (Ramp's, then a follow-up
- *         for each of the four, fitted to its last touch) and they go live together (out of the
- *         camera's sight, the four's last touch says the follow-up went out)
+ *         why Ramp matters and starts the five account briefs together, by itself: since
+ *         2026-12-14 the first line is a standing order and nothing more is asked (founder: "un
+ *         prompt ... qui inspire plus de la long running task que du back and forth")
  *   21.1  CUT to signals: three more signals, one a new signup at Linear; Claude flags it
  *   22.6  CUT back to companies: two accounts rescored, the table re-sorts, Linear's Play written
- *   25.2  the camera PANS RIGHT to the CRM's columns: Ramp's new VP Sales replies, and the people
- *         the Plays reached go to HubSpot, the CRM the first line named, at once as seven new
- *         contacts (an export adds records and never changes one already there); then back
+ *   25.2  the camera pans to seven people matched with account history, then back
  * and a beat on the finished picture. No cell is ever selected on its own: Claude's ring goes
  * round groups (the 86, the duplicates, the top five, a column).
  *
@@ -106,7 +102,6 @@ export function buildVisionCurtain(card: HTMLElement): BuiltCurtain {
   const { $, $$ } = finder(card, "vision-curtain");
   const { cellOf, numOf, landOf } = cellsOf($);
   const S = DB_HERO_STORY;
-  const SAYS = S.status;
 
   /* ── the pieces ── */
   // Pancake's side: its layer, the three panes and their lenses, the tabs
@@ -122,8 +117,6 @@ export function buildVisionCurtain(card: HTMLElement): BuiltCurtain {
   const filterBar = $(".lp-vcut__filter", panes.companies);
   const countSome = $('.lp-vcut__count [data-when="some"]', panes.companies);
   const countEl = $(".lp-vcut__count", panes.companies);
-  const statusLine = $(".lp-vcut__status");
-  const statusText = $(".lp-vcut__status-t");
   // the people and the signals tables
   const P = tableOf($(".lp-db", panes.people), $);
   const G = tableOf($(".lp-db", panes.signals), $);
@@ -161,10 +154,7 @@ export function buildVisionCurtain(card: HTMLElement): BuiltCurtain {
   /** the cells a batch changes: a signal (NULL that lands, or one replaced) and a fit */
   const batchAt = (m: 1 | 2 | 3) =>
     C.body.filter((tr) => keyOf(tr) in changing && (changing[keyOf(tr)].fit[m] !== changing[keyOf(tr)].fit[m - 1] || changing[keyOf(tr)].signal[m] !== changing[keyOf(tr)].signal[m - 1]));
-  /** the five's last touch (Pancake's own record): the four follow-ups' when the Plays go live, the
-   *  hero's (its reply) at the end */
-  const touches = Object.entries(S.touch).map(([key, [before, after]]) => ({ key, td: cellOf(C.row(key), "last_touch"), before, after }));
-  /** the contacts the CRM has at the five, before → after the end */
+  /** People matched against each account’s history. */
   const crm = Object.entries(S.crm.rows).map(([key, [before, after]]) => ({ td: cellOf(C.row(key), S.crm.col), before, after }));
   // the people who move, and the signals' batches
   const PS = DB_PEOPLE_STORY;
@@ -180,14 +170,16 @@ export function buildVisionCurtain(card: HTMLElement): BuiltCurtain {
   // Claude's side
   const claude = claudeOf($, $$);
   const { greet, phs, caret, send } = claude;
-  const bubbles = { ask1: claude.lineEl("ask1"), ask2: claude.lineEl("ask2") };
+  const bubbles = { ask1: claude.lineEl("ask1") };
   const tools = { filter: claude.tool("filter"), hubspot: claude.tool("hubspot"), ping: claude.tool("ping"), run: claude.tool("run"), signup: claude.tool("signup") };
   const says = { say1: claude.say("say1"), say2: claude.say("say2"), say3: claude.say("say3"), say4: claude.say("say4"), say5: claude.say("say5") };
-  const typed = { ask1: claude.typedOf("ask1"), ask2: claude.typedOf("ask2") };
+  const typed = { ask1: claude.typedOf("ask1") };
+  /** Claude's mark under its last line: it is at work (the app's, under its latest answer) */
+  const endMark = claude.lineEl("end");
 
   /* ── the geometry, read on the untouched END layout ── */
-  const glyphs = { ask1: measureGlyphs(typed.ask1), ask2: measureGlyphs(typed.ask2) };
-  /** the last column the camera pans to (the CRM's contacts are the one before it), and that one */
+  const glyphs = { ask1: measureGlyphs(typed.ask1) };
+  /** the last column the camera pans to (the matching counts are the one before it), and that one */
   const touchTh = C.col("last_touch");
   const crmTh = C.col(S.crm.col);
 
@@ -224,7 +216,6 @@ export function buildVisionCurtain(card: HTMLElement): BuiltCurtain {
     }
   }
   set(countSome, { txt: S.count[0] });
-  set(statusText, { txt: SAYS.idle });
   // (the server's picture has the filter on: off, until it is asked for)
   set(filterBar, { flagOff: "data-filter" });
   // the Plays' column is shut, its Plays not written; the columns a narrow window folds away when
@@ -236,9 +227,8 @@ export function buildVisionCurtain(card: HTMLElement): BuiltCurtain {
     set(land.was, { opacity: 0.72 });
     set(land.now, { opacity: 0 });
   }
-  plays.forEach((land) => flag(land.td, "data-nostate"));
-  // the five before the Plays: their last touch, the contacts the CRM has there
-  for (const { td, before } of [...touches, ...crm]) set(td, { txt: before });
+  // Keep the last interaction in view while the matched counts fill in.
+  for (const { td, before } of crm) set(td, { txt: before });
   flag(hero, "data-unlit");
   // people: the three who move are where their old date ranks them, with their old company
   pBefore.forEach((tr, k) => {
@@ -280,7 +270,7 @@ export function buildVisionCurtain(card: HTMLElement): BuiltCurtain {
   set(phs[1], { autoAlpha: 0 });
   set(Object.values(typed), { clipPath: HIDDEN_CLIP });
   set(caret, { opacity: 1, x: 0, y: 0 });
-  set(send, { opacity: 0.45, scale: 1 });
+  set(send, { opacity: 0.45, scale: 1, flagOff: "data-busy" });
   // the take is in charge: a line of the conversation is in the flow once it has arrived
   // (data-in), and the stylesheet's stand-in for this frame goes (data-pre, vision.css)
   card.setAttribute("data-take", "");
@@ -288,12 +278,10 @@ export function buildVisionCurtain(card: HTMLElement): BuiltCurtain {
 
   /* ── the moves (lp-vision-take-kit.ts), and the two this take alone makes ── */
   const tl = gsap.timeline({ paused: true });
-  const { step, on, off, pulse, arrive, type, sendAt, stream, back, status, landAt, swap, settle, cutTo, camera } = createMoves(tl, {
+  const { step, on, off, pulse, arrive, type, sendAt, stream, back, landAt, swap, settle, cutTo, camera } = createMoves(tl, {
     caret,
     send,
     phs,
-    statusLine,
-    statusText,
     panes,
     tabs: tabEls,
     order: PANES,
@@ -342,23 +330,19 @@ export function buildVisionCurtain(card: HTMLElement): BuiltCurtain {
   /* ── the take ── */
   // the data at work before anything is asked: a batch of signals comes in...
   let t = cutTo("signals", CUT_1);
-  status(SAYS.batch1, t);
   t = signalsBatch(0, t);
   // ...and lands on six accounts at once; the whole table re-sorts in one move
   t = cutTo("companies", t + 0.45);
   const landed1 = companiesBatch(1, t);
-  status(SAYS.rescore1, t + THINK);
   settle(C, O.batch1, landed1);
 
-  // asked, a standing order: keep the TAM fresh, send the hot accounts to HubSpot. The camera
-  // pulls back on the whole table, the accounts that have a signal are picked all at once, the
-  // others go, the kept ones come together, the camera comes back in and Claude's frame closes
-  // around them; then the order is set (a workflow to HubSpot, on the schedule asked: live)
+  // Pull back to show accounts with signals before tracking past buyers.
   const typed1 = type(typed.ask1, glyphs.ask1, phs[0], START);
   const sent1 = sendAt(typed.ask1, bubbles.ask1, typed1 + TYPED_HOLD);
   tl.to(greet, { autoAlpha: 0, y: -8, duration: 0.2, ease: "power2.in" }, sent1);
   const call1 = Math.max(sent1 + CALL, landed1 + SORT + 0.1);
   arrive(tools.filter.el, call1);
+  on(endMark, "data-in", call1);
   const f = call1 + MOVE;
   camera({ scale: PULL }, f);
   O.view.forEach((tr) => on(tr, "data-pick", f + CAMERA * 0.8));
@@ -395,7 +379,6 @@ export function buildVisionCurtain(card: HTMLElement): BuiltCurtain {
     for (const name of ["data-rb", "data-rl"] as const) off(dup, name, pair + 0.82);
     pulse(keep, "data-flash", pair + 0.7, FLASH);
   }
-  status(SAYS.merge, pair);
   settle(C, O.dedup, pair + 0.4, 0.5, "power3.out");
   step(countSome, { txt: S.count[1] }, pair + 0.6);
 
@@ -403,7 +386,6 @@ export function buildVisionCurtain(card: HTMLElement): BuiltCurtain {
   // bought from you at Notion: now at Ramp. (Meanwhile their companies' signals come in: the
   // signals table, out of sight, takes them)
   const people = cutTo("people", pair + 1.2);
-  status(SAYS.moves, people);
   for (const { tr, now } of movers) {
     swap(cellOf(tr, "company"), now, people);
     landAt(landOf(cellOf(tr, "was_at")), people + 0.05);
@@ -419,7 +401,6 @@ export function buildVisionCurtain(card: HTMLElement): BuiltCurtain {
   // the two come into the view and the table re-sorts in one move
   const back2 = cutTo("companies", pSorted + 0.55);
   const landed2 = companiesBatch(2, back2);
-  status(SAYS.rescore2, back2 + THINK);
   const entering = O.moves.filter((tr) => !O.dedup.includes(tr));
   for (const tr of entering) {
     step(tr, { y: yAt(C, tr, O.moves.indexOf(tr)) }, landed2);
@@ -431,15 +412,11 @@ export function buildVisionCurtain(card: HTMLElement): BuiltCurtain {
   off(hero, "data-unlit", sorted2);
   const said2 = stream(says.say2, sorted2 - 0.3);
 
-  // "Yes. And launch a HeyReach sequence for everyone I owe a follow-up." The Plays' column opens,
-  // Claude's ring takes the five rows, their five Plays are written at once and go live together
-  const typed2 = type(typed.ask2, glyphs.ask2, phs[1], said2 + 0.6);
-  const sent2 = sendAt(typed.ask2, bubbles.ask2, typed2 + TYPED_HOLD);
-  arrive(tools.run.el, sent2 + CALL);
-  const o = sent2 + CALL + MOVE;
-  on(runs[0], "data-rt", o);
-  on(runs[runs.length - 1], "data-rb", o);
-  runs.forEach((tr) => on(tr, "data-rl", o));
+  // The account briefs, in one batch: Claude goes on by itself (its standing order), nothing more
+  // is asked. Its ring takes the five rows as the column opens (vision.css: Claude's pointer)
+  const goOn = said2 + 0.55;
+  arrive(tools.run.el, goOn);
+  const o = goOn + MOVE;
   // The column opens under a short dip of the table: its width (and, on a narrow window, the deal's
   // and the signal's folding away) changes in one frame, so the table is laid out once. Tweened,
   // the widths had the whole table laid out again every frame for half a second (a slow phone
@@ -448,6 +425,9 @@ export function buildVisionCurtain(card: HTMLElement): BuiltCurtain {
   tl.to(lenses.companies, { opacity: 0.3, duration: DIP, ease: "power1.in" }, o);
   off(db, "data-shut-play", OPEN);
   on(db, "data-wr-play", OPEN);
+  on(runs[0], "data-rt", OPEN);
+  on(runs[runs.length - 1], "data-rb", OPEN);
+  runs.forEach((tr) => on(tr, "data-rl", OPEN));
   step(db, { "--open-play": 1, "--keep-narrow": 0 }, OPEN);
   off(db, "data-keep-narrow", OPEN + STEP);
   tl.to(lenses.companies, { opacity: 1, duration: 0.3, ease: "power1.out" }, OPEN + STEP * 2);
@@ -455,37 +435,26 @@ export function buildVisionCurtain(card: HTMLElement): BuiltCurtain {
   if (playTh) pulse(playTh, "data-lit", o, 1.3);
   plays.forEach((land) => landAt(land, o + 0.45));
   const live = o + 1.0;
-  // live: each Play's state shows, inside the flash its writing started (a second flash on the
-  // same cell would overlap that one, and a seek back would land on the wrong side of it)
-  plays.forEach((land) => off(land.td, "data-nostate", live));
-  status(SAYS.plays, live);
-  // the follow-ups go out: the four's last touch says so (out of the camera's sight, which pans
-  // to it at the end)
-  for (const { key, td, after } of touches) if (key !== S.hero) step(td, { txt: after }, live);
   back(tools.run, live);
   off(db, "data-wr-play", live + 0.35);
-  off(runs[0], "data-rt", live + 0.45);
-  off(runs[runs.length - 1], "data-rb", live + 0.45);
-  runs.forEach((tr) => off(tr, "data-rl", live + 0.45));
+  off(runs[0], "data-rt", live + 0.35);
+  off(runs[runs.length - 1], "data-rb", live + 0.35);
+  runs.forEach((tr) => off(tr, "data-rl", live + 0.35));
   const said3 = stream(says.say3, live + 0.3);
 
   // CUT to signals: three more come in, one a new signup at Linear; Claude flags it
   const sig2 = cutTo("signals", said3 + 0.5);
-  status(SAYS.batch2, sig2);
   const sLanded = signalsBatch(2, sig2);
   arrive(tools.signup.el, sLanded);
   // CUT back to companies: two accounts rescored at once, the table re-sorts, Linear's Play is
   // written (not run: Claude points it out)
   const back3 = cutTo("companies", sLanded + 0.5);
   const landed3 = companiesBatch(3, back3);
-  status(SAYS.rescore3, back3 + THINK);
   const sorted3 = settle(C, O.end, landed3);
   landAt(drafted, sorted3 + 0.05);
   const said4 = stream(says.say4, sorted3 - 0.2);
 
-  // the CRM gets what the Plays brought: the camera pans right to its columns, Ramp's new VP Sales
-  // replies, and the people the Plays reached go to the CRM at once as new contacts (an export
-  // adds records and never changes one already there: Ramp's deal stays as it was); and back
+  // Show the seven matches alongside the last known interactions.
   const pan = said4 + 0.5;
   camera(
     {
@@ -503,10 +472,8 @@ export function buildVisionCurtain(card: HTMLElement): BuiltCurtain {
   );
   const panOut = tl.recent() as gsap.core.Tween;
   const toCrm = pan + CAMERA + 0.1;
-  for (const { key, td, after } of touches) if (key === S.hero) swap(td, after, toCrm);
   for (const { td, after } of crm) swap(td, after, toCrm);
   if (crmTh) pulse(crmTh, "data-lit", toCrm, 0.9);
-  status(SAYS.crm, toCrm);
   const said5 = stream(says.say5, toCrm + 0.3);
   camera({ x: 0 }, Math.max(said5 + 0.6, toCrm + 1.6));
   const panBack = tl.recent() as gsap.core.Tween;
@@ -533,6 +500,7 @@ export function buildVisionCurtain(card: HTMLElement): BuiltCurtain {
       card.removeAttribute("data-take");
       filterBar.setAttribute("data-filter", "");
       tabEls.companies.setAttribute("data-on", "");
+      send.setAttribute("data-busy", "");
     },
   };
 }

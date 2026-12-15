@@ -11,7 +11,7 @@ import { LpRainbowGL } from "@/components/sections/landing-v3/LpRainbowGL";
 import { LpYcBadge } from "@/components/sections/landing-v3/LpYcBadge";
 import { LpViewportVar } from "@/components/sections/landing-v3/LpViewportVar";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
-import { SITE_DESCRIPTION } from "@/lib/copy";
+import { SITE_DESCRIPTION_LINES } from "@/lib/copy";
 
 // Landing v3 — Hero (Figma V2 node 4911:355, 1654×657; was V1 4257:4906,
 // 1654×758). The rainbow art (animated per-arc pancakes group, anim.css)
@@ -81,19 +81,12 @@ export function LpHero() {
           <AudienceSelector />
           <div className="lp-hero-swap">
             <div className="lp-hero-col lp-hero-col--human">
-              {/* The hero lede = the Google description line (SITE_DESCRIPTION,
-                  lib/copy.ts): founder-sensitive, 2026-09-30 AI SEO retired. */}
-              {/* "go-to-market" never breaks at a hyphen (it did at 375 wide: "go-to-" / "market.") */}
+              {/* The H2 = the site's description (SITE_DESCRIPTION, lib/copy.ts): what Pancake
+                  does with a team's data and what its agent becomes. Two lines on desktop,
+                  broken after "data,"; tablets and phones wrap it (hero.css). */}
               <p className="lp-hero-lede">
-                {SITE_DESCRIPTION.split(/(go-to-market)/).map((part, i) =>
-                  part === "go-to-market" ? (
-                    <span key={i} className="lp-hero-nobr">
-                      {part}
-                    </span>
-                  ) : (
-                    part
-                  ),
-                )}
+                {SITE_DESCRIPTION_LINES[0]} <br className="lp-hero-br-desk" />
+                {SITE_DESCRIPTION_LINES[1]}
               </p>
               <div className="lp-hero-btns">
                 {/* A same-tab link to /demo (François, 2026-09-16; it opened the
@@ -112,7 +105,8 @@ export function LpHero() {
               {/* under the buttons, in flow, at every width: "or install in" and the agents'
                   marks as tiles; the setup line's card on a press (founder 2026-11-11) */}
               <LpHeroInstall />
-              {/* out of flow, under the column: #1 Product of the Day on Product Hunt */}
+              {/* #1 Product of the Week on Product Hunt: in the button row from 1025 to 1279
+                  (the nav carries it from 1280), out of flow under the column on tablets */}
               <LpProductHunt />
             </div>
             <div className="lp-hero-col lp-hero-col--agent"><LpAgentStart /></div>

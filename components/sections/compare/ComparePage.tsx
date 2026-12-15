@@ -7,18 +7,7 @@ import { LpFooter } from "@/components/sections/landing-v3/LpFooter";
 import { LpNav } from "@/components/sections/landing-v3/LpNav";
 import { serializeJsonLd } from "@/lib/json-ld";
 
-/**
- * /compare — every comparison page in one place (2026-10-07; Alta links a /compare hub from its
- * footer, Origami a "Comparisons" footer column, Unify and Octave their resources menus). Built
- * like the /for hub from the /for kit (.lp-vx: text edge, section rhythm, VxHead, hub cards,
- * Related rows) and the homepage's nav, CTA card and footer:
- *
- *   Nav → Head (H1 + lede) → cards by group (GTM tools; see COMPARE_HUB_GROUPS) → the GTM "alternatives"
- *   guides → CTA card (homepage copy and ids, app_final / call_final, as on /for) → Footer
- *
- * No new CTA ids, so nothing to allow-list in lib/analytics/data-layer.ts. Every section is a
- * server component with zero JS of its own; the client islands are the shared landing-v3 ones.
- */
+/** Build or buy, a worked example, tool directory and account data guides. */
 export function ComparePage() {
   return (
     // No id here: the skip link's #main-content target is the head section, past the nav.
@@ -29,7 +18,7 @@ export function ComparePage() {
       <LpNav />
       <CompareHubGrid />
       <CompareAlternatives />
-      <LpCta />
+      <LpCta title="Bring a real workflow" body="Show us your tools and the decision you want your team to make. We’ll walk through it together." note={null} />
       <LpFooter />
     </main>
   );

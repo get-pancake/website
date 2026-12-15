@@ -126,17 +126,6 @@
   .lp-vcut .lp-vcut__card[data-wide] {
     --vc-rest: calc(100% - var(--vc-n) - var(--vc-cols-wide) - 1px);
   }
-  .lp-vcut .lp-vcut__card[data-wide] .lp-db td[data-state] {
-    --db-state: 14px;
-  }
-  .lp-vcut .lp-vcut__card[data-wide] .lp-db__state {
-    box-shadow: none;
-    margin-left: 7px;
-    padding: 0;
-  }
-  .lp-vcut .lp-vcut__card[data-wide] .lp-db__state span {
-    display: none;
-  }
   .lp-vcut .lp-vcut__card[data-wide] .lp-db [data-col="id"] {
     display: none;
   }
@@ -213,14 +202,9 @@
     color 0.2s ease;
   white-space: nowrap;
 }
+/* the tab in front: a shade lighter, no outline (2026-12-14, the view's Cursor pass below) */
 .lp-vcut__tabs li[data-on] {
   background: var(--lp-v-fill-dark);
-  box-shadow: inset 0 0 0 1px var(--lp-v-line-dark);
-  color: var(--lp-v-on-dark);
-}
-/* Claude is reading this table: its ring */
-.lp-vcut__tabs li[data-read] {
-  box-shadow: inset 0 0 0 1px var(--vc-claude);
   color: var(--lp-v-on-dark);
 }
 .lp-vcut__tabs small {
@@ -232,8 +216,14 @@
    and Sort over the rows and the count of what the view holds). The table is sorted by the
    Brain's fit all along: the sort is there from the first frame. The filter is a button until
    Claude sets it (data-filter, flipped by the take), then what was set (the column, the test,
-   the value) in Claude's ring; and the count says how many rows the view holds. The two states
-   of a piece stand on one spot, so nothing in the bar moves. The rows are moved by the take. */
+   the value) on a soft ground of Claude's colour; and the count says how many rows the view
+   holds. The two states of a piece stand on one spot, so nothing in the bar moves. The rows are
+   moved by the take.
+   2026-12-14, the founder on this view: "clean a bit this view so it looks less vibe coded -
+   inspired by some cursor designs". As Cursor (Grok Build since) draws its own bars: no outline
+   on a tab or a chip, the words and their marks alone, a quieter ground for what is in front,
+   and one colour for the one actor (Claude). The bar sits over the table, so Claude's pointer
+   (below) can reach down over the head. */
 .lp .lp-vcut__filter {
   align-items: center;
   border-bottom: 1px solid var(--lp-v-line-dark);
@@ -246,7 +236,9 @@
   line-height: 16px;
   margin: 0;
   padding: 0 12px 0 14px;
+  position: relative;
   white-space: nowrap;
+  z-index: 4;
 }
 .lp .lp-vcut__filter,
 .lp .lp-vcut__filter * {
@@ -274,10 +266,10 @@
   padding: 0 8px;
 }
 .lp-vcut__fidle {
-  box-shadow: inset 0 0 0 1px var(--lp-v-line-dark);
+  padding-left: 0;
 }
 .lp-vcut__chip {
-  box-shadow: inset 0 0 0 1px var(--vc-claude);
+  background: color-mix(in srgb, var(--vc-claude) 20%, transparent);
   color: var(--lp-v-on-dark);
 }
 .lp-vcut__chip b {
@@ -307,10 +299,11 @@
   margin-left: 4px;
   transition: color 0.3s ease;
 }
-/* the sort: the view's own, not Claude's doing */
+/* the sort: the view's own, not Claude's doing (plain words) */
 .lp-vcut__chip[data-sort] {
-  box-shadow: inset 0 0 0 1px var(--lp-v-line-dark);
+  background: none;
   flex: none;
+  padding: 0 4px;
 }
 .lp-vcut__fset .lp-vcut__chip,
 .lp-vcut__count [data-when="some"],
@@ -326,7 +319,7 @@
   color: var(--lp-v-on-dark);
 }
 /* The tables, one pane each (the TAM's companies, people and signals; each use case has its own),
-   under the tab bar and over the status line, together on a stage (what fades when the window
+   under the tab bar, down to the card's foot, together on a stage (what fades when the window
    turns to another case). The main one's (data-main) is on show at rest; the take switches the
    panes as a camera cuts between shots (it fades and slides them: data-on on the tabs says which
    is in front). Each pane's table sits in a lens, which the take moves to pull back (scale) and
@@ -337,7 +330,7 @@
   position: absolute;
 }
 .lp-vcut__pane {
-  bottom: 30px;
+  bottom: 0;
   left: 0;
   overflow: hidden;
   position: absolute;
@@ -421,10 +414,10 @@
   z-index: 2;
 }
 .lp-vcut .lp-db tr[data-mark="hit"] td {
-  background-color: color-mix(in srgb, var(--db-hit) 6.3%, var(--db-bg));
+  background-color: color-mix(in srgb, var(--db-hit) 4.5%, var(--db-bg));
 }
 .lp-vcut .lp-db tr[data-mark="hit"] td[data-hit] {
-  background-color: color-mix(in srgb, var(--db-hit) 15%, var(--db-bg));
+  background-color: color-mix(in srgb, var(--db-hit) 11%, var(--db-bg));
 }
 /* the take's states on the table. A value that lands: the take drives the two values' opacity
    itself; the column's name lights, the cell flashes (fast in, slow out) */
@@ -455,46 +448,57 @@
 }
 .lp-vcut .lp-db tbody tr td[data-flash],
 .lp-vcut .lp-db tbody tr[data-flash] td {
-  background-color: color-mix(in srgb, var(--db-hit) 24%, var(--db-bg));
+  background-color: color-mix(in srgb, var(--db-hit) 17%, var(--db-bg));
   transition-duration: 0.12s, 0.3s, 0.25s;
 }
-/* Claude's ring around rows it works on (the pairs it merges: Mobbin, folk's merge, the two
-   records selected before they become one). data-rt, data-rb, data-rl: the ring's top, its
-   bottom, its left side; a pair has the top on its first row and the bottom on its second. The
-   left side is a pixel thicker: the handle's own line stands on the table's first pixel */
+/* A ring around rows being worked on (Mobbin: folk's merge, the two records selected before
+   they become one). data-rt, data-rb, data-rl: the ring's top, its bottom, its left side; a pair
+   has the top on its first row and the bottom on its second. The left side is a pixel thicker:
+   the handle's own line stands on the table's first pixel.
+   WHO DOES IT (2026-12-14, the founder: "qu'on comprenne un peu ce qu'il se passe dans la db"):
+   what the warehouse does by itself (duplicates merging) is rung in the table's own light;
+   what Claude does (the rows it writes Plays on, while the column is open: data-wr-play) in its
+   colour, with its pointer on the column (below). The H2's split: Pancake unifies and maintains,
+   the agent acts. */
+.lp-vcut .lp-db {
+  --vc-ring: color-mix(in srgb, var(--lp-v-on-dark) 55%, transparent);
+}
+.lp-vcut .lp-db[data-wr-play] {
+  --vc-ring: var(--vc-claude);
+}
 .lp-vcut .lp-db tr[data-rt] td {
-  box-shadow: inset 0 1.5px 0 var(--vc-claude);
+  box-shadow: inset 0 1px 0 var(--vc-ring);
 }
 .lp-vcut .lp-db tr[data-rb] td {
-  box-shadow: inset 0 -1.5px 0 var(--vc-claude);
+  box-shadow: inset 0 -1px 0 var(--vc-ring);
 }
 .lp-vcut .lp-db tr[data-rt][data-rb] td {
   box-shadow:
-    inset 0 1.5px 0 var(--vc-claude),
-    inset 0 -1.5px 0 var(--vc-claude);
+    inset 0 1px 0 var(--vc-ring),
+    inset 0 -1px 0 var(--vc-ring);
 }
 .lp-vcut .lp-db tr[data-rl] td.lp-db__n {
-  box-shadow: inset 2.5px 0 0 var(--vc-claude);
+  box-shadow: inset 2px 0 0 var(--vc-ring);
 }
 .lp-vcut .lp-db tr[data-rt][data-rl] td.lp-db__n {
   box-shadow:
-    inset 0 1.5px 0 var(--vc-claude),
-    inset 2.5px 0 0 var(--vc-claude);
+    inset 0 1px 0 var(--vc-ring),
+    inset 2px 0 0 var(--vc-ring);
 }
 .lp-vcut .lp-db tr[data-rb][data-rl] td.lp-db__n {
   box-shadow:
-    inset 0 -1.5px 0 var(--vc-claude),
-    inset 2.5px 0 0 var(--vc-claude);
+    inset 0 -1px 0 var(--vc-ring),
+    inset 2px 0 0 var(--vc-ring);
 }
 .lp-vcut .lp-db tr[data-rt][data-rb][data-rl] td.lp-db__n {
   box-shadow:
-    inset 0 1.5px 0 var(--vc-claude),
-    inset 0 -1.5px 0 var(--vc-claude),
-    inset 2.5px 0 0 var(--vc-claude);
+    inset 0 1px 0 var(--vc-ring),
+    inset 0 -1px 0 var(--vc-ring),
+    inset 2px 0 0 var(--vc-ring);
 }
 /* Claude picks the rows it keeps when it filters (data-pick: its tint and its bar, fast in, slow
    out), then draws its frame around the rows it kept (data-ring on the table: the frame is
-   `.lp-vcut__ring`, over the body of the table from its head to the status line, its right side
+   `.lp-vcut__ring`, over the body of the table from its head to the card's foot, its right side
    on the card's edge). Founder: "je lierais un peu les 86 en montrant que ça les entoure et les
    filtre dans la database" */
 .lp-vcut .lp-db tbody tr[data-pick] td {
@@ -502,15 +506,18 @@
   transition-duration: 0.15s, 0.3s, 0.25s;
 }
 .lp-vcut .lp-db tbody tr[data-pick] td.lp-db__n {
-  box-shadow: inset 2.5px 0 0 var(--vc-claude);
+  box-shadow: inset 2px 0 0 var(--vc-claude);
 }
+/* (2026-12-14: a selection, as Grok Bot's on what it is pointed at: a soft ground of Claude's
+   colour and a hairline round it, where it was a thick outline) */
 .lp-vcut__ring {
+  background: color-mix(in srgb, var(--vc-claude) 6%, transparent);
   bottom: 0;
   box-shadow:
-    inset 2.5px 0 0 var(--vc-claude),
-    inset -1.5px 0 0 var(--vc-claude),
-    inset 0 1.5px 0 var(--vc-claude),
-    inset 0 -1.5px 0 var(--vc-claude);
+    inset 2px 0 0 var(--vc-claude),
+    inset -1px 0 0 var(--vc-claude),
+    inset 0 1px 0 var(--vc-claude),
+    inset 0 -1px 0 var(--vc-claude);
   left: 0;
   opacity: 0;
   pointer-events: none;
@@ -533,61 +540,94 @@
 /* Claude's ring around the column it opens (data-wr-play, on the table), from its head down */
 .lp-vcut .lp-db[data-wr-play] td[data-join="play"] {
   box-shadow:
-    inset 1.5px 0 0 var(--vc-claude),
-    inset -1.5px 0 0 var(--vc-claude);
+    inset 1px 0 0 var(--vc-claude),
+    inset -1px 0 0 var(--vc-claude);
 }
 .lp-vcut .lp-db[data-wr-play] th[data-join="play"] {
   box-shadow:
-    inset 0 1.5px 0 var(--vc-claude),
-    inset 1.5px 0 0 var(--vc-claude),
-    inset -1.5px 0 0 var(--vc-claude);
+    inset 0 1px 0 var(--vc-claude),
+    inset 1px 0 0 var(--vc-claude),
+    inset -1px 0 0 var(--vc-claude);
 }
-/* The status line, under the rows (Mobbin: Twenty's grid, the bar under its rows): the table is
-   live, and what it last did, said as it happens (the take swaps the words; data-lit while they
-   are new). It covers the foot of the last row on show */
-.lp .lp-vcut__status {
-  align-items: center;
-  background: var(--lp-v-dark);
-  border-top: 1px solid var(--lp-v-line-dark);
-  bottom: 0;
-  box-sizing: border-box;
-  color: var(--lp-ink-70);
-  display: flex;
+/* CLAUDE'S POINTER (2026-12-14). The founder, on this view: "quitte a ce qu'on comprenne un peu
+   ce qu'il se passe dans la db en utilisant ce genre de design grokbot", with Grok Bot's post
+   ("Point Grok Bot at anything on your screen"): its arrow and its name in a pill, on what it is
+   pointed at. Here, on what Claude acts on, while it acts: the filter it sets (while its frame
+   is round the rows it kept: data-ring on the pane) and the column it writes (data-wr-play on the
+   table). What the warehouse does by itself has no pointer. Drawn as two layers of the target
+   (the arrow, then the pill a step lower right); they come in with a short glide toward the
+   target and go with a fade. */
+.lp-vcut__fset .lp-vcut__chip,
+.lp-vcut .lp-db th[data-join="play"] {
+  position: relative;
+}
+.lp-vcut__fset .lp-vcut__chip::before,
+.lp-vcut .lp-db th[data-join="play"]::before {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 17'%3E%3Cpath d='M1.6 1.6v12.1l3.15-3.05 2.4 5.25 2.1-.95-2.35-5.15h4.45z' fill='%23d55b35' stroke='%23fff' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat 0 0 / 100% 100%;
+  content: "";
+  height: 17px;
+  width: 14px;
+}
+.lp-vcut__fset .lp-vcut__chip::after,
+.lp-vcut .lp-db th[data-join="play"]::after {
+  background: var(--lp-claude-send);
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(20, 0, 18, 0.35);
+  color: #fff;
+  content: "Claude";
+  font-family: var(--lp-font-sans);
   font-size: 11px;
-  gap: 8px;
-  height: 30px;
-  left: 0;
-  line-height: 16px;
-  margin: 0;
-  padding: 0 14px;
-  position: absolute;
-  right: 0;
-  white-space: nowrap;
-  z-index: 3;
-}
-.lp .lp-vcut__status,
-.lp .lp-vcut__status * {
-  font-family: var(--lp-font-fono);
-}
-.lp-vcut__status i {
-  background: var(--lp-green-20);
-  border-radius: 50%;
-  flex: none;
-  height: 6px;
-  width: 6px;
-}
-.lp-vcut__status b {
-  color: var(--lp-v-on-dark);
   font-weight: 500;
+  letter-spacing: 0;
+  line-height: 18px;
+  padding: 0 7px;
+  white-space: nowrap;
 }
-.lp-vcut__status-t {
-  transition: color 0.5s ease;
+.lp-vcut__fset .lp-vcut__chip::before,
+.lp-vcut__fset .lp-vcut__chip::after,
+.lp-vcut .lp-db th[data-join="play"]::before,
+.lp-vcut .lp-db th[data-join="play"]::after {
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  transform: translate(10px, 8px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  z-index: 5;
 }
-.lp-vcut__status[data-lit] .lp-vcut__status-t {
-  color: var(--lp-v-on-dark);
-  transition-duration: 0.12s;
+/* the filter: the arrow's tip on the chip's lower right corner */
+.lp-vcut__fset .lp-vcut__chip::before {
+  left: calc(100% - 9px);
+  top: calc(100% - 6px);
 }
-
+.lp-vcut__fset .lp-vcut__chip::after {
+  left: calc(100% + 2px);
+  top: calc(100% + 8px);
+}
+/* the column: on its head, near its left edge (a laptop's window shows only about 120 px of
+   the column), and on the head alone: the values landing under it stay clear */
+.lp-vcut .lp-db th[data-join="play"]::before {
+  left: 18px;
+  top: 2px;
+}
+.lp-vcut .lp-db th[data-join="play"]::after {
+  left: 29px;
+  top: 11px;
+}
+.lp-vcut__pane[data-ring] .lp-vcut__fset .lp-vcut__chip::before,
+.lp-vcut__pane[data-ring] .lp-vcut__fset .lp-vcut__chip::after,
+.lp-vcut .lp-db[data-wr-play] th[data-join="play"]::before,
+.lp-vcut .lp-db[data-wr-play] th[data-join="play"]::after {
+  opacity: 1;
+  transform: none;
+}
+/* (the head lets the pointer out, and stands over the rows, while Claude writes the column) */
+.lp-vcut .lp-db[data-wr-play] th[data-join="play"] {
+  overflow: visible;
+  z-index: 4;
+}
 /* under: Claude's window, as the page's Claude scene draws it (demo.css "Claude & Codex view": its
    ground, its composer, its bubble, its serif, a white card per tool call). As wide as the card;
    it does not move */
@@ -779,22 +819,6 @@
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
-/* the call that acts: back, it is live (the scene's green, #387a61) */
-.lp-vcut__tool[data-run] .lp-vcut__tool-done {
-  align-items: center;
-  color: #387a61;
-  display: flex;
-  font-weight: 500;
-  gap: 5px;
-  justify-content: flex-end;
-}
-.lp-vcut__tool[data-run] .lp-vcut__tool-done::before {
-  background: currentColor;
-  border-radius: 50%;
-  content: "";
-  height: 5px;
-  width: 5px;
-}
 /* Claude's answer, in its serif, streamed a word at a time. The words are spans: the kit's layered
    `* { font-family }` beats inheritance, so they state the serif too */
 .lp .lp-vcut__say,
@@ -920,7 +944,8 @@
   stroke-width: 1.09175;
   width: 19px;
 }
-/* the connector chip: the Pancake mark, its name, a green dot = connected */
+/* the connector chip: the Pancake mark and its name (no "connected" dot: founder, 2026-12-14, on
+   the table's old "Live" line, "this is for instance full ai slop") */
 .lp-vcut__conn {
   align-items: center;
   background: var(--lp-claude-ink-04);
@@ -940,13 +965,6 @@
   flex: none;
   height: 18px;
   width: 18px;
-}
-.lp-vcut__conn i {
-  background: #1fae6b;
-  border-radius: 50%;
-  display: block;
-  height: 6px;
-  width: 6px;
 }
 .lp-vcut__model {
   color: var(--lp-claude-ink);
@@ -973,6 +991,32 @@
   stroke-linejoin: bevel;
   stroke-width: 0.873403;
   width: 16px;
+}
+/* Stop, while Claude carries out the standing order (data-busy: from the order sent, and in the
+   END picture): the app's square in the arrow's place, the button lit */
+.lp-vcut__send .lp-vcut__stop {
+  display: none;
+  fill: var(--lp-surface);
+  stroke: none;
+}
+.lp-vcut__send[data-busy] {
+  opacity: 1;
+}
+.lp-vcut__send[data-busy] svg {
+  display: none;
+}
+.lp-vcut__send[data-busy] .lp-vcut__stop {
+  display: block;
+}
+/* Claude's mark under its last line, as the app keeps it under its latest answer */
+.lp .lp-vcut__end {
+  margin: 14px 0 0;
+}
+.lp-vcut__end-spark {
+  display: block;
+  fill: var(--lp-claude-spark);
+  height: 22px;
+  width: 22px;
 }
 /* the handle: a line the height of the card and a round grip, the kit's white disc with a
    slider's two chevrons (Mobbin: Klarna's and Stripe's sliders, a round knob with "< >").
@@ -1080,7 +1124,7 @@
   }
   .lp-vcut__card[data-pre]:not([data-open], [data-lp-anim="static"]) td[data-late] .lp-db__now,
   .lp-vcut__card[data-pre]:not([data-open], [data-lp-anim="static"]) .lp-db td[data-by]::after,
-  .lp-vcut__card[data-pre]:not([data-open], [data-lp-anim="static"]) :is(.lp-db__by, .lp-db__state) {
+  .lp-vcut__card[data-pre]:not([data-open], [data-lp-anim="static"]) .lp-db__by {
     opacity: 0;
   }
 }
@@ -1610,7 +1654,6 @@
   --db-hit-text: var(--lp-v-tone-20, var(--lp-yellow-20));
   --db-hit-fill: color-mix(in srgb, var(--db-hit) 15%, transparent);
   --db-ref: var(--lp-purple-20);
-  --db-live: var(--lp-green-20);
   --db-row: 28px;
   background: var(--db-bg);
   border: 1px solid var(--db-line);
@@ -1636,7 +1679,6 @@
   --db-hit-text: var(--lp-ink-100);
   --db-hit-fill: color-mix(in srgb, var(--lp-v-tone-20, var(--lp-yellow-20)) 62%, transparent);
   --db-ref: var(--lp-purple-40);
-  --db-live: var(--lp-green-30);
 }
 .lp-db table {
   border-collapse: separate;
@@ -1775,16 +1817,6 @@
   content: "\2192\00a0";
   opacity: 0.6;
 }
-.lp-db__live::before {
-  background: var(--db-live);
-  border-radius: 50%;
-  content: "";
-  display: inline-block;
-  height: 6px;
-  margin-right: 6px;
-  vertical-align: 1px;
-  width: 6px;
-}
 /* a value that comes while the picture plays (the hero's table): NULL and the value on one spot;
    at rest it is the value */
 .lp-db__lands {
@@ -1812,41 +1844,11 @@
   text-overflow: ellipsis;
   vertical-align: middle;
 }
-/* the state the agent gave a value: a flat tag after it, with its live dot. The value leaves it
-   room, so a long one is cut before it (data-state: a cell that has one) */
-.lp-db td[data-state] {
-  --db-state: 56px;
-}
-.lp-db td[data-state] :is(.lp-db__in, .lp-db__lands) {
-  max-width: calc(100% - var(--db-state));
-}
-.lp-db__state {
-  align-items: center;
-  border-radius: 3px;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--db-live) 55%, transparent);
-  color: var(--db-live);
-  display: inline-flex;
-  font-size: 0.92em;
-  gap: 5px;
-  line-height: 18px;
-  margin-left: 8px;
-  padding: 0 6px;
-  transition: opacity 0.3s ease;
-  vertical-align: middle;
-}
-.lp-db__state i {
-  background: var(--db-live);
-  border-radius: 50%;
-  display: block;
-  height: 6px;
-  width: 6px;
-}
 /* the agent working from a cell, as a shared canvas shows who works where (Mobbin: Miro's
    Sidekick, the agent's own tag on the corner of what it works on; Canva's sheet, the outline
    around a selection): Claude's ring around it, its mark pinned on the ring's top left corner.
    The mark sits on the corner itself, over the four cells' padding: it covers no value.
-   The take shows them when Claude acts (data-noring, data-noflag lifted), then the state it
-   gives each value (data-nostate) */
+   The take shows them when Claude acts (data-noring, data-noflag lifted) */
 .lp-db td[data-by] {
   overflow: visible;
   position: relative;
@@ -1883,8 +1885,7 @@
 }
 /* (data-idle: a cell the agent has moved on from. Its state stays) */
 .lp-db td:is([data-noring], [data-idle])::after,
-.lp-db td:is([data-noflag], [data-idle]) .lp-db__by,
-.lp-db td[data-nostate] .lp-db__state {
+.lp-db td:is([data-noflag], [data-idle]) .lp-db__by {
   opacity: 0;
 }
 .lp-db__logo {
@@ -1988,9 +1989,8 @@
 
 /* ── the use cases (LpVisionCurtain, 2026-12-08): the window shows three, one at a time ──
    A turn to another case: what changes from one to the next (Claude's conversation and its
-   composer's lines, the table's tabs, its panes, what the status line says) fades out, then the
-   next case's fades in; the window's chrome (the two bars, the composer's controls, "Live")
-   stays. Animations, not transitions: they hold over what the take writes inline while they run,
+   composer's lines, the table's tabs, its panes) fades out, then the next case's fades in; the
+   window's chrome (the two bars, the composer's controls) stays. Animations, not transitions: they hold over what the take writes inline while they run,
    and leave it alone after */
 @keyframes lp-vcut-in {
   from {
@@ -2003,10 +2003,10 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .lp-vcut__card [data-fresh] :is(.lp-vcut__view, .lp-vcut__tabs, .lp-vcut__stage, .lp-vcut__status-t, .lp-vcut__ph, .lp-vcut__typed, .lp-vcut__caret) {
+  .lp-vcut__card [data-fresh] :is(.lp-vcut__view, .lp-vcut__tabs, .lp-vcut__stage, .lp-vcut__ph, .lp-vcut__typed, .lp-vcut__caret) {
     animation: lp-vcut-in 0.34s ease-out backwards;
   }
-  .lp-vcut__card[data-turn] :is(.lp-vcut__view, .lp-vcut__tabs, .lp-vcut__stage, .lp-vcut__status-t, .lp-vcut__ph, .lp-vcut__typed, .lp-vcut__caret) {
+  .lp-vcut__card[data-turn] :is(.lp-vcut__view, .lp-vcut__tabs, .lp-vcut__stage, .lp-vcut__ph, .lp-vcut__typed, .lp-vcut__caret) {
     animation: lp-vcut-out 0.26s ease-in forwards;
   }
 }
@@ -2197,18 +2197,6 @@
   .lp-vcut .lp-db:not([data-keep-narrow]) :is([data-join="deal"], [data-join="signal"]) {
     display: none;
   }
-  /* the state a value takes: its dot alone (the cell has no room for the word) */
-  .lp-vcut .lp-db td[data-state] {
-    --db-state: 14px;
-  }
-  .lp-vcut .lp-db__state {
-    box-shadow: none;
-    margin-left: 7px;
-    padding: 0;
-  }
-  .lp-vcut .lp-db__state span {
-    display: none;
-  }
 }
 @media (max-width: 900px) {
   /* no room to share: the two stack, in the same order. Claude on top, the table a sheet under
@@ -2340,11 +2328,6 @@
   .lp-vcut__model {
     display: none;
   }
-  .lp .lp-vcut__status {
-    font-size: 10.5px;
-    height: 26px;
-    padding: 0 12px;
-  }
   .lp-vcut__bar {
     bottom: 10px;
   }
@@ -2364,9 +2347,6 @@
   .lp-vcut__send {
     height: 30px;
     width: 30px;
-  }
-  .lp-vcut .lp-db__state {
-    margin-left: 6px;
   }
   /* a phone shows the columns that carry the point; the others are marked in the tables' data */
   .lp-db [data-hide~="phone"] {

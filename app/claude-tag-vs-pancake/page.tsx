@@ -14,6 +14,7 @@ const description = "Compare Claude Tag and Pancake: a shared Claude teammate in
 export const viewport = comparisonViewport;
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: true },
   title,
   description,
   alternates: { canonical: `${SITE_ORIGIN}/claude-tag-vs-pancake` },
@@ -25,16 +26,8 @@ export const metadata: Metadata = {
 const config: GtmComparisonConfig = {
   slug: "claude-tag-vs-pancake",
   competitor: "Claude Tag",
-  competitorInitial: "C",
   heroLede: "A shared AI teammate versus a GTM platform that finds your buyers.",
   heroSummary: "Claude Tag lets a team delegate broad work to Claude inside Slack, with channel context, connected tools, asynchronous tasks, and optional ambient initiative. Pancake finds the people you want to reach, tells you why each one fits, and starts the conversations. Run it all from Claude, Claude Code or Codex.",
-  competitorBody: "Anthropic's shared Claude teammate in Slack. Team members tag Claude into work, grant selected channel and tool access, and let it complete asynchronous tasks. Ambient behavior can surface updates and follow up proactively.",
-  competitorChoose: "Choose it when your team wants Claude across many collaborative jobs.",
-  pancakeBody: "A GTM platform with the jobs already built. Tell it who you want to reach, and it builds a Play to find them. Every lead arrives with why they fit and gets a personal message in your voice.",
-  pancakeChoose: "Choose it when you want a GTM function, not another teammate to delegate to.",
-  verdictTitle: "Choose Claude Tag for flexible team delegation. Choose Pancake to find customers.",
-  verdictLede: "Claude Tag is broader and native to Claude and Slack. Pancake is built for one job, customers, and does the recurring work that brings them in.",
-  competitorBestFit: "Claude Tag is the better fit for Enterprise or Team customers that already work in Slack and want one governed Claude teammate across engineering, support, analytics, and other collaborative tasks.",
   differencesLede: "Both products take initiative. Claude Tag spreads it across your team's work. Pancake aims all of it at your pipeline.",
   differences: [
     { n: "01", title: "General delegation versus packaged GTM expertise", body: "Claude Tag can plan and complete many kinds of work from a channel request. Pancake arrives with the GTM jobs built: you describe who to reach, and the outreach runs from your own account.", angle: "A capable teammate versus a function already assembled." },

@@ -14,6 +14,7 @@ const description = "Compare Paperclip and Pancake: a self-hosted control plane 
 export const viewport = comparisonViewport;
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: true },
   title, description,
   alternates: { canonical: `${SITE_ORIGIN}/pancake-vs-paperclips` },
   // Share card via lib/social-meta.ts (2026-10-07, audit 8.1/8.4): the shared
@@ -22,16 +23,9 @@ export const metadata: Metadata = {
 };
 
 const config: GtmComparisonConfig = {
-  slug: "pancake-vs-paperclips", competitor: "Paperclip", competitorInitial: "P",
+  slug: "pancake-vs-paperclips", competitor: "Paperclip",
   heroLede: "An AI company control plane versus a managed GTM platform.",
   heroSummary: "Paperclip lets technical founders create a company, set goals, hire AI agents into an org chart, assign budgets, and monitor work. Pancake arrives finished: a Brain researched from your website, and Plays that find your buyers and start the conversations.",
-  competitorBody: "An open-source control plane for autonomous AI companies. You create goals, a CEO agent, reporting lines, tasks, heartbeats, budgets, and approvals, then connect and operate the agent runtimes yourself.",
-  competitorChoose: "Choose it when you want to design and govern an AI organization.",
-  pancakeBody: "A managed GTM platform. Pancake builds the Brain from your website, finds leads with a reason on each one, and starts the conversations from your own account.",
-  pancakeChoose: "Choose it when you want GTM work completed without building the org chart.",
-  verdictTitle: "Choose Paperclip to orchestrate agents. Choose Pancake to bring customers.",
-  verdictLede: "Paperclip is broad infrastructure for a developer-operated AI company. Pancake is a GTM platform built for one job: bringing a B2B team its customers.",
-  competitorBestFit: "Paperclip is the stronger fit for developers who want to self-host a multi-agent organization, choose agent adapters, define a hierarchy, control budgets, and apply the system across functions beyond GTM.",
   differencesLede: "Both run recurring work, but the buyer assembles Paperclip while Pancake arrives with the GTM function assembled.",
   differences: [
     { n: "01", title: "Control plane versus managed function", body: "Paperclip models companies, goals, agents, managers, tasks, and budgets. Pancake models your market: your ideal customer, personas, competitors, messaging, and the leads its Plays find.", angle: "Organize any agents, or run Plays built for GTM." },

@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
-import { APP_ORIGIN } from "@/lib/site-config.mjs";
 
 /** One page in a nav menu (LpNav's RESOURCES_MENU). */
 export type LpNavItem = {
@@ -250,13 +249,8 @@ export function LpNavMenu({ resources }: { resources: LpNavItem[] }) {
                 </ul>
               </details>
             </li>
-            {/* 2026-10-07: the bar's "Sign in" (returning customers), same
-                signin_nav id, kept out of the acquisition allow-list. */}
-            <li>
-              <a className="lp-nav-menu-row" href={APP_ORIGIN} data-analytics-id="signin_nav" onClick={close}>
-                Sign in
-              </a>
-            </li>
+            {/* 2026-10-07 to 2026-12-14 a "Sign in" row closed this list; the
+                founder took every sign-in flow off the site (LpNav). */}
           </ul>
         </nav>
         {/* the hero's button, in the hero's skin, at the foot. 2026-12-01

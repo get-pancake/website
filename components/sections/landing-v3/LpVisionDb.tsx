@@ -57,8 +57,6 @@ function Value({ cell }: { cell: DbCell }) {
       return <span className="lp-db__tag">{cell.v}</span>;
     case "ref":
       return <span className="lp-db__ref">{cell.v}</span>;
-    case "live":
-      return <span className="lp-db__live">{cell.v}</span>;
     case "check":
       return <span className="lp-db__box" data-on="" />;
     case "uncheck":
@@ -86,7 +84,7 @@ function Cell({ cell, wrap }: { cell: DbCell; wrap: boolean }) {
       <span className="lp-db__was lp-db__null">NULL</span>
       <span className="lp-db__now">{own.v}</span>
     </span>
-  ) : wrap || own?.state ? (
+  ) : wrap ? (
     <span className="lp-db__in">
       <Value cell={cell} />
     </span>
@@ -96,13 +94,7 @@ function Cell({ cell, wrap }: { cell: DbCell; wrap: boolean }) {
   return (
     <>
       {value}
-      {/* the state the agent gave the value, after it; on the cell's corner, the agent's mark */}
-      {own?.state ? (
-        <span className="lp-db__state">
-          <i />
-          <span>{own.state}</span>
-        </span>
-      ) : null}
+      {/* on the cell's corner, the agent's mark */}
       {own?.by ? (
         <span className="lp-db__by">
           <ClaudeMark />
@@ -170,7 +162,6 @@ export function DbTable({
                   data-land={fields(cell)?.land}
                   data-late={fields(cell)?.nil === "take" ? "" : undefined}
                   data-by={fields(cell)?.by ? "" : undefined}
-                  data-state={fields(cell)?.state ? "" : undefined}
                   data-idle={fields(cell)?.idle ? "" : undefined}
                 >
                   <Cell cell={cell} wrap={cols[i]?.join === "play"} />
