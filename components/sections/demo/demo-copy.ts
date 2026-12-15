@@ -33,7 +33,7 @@ export const META = {
  */
 export const HERO = {
   titleLine1: "The revenue data warehouse",
-  titleLine2: "for startups",
+  titleLine2: "for agents",
   ledeBefore: "Give your team and its agents a shared history for each ",
   ledeNowrap: "account",
   ledeAfter: ".",

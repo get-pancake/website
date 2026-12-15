@@ -22,8 +22,8 @@ import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 export const X_HANDLE = "@pancakegtm";
 
 /** Date the card URL so social clients fetch the new artwork when the headline changes. */
-export const OG_IMAGE = "/og-image-2026-12-14b.png";
-export const OG_IMAGE_ALT = "The revenue data warehouse for startups";
+export const OG_IMAGE = "/og-image-2026-12-14c.png";
+export const OG_IMAGE_ALT = "The revenue data warehouse for agents";
 export const HOME_SOCIAL_TITLE = `Pancake · ${OG_IMAGE_ALT}`;
 
 export type SocialImage = {

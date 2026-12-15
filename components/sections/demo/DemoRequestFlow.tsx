@@ -406,7 +406,7 @@ export default function DemoRequestFlow() {
         <div className="request-brand-left">
           <div className="request-brand-pitch">
             <LpYcBadge placement="demo" />
-            <h1 className="lp-display request-brand-title">The revenue data warehouse for startups</h1>
+            <h1 className="lp-display request-brand-title">The revenue data warehouse for agents</h1>
             <h2 className="request-brand-lede">
               See how Pancake matches records across your CRM, product and billing tools so your team and its agents can see what changed at each account.
             </h2>

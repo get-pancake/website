@@ -105,8 +105,7 @@ export function AudienceHeadline() {
 
   return <>
     <h1 id="lp-hero-title" className="lp-hero-title__copy" aria-hidden={agents}>
-      The revenue <br className="lp-hero-br-phone" />data warehouse <br className="lp-hero-br-desk" />
-      <br className="lp-hero-br-phone" />for startups
+      The revenue <br className="lp-hero-br-phone" />data warehouse <br />for agents
     </h1>
     <span
       className="lp-hero-title__copy lp-hero-title__copy--agent"
