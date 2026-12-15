@@ -3,7 +3,6 @@ import type { CSSProperties, ReactNode } from "react";
 import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
 import { LpNavMenu, type LpNavItem } from "@/components/sections/landing-v3/LpNavMenu";
 import { LpNavScroll } from "@/components/sections/landing-v3/LpNavScroll";
-import { APP_ORIGIN } from "@/lib/site-config.mjs";
 import { navGroups, verticalPath } from "@/lib/verticals";
 import type { VerticalCategory } from "@/lib/verticals/types";
 import { LpProductHunt } from "@/components/sections/landing-v3/LpProductHunt";
@@ -27,6 +26,8 @@ import { DEMO_PAGE_PATH } from "@/lib/booking";
  * "Get started free"; founder 2026-09-03: "button keep same sizes").
  * ≤767px (Figma mobile node 4389:8182): logo + Start free + burger — the
  * links, Sign in and Book a demo live in LpNavMenu's sheet.
+ * SINCE 2026-12-14 (founder): no Sign in anywhere on the site; returning
+ * customers open the app at its own address.
  *
  * Menus (founder 2026-10-07, "inspire-toi de la compet pour rendre accessible
  * les pages que t'as créées"): the bar reads Product · Industries ▾ ·
@@ -70,19 +71,12 @@ export function LpNav() {
       <div className="lp-nav-ctas">
         {/* #1 Product of the Week, where V1 had its badge: first on the right (≥1280 only) */}
         <LpProductHunt placement="nav" />
-        {/* Figma V2 4939:2634: the tinted sm pill (73×38, nav.css). Hidden
-            ≤767 — the phone bar has room for one pill; the sheet carries
-            Sign in as a link. */}
-        <LpFxLink
-          href={APP_ORIGIN}
-          size="sm"
-          className="lp-btn--tinted lp-nav-signin"
-          data-analytics-id="signin_nav"
-        >
-          Sign in
-        </LpFxLink>
         {/* 2026-12-01 (founders): new customers start with a demo, so the
-            bar's primary is Book a demo, not Start free. Sign in stays. */}
+            bar's primary is Book a demo, not Start free. 2026-12-14 (founder):
+            "enlève les flows de sign in except les flows agentiques via le
+            works with": the Sign in pill that stood before it is gone, here,
+            in the phone sheet and in the footer. Agents still get in through
+            the hero's "Works with" row. */}
         <LpFxLink
           href={DEMO_PAGE_PATH}
           size="sm"

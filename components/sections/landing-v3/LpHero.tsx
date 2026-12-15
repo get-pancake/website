@@ -81,9 +81,9 @@ export function LpHero() {
           <AudienceSelector />
           <div className="lp-hero-swap">
             <div className="lp-hero-col lp-hero-col--human">
-              {/* The H2 = the site's description (SITE_DESCRIPTION, lib/copy.ts): what a team
-                  plugs in and what its agent becomes. Two lines from tablets up, broken after
-                  "data"; phones wrap it (hero.css). */}
+              {/* The H2 = the site's description (SITE_DESCRIPTION, lib/copy.ts): what Pancake
+                  does with a team's data and what its agent becomes. Two lines on desktop,
+                  broken after "data,"; tablets and phones wrap it (hero.css). */}
               <p className="lp-hero-lede">
                 {SITE_DESCRIPTION_LINES[0]} <br className="lp-hero-br-desk" />
                 {SITE_DESCRIPTION_LINES[1]}

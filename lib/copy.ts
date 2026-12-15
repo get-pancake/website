@@ -50,15 +50,18 @@ import {
  * oriented ?", which gave "Pancake connects your CRM, product, billing and market data into one
  * history per account, so your agents know who to sell to and why." Later that day: "h2 on peut
  * faire mieux genre 'plug and play' et mieux axer le truc autour de l'icp et de la valeur qu'on a
- * quoi / to make your agent your best GTM engineer". So the line says what a team plugs in and
- * what its agent becomes: the GTM engineer that the teams Pancake is for (B2B teams with a GTM
- * engineer) rely on. The hero sets it on two lines from tablets up, broken after "data"
- * (SITE_DESCRIPTION_LINES, 503 and 443 px at 22 px Geist); search results and shared links read
- * the one sentence.
+ * quoi / to make your agent your best GTM engineer", which gave "Plug in your CRM, product,
+ * billing and market data to make your agent your best GTM engineer." Then he wrote the line
+ * himself: "Pancake unifies and maintains your CRM, product, billing and market data, turning
+ * your AI agent into your best GTM engineer." What Pancake does with a team's data, and what its
+ * agent becomes: the GTM engineer that the teams Pancake is for (B2B teams with a GTM engineer)
+ * rely on. The hero sets it on two lines on desktop, broken after the comma
+ * (SITE_DESCRIPTION_LINES, 745 and 503 px at 22 px Geist); tablets and phones wrap it. Search
+ * results and shared links read the one sentence.
  */
 export const SITE_DESCRIPTION_LINES = [
-  "Plug in your CRM, product, billing and market data",
-  "to make your agent your best GTM engineer.",
+  "Pancake unifies and maintains your CRM, product, billing and market data,",
+  "turning your AI agent into your best GTM engineer.",
 ] as const;
 export const SITE_DESCRIPTION = SITE_DESCRIPTION_LINES.join(" ");
 

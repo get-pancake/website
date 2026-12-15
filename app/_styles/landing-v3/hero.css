@@ -264,15 +264,16 @@
   }
 }
 /* "data warehouse" ends the H1's first line at every width (a plain <br>); phones also break
-   after "The revenue" (.lp-hero-br-phone). The H2 breaks after "data" from tablets up
-   (.lp-hero-br-desk); phones wrap it. The agents view keeps the H1's two lines, and the hidden
-   human column it is sized by keeps the three wrapped lines of 15 px it had. */
+   after "The revenue" (.lp-hero-br-phone). The H2 breaks after "data," on desktop
+   (.lp-hero-br-desk, from 1025); tablets and phones wrap it. The agents view keeps the H1's two
+   lines, and the hidden human column it is sized by keeps the three wrapped lines of 15 px it
+   had. */
 @media (min-width: 768px) {
   .lp-hero--home .lp-hero-br-phone {
     display: none;
   }
 }
-@media (max-width: 767px) {
+@media (max-width: 1024px) {
   .lp-hero--home .lp-hero-lede .lp-hero-br-desk {
     display: none;
   }
@@ -295,8 +296,8 @@
   }
 }
 /* The H2 (SITE_DESCRIPTION, 2026-12-14): engine.com's sizes, 22 px on a 1.4 line height under
-   its 96 px H1 (20 on tablets, 18 on a phone). Two lines from tablets up, 503 and 443 px at 22,
-   so the break after "data" is the only one. */
+   its 96 px H1 (20 on tablets, 18 on a phone). On desktop, two lines of 745 and 503 px at 22,
+   broken after "data,"; tablets and phones wrap it, without a lone word on the last line. */
 .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-col--human .lp-hero-lede {
   font-size: 22px;
   letter-spacing: normal;
@@ -306,6 +307,7 @@
 @media (max-width: 1024px) {
   .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-col--human .lp-hero-lede {
     font-size: 20px;
+    text-wrap: pretty;
   }
 }
 @media (max-width: 767px) {
@@ -365,22 +367,22 @@
   max-width: none;
 }
 /* The humans view on desktop (≥1025), 2026-12-14: the H1 centred under the rainbow's arch, on
-   its two lines, with "Backed by Y Combinator" centred over it. Under it, from 1280 up, one row
-   as wide as the H1: the H2 on its left edge, Book a demo and the "Works with" row on its right.
-   The founder, the same day, between a stack on the H1's left edge (after engine.com's hero) and
-   the designer's left-right split: "on doit faire une superposition des deux … h1 au dessus
-   centré". From 1025 to 1279 the row also carries the Product Hunt badge (the nav carries it
-   from 1280), more than the H1's width holds: there the H2 and the row are centred under the
-   H1, one over the other. The block stands on the hero's bottom, 32 px up, and scales about its
-   bottom centre; the rainbow keeps its place above it ("Homepage first screen" sizes the hero
-   so the two never meet). The agents view keeps its two columns (rules above). */
+   its two lines, with "Backed by Y Combinator" centred over it ("h1 au dessus centré", the
+   founder, after a stack on the H1's left edge and the designer's left-right split). Under it,
+   centred and as wide as the H1: the H2 on its two lines, then the button row (Book a demo, the
+   "Works with" row and, from 1025 to 1279, the Product Hunt badge the nav carries from 1280).
+   Until the founder's own H2 and the five agent marks (same day), the H2 and the buttons shared
+   one row from 1280; a 745 px line, Book a demo and five marks no longer fit the H1's 1,062.
+   The block stands on the hero's bottom, 32 px up, and scales about its bottom centre; the
+   rainbow keeps its place above it ("Homepage first screen" sizes the hero so the two never
+   meet). The agents view keeps its two columns (rules above). */
 @media (min-width: 1025px) {
   .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-inner {
     align-content: end;
     display: grid;
     grid-template-columns: minmax(48px, 1fr) max-content minmax(48px, 1fr);
     padding-bottom: 32px;
-    row-gap: 40px;
+    row-gap: 24px;
   }
   .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-title,
   .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-aside {
@@ -392,7 +394,7 @@
   .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-title {
     text-align: center;
   }
-  /* the H1 sets the column's width; the row under it takes that width and never widens it */
+  /* the H1 sets the column's width; the block under it takes that width and never widens it */
   .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-aside {
     min-width: 100%;
     width: 0;
@@ -401,12 +403,13 @@
     align-items: center;
     column-gap: 28px;
     flex-direction: row;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    justify-content: center;
     row-gap: 32px;
   }
   .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-col--human .lp-hero-lede {
-    flex: none;
-    margin-right: auto;
+    flex: 0 0 100%;
+    text-align: center;
   }
   .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-install {
     margin-top: 0;
@@ -417,20 +420,6 @@
   }
   .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-ph {
     position: static;
-  }
-}
-@media (min-width: 1025px) and (max-width: 1279px) {
-  .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-inner {
-    row-gap: 24px;
-  }
-  .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-col--human {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .lp-audience-page:not([data-audience="agents"]) .lp-hero--home .lp-hero-col--human .lp-hero-lede {
-    flex-basis: 100%;
-    margin-right: 0;
-    text-align: center;
   }
 }
 /* ── Homepage first screen (≥1025) — founder 2026-10-12, _decisions §10 ──
@@ -542,26 +531,22 @@
          smallest scale; never taller than it needs at full size (from about 866 px tall the
          demo window starts to show under it)
      s = clamp(0.6, (H − K + LIFT) / SPAN, 1), about the block's bottom centre
-   H1 from 1280 up: 77 px at 1280×720, 85 at 1366×768, 86 at 1440×780, 92 at 1470×830, 96 from
-   1512×860 and 1440×900; 80 at 1200×800 and 61 at 1100×700. Measured the same way on twelve
-   windows from 1100×700 to 1920×1080, the closest ring passes 58 to 78 px from the copy. The
-   rainbow does not move for it. The steps serve engines without CSS trig: each band's smallest
+   The H1 as it shows (its size times the scale, 2026-12-14, the centred stack): 70 px at
+   1280×720, 76 at 1366×768, 78 at 1440×780, 83 at 1470×830, 86 at 1512×860 and 1536×864, 92 at
+   1440×900, 96 from 1728×1117; 80 at 1200×800, 61 at 1100×700, 59 at 1366×650. Measured the same
+   way on twelve windows from 1100×700 to 1920×1080, the closest ring passes 55 to 78 px from the
+   copy. The rainbow does not move for it. The steps serve engines without CSS trig: each band's smallest
    value for both layouts. */
 @media (min-width: 1025px) {
   .lp-audience-page:not([data-audience="agents"]) .lp-hero.lp-hero--home {
     --lp-hero-k: calc(173px - max(0px, min(100vw, 1920px) - 1654px) * 0.15);
-    --lp-hero-span: 573px;
+    --lp-hero-span: 637px;
     --lp-hero-h: clamp(
       380px,
       max(var(--lp-svh, 100svh) - 120px, var(--lp-hero-k) - var(--lp-hero-lift) + var(--lp-hero-span) * 0.6),
       var(--lp-hero-k) + var(--lp-hero-span)
     );
     --lp-hero-s: 1;
-  }
-}
-@media (min-width: 1025px) and (max-width: 1279px) {
-  .lp-audience-page:not([data-audience="agents"]) .lp-hero.lp-hero--home {
-    --lp-hero-span: 637px;
   }
 }
 @media (min-width: 1025px) and (max-height: 929px) {

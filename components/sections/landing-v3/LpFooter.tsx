@@ -7,7 +7,6 @@ import { SIGNAL_PAGE_ORDER, SIGNAL_PAGES } from "@/components/sections/plays/pla
 import { LpYcBadge } from "@/components/sections/landing-v3/LpYcBadge";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { SUPPORT_PATH } from "@/lib/contact";
-import { APP_ORIGIN } from "@/lib/site-config.mjs";
 
 type FootLink = { label: string; href: string; external?: boolean; analyticsId?: string };
 
@@ -20,7 +19,7 @@ const COLUMNS: { id: string; title: string; links: FootLink[] }[] = [
       { label: "Example Plays", href: PLAYS_PATH },
       { label: "Pricing", href: "/pricing" },
       { label: "Industries", href: "/for" },
-      { label: "Sign in", href: APP_ORIGIN, analyticsId: "signin_footer" },
+      // "Sign in" left on 2026-12-14 with every sign-in flow (LpNav)
     ],
   },
   {
