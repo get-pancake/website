@@ -91,7 +91,7 @@ function tick(ms) {
   raf = requestAnimationFrame(tick);
   const gap = last ? ms - last : 0;
   last = ms;
-  for (const scene of running) scene.run(Math.min(gap / 1000, 0.05));
+  if (!pacer.rest) for (const scene of running) scene.run(Math.min(gap / 1000, 0.05));
   pace(gap);
 }
 const start = (scene) => {
@@ -109,27 +109,39 @@ const stop = (scene) => {
   }
 };
 
-const pacer = { time: 0, frames: 0, was: 0, slow: 0, good: 0, back: false, settled: false };
+const pacer = { time: 0, frames: 0, was: 0, slow: 0, good: 0, back: false, settled: false, rest: 0, blame: 0 };
 /** when the page cannot keep up, the pictures get fewer pixels, if that helps: a pace the device
     chose (a phone that saves its battery) stays the same, and then they get theirs back. They get
-    them back, once, when all goes well again: the device was busy with something else. Under 12
-    frames a second all the same, the stills come back: a still is better than a slide show */
+    them back, once, when all goes well again: the device was busy with something else.
+    Under 12 frames a second all the same, the stills come back: a still is better than a slide show.
+    But the scenes have to be the cause, and not a browser that holds back a page nobody looks at. So
+    they rest for a moment first: the page must go well without them and badly with them, three times */
 function pace(gap) {
   const p = pacer;
   if (busy || !gap || gap > 1000) {
     p.time = p.frames = 0;
+    p.rest = 0;
     return;
   }
+  if (p.rest && p.rest++ < 3) return; // the card still has the last pictures to draw
   p.time += gap;
   p.frames++;
-  if (p.time < 1500) return;
+  if (p.time < (p.rest ? 900 : 1500)) return;
   const fps = (p.frames * 1000) / p.time;
   p.time = p.frames = 0;
-  p.slow = fps < 12 ? p.slow + 1 : 0;
-  p.good = fps > 57 ? p.good + 1 : 0;
-  if (p.slow > 2) {
+  if (p.rest) {
+    p.rest = 0;
+    p.blame = fps > 24 ? p.blame + 1 : 0;
+    if (p.blame < 3) return;
     gaveUp = true;
     for (const scene of [...running]) scene.dispose();
+    return;
+  }
+  p.slow = fps < 12 ? p.slow + 1 : 0;
+  p.good = fps > 57 ? p.good + 1 : 0;
+  if (!p.slow) p.blame = 0;
+  if (p.slow > 2) {
+    p.rest = 1;
   } else if (p.was && fps < p.was * 1.12) {
     ratio /= STEP;
     p.was = 0;
@@ -139,10 +151,11 @@ function pace(gap) {
     p.was = fps;
   } else {
     p.was = 0;
-    if (ratio === 1 || p.back || p.good < 6) return;
+    if (p.good < 6) return;
+    p.settled = false;
+    if (ratio === 1 || p.back) return;
     ratio = 1;
     p.back = true;
-    p.settled = false;
   }
 }
 
@@ -184,6 +197,9 @@ function makeStudio() {
 
 let shades = null; // the soft shadows on the ground, drawn once for the page
 
+/** without a graphics card the browser draws on the processor, about a picture a second */
+const noCard = (gl) => /swiftshader|llvmpipe|basic render/i.test(gl.getParameter(gl.getExtension("WEBGL_debug_renderer_info")?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER));
+
 /**
  * `view` is the picture, [left, right, bottom, top] (view.js), in the proportions scheme.css gives its
  * box. `cover` is what the shadows need of the scene, seen from the light, in the same order: the
@@ -194,6 +210,12 @@ let shades = null; // the soft shadows on the ground, drawn once for the page
 export async function createStage(container, { view, still = false, signal, light = [-9, 22, 13], cover, shadow }) {
   if (gaveUp || signal?.aborted) throw new Error("the still stays");
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: still });
+  if (!still && noCard(renderer.getContext())) {
+    gaveUp = true;
+    renderer.dispose();
+    renderer.forceContextLoss();
+    throw new Error("no graphics card: the still stays");
+  }
   let setting = 1;
   busy++;
   const ready = () => {
@@ -227,6 +249,7 @@ export async function createStage(container, { view, still = false, signal, ligh
   canvas.style.cssText = "display:block;height:100%;touch-action:pan-y;visibility:hidden;width:100%";
   canvas.addEventListener("webglcontextlost", dispose, { once: true }); // the browser took it back
   container.appendChild(canvas);
+  if (still) container.querySelectorAll("[data-tag]").forEach((el) => el.removeAttribute("style")); // a capture shows its own moment
 
   const [left, right, bottom, top] = view;
   const camera = new THREE.OrthographicCamera(left, right, top, bottom, 1, 220);
