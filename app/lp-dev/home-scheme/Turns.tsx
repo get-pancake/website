@@ -70,7 +70,8 @@ export function useWatched(stage: RefObject<HTMLElement>) {
   const [watched, setWatched] = useState(false);
   useEffect(() => {
     const view = new IntersectionObserver(
-      ([{ intersectionRatio, intersectionRect, rootBounds }]) => {
+      (changes) => {
+        const { intersectionRatio, intersectionRect, rootBounds } = changes[changes.length - 1]; // how it is now (useScene.ts)
         const seen = Math.max(intersectionRatio, rootBounds ? intersectionRect.height / rootBounds.height : 0);
         if (seen >= 0.5) setWatched(true);
         else if (seen < 0.15) setWatched(false);

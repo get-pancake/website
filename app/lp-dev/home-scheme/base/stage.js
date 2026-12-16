@@ -492,8 +492,8 @@ export async function createStage(container, { view, still = false, signal, ligh
         else stop(api);
       };
       const watch = new IntersectionObserver(
-        ([e]) => {
-          seen = e.isIntersecting;
+        (changes) => {
+          seen = changes[changes.length - 1].isIntersecting; // how it is now (useScene.ts)
           look();
         },
         { rootMargin: "120px" },

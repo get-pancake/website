@@ -17,6 +17,8 @@ export type Options = { font: string; still: boolean; time?: number; signal: Abo
 
 const NEAR = "150% 0px";
 const FAR = "300% 0px";
+/** a busy browser tells several changes in one go: the last one is how it is now */
+const inView = (changes: IntersectionObserverEntry[]) => changes[changes.length - 1].isIntersecting;
 
 type Job = { el: HTMLElement; boot: () => Promise<void> };
 /** scenes that take turns on one place: the one in front goes first */
@@ -63,13 +65,13 @@ export function useScene(stage: RefObject<HTMLDivElement>, name: string, make: (
       const own = (boot = new AbortController());
       const { signal } = own;
       near = new IntersectionObserver(
-        ([e]) => {
-          if (!e.isIntersecting) return;
+        (changes) => {
+          if (!inView(changes)) return;
           near.disconnect();
           if (!still) {
             far = new IntersectionObserver(
-              ([f]) => {
-                if (f.isIntersecting) return;
+              (changes) => {
+                if (inView(changes)) return;
                 stop();
                 watch();
               },
