@@ -84,8 +84,9 @@ export async function createTam(container, options) {
   // the ear of the scene, and your agent by it
   kit.ring(group(root, DISH[0], TOP + 0.12, DISH[1]), 0.95, 0.08);
   const dish = group(root, DISH[0], TOP + 1.42, DISH[1]);
-  const bowl = mesh(G.bowl(1.05, 0.26, 0.5, 0.08, 56), M.soft(C.ink0, 0.5), dish);
-  bowl.material.side = THREE.DoubleSide;
+  const both = M.soft(C.ink0, 0.5).clone(); // its own copy: this finish is shared, and in the other scenes it would draw grey lines along the edges
+  both.side = THREE.DoubleSide;
+  mesh(G.bowl(1.05, 0.26, 0.5, 0.08, 56), both, dish);
   mesh(G.cylinder(0.035, 0.035, 0.72, 10), M.soft(C.ink60, 0.5), dish, 0, 0.2, 0);
   const tip = mesh(G.sphere(0.13, 20, 14), M.soft(C.pink30, 0.4), dish, 0, 0.95, 0);
   const robot = agent(root, tex, [-0.95, -3.2], C.yellow30, 1.12);
