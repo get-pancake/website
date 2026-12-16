@@ -7,53 +7,69 @@
   position: relative;
 }
 .hs-base__stage {
-  --hs-face: 1;
-  aspect-ratio: 8 / 5;
+  aspect-ratio: 8 / 5; /* ASPECT, in base/layout.js */
   margin-inline: auto;
   max-width: 1280px;
-  position: relative;
   width: 100%;
 }
-.hs-base__stage > canvas {
+/* a scene and its still, one over the other. The tags go by the size of the picture */
+:is(.hs-base__stage, .hs-scene) {
+  container-type: size;
+  isolation: isolate;
+  position: relative;
+}
+:is(.hs-base__stage, .hs-scene) > :is(canvas, .hs-still) {
   inset: 0;
   position: absolute;
 }
-.lp .hs-base__face {
+.lp .hs-still {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+[data-live] > .hs-still {
+  visibility: hidden;
+}
+.lp .hs-face {
   font-family: var(--lp-font-cond);
   position: absolute;
 }
+/* they get smaller with the picture, down to the size they can still be read at */
 .hs-base__tag {
+  --size: clamp(0.47px, 0.078125cqw, 1px); /* 1px where the picture is 1280px wide */
   align-items: center;
   background: #fff;
-  border-radius: 14px;
-  box-shadow: 0 1px 2px rgba(44, 0, 42, 0.1), 0 6px 16px rgba(44, 0, 42, 0.14);
+  border-radius: calc(var(--size) * 14);
+  box-shadow: 0 1px 2px rgba(44, 0, 42, 0.1), 0 calc(var(--size) * 6) calc(var(--size) * 16) rgba(44, 0, 42, 0.14);
   color: var(--lp-ink-100);
   display: flex;
-  gap: 10px;
-  height: 44px;
-  padding: 0 13px;
+  gap: calc(var(--size) * 10);
+  height: calc(var(--size) * 44);
+  left: var(--x);
+  padding: 0 calc(var(--size) * 13);
   position: absolute;
-  transform: scale(var(--size)) translate(-74%, 4px);
-  transform-origin: 0 0;
+  top: var(--y);
+  transform: translate(-74%, calc(var(--size) * 4));
   white-space: nowrap;
+  z-index: 1; /* over the live scene too, as over its still */
 }
 .hs-base__tag[data-out] {
-  transform: scale(var(--size)) translate(-40px, 4px);
+  transform: translate(calc(var(--size) * -40), calc(var(--size) * 4));
 }
 .lp .hs-base__tag strong {
-  font: 600 24px/1 var(--lp-font-cond);
-  letter-spacing: -0.3px;
-  margin-right: 2px;
+  font: 600 calc(var(--size) * 24) / 1 var(--lp-font-cond);
+  letter-spacing: -0.0125em;
+  margin-right: calc(var(--size) * 2);
 }
 .lp .hs-base__tag :is(svg, img) {
   display: block;
   flex: none;
-  height: 24px;
+  height: calc(var(--size) * 24);
   object-fit: contain;
-  width: 24px;
+  width: calc(var(--size) * 24);
 }
 .lp .hs-base__tag b {
-  font: 600 16px var(--lp-font-sans);
+  font: 600 calc(var(--size) * 16) var(--lp-font-sans);
 }
 
 /* ── the use cases: a title and its scene, six outposts of the base ── */
@@ -86,16 +102,13 @@
 .hs-scene {
   aspect-ratio: 39 / 28;
   overflow: hidden;
-  position: relative;
-}
-.hs-scene > canvas {
-  inset: 0;
-  position: absolute;
 }
 
 /* what the scene says: a tag of the page, held over the thing it talks about */
 .hs-note {
   --on: 1;
+  --up: 8px;
+  --left: clamp(4px, var(--x) - 50%, 100cqw - 100% - 4px); /* it stays in the picture */
   align-items: center;
   background: #fff;
   border-radius: 11px;
@@ -104,11 +117,15 @@
   display: flex;
   font: 500 14px/1 var(--lp-font-sans);
   gap: 8px;
+  contain: layout;
   height: 36px;
+  left: 0;
   letter-spacing: -0.1px;
+  opacity: var(--on);
   padding: 0 12px;
   position: absolute;
-  transform: translate(-50%, -100%) translateY(calc((1 - var(--on)) * 8px - 9px));
+  top: 0;
+  transform: translate(var(--left), calc(var(--y) - 100% - 1px - var(--on) * var(--up)));
   visibility: hidden;
   white-space: nowrap;
   z-index: 1;
@@ -120,7 +137,7 @@
   bottom: -4.5px;
   content: "";
   height: 10px;
-  left: calc(50% - 5px + var(--tip, 0px));
+  left: calc(var(--x) - var(--left) - 5px);
   position: absolute;
   transform: rotate(45deg);
   width: 10px;
@@ -182,6 +199,9 @@
     font-size: 11.5px;
     height: 24px;
     padding: 0 8px;
+  }
+  .hs-note[data-tag^="icp-"]:not([data-small]) {
+    --up: 15px; /* over the one that says who signed */
   }
   .lp .hs-note img {
     height: 15px;

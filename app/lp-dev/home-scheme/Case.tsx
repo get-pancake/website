@@ -1,15 +1,21 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
 
-import type { BaseScene } from "./base/base";
 import { createCase } from "./cases";
 import { CO, type Company } from "./data";
+import stills from "./stills.json";
+import { useScene } from "./useScene";
 
 /**
- * A use case as a small scene of the base's world (cases/). The tags are text of the page: the
- * scene holds them over the thing they talk about.
+ * A use case as a small scene of the base's world (cases/), over its still. The tags are text of the
+ * page: the scene holds them over the thing they talk about.
  */
+
+/** the stills (scripts/home-scheme-stills.mjs): the moment each one is the picture of, which is where
+    its scene starts, and its tags: how far across and down they are, and how much of them shows */
+const STILLS: Record<string, { at: number; tags?: Record<string, number[]> }> = stills;
+const SHOWN: Record<string, number[]> = Object.assign({}, ...Object.values(STILLS).map(({ tags }) => tags));
 
 /** marks of companies that do not exist, for the news that would be a fact about a real one */
 const mark = (body: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">${body}</svg>`)}`;
@@ -24,8 +30,9 @@ const MADE_UP = [
 ];
 
 export function Tag({ id, co, icon, small, children }: { id: string; co?: Company; icon?: string; small?: "yes" | "no" | "say"; children: ReactNode }) {
+  const [x, y, on] = SHOWN[id] ?? [];
   return (
-    <div className="hs-note" data-tag={id} data-small={small}>
+    <div className="hs-note" data-tag={id} data-small={small} style={on ? ({ visibility: "visible", "--x": `${x}cqw`, "--y": `${y}cqh`, "--on": on } as CSSProperties) : undefined}>
       {/* eslint-disable-next-line @next/next/no-img-element -- the company's own mark */}
       {co ? <img src={CO[co]} alt={co} /> : icon ? <img src={icon} alt="" /> : null}
       <span>{children}</span>
@@ -33,23 +40,24 @@ export function Tag({ id, co, icon, small, children }: { id: string; co?: Compan
   );
 }
 
-/** what happened there, then what they answered: the visitor's own example data */
+/** what happened there, then what they answered: the visitor's own example data. In the order of the
+    mailboxes (cases/sequences.js) */
 const SIGNALS: readonly [Company, string][] = [
   ["Framer", "New signup"],
   ["Figma", "Back on your pricing page"],
-  ["Notion", "Came to your webinar"],
   ["Supabase", "3 people on your docs"],
   ["Webflow", "Opened your proposal"],
+  ["Notion", "Came to your webinar"],
   ["Miro", "Liked your post"],
   ["Linear", "Asked about pricing"],
 ];
-const REPLIES = ["Yes, tell me more", "Good timing. Tuesday?", "Happy to talk", "Sure, this week?", "Let's do it", "Yes, send me a time", "Good timing, yes"];
+const REPLIES = ["Yes, tell me more", "Good timing. Tuesday?", "Happy to talk", "Sure, this week?", "Yes, send me a time", "Good timing, yes", "Let's do it"];
 
 /** who is ready for more: three customers, then the next three; why, and what it becomes */
 const GROW: readonly (readonly Company[])[] = [["Notion", "Linear", "Figma"], ["Loom", "Miro", "Framer"]];
 const WHY = [
-  ["Out of seats", "+12 seats"],
-  ["New team joined", "+20 seats"],
+  ["Out of seats", "12 more seats"],
+  ["New team joined", "20 more seats"],
   ["Usage doubled", "Bigger plan"],
 ];
 /** nine floors, three each: a customer never grows twice for the same reason */
@@ -141,51 +149,14 @@ const TAGS: Record<string, ReactNode> = {
   )),
 };
 
-/** the moment each one shows when it does not move */
-const STILL: Record<string, number> = { icp: 10.4, sequences: 11.65, upsell: 26.9, churn: 3.05, tam: 2.9, apps: 7.15 };
-/** and where it starts when it moves, if that is another one */
-const START: Record<string, number> = { upsell: 10.4 };
-
 export function CaseScene({ id, time, label }: { id: string; time?: number; label: string }) {
   const stage = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = stage.current;
-    if (!el) return;
-    let scene: BaseScene | null = null;
-    let gone = false;
-    const onResize = () => scene?.resize();
-    const open = async () => {
-      const font = getComputedStyle(el.querySelector(".hs-base__face")!).fontFamily;
-      await document.fonts.load(`600 64px ${font}`, "ICP");
-      if (gone) return;
-      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const made = await createCase(id, el, { logos: CO, marks: MADE_UP, font, still, time: time ?? (still ? STILL[id] : (START[id] ?? STILL[id])) ?? 0 });
-      if (gone) return made.dispose();
-      scene = made;
-      const all = ((window as unknown as { __cases?: Record<string, BaseScene> }).__cases ??= {}); // for the captures
-      all[id] = made;
-      window.addEventListener("resize", onResize);
-    };
-    // it is built a little before it comes on the screen
-    const near = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        near.disconnect();
-        open();
-      },
-      { rootMargin: "700px 0px" },
-    );
-    near.observe(el);
-    return () => {
-      gone = true;
-      near.disconnect();
-      window.removeEventListener("resize", onResize);
-      scene?.dispose();
-    };
-  }, [id, time]);
+  useScene(stage, id, (el, options) => createCase(id, el, { logos: CO, marks: MADE_UP, ...options, time: time ?? STILLS[id].at }), time);
   return (
     <div className="hs-scene" data-scene={id} ref={stage} role="img" aria-label={label}>
-      <span className="hs-base__face" aria-hidden="true" />
+      <span className="hs-face" aria-hidden="true" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- drawn at its own size from the scene */}
+      <img className="hs-still" src={`/lp-scheme/still/${id}.webp`} alt="" loading="lazy" decoding="async" />
       {TAGS[id]}
     </div>
   );

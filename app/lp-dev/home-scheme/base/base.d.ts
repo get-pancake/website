@@ -1,10 +1,10 @@
-export type Spot = { x: number; y: number };
-export type BaseScene = {
-  /** where the tags stand, in px of the picture: crm, product, billing, market, ai, crm-out, apps */
-  spots(): Record<string, Spot>;
+export type Scene = {
+  /** shows one moment */
   seek(t: number): void;
   info(): { calls: number; triangles: number };
-  resize(): boolean;
+  /** the still comes back */
   dispose(): void;
 };
-export function createBase(container: HTMLElement, options: { font: string; still?: boolean; time?: number; pixel?: number }): BaseScene;
+/** builds the scene over the still in `container`, a little at a time; it starts at `time`, and with
+    `still` it stays there */
+export function createBase(container: HTMLElement, options: { font: string; still?: boolean; time: number; signal?: AbortSignal }): Promise<Scene>;

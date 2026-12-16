@@ -8,10 +8,12 @@ import * as G from "@/components/sections/landing-v3/kitchen/geo.js";
 import * as M from "@/components/sections/landing-v3/kitchen/mats.js";
 import { mesh, group, softShadow } from "@/components/sections/landing-v3/kitchen/world.js";
 import { clamp, lerp, mod } from "@/components/sections/landing-v3/kitchen/util.js";
+import { bake } from "../base/bake.js";
 import { TONE } from "../base/cast.js";
-import { AZ } from "../base/stage.js";
-import { TOP, agent, dye, loadLogos, logoFace, openCase, out3, smooth, span } from "./kit.js";
+import { AZ } from "../base/view.js";
+import { TOP, agent, dye, lap, logoFace, openCase, pop, smooth, soft, span } from "./kit.js";
 
+const DEG = Math.PI / 180;
 const POOL = { x: 0.62, z: 0.42, s: 6.5, r: 1.7, h: 0.86, wall: 0.3 };
 const WATER = TOP + POOL.h - 0.07;
 const STEP = 6.4; // seconds for a rescue
@@ -86,24 +88,27 @@ function foam() {
   return t;
 }
 
-const torus = new Map();
-const ringGeo = (r, thick, n = 44) => {
-  const key = `${r}:${thick}`;
-  if (!torus.has(key)) torus.set(key, new THREE.TorusGeometry(r, thick, 18, n).rotateX(Math.PI / 2));
-  return torus.get(key);
-};
+/** a ring that lies flat, or a band of it, `arc` long */
+const bandGeo = (r, thick, n, arc) => new THREE.TorusGeometry(r, thick, 18, n, arc).rotateX(Math.PI / 2);
 
-export async function createChurn(container, { logos, still, time, pixel } = {}) {
-  const art = await loadLogos(Object.fromEntries(GUESTS.map(({ co }) => [co, logos[co]])));
-  const stage = openCase(container, { still, pixel, tone: TONE.pink });
-  const { root, tex } = stage;
+export async function createChurn(container, options) {
+  const stage = await openCase(container, { ...options, tone: TONE.pink });
+  const { root, tex, breath } = stage;
+  const art = await stage.art(GUESTS.map((q) => q.co));
 
-  // the pool
+  // the pool, and the chair of the lifeguard
   const inner = POOL.s - POOL.wall * 2;
-  softShadow(root, tex.slab, POOL.x + 0.12, POOL.z + 0.08, POOL.s + 1.2, POOL.s + 1.2, 0.24, TOP + 0.01);
-  mesh(poolWall(POOL), M.soft(C.ink0, 0.5), root, POOL.x, TOP, POOL.z);
-  mesh(G.block(POOL.s + 0.05, 0.22, POOL.s + 0.05, POOL.r + 0.02, 0.05, 18), M.soft(TONE.pink.c30, 0.55), root, POOL.x, TOP + 0.24, POOL.z);
-  mesh(G.block(inner + 0.04, POOL.h - 0.07, inner + 0.04, POOL.r - POOL.wall, 0.02, 16), M.soft(C.blue20, 0.35), root, POOL.x, TOP, POOL.z);
+  await stage.fixed((g) => {
+    softShadow(g, tex.slab, POOL.x + 0.12, POOL.z + 0.08, POOL.s + 1.2, POOL.s + 1.2, 0.24, TOP + 0.01);
+    mesh(poolWall(POOL), M.soft(C.ink0, 0.5), g, POOL.x, TOP, POOL.z);
+    mesh(G.block(POOL.s + 0.05, 0.22, POOL.s + 0.05, POOL.r + 0.02, 0.05, 18), M.soft(TONE.pink.c30, 0.5), g, POOL.x, TOP + 0.24, POOL.z);
+    mesh(G.block(inner + 0.04, POOL.h - 0.07, inner + 0.04, POOL.r - POOL.wall, 0.02, 16), M.soft(C.blue20, 0.35), g, POOL.x, TOP, POOL.z);
+    const chair = group(g, CHAIR[0], TOP, CHAIR[1]);
+    chair.rotation.y = AZ;
+    [-1, 1].forEach((x) => [-1, 1].forEach((z) => mesh(G.block(0.13, SEAT, 0.13, 0.05, 0.02), M.soft(C.ink0, 0.5), chair, x * 0.42, 0, z * 0.36)));
+    [0.3, 0.62].forEach((y) => mesh(G.block(0.9, 0.09, 0.08, 0.04, 0.02), M.soft(TONE.pink.c30, 0.5), chair, 0, y, 0.38));
+    mesh(G.block(1.2, 0.14, 1.06, 0.2, 0.05, 7), M.soft(TONE.pink.c30, 0.5), chair, 0, SEAT - 0.06, 0);
+  });
 
   // where it goes over
   const rim = POOL.z + POOL.s / 2;
@@ -120,56 +125,55 @@ export async function createChurn(container, { logos, still, time, pixel } = {})
   sheet.castShadow = false;
   const puddle = [[0, 0.3, 0.62], [-0.55, 0.22, 0.42], [0.6, 0.26, 0.46]].map(([x, z, r]) => ({ m: mesh(G.puck(r, 0.05, 0.02, 40), M.soft(C.blue20, 0.35), root, FALL.x + x, TOP - 0.005, rim + z), r }));
 
+  await breath();
+
   // the customers, each on its float
   const white = (opacity) => new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity, depthWrite: false, toneMapped: false });
   const wave = new THREE.RingGeometry(0.93, 1, 56).rotateX(-Math.PI / 2);
+  const tubeGeo = bandGeo(0.47, 0.17, 44);
+  // what is the same for all: the white bands round the tube, and the tile
+  const seat = group(null);
+  [0, 1, 2, 3].forEach((k) => (mesh(bandGeo(0.47, 0.178, 8, 0.36), M.soft(C.ink0, 0.45), seat, 0, 0.1, 0).rotation.y = k * 90 * DEG + 0.6));
+  mesh(G.block(0.8, 0.14, 0.8, 0.22, 0.05, 7), M.soft(C.ink0, 0.45), seat, 0, 0.16, 0);
+  bake(seat);
   const guests = GUESTS.map((q, i) => {
     const g = group(root);
-    const tube = mesh(ringGeo(0.47, 0.17), M.soft(q.tone.c30, 0.45), g, 0, 0.1, 0);
-    [0, 1, 2, 3].forEach((k) => {
-      const band = mesh(new THREE.TorusGeometry(0.47, 0.178, 18, 8, 0.36).rotateX(Math.PI / 2), M.soft(C.ink0, 0.45), g, 0, 0.1, 0, false);
-      band.rotation.y = k * 90 * (Math.PI / 180) + 0.6;
-    });
-    mesh(G.block(0.8, 0.14, 0.8, 0.22, 0.05, 7), M.soft(C.ink0, 0.5), g, 0, 0.16, 0);
-    const own = logoFace(g, art[q.co].own, 0.54, 0, 0.304, 0);
-    const grey = logoFace(g, art[q.co].grey, 0.54, 0, 0.304, 0);
+    const tube = mesh(tubeGeo, M.soft(q.tone.c30, 0.45), g, 0, 0.1, 0);
+    g.add(i ? seat.clone() : seat);
+    const logo = logoFace(g, art[q.co], 0.54, 0, 0.304, 0);
     const ripple = new THREE.Mesh(wave, white(0));
     ripple.renderOrder = 2;
     root.add(ripple);
-    return { ...q, i, g, skin: dye(tube), own, grey, ripple };
+    return { ...q, i, g, skin: dye(tube), logo, ripple };
   });
 
-  // the lifeguard, on its chair
-  const chair = group(root, CHAIR[0], TOP, CHAIR[1]);
-  chair.rotation.y = AZ;
-  [-1, 1].forEach((x) => [-1, 1].forEach((z) => (mesh(G.block(0.13, SEAT, 0.13, 0.05, 0.02), M.soft(C.ink0, 0.5), chair, x * 0.42, 0, z * 0.36).rotation.y = 0)));
-  [0.3, 0.62].forEach((y) => mesh(G.block(0.9, 0.09, 0.08, 0.04, 0.02), M.soft(TONE.pink.c30, 0.5), chair, 0, y, 0.38));
-  mesh(G.block(1.2, 0.14, 1.06, 0.2, 0.05, 7), M.soft(TONE.pink.c30, 0.5), chair, 0, SEAT - 0.06, 0);
-  const robot = agent(root, tex, CHAIR, C.pink30, 1.12);
+  await breath();
+
+  const robot = agent(root, tex, CHAIR, C.pink30, 1.12); // the lifeguard
 
   // the ring and its rope
   const buoy = group(root);
-  mesh(ringGeo(0.74, 0.13, 56), M.soft(C.ink0, 0.45), buoy);
-  [0, 1, 2, 3].forEach((k) => {
-    const band = mesh(new THREE.TorusGeometry(0.74, 0.138, 18, 12, 0.5).rotateX(Math.PI / 2), M.soft(C.pink40, 0.45), buoy, 0, 0, 0, false);
-    band.rotation.y = (k * Math.PI) / 2;
-  });
+  mesh(bandGeo(0.74, 0.13, 56), M.soft(C.ink0, 0.45), buoy);
+  [0, 1, 2, 3].forEach((k) => (mesh(bandGeo(0.74, 0.138, 12, 0.5), M.soft(C.pink40, 0.45), buoy).rotation.y = k * 90 * DEG));
+  bake(buoy);
   const N = 170;
   const rope = new THREE.InstancedMesh(new THREE.SphereGeometry(0.036, 8, 6), M.soft(C.ink0, 0.6), N);
   rope.frustumCulled = false;
   rope.castShadow = true;
   root.add(rope);
+  await breath();
   const m4 = new THREE.Matrix4();
 
   const hand = new THREE.Vector3(CHAIR[0] + 0.55, TOP + SEAT + 0.55, CHAIR[1] + 0.35);
   const at = new THREE.Vector3();
+  /** which way the robot looks to see one of them */
+  const aim = ({ g }) => clamp(Math.atan2(g.position.x - CHAIR[0], g.position.z - CHAIR[1]) - AZ, -0.6, 0.6);
   function draw(t) {
     stage.tick(t);
     foamMap.offset.y = mod(t * 0.55, 1);
     puddle.forEach(({ m }, i) => m.scale.setScalar(1 + 0.05 * Math.sin(t * 2.2 + i * 2)));
-    const n = mod(Math.floor(t / STEP), 3);
-    const u = mod(t, STEP);
-    let gone = null;
+    const [round, u] = lap(t, STEP);
+    const n = mod(round, 3); // whose turn it is
     for (const q of guests) {
       const bob = Math.sin(t * 1.5 + q.i * 1.7);
       const me = q.i === n;
@@ -183,44 +187,42 @@ export async function createChurn(container, { logos, still, time, pixel } = {})
       q.g.rotation.set(0.04 * bob + tip * (0.2 + 0.05 * Math.sin(t * 9)), 0.15 * Math.sin(t * 0.4 + q.i), 0.04 * Math.cos(t * 1.3 + q.i));
       const sad = me ? smooth(span(u, 0.25, 0.55)) * (1 - smooth(span(u, 3.3, 3.6))) : 0;
       q.skin(q.tone.c30, C.ink60, sad);
-      q.own.visible = sad < 0.5;
-      q.grey.visible = sad >= 0.5;
+      q.logo.rest.value = sad;
       const r = mod(t * 0.42 + q.i * 0.31, 1);
       q.ripple.position.set(x, WATER + 0.014, z);
       q.ripple.scale.setScalar(0.62 + 0.5 * r);
-      q.ripple.material.opacity = 0.75 * (1 - r);
-      if (me) gone = { x: q.g.position.x, z: q.g.position.z, y: q.g.position.y, i: q.i };
+      q.ripple.material.opacity = 0.75 * (1 - r) * soft(r, 0, 0.1);
     }
+    const gone = guests[n].g.position;
     // the throw: an arc, then it lies round the float and goes home with it
-    const fly = span(u, 1.95, 2.95);
-    const home = smooth(span(u, 3.35, 4.9));
-    const back = smooth(span(u, 5.05, 5.75));
-    const live = u > 1.7 && u < 5.8;
+    const fly = span(u, 1.85, 3.05);
+    const back = soft(u, 4.95, 6.05);
+    const live = u > 1.55 && u < 6.1;
     buoy.visible = live;
     rope.visible = live;
     if (live) {
-      const grow = Math.min(out3(span(u, 1.7, 1.95)), 1);
-      const k = fly < 1 ? fly * 0.5 + smooth(fly) * 0.5 : 1;
+      const size = pop(span(u, 1.55, 1.95)) * (1 - soft(u, 5.75, 6.1));
+      const k = smooth(fly);
       at.set(lerp(hand.x, gone.x, k), lerp(hand.y, gone.y + 0.16, k) + 2.0 * 4 * k * (1 - k), lerp(hand.z, gone.z, k));
       if (back > 0) at.set(lerp(gone.x, hand.x, back), lerp(gone.y + 0.16, hand.y, back) + 1.4 * 4 * back * (1 - back), lerp(gone.z, hand.z, back));
       buoy.position.copy(at);
-      buoy.rotation.set(fly < 1 ? 1.1 * Math.sin(Math.PI * k) : 0, t * (fly < 1 ? 3 : 0), 0);
-      buoy.scale.setScalar(Math.max(0.01, grow * lerp(0.55, 1, k) * (1 - 0.45 * back) * (u > 5.6 ? 1 - span(u, 5.6, 5.8) : 1)));
-      // it hangs when nobody pulls, it is straight when somebody does
-      const sag = (fly < 1 ? -0.5 * k : back > 0 ? 0.2 : lerp(0.35, 0.05, smooth(span(u, 3.1, 3.4)))) * (home < 1 ? 1 : 0.6);
+      buoy.rotation.set(1.1 * Math.sin(Math.PI * k), (k - 1) * Math.PI, 0);
+      buoy.scale.setScalar(Math.max(0.01, size * lerp(0.55, 1, k) * (1 - 0.45 * back)));
+      // it flies in a bow, then it hangs, and it is straight when somebody pulls
+      const sag = lerp(lerp(-0.5 * k, 0.35, soft(u, 2.85, 3.2)), 0.05, soft(u, 3.15, 3.5)) + 0.18 * soft(u, 4.9, 5.2);
+      const bead = clamp(hand.distanceTo(at) / 0.6); // and it is gone when the ring is back
       for (let i = 0; i < N; i++) {
         const w = i / (N - 1);
         const y = lerp(hand.y, at.y, w) - sag * 4 * w * (1 - w);
-        m4.makeTranslation(lerp(hand.x, at.x, w), Math.max(y, WATER + 0.02), lerp(hand.z, at.z, w));
+        m4.makeScale(bead, bead, bead).setPosition(lerp(hand.x, at.x, w), Math.max(y, WATER + 0.02), lerp(hand.z, at.z, w));
         rope.setMatrixAt(i, m4);
       }
       rope.instanceMatrix.needsUpdate = true;
     }
-    const pull = 0.06 * Math.sin((u - 3.3) * 9) * smooth(span(u, 3.3, 3.6)) * (1 - smooth(span(u, 4.5, 4.9)));
-    const to = Math.atan2(gone.x - CHAIR[0], gone.z - CHAIR[1]) - AZ;
-    robot(t, { y: TOP + SEAT + 0.08 + Math.abs(pull), face: AZ + pull, look: clamp(to, -0.6, 0.6) });
+    const pull = Math.sin((u - 3.3) * 9) * soft(u, 3.3, 3.6) * (1 - soft(u, 4.5, 4.9));
+    robot(t, { y: TOP + SEAT + 0.08 + 0.06 * pull * pull, face: AZ + 0.06 * pull, look: lerp(aim(guests[mod(n - 1, 3)]), aim(guests[n]), soft(u, 0, 0.6)) });
     [0, 1, 2].forEach((i) => stage.tag(`churn-${i}`, gone.x, gone.y + 0.55, gone.z, i === n ? Math.min(span(u, 0.45, 0.7), 1 - span(u, 3.3, 3.5)) : 0));
     stage.tag("churn-back", gone.x, gone.y + 0.55, gone.z, Math.min(span(u, 3.65, 3.9), 1 - span(u, 5.9, 6.2)));
   }
-  return stage.play(draw, () => ({}), time);
+  return stage.play(draw, options);
 }

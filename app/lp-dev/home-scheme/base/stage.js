@@ -1,18 +1,154 @@
-// What the scenes share: the renderer, the kitchen's light, a true isometric camera fitted to the
-// scene, and the loop. A scene is a function of time, so any moment is a still.
+// What the scenes share: the renderer, the kitchen's light, a true isometric camera, the set-up and
+// the loop. A scene is a function of time, so any moment is a still.
+//
+// A visit stays smooth the way the kitchen's does (kitchen.js). The page shows a still of each scene
+// from the start. Behind it the scene is set up a little at a time, with a frame of the page between
+// two parts; its programs compile in the background, one after the other, and its first pictures are
+// drawn out of sight, a piece at a time, so the card always has time left for the page. Then it takes
+// over from the still at that very moment. From there on only what is on the screen runs, and a slow
+// frame slows a scene down instead of making it jump.
 
 import * as THREE from "three";
 import { C } from "@/components/sections/landing-v3/kitchen/palette.js";
 import * as G from "@/components/sections/landing-v3/kitchen/geo.js";
 import * as T from "@/components/sections/landing-v3/kitchen/textures.js";
 import { group } from "@/components/sections/landing-v3/kitchen/world.js";
+import { bake } from "./bake.js";
+import { AZ, EL, inWindow } from "./view.js";
 
-const DEG = Math.PI / 180;
-export const AZ = 45 * DEG;
-export const EL = 35.264 * DEG;
+export { AZ, EL };
 
-/* the light: the kitchen's studio (kitchen.js, makeStudio and blurStudio) */
-function studio(renderer) {
+/* ── the set-up, a part at a time ── */
+
+const SLICE = 4; // ms of it in one frame of the page
+const afterFrame = () => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 0)));
+let turn = Promise.resolve();
+let since = 0;
+let busy = 0; // how many scenes are being set up
+/** a pause, once the set-up has had its slice: the page draws its next frame. The scenes take turns */
+export async function breath() {
+  if (performance.now() - since < SLICE) return;
+  turn = turn.then(afterFrame);
+  await turn;
+  since = performance.now();
+}
+
+/* ── the card: any question to it waits until it is done with what it was given, so nothing is asked
+      before that ── */
+
+/** settles once `yes()`, or once the card took the scene back; the page goes on meanwhile */
+function once(gl, yes) {
+  const end = performance.now() + 8000;
+  return new Promise((done) => {
+    const look = () => (gl.isContextLost() || yes() || performance.now() > end ? done() : setTimeout(look, 4));
+    look();
+  });
+}
+/** the programs compile in the background: settles once they are all linked */
+const linked = (renderer) => once(renderer.getContext(), () => renderer.info.programs.every((p) => p.isReady()));
+/** settles once the card has drawn what it was given, and says how long that took. The page had that
+    time for itself, so a new slice of the set-up begins */
+async function drawn(renderer) {
+  const gl = renderer.getContext();
+  const t = performance.now();
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  gl.flush();
+  await once(gl, () => gl.getSyncParameter(fence, gl.SYNC_STATUS) === gl.SIGNALED);
+  gl.deleteSync(fence);
+  since = performance.now();
+  return since - t;
+}
+/**
+ * Some programs live inside three: the blur of the light, and what draws and blurs the shadows. This
+ * runs `fn` with nothing drawn, and compiles what it would have drawn (for the lights of `into`).
+ */
+function rehearse(renderer, fn, into = null) {
+  const { render, renderBufferDirect } = renderer;
+  const seen = new Set();
+  const compile = (o, material, camera) => {
+    const kind = [material.uuid, material.side, !!material.map, material.alphaTest > 0, !!o.isInstancedMesh, !!o.instanceColor].join();
+    if (seen.has(kind)) return;
+    seen.add(kind);
+    renderer.compile(Object.assign(Object.create(o), { material, children: [] }), camera, into);
+    renderer.properties.get(material).currentProgram.usedTimes++; // three throws some away after a use
+  };
+  renderer.render = (part, camera) => part.traverse((o) => o.material && compile(o, o.material, camera));
+  renderer.renderBufferDirect = (camera, scene, geometry, material, o) => compile(o, material, camera);
+  fn();
+  Object.assign(renderer, { render, renderBufferDirect });
+}
+
+/* ── the loop, one for the page ── */
+
+const FULL = 2; // device pixels for one of the page, at most
+const STEP = 0.75;
+let ratio = 1; // how much of that the scenes are drawn at
+let gaveUp = false;
+const running = new Set();
+let raf = 0;
+let last = 0;
+function tick(ms) {
+  raf = requestAnimationFrame(tick);
+  const gap = last ? ms - last : 0;
+  last = ms;
+  for (const scene of running) scene.run(Math.min(gap / 1000, 0.05));
+  pace(gap);
+}
+const start = (scene) => {
+  running.add(scene);
+  if (!raf) {
+    last = 0;
+    raf = requestAnimationFrame(tick);
+  }
+};
+const stop = (scene) => {
+  running.delete(scene);
+  if (!running.size) {
+    cancelAnimationFrame(raf);
+    raf = 0;
+  }
+};
+
+const pacer = { time: 0, frames: 0, was: 0, slow: 0, good: 0, back: false, settled: false };
+/** when the page cannot keep up, the pictures get fewer pixels, if that helps: a pace the device
+    chose (a phone that saves its battery) stays the same, and then they get theirs back. They get
+    them back, once, when all goes well again: the device was busy with something else. Under 12
+    frames a second all the same, the stills come back: a still is better than a slide show */
+function pace(gap) {
+  const p = pacer;
+  if (busy || !gap || gap > 1000) {
+    p.time = p.frames = 0;
+    return;
+  }
+  p.time += gap;
+  p.frames++;
+  if (p.time < 1500) return;
+  const fps = (p.frames * 1000) / p.time;
+  p.time = p.frames = 0;
+  p.slow = fps < 12 ? p.slow + 1 : 0;
+  p.good = fps > 57 ? p.good + 1 : 0;
+  if (p.slow > 2) {
+    gaveUp = true;
+    for (const scene of [...running]) scene.dispose();
+  } else if (p.was && fps < p.was * 1.12) {
+    ratio /= STEP;
+    p.was = 0;
+    p.settled = true;
+  } else if (!p.settled && fps < 50 && ratio > 0.6) {
+    ratio *= STEP;
+    p.was = fps;
+  } else {
+    p.was = 0;
+    if (ratio === 1 || p.back || p.good < 6) return;
+    ratio = 1;
+    p.back = true;
+    p.settled = false;
+  }
+}
+
+/* ── the light: the kitchen's studio ── */
+
+function makeStudio() {
   const env = new THREE.Scene();
   env.add(
     new THREE.Mesh(
@@ -43,127 +179,201 @@ function studio(renderer) {
   softbox("#fff3e2", 6.5, [-24, 30, 20], 26, 26);
   softbox("#ffdfea", 2.4, [28, 12, -16], 22, 14);
   softbox("#ffffff", 1.5, [12, 26, 28], 18, 12);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const target = pmrem.fromScene(env, 0.035);
-  pmrem.dispose();
-  return target;
+  return env;
 }
 
-/** `cover` is what the shadows need of the scene, seen from the light: [left, right, bottom, top]. The
-    tighter it is, the smaller the map (`shadow`, in px) can be, and the map is half of the cost */
-export function createStage(container, { still = false, pixel = 0, ground = 0.13, span = 17, light = [-9, 22, 13], cover = [-span, span, -span * 0.88, span * 0.88], shadow = 2048, fine = 4096 } = {}) {
-  const renderer = new THREE.WebGLRenderer({ antialias: !pixel, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: still });
+let shades = null; // the soft shadows on the ground, drawn once for the page
+
+/**
+ * `view` is the picture, [left, right, bottom, top] (view.js), in the proportions scheme.css gives its
+ * box. `cover` is what the shadows need of the scene, seen from the light, in the same order: the
+ * tighter it is, the smaller the map can be (`shadow`, in px), and the map is half of the cost. With
+ * `still`, the scene shows one moment and waits for `seek`. `signal` lets it go, at any time: the
+ * still comes back.
+ */
+export async function createStage(container, { view, still = false, signal, light = [-9, 22, 13], cover, shadow }) {
+  if (gaveUp || signal?.aborted) throw new Error("the still stays");
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: still });
+  let setting = 1;
+  busy++;
+  const ready = () => {
+    busy -= setting;
+    setting = 0;
+  };
+  const ends = [ready];
+  let over = false;
+  const dispose = () => {
+    if (over) return;
+    over = true;
+    ends.forEach((end) => end());
+    canvas.remove();
+    renderer.dispose();
+    renderer.forceContextLoss(); // a browser keeps few of them
+  };
+  signal?.addEventListener("abort", dispose, { once: true });
+  /** a pause of the set-up, which stops there if the scene was let go */
+  const pause = async () => {
+    await breath();
+    if (over) throw new Error("the scene was let go");
+  };
+  renderer.debug.checkShaderErrors = still; // reading them waits for each program
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.VSMShadowMap;
+  renderer.capabilities.getMaxAnisotropy(); // asked now: later, the card is busy
   const canvas = renderer.domElement;
-  canvas.style.cssText = "display:block;width:100%;height:100%;touch-action:pan-y;" + (pixel ? "image-rendering:pixelated;" : "");
+  canvas.style.cssText = "display:block;height:100%;touch-action:pan-y;visibility:hidden;width:100%";
+  canvas.addEventListener("webglcontextlost", dispose, { once: true }); // the browser took it back
   container.appendChild(canvas);
 
+  const [left, right, bottom, top] = view;
+  const camera = new THREE.OrthographicCamera(left, right, top, bottom, 1, 220);
+  camera.position.set(Math.sin(AZ) * Math.cos(EL), Math.sin(EL), Math.cos(AZ) * Math.cos(EL)).multiplyScalar(90);
+  camera.lookAt(0, 0, 0);
+  camera.updateMatrixWorld();
+  await pause();
+
   const scene = new THREE.Scene();
-  const env = studio(renderer);
+  const studio = makeStudio();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const blur = () => pmrem.fromScene(studio, 0.035);
+  rehearse(renderer, () => blur().dispose());
+  await linked(renderer);
+  await pause();
+  const env = blur();
+  pmrem.dispose();
+  ends.push(() => env.dispose());
   scene.environment = env.texture;
   scene.environmentIntensity = 0.62;
   const fill = new THREE.DirectionalLight("#ffe9f0", 0.75);
   fill.position.set(18, 9, 5);
-  scene.add(fill);
   const key = new THREE.DirectionalLight("#fff0dc", 1.75);
   key.position.set(...light);
   key.castShadow = true;
-  key.shadow.mapSize.setScalar(still ? fine : shadow);
-  const [left, right, bottom, top] = cover;
-  Object.assign(key.shadow.camera, { left, right, bottom, top, near: 2, far: 60 });
+  key.shadow.mapSize.setScalar(shadow);
+  Object.assign(key.shadow.camera, { left: cover[0], right: cover[1], bottom: cover[2], top: cover[3], near: 2, far: 60 });
   key.shadow.bias = -0.0005;
   key.shadow.normalBias = 0.035;
   key.shadow.radius = 5;
   key.shadow.blurSamples = 14;
-  scene.add(key, key.target);
+  scene.add(fill, key, key.target);
+  await drawn(renderer);
+  await pause();
 
   const root = group(scene);
-  const tex = { blob: T.blobShadow(), rect: T.rectShadow(1, 1, 0.2, 0.2), slab: T.rectShadow(1, 1, 0.12, 0.07) };
-  if (ground) {
-    const floor = new THREE.Mesh(G.floorPlane(80, 80), new THREE.ShadowMaterial({ color: C.plum, opacity: ground }));
-    floor.receiveShadow = true;
-    root.add(floor);
+  shades ??= { blob: T.blobShadow(), rect: T.rectShadow(1, 1, 0.2, 0.2), slab: T.rectShadow(1, 1, 0.12, 0.07) };
+  await pause();
+
+  /** a part that never moves: built in a group of its own, made into a few meshes, then a pause */
+  async function fixed(build) {
+    const g = group(root);
+    build(g);
+    bake(g);
+    await pause();
   }
 
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 220);
-  const look = new THREE.Vector3(0, 2, 0);
-  camera.position.set(Math.sin(AZ) * Math.cos(EL), Math.sin(EL), Math.cos(AZ) * Math.cos(EL)).multiplyScalar(90).add(look);
-  camera.lookAt(look);
-  camera.updateMatrixWorld();
-  const v = new THREE.Vector3();
-  let width = 0;
-  let height = 0;
-  let aim = null;
-  /** the picture holds these points; with `axis`, that point stays on its middle line */
-  const frame = (points, { axis = null, pad = 1.03 } = {}) => (aim = { points, axis, pad, window: null });
-  /** or the picture is a window of `h` units, centred on a point */
-  const windowOn = (point, h) => (aim = { points: [point], axis: point, pad: 1, window: h });
-  function resize() {
-    const w = Math.max(1, container.clientWidth);
-    const h = Math.max(1, container.clientHeight);
-    if (w === width && h === height) return false;
-    width = w;
-    height = h;
-    renderer.setPixelRatio(pixel ? 1 / pixel : Math.min(window.devicePixelRatio || 1, still ? 3 : 2));
-    renderer.setSize(w, h, false);
-    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    for (const p of aim.points) {
-      v.set(...p).applyMatrix4(camera.matrixWorldInverse);
-      x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
-    }
-    let cx = (x0 + x1) / 2;
-    if (aim.axis) cx = v.set(...aim.axis).applyMatrix4(camera.matrixWorldInverse).x;
-    const side = Math.max(x1 - cx, cx - x0);
-    const half = aim.window ? aim.window / 2 : Math.max((y1 - y0) / 2, side / (w / h)) * aim.pad;
-    const cy = (y0 + y1) / 2;
-    Object.assign(camera, { left: cx - (half * w) / h, right: cx + (half * w) / h, top: cy + half, bottom: cy - half });
-    camera.updateProjectionMatrix();
-    return true;
-  }
-  /** where a point of the scene is in the picture, in px */
-  const place = (x, y, z) => {
-    v.set(x, y, z).project(camera);
-    return { x: ((v.x + 1) / 2) * width, y: ((1 - v.y) / 2) * height };
-  };
-
-  /** a tag of the page (`data-tag`) that a point of the scene holds; `on` is how much of it shows */
+  /** a tag of the page (`data-tag`) that a point of the scene holds; `on` is how much of it shows.
+      scheme.css keeps it inside the picture */
   const tags = new Map();
-  const tag = (name, x, y, z, on = 1) => {
-    if (!tags.has(name)) tags.set(name, container.querySelector(`[data-tag="${name}"]`));
-    const el = tags.get(name);
-    if (!el) return;
-    const p = place(x, y, z);
-    const half = el.offsetWidth / 2 + 4;
-    const left = Math.min(Math.max(p.x, half), container.clientWidth - half);
-    el.style.setProperty("--tip", `${(p.x - left).toFixed(1)}px`);
-    el.style.left = `${left.toFixed(1)}px`;
-    el.style.top = `${p.y.toFixed(1)}px`;
-    el.style.opacity = on;
-    el.style.setProperty("--on", on);
-    el.style.visibility = on > 0.01 ? "visible" : "hidden";
-  };
+  ends.push(() => tags.forEach((q) => q && (q.el.style.cssText = q.css)));
+  function tag(name, x, y, z, on = 1) {
+    if (!tags.has(name)) {
+      const el = container.querySelector(`[data-tag="${name}"]`);
+      tags.set(name, el && { el, css: el.style.cssText });
+    }
+    const q = tags.get(name);
+    if (!q) return;
+    const set = (key, value) => {
+      if (q[key] === value) return;
+      q[key] = value;
+      q.el.style.setProperty(key, value);
+    };
+    const show = on > 0.01;
+    set("visibility", show ? "visible" : "hidden");
+    if (!show) return;
+    const [a, b] = inWindow([x, y, z], view);
+    set("--x", `${(a * 100).toFixed(3)}cqw`);
+    set("--y", `${(b * 100).toFixed(3)}cqh`);
+    set("--on", `${+on.toFixed(3)}`);
+  }
 
-  /** starts the scene; returns what the page holds on to. `round(t)` is the round of the loop: when
-      it changes, the last picture melts into the next one */
-  function play(draw, spots, time = 0, round = () => 0) {
-    let raf = 0;
-    let start = 0;
+  /** the scene starts: `draw(t)` sets it at a moment, `time` is the first one. `round(t)` is the round
+      of its loop: when it changes, the last picture melts into the next one */
+  async function play(draw, { time = 0, round = () => 0 } = {}) {
     let now = time;
-    let veil = null;
-    // it stops when it is off the screen, and goes on from the same moment
-    const watch = new IntersectionObserver(([e]) => {
-      cancelAnimationFrame(raf);
-      start = 0;
-      if (e.isIntersecting) raf = requestAnimationFrame(loop);
+    let going = 0; // it sets off softly from its still
+    let size = "";
+    const render = (eye = camera) => renderer.render(scene, eye);
+    function fit() {
+      const w = Math.max(1, container.clientWidth);
+      const h = Math.max(1, container.clientHeight);
+      const dpr = still ? Math.min(window.devicePixelRatio || 1, 3) : Math.min(window.devicePixelRatio || 1, FULL) * ratio;
+      if (size === `${w} ${h} ${dpr}`) return false;
+      size = `${w} ${h} ${dpr}`;
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(w, h, false);
+      return true;
+    }
+
+    // its programs first, for all it will ever show, one after the other: with many at once, the card
+    // has no time left for the page
+    draw(now);
+    const away = [];
+    const all = [];
+    root.traverse((o) => {
+      if (!o.visible) away.push(o);
+      if (o.material) all.push(o);
+      o.visible = true;
     });
-    const render = () => renderer.render(scene, camera);
+    await pause();
+    for (const o of all) {
+      renderer.compile(o, camera, scene);
+      await linked(renderer);
+      await pause();
+    }
+    rehearse(renderer, () => renderer.shadowMap.render([key], scene, camera), scene);
+    await linked(renderer);
+    await pause();
+    fit();
+    // then what each piece needs on the card. The first drawing with a program is the slow one: one
+    // piece for each, its shadow and then itself; and after them the others, a dozen at a time
+    const elsewhere = new THREE.OrthographicCamera(); // it sees nothing: only the shadow is drawn
+    elsewhere.position.y = 500;
+    const met = new Set();
+    const steps = [];
+    const others = [];
+    all.forEach((o) => {
+      o.layers.disableAll();
+      const kind = `${renderer.properties.get(o.material).currentProgram.id} ${!!o.isInstancedMesh} ${o.castShadow || o.receiveShadow}`;
+      if (met.has(kind)) others.push(o);
+      else steps.push([[o], elsewhere], [[o], camera]);
+      met.add(kind);
+    });
+    for (let i = 0; i < others.length; i += 12) steps.push([others.slice(i, i + 12), camera]);
+    for (let i = 0, most = 1; i < steps.length; ) {
+      // as many as the page, and then the card, can take in a frame
+      const t = performance.now();
+      let n = 0;
+      while (n < most && i < steps.length && performance.now() - t < SLICE) {
+        const [pieces, eye] = steps[i++];
+        pieces.forEach((o) => o.layers.enable(0));
+        render(eye);
+        pieces.forEach((o) => o.layers.disableAll());
+        n++;
+      }
+      const took = await drawn(renderer);
+      most = took < 12 ? n * 2 : took < 24 ? n : 1;
+      await pause();
+    }
+    all.forEach((o) => o.layers.enable(0));
+    away.forEach((o) => (o.visible = false));
+
+    const veil = document.createElement("canvas");
+    ends.push(() => veil.remove());
     function melt() {
       render(); // the canvas does not keep its picture, so once more
-      veil ??= document.createElement("canvas");
       veil.width = canvas.width;
       veil.height = canvas.height;
       veil.style.cssText = "height:100%;pointer-events:none;width:100%";
@@ -177,49 +387,41 @@ export function createStage(container, { still = false, pixel = 0, ground = 0.13
       container.appendChild(veil);
       veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, easing: "cubic-bezier(0.65, 0, 0.35, 1)" }).onfinish = () => veil.remove();
     }
-    function loop(ms) {
-      if (!start) start = ms - now * 1000;
-      const next = (ms - start) / 1000;
-      if (round(next) !== round(now)) melt();
-      now = next;
-      draw(now);
-      render();
-      raf = requestAnimationFrame(loop);
-    }
-    resize();
-    draw(time);
-    render();
-    if (!still) watch.observe(container);
-    return {
-      spots,
+    const api = {
       info: () => renderer.info.render,
-      seek(t) {
-        now = t;
-        start = 0;
-        draw(t);
+      run(dt) {
+        fit();
+        going = Math.min(1, going + dt);
+        const next = now + dt * going;
+        if (round(next) !== round(now)) melt();
+        now = next;
+        draw(now);
         render();
       },
-      resize() {
-        const changed = resize();
-        if (changed) {
-          draw(now);
-          render();
-        }
-        return changed;
+      seek(t) {
+        now = t;
+        fit();
+        draw(now);
+        render();
       },
-      dispose() {
-        watch.disconnect();
-        cancelAnimationFrame(raf);
-        env.dispose();
-        scene.traverse((o) => {
-          if (o.isMesh && o.material && o.material.map) o.material.map.dispose();
-        });
-        renderer.dispose();
-        renderer.forceContextLoss(); // a browser keeps few of them
-        canvas.remove();
-        veil?.remove();
-      },
+      dispose,
     };
+    api.seek(time);
+    canvas.style.visibility = "";
+    container.dataset.live = "";
+    ready();
+    if (!still) {
+      // off the screen it stops, and it goes on from the same moment
+      const watch = new IntersectionObserver(([e]) => (e.isIntersecting ? start(api) : stop(api)), { rootMargin: "120px" });
+      watch.observe(container);
+      ends.push(() => watch.disconnect());
+    }
+    ends.push(() => {
+      stop(api);
+      delete container.dataset.live;
+    });
+    await drawn(renderer); // the next scene finds the card free
+    return api;
   }
-  return { scene, root, tex, frame, windowOn, place, tag, play };
+  return { root, tex: shades, breath: pause, fixed, tag, play };
 }

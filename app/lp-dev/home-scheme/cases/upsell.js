@@ -7,9 +7,11 @@ import * as G from "@/components/sections/landing-v3/kitchen/geo.js";
 import * as M from "@/components/sections/landing-v3/kitchen/mats.js";
 import { mesh, group, softShadow } from "@/components/sections/landing-v3/kitchen/world.js";
 import { clamp, lerp, mod } from "@/components/sections/landing-v3/kitchen/util.js";
-import { TONE, makePerson, panel, pixelText } from "../base/cast.js";
-import { AZ, EL } from "../base/stage.js";
-import { TOP, agent, blinks, loadLogos, logoFace, openCase, out3, pop, smooth, span } from "./kit.js";
+import { bake } from "../base/bake.js";
+import { TONE, makePerson, panel } from "../base/cast.js";
+import { AZ } from "../base/view.js";
+import { veer } from "../base/time.js";
+import { TOP, agent, blinks, dye, lap, logoFace, openCase, pop, smooth, soft, span } from "./kit.js";
 
 const DEG = Math.PI / 180;
 const F = { s: 1.72, h: 0.82, r: 0.4 };
@@ -23,49 +25,66 @@ const PLOTS = [
   { x: 2.65, z: -0.9, tone: TONE.purple, co: ["Figma", "Framer"], from: [3.3, 3.1] },
 ];
 const PANES = [-0.42, 0, 0.42];
+const WAIT = Math.atan2(-0.55, -0.83); // which way they look in the line
 const WORK = PLOTS.length * MORE; // steps with a floor to add, then one of rest
 const LOOP = (WORK + 1) * STEP;
 const LEAD = 1.85; // the next customers are there before their first people come
 const round = (t) => Math.floor((t + LEAD) / LOOP);
+const [LIT, DARK] = [C.yellow10, "#5b2a55"];
 
+/** a floor: its walls, its windows with everybody in, and for a new one each window on its own */
 function makeFloor(parent, tone, ground) {
   const g = group(parent);
-  mesh(G.block(F.s, F.h - 0.06, F.s, F.r, 0.07, 12), M.soft(tone.c30, 0.55), g);
-  mesh(G.block(F.s + 0.1, 0.1, F.s + 0.1, F.r + 0.05, 0.04, 12), M.soft(C.ink10, 0.55), g, 0, F.h - 0.09, 0);
+  const walls = group(g);
+  const lit = group(g);
+  const fresh = group(g);
+  mesh(G.block(F.s, F.h - 0.06, F.s, F.r, 0.07, 12), M.soft(tone.c30, 0.55), walls);
+  mesh(G.block(F.s + 0.1, 0.1, F.s + 0.1, F.r + 0.05, 0.04, 12), M.soft(C.ink10, 0.55), walls, 0, F.h - 0.09, 0);
   const panes = [];
   [0, 1].forEach((side) => {
-    const wall = group(g);
-    wall.rotation.y = side * 90 * DEG;
+    const on = (parent, geo, mat, x, y, cast) => {
+      const wall = group(parent);
+      wall.rotation.y = side * 90 * DEG;
+      return mesh(geo, mat, wall, x, y, F.s / 2 - 0.02, cast);
+    };
     PANES.forEach((x, k) => {
       if (ground && side === 0 && k === 1) return;
-      panes.push(mesh(panel(0.3, 0.42, 0.09, 0.05, 0.015), M.glow(C.plum), wall, x, F.h * 0.5 - 0.03, F.s / 2 - 0.02, false));
+      const pane = (parent) => on(parent, panel(0.3, 0.42, 0.09, 0.05, 0.015), M.glow(LIT), x, F.h * 0.5 - 0.03, false);
+      pane(lit);
+      if (!ground) panes.push(dye(pane(fresh)));
     });
-    if (ground && side === 0) mesh(panel(0.42, 0.58, 0.17, 0.05, 0.015), M.soft(C.plum, 0.5), wall, 0, 0.3, F.s / 2 - 0.02);
+    if (ground && side === 0) on(walls, panel(0.42, 0.58, 0.17, 0.05, 0.015), M.soft(C.plum, 0.55), 0, 0.3);
   });
-  return { g, panes };
+  bake(walls);
+  bake(lit);
+  return { g, lit, fresh, panes };
 }
 
-export async function createUpsell(container, { logos, still, time, pixel } = {}) {
-  const art = await loadLogos(Object.fromEntries(PLOTS.flatMap((p) => p.co).map((n) => [n, logos[n]])));
-  const stage = openCase(container, { still, pixel, tone: TONE.green });
-  const { root, tex } = stage;
+export async function createUpsell(container, options) {
+  const stage = await openCase(container, { ...options, tone: TONE.green });
+  const { root, tex, breath } = stage;
+  const art = await stage.art(PLOTS.flatMap((p) => p.co));
 
-  const plots = PLOTS.map((p, i) => {
-    softShadow(root, tex.rect, p.x + 0.08, p.z + 0.04, F.s + 0.8, F.s + 0.8, 0.26, TOP + 0.012);
+  const plots = [];
+  for (const [i, p] of PLOTS.entries()) {
     const floors = Array.from({ length: MORE + 1 }, (_, k) => makeFloor(root, p.tone, k === 0));
     const roof = group(root);
     mesh(G.block(F.s - 0.2, 0.16, F.s - 0.2, F.r - 0.06, 0.06, 10), M.soft(C.ink0, 0.5), roof);
-    const marks = p.co.map((n) => logoFace(roof, art[n].own, 1.02, 0, 0.165, 0));
-    return { ...p, i, floors, roof, marks };
-  });
+    const marks = p.co.map((n) => logoFace(roof, art[n], 1.02, 0, 0.165, 0));
+    plots.push({ ...p, i, floors, roof, marks });
+    await breath();
+  }
 
   // the lever, and your agent behind it
-  const desk = group(root, 3.5, TOP, -2.55);
-  mesh(G.block(0.66, 0.3, 0.66, 0.18, 0.06, 8), M.soft(C.ink0, 0.5), desk);
-  mesh(G.block(0.14, 0.02, 0.44, 0.06, 0.008, 5), M.soft(C.plum, 0.6), desk, 0, 0.296, 0, false);
-  const stick = group(desk, 0, 0.24, 0);
-  mesh(G.cylinder(0.05, 0.06, 0.62, 14), M.soft(C.ink60, 0.5), stick);
-  mesh(G.sphere(0.16, 22, 16), M.soft(TONE.blue.c30, 0.4), stick, 0, 0.68, 0);
+  await stage.fixed((g) => {
+    PLOTS.forEach((p) => softShadow(g, tex.rect, p.x + 0.08, p.z + 0.04, F.s + 0.8, F.s + 0.8, 0.26, TOP + 0.012));
+    mesh(G.block(0.66, 0.3, 0.66, 0.18, 0.06, 8), M.soft(C.ink0, 0.5), g, 3.5, TOP, -2.55);
+    mesh(G.block(0.14, 0.02, 0.44, 0.06, 0.008, 5), M.soft(C.plum, 0.5), g, 3.5, TOP + 0.296, -2.55);
+  });
+  const stick = group(root, 3.5, TOP + 0.24, -2.55);
+  mesh(G.cylinder(0.05, 0.06, 0.62, 14), M.soft(C.ink60, 0.45), stick);
+  mesh(G.sphere(0.16, 22, 16), M.soft(TONE.blue.c30, 0.45), stick, 0, 0.68, 0);
+  bake(stick);
   const robot = agent(root, tex, [3.36, -3.55], C.green20);
 
   // two groups of three, who take turns
@@ -76,55 +95,63 @@ export async function createUpsell(container, { logos, still, time, pixel } = {}
       return { ...m, k, seed: c * 3 + k };
     }),
   );
-  /** one of them, `u` seconds after the building is full */
+  const way = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]);
+  const far = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+  /** one of them, `u` seconds after the building is full: it comes, it waits at the door, it goes in */
   function queue(p, { pose, k, seed, root: g }, u, t) {
-    const z = p.z + F.s / 2 + 0.46;
-    const spot = [p.x - 0.12 + k * 0.66, z];
+    const from = [p.from[0] + k * 0.3, p.from[1] - k * 0.1];
+    const spot = [p.x - 0.12 + k * 0.66, p.z + F.s / 2 + 0.46];
     const door = [p.x, p.z + F.s / 2 - 0.1];
-    const come = span(u, -1.5 + k * 0.16, -0.2 + k * 0.16);
-    const go = span(u, 2.0 + k * 0.3, 2.5 + k * 0.3);
-    const [a, b, w] = go > 0 ? [spot, door, go] : [[p.from[0] + k * 0.3, p.from[1] - k * 0.1], spot, smooth(come)];
-    const dx = b[0] - a[0];
-    const dz = b[1] - a[1];
-    const len = Math.hypot(dx, dz) || 1;
-    const waits = come >= 1 && go <= 0;
-    const size = Math.min(pop(span(u, -1.6 + k * 0.16, -1.3 + k * 0.16)), 1 - smooth(span(go, 0.6, 1)));
-    // while they wait they look at the door, and hop
-    const turn = waits ? [-0.55, -0.83] : [dx / len, dz / len];
-    pose({ x: lerp(a[0], b[0], w), y: TOP, z: lerp(a[1], b[1], w), dir: turn, beat: waits ? (t + k * 0.37) * 4.4 : w * len * 5.2, blink: blinks(t, seed), show: size > 0.02 });
+    const there = -0.2 + k * 0.16;
+    const off = 2.0 + k * 0.3;
+    const [c, d] = [span(u, there - 1.3, there), span(u, off, off + 0.6)];
+    const [come, go] = [smooth(c), smooth(d)];
+    const [a, b, w] = d > 0 ? [spot, door, go] : [from, spot, come];
+    const size = Math.min(pop(span(u, there - 1.4, there - 1.1)), 1 - soft(d, 0.45, 0.9));
+    // while it waits it looks at the door, and hops
+    const waits = soft(u, there - 0.1, there + 0.2) * (1 - soft(u, off - 0.35, off));
+    const face = veer(veer(way(from, spot), WAIT, soft(u, there - 0.3, there + 0.15)), way(spot, door), soft(u, off - 0.35, off + 0.1));
+    pose({
+      x: lerp(a[0], b[0], w),
+      y: TOP,
+      z: lerp(a[1], b[1], w),
+      face,
+      beat: (come * far(from, spot) + go * far(spot, door)) * 5.2,
+      stride: 4 * (c * (1 - c) + d * (1 - d)),
+      hop: waits * Math.sin((t + k * 0.37) * 4.4) ** 2,
+      blink: blinks(t, seed),
+      show: size > 0.02,
+    });
     g.scale.setScalar(0.6 * Math.max(size, 0.01));
   }
-  const plus = pixelText("+1", 0.13, TONE.green.c40);
-  plus.rotation.set(-EL, AZ, 0, "YXZ");
-  root.add(plus);
+  await breath();
 
-  const LIT = M.glow(C.yellow10);
-  const DARK = M.glow("#5b2a55");
   let shown = [];
   function draw(t) {
     stage.tick(t);
     const turn = round(t);
     const v = t - turn * LOOP; // from -LEAD on
-    const step = Math.floor(v / STEP);
+    const [step, pull] = lap(v, STEP);
     const works = step >= 0 && step < WORK;
-    const pull = mod(v, STEP);
     stick.rotation.x = lerp(-32, 34, works ? smooth(span(pull, 0.85, 1.1)) - smooth(span(pull, 1.7, 2.3)) : 0) * DEG;
     for (const p of plots) {
       // the floors it got so far, and the seconds since it was full the last time
       const got = clamp(Math.floor((v - p.i * STEP) / (PLOTS.length * STEP)) + 1, 0, MORE);
       const u = got ? v - (p.i + (got - 1) * PLOTS.length) * STEP : -1;
       const base = Math.max(got, 1); // floors before the last one
-      // full: the roof jumps, a floor opens under it, and both come down
-      const jump = u < 1.45 ? out3(span(u, 1.05, 1.45)) : 1 - span(u, 1.62, 1.9) ** 2;
+      // full: the roof goes up, a floor opens under it, and both come down
+      const jump = soft(u, 1.0, 1.45) * (1 - soft(u, 1.6, 2.1));
       const made = pop(span(u, 1.2, 1.5));
-      p.floors.forEach(({ g, panes }, k) => {
-        const fresh = got > 0 && k === base;
-        const size = fresh ? Math.max(made, 0.01) : 1;
-        g.visible = k < base || (fresh && size > 0.02);
-        g.position.set(p.x, TOP + k * F.h + (fresh ? jump * GAP : 0), p.z);
+      p.floors.forEach(({ g, lit, fresh, panes }, k) => {
+        const last = got > 0 && k === base;
+        const size = last ? Math.max(made, 0.01) : 1;
+        g.visible = k < base || (last && size > 0.02);
+        g.position.set(p.x, TOP + k * F.h + (last ? jump * GAP : 0), p.z);
         g.scale.setScalar(size);
         // a new floor fills up, seat by seat
-        panes.forEach((m, n) => (m.material = !fresh || u > 2.45 + n * 0.14 ? LIT : DARK));
+        lit.visible = !last;
+        fresh.visible = last;
+        if (last) panes.forEach((glow, n) => glow(DARK, LIT, soft(u, 2.35 + n * 0.14, 2.6 + n * 0.14)));
       });
       p.high = (base + made) * F.h + jump * GAP;
       p.roof.position.set(p.x, TOP + p.high - 0.02, p.z);
@@ -148,14 +175,10 @@ export async function createUpsell(container, { logos, still, time, pixel } = {}
       const at = mod(mine, WORK + 1);
       crew.forEach((m) => queue(plots[at % PLOTS.length], m, at < WORK ? t - mine * STEP : -9, t));
     });
-    const q = span(pull - 1.5, 0, 1.3);
-    plus.visible = works && q > 0 && q < 1;
-    plus.position.set(by.x + 1.5, by.roof.position.y - 0.5 + 0.5 * out3(q), by.z - 0.9);
-    plus.scale.setScalar(Math.max(0.01, Math.min(span(q, 0, 0.14), 1 - span(q, 0.8, 1))));
     // it turns to the building of the moment
     const was = works ? (step ? (step - 1) % PLOTS.length : 1) : step < 0 ? 1 : PLOTS.length - 1;
     const face = lerp(was, by.i, smooth(span(pull, 0, 0.5)));
     robot(t, { face: 4 * DEG, look: -0.5 + 0.22 * face + 0.06 * Math.sin(t * 0.9) });
   }
-  return stage.play(draw, () => ({}), time, round);
+  return stage.play(draw, { ...options, round });
 }

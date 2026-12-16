@@ -7,76 +7,72 @@ import { C } from "@/components/sections/landing-v3/kitchen/palette.js";
 import * as G from "@/components/sections/landing-v3/kitchen/geo.js";
 import * as M from "@/components/sections/landing-v3/kitchen/mats.js";
 import { mesh, group, softShadow } from "@/components/sections/landing-v3/kitchen/world.js";
-import { clamp, mod } from "@/components/sections/landing-v3/kitchen/util.js";
+import { clamp } from "@/components/sections/landing-v3/kitchen/util.js";
+import { bake } from "../base/bake.js";
 import { TONE, makeRobot, panel } from "../base/cast.js";
 import { PIPE, Route, pipeKit } from "../base/pipes.js";
 import { createStage } from "../base/stage.js";
+import { blinks, lap, smooth, soft } from "../base/time.js";
+import { EL, windowOn } from "../base/view.js";
 
-export const TONES = [TONE.yellow, TONE.pink, TONE.purple, TONE.green];
-export const PAD = { s: 8.6, h: 0.42, r: 1.3 };
+export { blinks, lap, smooth, soft };
+
+const PAD = { s: 8.6, h: 0.42, r: 1.3 };
 /** where things stand */
 export const TOP = PAD.h + 0.03;
+/** the picture: every use case is framed the same, in the shape scheme.css gives its box. It goes 5.1
+    units up the screen over the middle of the pad */
+const K = PAD.s / 2;
+export const VIEW = windowOn([[-K, 0, K], [K, 0, -K], [K, -0.5, K], [0, 5.1 / Math.cos(EL), 0]], 39 / 28, { axis: [0, 0, 0], pad: 1.04 });
 
-export const smooth = (u) => {
-  const k = clamp(u);
-  return k * k * (3 - 2 * k);
-};
-export const out3 = (u) => 1 - (1 - clamp(u)) ** 3;
 /** 0 to 1 from `a` to `b` */
 export const span = (t, a, b) => clamp((t - a) / (b - a));
-/** a piece comes in: it grows to its size and stops there */
-export const pop = out3;
-export const blinks = (t, i = 0, every = 3.8) => {
-  const k = clamp((mod(t + i * 1.13, every) - (every - 0.2)) / 0.2);
-  return k <= 0 || k >= 1 ? 0 : Math.sin(Math.PI * k);
+/** a piece comes in: it sets off softly, then it takes its time to stop */
+export const pop = (u) => {
+  const k = clamp(u);
+  return 1 - (1 - k) ** 3 * (1 + 3 * k);
 };
 
-/** the pad, its pipe and the picture: every use case is framed the same */
-export function openCase(container, { still, pixel, tone, feed = 2.15, top = 5.1 }) {
-  const stage = createStage(container, { still, pixel, span: 9.5, shadow: 1024, ground: 0 });
-  const { root, tex } = stage;
+/** the pad, its pipe and the picture. `art(names)` loads the logos of those companies */
+export async function openCase(container, { logos, marks, tone, still, signal }) {
+  const stage = await createStage(container, { view: VIEW, still, signal, cover: [-5.6, 5.6, -5.2, 6], shadow: 608 });
+  const { root, tex, breath, fixed } = stage;
   const s = PAD.s;
-  softShadow(root, tex.slab, 0.2, 0.14, s + 1.7, s + 1.7, 0.27, 0.005);
-  mesh(G.block(s, PAD.h, s, PAD.r, 0.12, 18), M.soft(C.ink10, 0.62), root);
-  mesh(G.block(s - 0.52, 0.06, s - 0.52, PAD.r - 0.24, 0.022, 16), M.soft(tone.c10, 0.7), root, 0, PAD.h - 0.03, 0);
-
-  const clock = { value: 0 };
-  const kit = pipeKit(TONES, clock);
   // the pipe comes up from the ground and goes down into the pad, so nothing is cut by the picture
-  const foot = -s / 2 + 0.72;
+  const foot = -K + 0.72;
   const up = foot - 2.15;
   const high = PAD.h + 1.5;
+  const feed = 2.15;
+  await fixed((g) => {
+    softShadow(g, tex.slab, 0.2, 0.14, s + 1.7, s + 1.7, 0.27, 0.005);
+    mesh(G.block(s, PAD.h, s, PAD.r, 0.12, 18), M.soft(C.ink10, 0.62), g);
+    mesh(G.block(s - 0.52, 0.06, s - 0.52, PAD.r - 0.24, 0.022, 16), M.soft(tone.c10, 0.7), g, 0, PAD.h - 0.03, 0);
+    softShadow(g, tex.blob, up, feed, 2.1, 2.1, 0.3, 0.008);
+    [
+      [up, 0],
+      [foot, PAD.h],
+    ].forEach(([x, h]) => {
+      mesh(G.puck(PIPE.r + 0.2, 0.2, 0.07, 48), M.soft(C.ink10, 0.55), g, x, h, feed);
+      mesh(G.puck(PIPE.r + 0.12, 0.22, 0.06, 48), M.soft(TONE.blue.c30, 0.5), g, x, h + 0.14, feed);
+    });
+  });
+
+  const clock = { value: 0 };
+  const kit = pipeKit([TONE.yellow, TONE.pink, TONE.purple, TONE.green], clock);
   const route = new Route([[up, 0.02, feed], [up, high, feed], [foot, high, feed], [foot, PAD.h, feed]], 0.8);
   kit.pipe(root, route);
   const run = kit.sparks(root, route);
-  softShadow(root, tex.blob, up, feed, 2.1, 2.1, 0.3, 0.008);
-  [
-    [up, 0],
-    [foot, PAD.h],
-  ].forEach(([x, h]) => {
-    mesh(G.puck(PIPE.r + 0.2, 0.2, 0.07, 48), M.soft(C.ink10, 0.55), root, x, h, feed);
-    mesh(G.puck(PIPE.r + 0.12, 0.22, 0.06, 48), M.soft(TONE.blue.c30, 0.5), root, x, h + 0.14, feed);
-  });
-
-  const k = s / 2;
-  // `top` is how high the picture goes, in units on the screen over the middle of the pad
-  stage.frame([[-k, 0, k], [k, 0, -k], [k, -0.5, k], [0, top / 0.8165, 0]], { axis: [0, 0, 0], pad: 1.04 });
+  await breath();
   return {
     ...stage,
     kit,
+    art: (names) => loadLogos(names, (id) => (id.startsWith("mark-") ? marks[+id.slice(5)] : logos[id] || `/integrations/${id}.svg`), breath),
     /** what moves in every case; call it first */
     tick(t) {
       clock.value = t;
       run(t);
     },
   };
-}
-
-/** the round stage in the middle of a pad, with the stream running round it */
-export function roundStage(root, kit, r, h = 0.26, color = C.ink10) {
-  mesh(G.puck(r, h, 0.07, 88), M.soft(color, 0.55), root, 0, TOP, 0);
-  kit.ring(group(root, 0, TOP + h * 0.5, 0), r, 0.1);
-  return TOP + h;
 }
 
 /* ── companies ── */
@@ -89,51 +85,43 @@ const load = (src) =>
     img.src = src;
   });
 
-/** the logos, each as a texture: its own colours, and a grey one for a company at rest */
-export async function loadLogos(list) {
+/** the logos of `names`, each as a texture */
+async function loadLogos(names, src, breath) {
   const px = 256;
-  const entries = await Promise.all(
-    Object.entries(list).map(async ([name, src]) => {
-      const img = await load(src);
-      const w = img.naturalWidth || 1;
-      const h = img.naturalHeight || 1;
-      const k = (px * 0.94) / Math.max(w, h);
-      const draw = () => {
-        const c = document.createElement("canvas");
-        c.width = px;
-        c.height = px;
-        c.getContext("2d").drawImage(img, (px - w * k) / 2, (px - h * k) / 2, w * k, h * k);
-        return c;
-      };
-      const own = draw();
-      const grey = draw();
-      const g = grey.getContext("2d");
-      const d = g.getImageData(0, 0, px, px);
-      for (let i = 0; i < d.data.length; i += 4) {
-        const l = (0.3 * d.data[i] + 0.59 * d.data[i + 1] + 0.11 * d.data[i + 2]) / 255;
-        // from the palette's grey-mauve to nearly white
-        d.data[i] = 128 + 116 * l;
-        d.data[i + 1] = 106 + 134 * l;
-        d.data[i + 2] = 121 + 122 * l;
-      }
-      g.putImageData(d, 0, 0);
-      const tex = (c) => {
-        const q = new THREE.CanvasTexture(c);
-        q.colorSpace = THREE.SRGBColorSpace;
-        q.anisotropy = 8;
-        return q;
-      };
-      return [name, { own: tex(own), grey: tex(grey) }];
-    }),
-  );
-  return Object.fromEntries(entries);
+  const images = await Promise.all(names.map((name) => load(src(name))));
+  const art = {};
+  for (const [i, img] of images.entries()) {
+    const w = img.naturalWidth || 1;
+    const h = img.naturalHeight || 1;
+    const k = (px * 0.94) / Math.max(w, h);
+    const c = document.createElement("canvas");
+    c.width = px;
+    c.height = px;
+    c.getContext("2d").drawImage(img, (px - w * k) / 2, (px - h * k) / 2, w * k, h * k);
+    const map = new THREE.CanvasTexture(c);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 8;
+    art[names[i]] = map;
+    await breath();
+  }
+  return art;
 }
 
-const faces = new Map();
-/** a logo printed on something: flat on the ground, or standing and facing +z */
-export function logoFace(parent, map, size, x, y, z, { standing = false } = {}) {
-  if (!faces.has(map)) faces.set(map, new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }));
-  const m = new THREE.Mesh(standing ? G.plane(size, size) : G.floorPlane(size, size), faces.get(map));
+/** a company at rest: its logo goes from the palette's grey-mauve to nearly white */
+const REST = `#include <map_fragment>
+  float light = dot(sRGBTransferOETF(vec4(diffuseColor.rgb, 1.0)).rgb, vec3(0.3, 0.59, 0.11));
+  vec4 grey = vec4(mix(vec3(128.0, 106.0, 121.0), vec3(244.0, 240.0, 243.0), light) / 255.0, 1.0);
+  diffuseColor.rgb = mix(diffuseColor.rgb, sRGBTransferEOTF(grey).rgb, rest);`;
+
+/** a logo printed on something: flat on the ground, or standing and facing +z. Its `rest.value` is
+    how grey it is, from its own colours at 0 */
+export function logoFace(parent, map, size, x, y, z, { standing = false, rest = 0 } = {}) {
+  const ink = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  const m = Object.assign(new THREE.Mesh(standing ? G.plane(size, size) : G.floorPlane(size, size), ink), { rest: { value: rest } });
+  ink.onBeforeCompile = (shader) => {
+    shader.uniforms.rest = m.rest;
+    shader.fragmentShader = `uniform float rest;\n${shader.fragmentShader.replace("#include <map_fragment>", REST)}`;
+  };
   m.position.set(x, y, z);
   m.renderOrder = 3;
   parent.add(m);
@@ -141,30 +129,21 @@ export function logoFace(parent, map, size, x, y, z, { standing = false } = {}) 
 }
 
 /** a company as a game piece: a white tile with its logo, on a base that shows how it went */
-export function makeToken(parent, logo, { s = 0.9 } = {}) {
+export function makeToken(parent, map, { s = 0.9 } = {}) {
   const root = group(parent);
   const base = mesh(G.block(s, 0.15, s, s * 0.27, 0.045, 7), M.soft(C.ink50, 0.6), root);
-  mesh(G.block(s - 0.04, 0.13, s - 0.04, s * 0.25, 0.04, 7), M.soft(C.ink0, 0.55), root, 0, 0.13, 0);
-  const own = logoFace(root, logo.own, s * 0.6, 0, 0.264, 0);
-  const grey = logoFace(root, logo.grey, s * 0.6, 0, 0.264, 0);
-  grey.visible = false;
-  return {
-    root,
-    h: 0.26,
-    /** `tone` of its base, or null for a company with no news; `rest` greys the logo */
-    set(tone, rest = false) {
-      base.material = M.soft(tone || C.ink50, 0.6);
-      own.visible = !rest;
-      grey.visible = rest;
-    },
-  };
+  const tile = mesh(G.block(s - 0.04, 0.13, s - 0.04, s * 0.25, 0.04, 7), M.soft(C.ink0, 0.55), root, 0, 0.13, 0);
+  const logo = logoFace(root, map, s * 0.6, 0, 0.264, 0);
+  return { root, h: 0.26, base, tile, logo };
 }
 
 /** a flag on its pole */
 export function makeFlag(parent, color, { h = 0.95 } = {}) {
   const root = group(parent);
-  mesh(G.cylinder(0.028, 0.034, h, 10), M.soft(C.plum, 0.5), root);
-  mesh(G.sphere(0.05, 12, 10), M.soft(C.ink0, 0.5), root, 0, h + 0.02, 0);
+  const pole = group(root);
+  mesh(G.cylinder(0.028, 0.034, h, 10), M.soft(C.plum, 0.5), pole);
+  mesh(G.sphere(0.05, 12, 10), M.soft(C.ink0, 0.5), pole, 0, h + 0.02, 0);
+  bake(pole);
   const cloth = group(root, 0, h - 0.2, 0);
   mesh(panel(0.48, 0.32, 0.07, 0.05, 0.015), M.soft(color, 0.6), cloth, 0.26, 0, -0.025);
   return { root, cloth };

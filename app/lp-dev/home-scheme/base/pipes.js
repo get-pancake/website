@@ -1,5 +1,5 @@
-// The way out of the warehouse: energy in glass pipes. Every floor puts its colour in one column,
-// so the stream gains a strand a floor; at the foot it is one stream of four, and it splits in
+// The way out of the warehouse: energy in glass pipes. Every layer puts its colour in one column,
+// so the stream gains a strand a layer; at the foot it is one stream of four, and it splits in
 // three. The stream is drawn by a shader on a tube (no texture): four ribbons that wind, and
 // pulses that run along them.
 
@@ -74,7 +74,7 @@ uniform float t; uniform vec3 c0; uniform vec3 c1; uniform vec3 c2; uniform vec3
 uniform float twist; uniform vec4 from; uniform float gap;
 varying vec2 vUv; varying float vS; varying float vPulse; varying vec3 vN;
 void main() {
-  // how many colours run here: one more after each floor
+  // how many colours run here: one more after each layer
   float n = step(from.x, vS) + step(from.y, vS) + step(from.z, vS) + step(from.w, vS);
   if (n < 0.5) discard;
   float wob = 0.05 * sin(vS * 2.6 - t * 3.2) + 0.03 * sin(vS * 6.1 - t * 5.0);
