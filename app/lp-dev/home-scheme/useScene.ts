@@ -8,17 +8,18 @@ import type { Scene } from "./base/base";
  * Sets a scene up over its still, and lets it go: when the visitor comes near, one scene at a time,
  * the nearest first. base/stage.js does the rest (the pauses, the takeover, the pace).
  *
- * The still is the picture for who asked for less motion, and where WebGL is missing or too slow. A
- * phone gives the memory back once the place is far, and sets the scene up again on the way back.
+ * The still is the picture for who asked for less motion, and where WebGL is missing or too slow. The
+ * memory goes back once the place is far, and the scene is set up again on the way back.
  */
 
 export type Options = { font: string; still: boolean; time?: number; signal: AbortSignal };
 
 const NEAR = "150% 0px";
 const FAR = "300% 0px";
-const PHONE = "(max-width: 767px)";
 
 type Job = { el: HTMLElement; boot: () => Promise<void> };
+/** scenes that take turns on one place: the one in front goes first */
+const behind = ({ el }: Job) => el.closest("[data-on], [data-place]")?.hasAttribute("data-place") ?? false;
 const waiting: Job[] = [];
 let working = false;
 const away = ({ el }: Job) => {
@@ -28,21 +29,23 @@ const away = ({ el }: Job) => {
 async function next() {
   if (working || !waiting.length) return;
   working = true;
-  const job = waiting.reduce((a, b) => (away(b) < away(a) ? b : a));
+  const job = waiting.reduce((a, b) => (away(b) - away(a) || Number(behind(b)) - Number(behind(a))) < 0 ? b : a);
   waiting.splice(waiting.indexOf(job), 1);
   await job.boot();
   working = false;
   next();
 }
 
-/** `time` is for the captures: the scene shows that moment, and stays there */
-export function useScene(stage: RefObject<HTMLDivElement>, name: string, make: (el: HTMLDivElement, options: Options) => Promise<Scene>, time?: number) {
+/** `time` is for the captures: the scene shows that moment, and stays there. Until it is `wanted`,
+    only the still is there. Where scenes take turns on one place of the page (`data-place`), near and
+    far are about that place: a scene out of sight on it is not far */
+export function useScene(stage: RefObject<HTMLDivElement>, name: string, make: (el: HTMLDivElement, options: Options) => Promise<Scene>, time?: number, wanted = true) {
   useEffect(() => {
     const el = stage.current;
-    if (!el) return;
+    if (!el || !wanted) return;
+    const place = el.closest<HTMLElement>("[data-place]") ?? el;
     const still = time !== undefined;
     if (!still && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const phone = window.matchMedia(PHONE);
     const scenes = ((window as unknown as { __scenes?: Record<string, Scene> }).__scenes ??= {}); // for the captures
     let near: IntersectionObserver;
     let far: IntersectionObserver | undefined;
@@ -61,7 +64,7 @@ export function useScene(stage: RefObject<HTMLDivElement>, name: string, make: (
         ([e]) => {
           if (!e.isIntersecting) return;
           near.disconnect();
-          if (phone.matches && !still) {
+          if (!still) {
             far = new IntersectionObserver(
               ([f]) => {
                 if (f.isIntersecting) return;
@@ -70,7 +73,7 @@ export function useScene(stage: RefObject<HTMLDivElement>, name: string, make: (
               },
               { rootMargin: FAR },
             );
-            far.observe(el);
+            far.observe(place);
           }
           job = {
             el,
@@ -94,7 +97,7 @@ export function useScene(stage: RefObject<HTMLDivElement>, name: string, make: (
         },
         { rootMargin: NEAR },
       );
-      near.observe(el);
+      near.observe(place);
     };
     watch();
     return () => {
@@ -102,5 +105,5 @@ export function useScene(stage: RefObject<HTMLDivElement>, name: string, make: (
       stop();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `make` is the scene's own, it never changes
-  }, [stage, name, time]);
+  }, [stage, name, time, wanted]);
 }

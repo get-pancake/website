@@ -61,9 +61,13 @@ export function rectShadow(w, h, radius = 0.18, blur = 0.16) {
   const cv = canvas(W, H);
   const g = cv.getContext("2d");
   const pad = blur * W;
-  g.filter = `blur(${pad * 0.5}px)`;
+  // the shape itself falls outside of the canvas, only its shadow is in: the same picture as
+  // `filter: blur(pad / 2)`, which Safari does not have on a canvas (its edges came out hard)
+  g.shadowColor = "#fff";
+  g.shadowBlur = pad;
+  g.shadowOffsetX = W * 2;
   g.fillStyle = "#fff";
-  rrect(g, pad, pad, W - pad * 2, H - pad * 2, radius * W);
+  rrect(g, pad - W * 2, pad, W - pad * 2, H - pad * 2, radius * W);
   g.fill();
   return texture(cv, { srgb: false });
 }

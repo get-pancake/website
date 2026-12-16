@@ -149,14 +149,14 @@ const TAGS: Record<string, ReactNode> = {
   )),
 };
 
-export function CaseScene({ id, time, label }: { id: string; time?: number; label: string }) {
+export function CaseScene({ id, time, label, wanted }: { id: string; time?: number; label: string; wanted?: boolean }) {
   const stage = useRef<HTMLDivElement>(null);
-  useScene(stage, id, (el, options) => createCase(id, el, { logos: CO, marks: MADE_UP, ...options, time: time ?? STILLS[id].at }), time);
+  useScene(stage, id, (el, options) => createCase(id, el, { logos: CO, marks: MADE_UP, ...options, time: time ?? STILLS[id].at }), time, wanted);
   return (
     <div className="hs-scene" data-scene={id} ref={stage} role="img" aria-label={label}>
       <span className="hs-face" aria-hidden="true" />
       {/* eslint-disable-next-line @next/next/no-img-element -- drawn at its own size from the scene */}
-      <img className="hs-still" src={`/lp-scheme/still/${id}.webp`} alt="" loading="lazy" decoding="async" />
+      <img className="hs-still" src={`/lp-scheme/still/${id}.webp`} srcSet={`/lp-scheme/still/${id}-1280.webp 1280w, /lp-scheme/still/${id}.webp 1920w`} sizes="(max-width: 900px) 108vw, 960px" alt="" loading="lazy" decoding="async" />
       {TAGS[id]}
     </div>
   );

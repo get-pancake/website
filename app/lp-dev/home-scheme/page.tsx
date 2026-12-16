@@ -8,6 +8,7 @@ import { LpMarquee } from "@/components/sections/landing-v3/LpMarquee";
 import { LpNav } from "@/components/sections/landing-v3/LpNav";
 import "@/app/_styles/landing-v3.css";
 import "./scheme.css";
+import "./use-cases.css";
 
 import { Base } from "./Base";
 import { CaseScene } from "./Case";

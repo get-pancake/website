@@ -72,33 +72,7 @@
   font: 600 calc(var(--size) * 16) var(--lp-font-sans);
 }
 
-/* ── the use cases: a title and its scene, six outposts of the base ── */
-.hs-uc {
-  padding: 60px 0 112px;
-}
-.lp .hs-uc > h2 {
-  color: var(--lp-text);
-  margin: 0 auto;
-  text-align: center;
-  text-wrap: balance;
-  width: min(1136px, calc(100% - 48px));
-}
-.lp .hs-uc__grid {
-  display: grid;
-  gap: 72px 24px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  list-style: none;
-  margin: 72px auto 0;
-  padding: 0;
-  width: min(1136px, calc(100% - 48px));
-}
-.lp .hs-uc__grid h3 {
-  color: var(--lp-text);
-  font: 600 34px/1.1 var(--lp-font-cond);
-  letter-spacing: -0.8px;
-  margin: 0;
-  text-wrap: balance;
-}
+/* ── a use case: its scene (the block itself is in use-cases.css) ── */
 .hs-scene {
   aspect-ratio: 39 / 28;
   overflow: hidden;
@@ -168,25 +142,7 @@
   color: var(--lp-ink-90);
 }
 
-/* tablets and phones: one under the other */
-@media (max-width: 900px) {
-  .lp .hs-uc__grid {
-    gap: 56px;
-    grid-template-columns: minmax(0, 556px);
-    justify-content: center;
-    margin-top: 48px;
-  }
-}
 @media (max-width: 560px) {
-  .lp .hs-uc > h2 {
-    font-size: 40px;
-    letter-spacing: -1.2px;
-    line-height: 1.1;
-  }
-  .lp .hs-uc__grid h3 {
-    font-size: 28px;
-    letter-spacing: -0.6px;
-  }
   .hs-note {
     border-radius: 9px;
     font-size: 12px;
