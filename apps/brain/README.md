@@ -5,6 +5,14 @@ styles, rainbow artwork, buttons, and step components. Its canonical address is
 `https://brain.getpancake.ai/`. The main website's routes and deployment remain
 separate.
 
+**Retired on December 16, 2026.** Every address of brain.pancake.ai sends its
+visitor to the main website, query string (UTMs, click ids) included:
+`/white-glove` to https://pancake.ai/white-glove, and everything else to
+https://pancake.ai/. The two `redirects` in `vercel.json` do it, so the Vercel
+project and its domains must stay for the links already shared. To bring the page
+back, remove them and deploy. The rest of this file describes the page as it was
+on that day.
+
 **Live in production since September 14, 2026.** The canonical domain now
 resolves to Vercel; HTTPS, Google sign-in, work-email magic-link sign-in and
 UTM cookie handoff have been verified. See the
