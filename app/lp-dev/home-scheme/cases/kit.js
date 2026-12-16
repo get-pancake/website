@@ -47,7 +47,7 @@ export async function openCase(container, { logos, marks, tone, still, signal })
     softShadow(g, tex.slab, 0.2, 0.14, s + 1.7, s + 1.7, 0.27, 0.005);
     mesh(G.block(s, PAD.h, s, PAD.r, 0.12, 18), M.soft(C.ink10, 0.62), g);
     mesh(G.block(s - 0.52, 0.06, s - 0.52, PAD.r - 0.24, 0.022, 16), M.soft(tone.c10, 0.7), g, 0, PAD.h - 0.03, 0);
-    softShadow(g, tex.blob, up, feed, 2.1, 2.1, 0.3, 0.008);
+    softShadow(g, tex.blob, up, feed, 1.9, 1.9, 0.36, 0.008); // it ends just before the picture's left edge
     [
       [up, 0],
       [foot, PAD.h],
