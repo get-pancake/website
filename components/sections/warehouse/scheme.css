@@ -264,6 +264,11 @@
   }
 }
 
+/* every element takes the text font for itself (style.css, `*`): a part of a title takes the title's */
+.lp :is(.hs-why, .uc-more) .lp-title-section span {
+  font-family: inherit;
+}
+
 /* ── the sections after the reasons ── the titles of the homepage are one size: the kitchen's, the
    testimonials' and the offer's take the one of the use cases and of the sky (use-cases.css) */
 .lp :is(.lp-kitchen--sky .lp-kitchen__title, .lp-bento--sky .lp-bento__title, .lp-price--sky .lp-price-title) {
