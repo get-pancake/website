@@ -110,6 +110,7 @@ const stop = (scene) => {
   if (!running.size) {
     cancelAnimationFrame(raf);
     raf = 0;
+    pacer.rest = 0; // a rest ends with the loop: the set-up of the others waits for it
   }
 };
 
