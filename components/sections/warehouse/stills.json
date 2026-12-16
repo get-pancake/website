@@ -1,0 +1,210 @@
+{
+  "base": {
+    "at": 11.2
+  },
+  "icp": {
+    "at": 1.6,
+    "tags": {
+      "icp": [
+        50,
+        19.735,
+        1
+      ],
+      "icp-yes": [
+        50,
+        45.382,
+        1
+      ],
+      "icp-no": [
+        69.882,
+        55.495,
+        1
+      ]
+    }
+  },
+  "sequences": {
+    "at": 31.3,
+    "tags": {
+      "seq-signal-5": [
+        35.387,
+        38.885,
+        1
+      ]
+    }
+  },
+  "upsell": {
+    "at": 25.3,
+    "tags": {
+      "up-full-0-4": [
+        50.812,
+        41.366,
+        1
+      ]
+    }
+  },
+  "churn": {
+    "at": 1.2,
+    "tags": {
+      "churn-0": [
+        46.046,
+        46.379,
+        1
+      ]
+    }
+  },
+  "tam": {
+    "at": 2.6,
+    "tags": {
+      "tam-0": [
+        55.683,
+        54.118,
+        1
+      ]
+    }
+  },
+  "apps": {
+    "at": 2.45,
+    "tags": {
+      "apps-ask": [
+        36.199,
+        59.559,
+        1
+      ]
+    }
+  },
+  "churn-alerts": {
+    "at": 3.2,
+    "tags": {
+      "churn-alerts-0": [
+        24.833,
+        46.153,
+        1
+      ],
+      "churn-alerts-next-0": [
+        71.378,
+        37.362,
+        1
+      ]
+    }
+  },
+  "ambassadors": {
+    "at": 3.2,
+    "tags": {
+      "ambassadors-0": [
+        24.833,
+        44.238,
+        1
+      ],
+      "ambassadors-next-0": [
+        71.378,
+        37.362,
+        1
+      ]
+    }
+  },
+  "bigger-plans": {
+    "at": 3.2,
+    "tags": {
+      "bigger-plans-0": [
+        24.833,
+        46.153,
+        1
+      ],
+      "bigger-plans-next-0": [
+        71.378,
+        37.362,
+        1
+      ]
+    }
+  },
+  "warm-contacts": {
+    "at": 3.2,
+    "tags": {
+      "warm-contacts-0": [
+        24.833,
+        44.238,
+        1
+      ],
+      "warm-contacts-next-0": [
+        71.378,
+        37.362,
+        1
+      ]
+    }
+  },
+  "market-upsell": {
+    "at": 3.2,
+    "tags": {
+      "market-upsell-0": [
+        24.833,
+        46.153,
+        1
+      ],
+      "market-upsell-next-0": [
+        71.378,
+        37.362,
+        1
+      ]
+    }
+  },
+  "fresh-tam": {
+    "at": 3.2,
+    "tags": {
+      "fresh-tam-0": [
+        24.833,
+        46.153,
+        1
+      ],
+      "fresh-tam-next-0": [
+        71.378,
+        37.362,
+        1
+      ]
+    }
+  },
+  "account-story": {
+    "at": 3.2,
+    "tags": {
+      "account-story-0": [
+        24.833,
+        44.238,
+        1
+      ],
+      "account-story-next-0": [
+        71.378,
+        37.362,
+        1
+      ]
+    }
+  },
+  "hot-accounts": {
+    "at": 3.2,
+    "tags": {
+      "hot-accounts-0": [
+        24.833,
+        46.153,
+        1
+      ],
+      "hot-accounts-next-0": [
+        71.378,
+        37.362,
+        1
+      ]
+    }
+  },
+  "missing-roles": {
+    "at": 3.2,
+    "tags": {
+      "missing-roles-0": [
+        24.833,
+        46.153,
+        1
+      ],
+      "missing-roles-next-0": [
+        71.378,
+        37.362,
+        1
+      ]
+    }
+  }
+}

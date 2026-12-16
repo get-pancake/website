@@ -1,0 +1,162 @@
+"use client";
+
+import { useRef, type CSSProperties, type ReactNode } from "react";
+
+import { createCase } from "./cases";
+import { CO, type Company } from "./data";
+import stills from "./stills.json";
+import { useScene } from "./useScene";
+
+/**
+ * A use case as a small scene of the base's world (cases/), over its still. The tags are text of the
+ * page: the scene holds them over the thing they talk about.
+ */
+
+/** the stills (scripts/home-scheme-stills.mjs): the moment each one is the picture of, which is where
+    its scene starts, and its tags: how far across and down they are, and how much of them shows */
+const STILLS: Record<string, { at: number; tags?: Record<string, number[]> }> = stills;
+const SHOWN: Record<string, number[]> = Object.assign({}, ...Object.values(STILLS).map(({ tags }) => tags));
+
+/** marks of companies that do not exist: for the news that would be a fact about a real one, and for
+    the customers who go quiet or say no */
+const mark = (body: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">${body}</svg>`)}`;
+const MADE_UP = [
+  mark('<path d="M24 5a19 19 0 1 0 19 19H24z" fill="#037d48"/>'),
+  mark('<circle cx="17" cy="24" r="13" fill="#e33a6a"/><circle cx="32" cy="24" r="11" fill="#2c002a"/>'),
+  mark('<rect x="6" y="8" width="36" height="8" rx="4" fill="#4660e7"/><rect x="6" y="20" width="26" height="8" rx="4" fill="#4660e7"/><rect x="6" y="32" width="16" height="8" rx="4" fill="#4660e7"/>'),
+  mark('<path d="M24 4l10 10-10 10L14 14zM34 24l10 10-10 10-10-10zM14 24l10 10-10 10L4 34z" fill="#8d43fd"/>'),
+  mark('<path d="M6 42V24a18 18 0 0 1 36 0v18H31V24a7 7 0 0 0-14 0v18z" fill="#f38f43"/>'),
+  mark('<path d="M24 4l5.5 14.5L44 24l-14.5 5.5L24 44l-5.5-14.5L4 24l14.5-5.5z" fill="#d43900"/>'),
+  mark('<path d="M5 24a19 19 0 0 1 38 0zM5 28h38a19 19 0 0 1-38 0z" fill="#6a8fff"/>'),
+];
+
+export function Tag({ id, co, icon, small, children }: { id: string; co?: Company; icon?: string; small?: "yes" | "no" | "say"; children: ReactNode }) {
+  const [x, y, on] = SHOWN[id] ?? [];
+  return (
+    <div className="hs-note" data-tag={id} data-small={small} style={on ? ({ visibility: "visible", "--x": `${x}cqw`, "--y": `${y}cqh`, "--on": on } as CSSProperties) : undefined}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- the company's own mark */}
+      {co ? <img src={CO[co]} alt={co} /> : icon ? <img src={icon} alt="" /> : null}
+      <span>{children}</span>
+    </div>
+  );
+}
+
+/** what happened there, then what they answered: the visitor's own example data. In the order of the
+    mailboxes (cases/sequences.js) */
+const SIGNALS: readonly [Company, string][] = [
+  ["Framer", "New signup"],
+  ["Figma", "Asked about pricing"],
+  ["Webflow", "Came to your webinar"],
+  ["Supabase", "3 people on your docs"],
+  ["Miro", "Liked your post"],
+  ["Notion", "Opened your proposal"],
+  ["Linear", "Back on your pricing page"],
+];
+const REPLIES = ["Yes, tell me more", "Happy to talk", "Yes, send me a time", "Good timing, yes", "Let’s do it", "Sure, this week?", "Good timing. Tuesday?"];
+
+/** who is ready for more: three customers, then the next three; why, and what it becomes */
+const GROW: readonly (readonly Company[])[] = [["Notion", "Linear", "Figma"], ["Loom", "Miro", "Framer"]];
+const WHY = [
+  ["New team joined", "Bigger contract"],
+  ["Tried a paid feature", "Upgraded"],
+  ["Usage doubled", "Bigger plan"],
+];
+/** nine floors, three each: a customer never grows twice for the same reason */
+const FLOORS = Array.from({ length: 9 }, (_, n) => ({ who: n % 3, why: WHY[((n % 3) + Math.floor(n / 3)) % 3] }));
+/** who goes quiet, then comes back */
+const QUIET: readonly [icon: string, line: string][] = [
+  [MADE_UP[0], "Logins down by half"],
+  [MADE_UP[2], "Skipped two calls"],
+  [MADE_UP[4], "Stopped using the API"],
+];
+
+/** what is new, and where */
+const NEWS: readonly { co?: Company; icon?: string; line: string }[] = [
+  { icon: MADE_UP[1], line: "New VP of Sales" },
+  { icon: "/integrations/canva.svg", line: "On your pricing page" },
+  { co: "Webflow", line: "Liked your post" },
+  { icon: MADE_UP[3], line: "Hiring 4 reps" },
+  { co: "Miro", line: "Signed up" },
+  { icon: MADE_UP[5], line: "New office in Paris" },
+];
+
+const TAGS: Record<string, ReactNode> = {
+  icp: (
+    <>
+      <Tag id="icp">
+        <b>Your ICP</b> SaaS, <span data-words>50 to 1,000</span> people
+      </Tag>
+      <Tag id="icp-yes" small="yes">
+        Won
+      </Tag>
+      <Tag id="icp-no" small="no">
+        Lost
+      </Tag>
+    </>
+  ),
+  sequences: (
+    <>
+      {SIGNALS.map(([co, line], i) => (
+        <Tag key={co} id={`seq-signal-${i}`} co={co}>
+          {line}
+        </Tag>
+      ))}
+      {REPLIES.map((line, i) => (
+        <Tag key={line} id={`seq-reply-${i}`} small="yes">
+          {line}
+        </Tag>
+      ))}
+    </>
+  ),
+  upsell: (
+    <>
+      {GROW.flatMap((three, round) =>
+        FLOORS.map(({ who, why }, n) => (
+          <Tag key={`${round}-${n}`} id={`up-full-${round}-${n}`} co={three[who]}>
+            {why[0]}
+          </Tag>
+        )),
+      )}
+      {FLOORS.map(({ why }, n) => (
+        <Tag key={n} id={`up-more-${n}`} small="yes">
+          {why[1]}
+        </Tag>
+      ))}
+    </>
+  ),
+  churn: (
+    <>
+      {QUIET.map(([icon, line], i) => (
+        <Tag key={line} id={`churn-${i}`} icon={icon}>
+          {line}
+        </Tag>
+      ))}
+      <Tag id="churn-back" small="yes">
+        Back on track
+      </Tag>
+    </>
+  ),
+  apps: (
+    <Tag id="apps-ask" small="say">
+      I need a call list
+    </Tag>
+  ),
+  tam: NEWS.map(({ line, ...who }, i) => (
+    <Tag key={line} id={`tam-${i}`} {...who}>
+      {line}
+    </Tag>
+  )),
+};
+
+export function CaseScene({ id, time, label, wanted }: { id: string; time?: number; label: string; wanted?: boolean }) {
+  const stage = useRef<HTMLDivElement>(null);
+  useScene(stage, id, (el, options) => createCase(id, el, { logos: CO, marks: MADE_UP, ...options, time: time ?? STILLS[id].at }), time, wanted);
+  return (
+    <div className="hs-scene" data-scene={id} ref={stage} role="img" aria-label={label}>
+      <span className="hs-face" aria-hidden="true" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- drawn at its own size from the scene */}
+      <img className="hs-still" src={`/lp-scheme/still/${id}.webp`} srcSet={`/lp-scheme/still/${id}-1280.webp 1280w, /lp-scheme/still/${id}.webp 1920w`} sizes="(max-width: 900px) 108vw, 960px" alt="" loading="lazy" decoding="async" />
+      {TAGS[id]}
+    </div>
+  );
+}

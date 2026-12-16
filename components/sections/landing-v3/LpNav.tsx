@@ -1,12 +1,13 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
 import { LpNavMenu, type LpNavItem } from "@/components/sections/landing-v3/LpNavMenu";
 import { LpNavScroll } from "@/components/sections/landing-v3/LpNavScroll";
-import { navGroups, verticalPath } from "@/lib/verticals";
-import type { VerticalCategory } from "@/lib/verticals/types";
+import { LpNavUseCases } from "@/components/sections/landing-v3/LpNavUseCases";
 import { LpProductHunt } from "@/components/sections/landing-v3/LpProductHunt";
+import { menuOfUseCases } from "@/components/sections/warehouse/use-cases/data";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
+import { PRICING_PATH } from "@/lib/offer";
 
 /**
  * Landing v3 — Nav (Figma node 4257:4894, 1654×120; V2 4911:347 for the CTA
@@ -30,28 +31,30 @@ import { DEMO_PAGE_PATH } from "@/lib/booking";
  * customers open the app at its own address.
  *
  * Menus (founder 2026-10-07, "inspire-toi de la compet pour rendre accessible
- * les pages que t'as créées"): the bar reads Product · Industries ▾ ·
- * Pricing · Resources ▾. RESOURCES_MENU is the one source: the phone sheet
- * gets it as a prop. No changelog (founder 2026-10-08: a dated feed needs an
+ * les pages que t'as créées"): the bar reads Product · Use cases ▾ ·
+ * Pricing · Resources ▾. Since 2026-12-16 the use cases stand where the
+ * industries were, on every page: USE_CASES_MENU (warehouse/use-cases/data.ts)
+ * and RESOURCES_MENU are the one source, and the phone sheet gets both as
+ * props. The /for pages stay online, out of the menu. No changelog (founder 2026-10-08: a dated feed needs an
  * entry every release) and so no release bar above the nav either; a
  * launch-day bar can come back here.
  * 2026-10-13 (founder: "Enleve les sous elements au hover de la navbar
  * Product, ils servent a rien", "Pas de hover + click sur les autres!"):
- * Product is a plain link again, to the homepage's steps; /plays and the
- * Claude guide stay linked from the footer. Industries and Resources open on
+ * Product is a plain link again, to the homepage's How it works; the Claude
+ * guide is linked from the footer. Use cases and Resources open on
  * a click, never on hover.
  *
  * Every ▾ entry is the same disclosure (LpNavDisclosure, born as "Industries",
  * founder 2026-09-22, "do like Origami"): one button, the label and its
  * caret, that discloses a panel. Server-rendered, so every menu link is in
  * the HTML of every page that carries the nav (crawlable); each entry's main
- * page is a row of its panel ("All industries", "Blog"). The panel is a
+ * page is a row of its panel ("All use cases", "Blog"). The panel is a
  * disclosure (not a menu): LpNavMenu's effect — the nav's client island —
  * opens it on the button (click / tap / Enter / Space) and closes it on the
  * button again, Escape, focus moving out, a press outside, or the other
  * entry opening (one open at a time); data-open / data-closing on .lp-nav-dd
  * drive nav.css. Closed = visibility:hidden, so its links are out of the Tab
- * order: Tab goes Product → Industries → Pricing → Resources. Mouse and
+ * order: Tab goes Product → Use cases → Pricing → Resources. Mouse and
  * touch behave the same.
  */
 export function LpNav() {
@@ -62,8 +65,10 @@ export function LpNav() {
       </a>
       <nav className="lp-nav-links" aria-label="Primary">
         <a href="/#how-it-works">Product</a>
-        <LpNavIndustries />
-        <a href="/pricing">Pricing</a>
+        <LpNavDisclosure name="use-cases" label="Use cases" panelClassName="lp-nav-uc__panel" cardClassName="lp-nav-uc__card">
+          <LpNavUseCases menu={USE_CASES_MENU} />
+        </LpNavDisclosure>
+        <a href={PRICING_PATH}>Pricing</a>
         <LpNavDisclosure name="resources" label="Resources" className="lp-nav-dd--menu">
           <LpNavMenuList items={RESOURCES_MENU} />
         </LpNavDisclosure>
@@ -86,11 +91,13 @@ export function LpNav() {
           Book a demo
         </LpFxLink>
       </div>
-      <LpNavMenu resources={RESOURCES_MENU} />
+      <LpNavMenu resources={RESOURCES_MENU} useCases={USE_CASES_MENU} />
       <LpNavScroll />
     </header>
   );
 }
+
+const USE_CASES_MENU = menuOfUseCases();
 
 /**
  * The compact menu (2026-10-07). Labels ≤ 3 words (landing voice). Titles
@@ -153,81 +160,5 @@ function LpNavMenuList({ items }: { items: LpNavItem[] }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-/**
- * Panel layout, column by column (founder parallelism rule): each column
- * stacks a short category over a long one, so the two rows share their
- * heading baselines — row 1 Sales | Tech | IT | Energy (4/3/4/3 links),
- * row 2 Marketing | Consultants | Startups | Vertical software (9/6/5/6).
- * ≤1024 the four columns fold into two (columns 1–2 → left, 3–4 → right),
- * keeping every pair. The /for hub keeps CATEGORY_ORDER; this is nav-only.
- */
-const NAV_COLUMNS = [
-  ["Sales, GTM & recruiting", "Marketing & creative agencies"],
-  ["Tech & build agencies", "Consultants & advisors"],
-  ["IT, cloud & security", "Startups"],
-  ["Energy & industry", "Vertical software"],
-] as const satisfies readonly (readonly VerticalCategory[])[];
-
-// Compile-time guard: a new VerticalCategory must be placed in NAV_COLUMNS,
-// or its pages would silently drop out of the nav.
-type Unplaced = Exclude<VerticalCategory, (typeof NAV_COLUMNS)[number][number]>;
-const everyCategoryPlaced: [Unplaced] extends [never] ? true : Unplaced = true;
-void everyCategoryPlaced;
-
-const catId = (category: string) =>
-  `lp-nav-ind-cat-${category.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
-
-/** The Industries entry: the button + the category grid panel (its foot links the hub). */
-function LpNavIndustries() {
-  const groups = navGroups();
-  const cells = NAV_COLUMNS.flatMap((column, c) =>
-    column.flatMap((category, r) => {
-      const group = groups.find((g) => g.category === category);
-      if (!group) return [];
-      const place = {
-        "--lp-ind-col": c + 1,
-        "--lp-ind-row": r + 1,
-        "--lp-ind-col-sm": Math.floor(c / 2) + 1,
-        "--lp-ind-row-sm": (c % 2) * 2 + r + 1,
-      } as CSSProperties;
-      return [{ group, place }];
-    }),
-  );
-  // No approved vertical yet: a plain link to the hub, no caret, no panel.
-  if (!cells.length) return <a href="/for">Industries</a>;
-  return (
-    <LpNavDisclosure
-      name="ind"
-      label="Industries"
-      className="lp-nav-ind"
-      panelClassName="lp-nav-ind__panel"
-      cardClassName="lp-nav-ind__card"
-    >
-      <div className="lp-nav-ind__cols">
-        {cells.map(({ group, place }) => (
-          <div key={group.category} className="lp-nav-ind__col" style={place}>
-            <p className="lp-nav-ind__cat" id={catId(group.category)}>
-              {group.category}
-            </p>
-            <ul aria-labelledby={catId(group.category)}>
-              {group.items.map((v) => (
-                <li key={v.slug}>
-                  <a href={verticalPath(v)}>{v.name.title}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-      <a className="lp-nav-ind__all" href="/for">
-        All industries
-        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
-          <path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5" />
-        </svg>
-      </a>
-    </LpNavDisclosure>
   );
 }

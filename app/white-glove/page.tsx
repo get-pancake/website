@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 
 import { WhiteGlovePage } from "@/components/sections/white-glove/WhiteGlovePage";
 import { WG_FAQ, WG_META, WG_TERM } from "@/components/sections/white-glove/white-glove-copy";
-import { pricingV2 } from "@/lib/copy";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 import { social } from "@/lib/social-meta";
@@ -11,9 +10,10 @@ import "@/app/_styles/landing-v3.css";
 import "./white-glove.css";
 
 /**
- * /white-glove — the White Glove offer page (PAN-2368). Indexable, in the
- * sitemap and llms.txt; public/white-glove.md carries the same facts for
- * agents. /demo's "Learn more about White Glove" and the pricing card link here.
+ * /white-glove — the White Glove offer page (PAN-2368), a managed outbound
+ * service of its own. Indexable, in the sitemap and llms.txt;
+ * public/white-glove.md carries the same facts for agents. The campaign's
+ * links and the old /pricing#white-glove address land here.
  */
 
 const URL = `${SITE_ORIGIN}${WHITE_GLOVE_PAGE_HREF}`;
@@ -39,7 +39,7 @@ const serviceJsonLd = {
   "@id": `${URL}#service`,
   name: "Pancake White Glove",
   alternateName: "Pancake Forward Deployed",
-  serviceType: "Outbound sales setup and operation",
+  serviceType: "Managed outbound",
   description: WG_META.description,
   url: URL,
   provider: { "@type": "Organization", "@id": `${SITE_ORIGIN}/#organization`, name: "Pancake" },
@@ -48,11 +48,11 @@ const serviceJsonLd = {
     url: URL,
     description: WG_TERM,
     price: String(WHITE_GLOVE_MONTHLY_DOLLARS),
-    priceCurrency: pricingV2.currency,
+    priceCurrency: "USD",
     priceSpecification: {
       "@type": "UnitPriceSpecification",
       price: String(WHITE_GLOVE_MONTHLY_DOLLARS),
-      priceCurrency: pricingV2.currency,
+      priceCurrency: "USD",
       billingDuration: "P1M",
       unitText: "MONTH",
     },

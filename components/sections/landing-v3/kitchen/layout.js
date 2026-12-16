@@ -152,7 +152,7 @@ export const FRAME = [
   { min: [-5.05, 0, -4.1], max: [-3.35, 2.7, -2.9] }, // the back tunnel
   { min: [-3.45, 0, -3.65], max: [3.5, 3.55, -2.95] }, // the printer and the rail
   { min: [7.75, 0, -0.75], max: [9.6, 3.5, 1.75] }, // the way out and its counter
-  { min: [8.3, 3.5, 0.3], max: [9.3, 4.6, 0.8] }, // the "+1" that rises
+  { min: [8.3, 3.5, 0.3], max: [9.3, 4.6, 0.8] }, // the room over it, for the badges of what leaves
 ];
 export const CENTRE = [-0.05, 0.9, -0.6];
 

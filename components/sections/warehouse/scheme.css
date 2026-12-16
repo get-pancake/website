@@ -1,0 +1,328 @@
+/* The homepage (app/page.tsx): the warehouse under the hero, what its scenes share, and how the other
+   sections stand around them. The use cases are in use-cases.css, the reasons in why.css. Every colour
+   and face is a token of foundation.css. */
+
+/* ── the warehouse (Base.tsx) ── */
+.hs-base {
+  --hs-hang: 0px; /* how far its lowest tags hang under the picture */
+  padding: 8px 0 calc(16px + var(--hs-hang));
+  position: relative;
+}
+/* the picture and the customers under it stand on one screen, under the menu: what is not the
+   picture (the menu, the line, the logos) takes 190px of it. The kitchen fits the same way */
+.hs-base__stage {
+  aspect-ratio: 8 / 5; /* ASPECT, in base/layout.js */
+  margin-inline: auto;
+  max-width: clamp(720px, (var(--lp-svh, 100svh) - 190px) * 8 / 5, 1280px);
+  width: 100%;
+}
+/* the customers belong to the picture: right under it, and the room goes under their logos */
+.hs-base + .lp-marquee {
+  margin-bottom: 64px;
+}
+@media (min-width: 768px) {
+  .hs-base + .lp-marquee .lp-marquee__slot {
+    min-height: calc(var(--lp-customer-logo-row-height) * var(--lp-marquee-scale) + 20px);
+  }
+}
+@media (max-width: 1024px) {
+  .hs-base {
+    margin-top: -48px; /* into the room the hero keeps under its buttons */
+  }
+}
+@media (max-width: 900px) {
+  .hs-base + .lp-marquee {
+    margin-bottom: 32px;
+  }
+}
+@media (max-width: 767px) {
+  .hs-base {
+    margin-top: -60px;
+  }
+}
+/* the tags keep the size they can be read at, so they hang lower as the picture gets smaller */
+@media (max-width: 497px) {
+  .hs-base {
+    --hs-hang: calc((497px - 100vw) * 0.16);
+  }
+}
+
+/* ── the hero, on this page: on a phone and a tablet the rainbow and the text stand closer to the menu,
+      so that the first screen ends on the top of the warehouse (or, on a low tablet, holds the button) ── */
+@media (max-width: 1024px) {
+  .lp-hero--home {
+    --hs-lift: 44px; /* the top of the rainbow, at the highest of its turn, stays under the menu */
+  }
+  .lp-hero--home .lp-hero-art {
+    margin-top: calc(var(--hs-lift) * -1);
+  }
+  .lp-audience-page .lp-hero--home .lp-hero-inner {
+    padding-top: calc(34vw - var(--hs-lift));
+  }
+}
+@media (max-width: 767px) {
+  .lp-hero.lp-hero--home {
+    --hs-lift: 12.6vw;
+    /* on a short phone the button still clears the fold by 16px: it ends 48.84vw + 363px down */
+    --lp-hero-tuck: clamp(0px, calc(48.84vw + 379px - var(--lp-svh, 100svh)), 45px);
+  }
+  .lp-audience-page .lp-hero--home .lp-hero-inner {
+    padding-top: calc(61.44vw - var(--lp-switch-height) - 23px - var(--hs-lift) - var(--lp-hero-tuck) * 24 / 45);
+  }
+}
+/* a scene and its still, one over the other. The tags go by the size of the picture */
+:is(.hs-base__stage, .hs-scene) {
+  container-type: size;
+  isolation: isolate;
+  position: relative;
+}
+:is(.hs-base__stage, .hs-scene) > :is(canvas, .hs-still) {
+  inset: 0;
+  position: absolute;
+}
+.lp :is(.hs-still, .hs-still > img) {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+[data-live] > .hs-still {
+  visibility: hidden;
+}
+.lp .hs-face {
+  font-family: var(--lp-font-cond);
+  position: absolute;
+}
+/* they get smaller with the picture, down to the size they can still be read at */
+.hs-base__tag {
+  --size: clamp(0.47px, 0.078125cqw, 1px); /* 1px where the picture is 1280px wide */
+  align-items: center;
+  background: #fff;
+  border-radius: calc(var(--size) * 14);
+  box-shadow: 0 1px 2px rgba(44, 0, 42, 0.1), 0 calc(var(--size) * 6) calc(var(--size) * 16) rgba(44, 0, 42, 0.14);
+  color: var(--lp-ink-100);
+  display: flex;
+  gap: calc(var(--size) * 10);
+  height: calc(var(--size) * 44);
+  left: var(--x);
+  padding: 0 calc(var(--size) * 13);
+  position: absolute;
+  top: var(--y);
+  transform: translate(-74%, calc(var(--size) * 4));
+  white-space: nowrap;
+  z-index: 1; /* over the live scene too, as over its still */
+}
+.hs-base__tag[data-out] {
+  transform: translate(calc(var(--size) * -40), calc(var(--size) * 4));
+}
+.lp .hs-base__tag strong {
+  font: 600 calc(var(--size) * 24) / 1 var(--lp-font-cond);
+  letter-spacing: -0.0125em;
+  margin-right: calc(var(--size) * 2);
+}
+.lp .hs-base__tag :is(svg, img) {
+  display: block;
+  flex: none;
+  height: calc(var(--size) * 24);
+  object-fit: contain;
+  width: calc(var(--size) * 24);
+}
+.lp .hs-base__tag b {
+  font: 600 calc(var(--size) * 16) var(--lp-font-sans);
+}
+.hs-base__name {
+  display: none;
+}
+/* on a phone: the tags lower, to stay by the ore they name, and the names of the layers */
+@container (max-width: 640px) { /* SMALL, in base/layout.js */
+  .hs-base__tag {
+    border-radius: 6px;
+    gap: calc(var(--size) * 9);
+    height: max(18px, calc(var(--size) * 36));
+    padding: 0 calc(var(--size) * 12);
+  }
+  .lp .hs-base__tag b {
+    font: 600 max(10.5px, calc(var(--size) * 22)) / 1 var(--lp-font-cond);
+  }
+  .lp .hs-base__name {
+    border-radius: 5px;
+    color: var(--lp-ink-100);
+    display: block;
+    font: 600 max(10.5px, 2.7cqw) / 1 var(--lp-font-cond);
+    left: var(--x);
+    letter-spacing: -0.005em;
+    padding: max(2px, 0.55cqw) max(5px, 1.3cqw) max(3px, 0.75cqw);
+    position: absolute;
+    top: var(--y);
+    transform: translate(1cqw, -62%);
+    white-space: nowrap;
+    z-index: 1;
+  }
+}
+
+/* ── a use case: its scene (the block itself is in use-cases.css) ── */
+.hs-scene {
+  aspect-ratio: 39 / 28;
+  overflow: hidden;
+}
+
+/* what the scene says: a tag of the page, held over the thing it talks about */
+.hs-note {
+  --on: 1;
+  --up: 8px;
+  --left: clamp(4px, var(--x) - 50%, 100cqw - 100% - 4px); /* it stays in the picture */
+  align-items: center;
+  background: #fff;
+  border-radius: 11px;
+  box-shadow: 0 1px 2px rgba(44, 0, 42, 0.1), 0 5px 14px rgba(44, 0, 42, 0.13);
+  color: var(--lp-ink-100);
+  display: flex;
+  font: 500 14px/1 var(--lp-font-sans);
+  gap: 8px;
+  contain: layout;
+  height: 36px;
+  left: 0;
+  letter-spacing: -0.1px;
+  opacity: var(--on);
+  padding: 0 12px;
+  position: absolute;
+  top: 0;
+  transform: translate(var(--left), calc(var(--y) - 100% - 1px - var(--on) * var(--up)));
+  visibility: hidden;
+  white-space: nowrap;
+  z-index: 1;
+}
+/* the tip that says which thing it talks about */
+.hs-note::after {
+  background: #fff;
+  border-radius: 0 0 3px 0;
+  bottom: -4.5px;
+  content: "";
+  height: 10px;
+  left: calc(var(--x) - var(--left) - 5px);
+  position: absolute;
+  transform: rotate(45deg);
+  width: 10px;
+}
+.lp .hs-note b {
+  font-weight: 650;
+  margin-right: 2px;
+}
+.hs-note [data-words] {
+  font-variant-numeric: tabular-nums;
+}
+.lp .hs-note img {
+  display: block;
+  flex: none;
+  height: 18px;
+  object-fit: contain;
+  width: 18px;
+}
+/* a word on one piece: how it went, what somebody says */
+.hs-note[data-small] {
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  height: 28px;
+  padding: 0 10px;
+}
+.hs-note[data-small="yes"] {
+  color: #0b6b43;
+}
+.hs-note[data-small="no"] {
+  color: var(--lp-ink-90);
+}
+
+@media (max-width: 560px) {
+  .hs-note {
+    border-radius: 9px;
+    font-size: 12px;
+    gap: 6px;
+    height: 29px;
+    padding: 0 9px;
+  }
+  .hs-note[data-small] {
+    border-radius: 8px;
+    font-size: 11.5px;
+    height: 24px;
+    padding: 0 8px;
+  }
+  .lp .hs-note img {
+    height: 15px;
+    width: 15px;
+  }
+}
+/* the narrowest phones: two labels side by side keep some room between them */
+@media (max-width: 339px) {
+  .hs-note {
+    gap: 5px;
+    height: 26px;
+    padding: 0 6px;
+  }
+  .hs-note[data-small] {
+    height: 21px;
+    padding: 0 6px;
+  }
+}
+
+/* ── the sections after the reasons ── the titles of the homepage are one size: the kitchen's, the
+   testimonials' and the offer's take the one of the use cases and of the sky (use-cases.css) */
+.lp :is(.lp-kitchen--sky .lp-kitchen__title, .lp-bento--sky .lp-bento__title, .lp-price--sky .lp-price-title) {
+  font-size: clamp(38px, 3.74vw, var(--lp-text-5xlg));
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+@media (max-width: 900px) {
+  .lp :is(.lp-kitchen--sky .lp-kitchen__title, .lp-bento--sky .lp-bento__title, .lp-price--sky .lp-price-title) {
+    font-size: clamp(27px, 8.5vw, 42px);
+  }
+}
+/* the testimonials after the kitchen: the same air over their title as over the others (the kitchen's
+   picture has some of its own under the board), and their height for when they are skipped (bento.css) */
+.lp-audience-page .lp-bento--sky .lp-bento__title {
+  margin-bottom: 56px;
+}
+.lp-audience-page .lp-kitchen--sky + .lp-bento--sky > .lp-bento__inner {
+  padding-top: 16px;
+}
+@media (min-width: 1025px) {
+  main.lp-audience-page > .lp-kitchen--sky + .lp-bento--sky {
+    contain-intrinsic-size: auto calc(169px + var(--lp-bento-grid-u, 1141) * min(1px, (100vw - 64px) / 1136));
+  }
+}
+@media (max-width: 900px) {
+  .lp-audience-page .lp-bento--sky .lp-bento__title {
+    margin-bottom: 40px;
+  }
+}
+@media (max-width: 767px) {
+  .lp-audience-page .lp-kitchen--sky + .lp-bento--sky > .lp-bento__inner {
+    padding-top: 64px;
+  }
+}
+
+/* one scene alone and larger, for the captures */
+.hs-alone {
+  background: var(--lp-bg, #fbf6f1);
+  min-height: 100vh;
+  padding: 40px;
+}
+.hs-alone .hs-scene {
+  width: 780px;
+}
+.hs-alone .hs-note {
+  border-radius: 13px;
+  font-size: 16px;
+  gap: 9px;
+  height: 42px;
+  padding: 0 15px;
+}
+.hs-alone .hs-note[data-small] {
+  border-radius: 10px;
+  font-size: 14px;
+  height: 30px;
+  padding: 0 11px;
+}
+.lp.hs-alone .hs-note img {
+  height: 20px;
+  width: 20px;
+}

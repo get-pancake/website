@@ -3,6 +3,7 @@
 // scripts/verticals-budget.mjs (Playwright + real fonts); HTML-level gates (shingles, JSON-LD
 // parity, DOM size) in scripts/verticals-audit.mjs. Warnings print; errors throw.
 
+import { OLD_OFFER } from "@/lib/old-offer.mjs";
 import type { DemoSource, SignalKind, VerticalConfig } from "@/lib/verticals/types";
 import * as FIXED from "@/components/sections/verticals/vx-copy";
 
@@ -115,9 +116,8 @@ export const SEQUENCE = /profile visits?|visits? (their|the) profile|(like|likes
 export const CAMPAIGN = /(?<![\w-])campaigns?(?![\w-])/i;
 
 /** Audit 1.4 (2026-10-07): one workspace is one company. A second audience, offer, desk or market
- *  is a second Play in the same workspace, on the same $99 plan, and a Play sends from one account
- *  or rotates across up to ten (lib/copy.ts pricingPlan.faq). These answers doubled the price in
- *  the FAQPage JSON-LD. ERROR on every config string; verticals-audit.mjs checks the HTML too.
+ *  is a second Play in the same workspace, and a Play sends from one account or rotates across up
+ *  to ten. These answers split one company's price across workspaces in the FAQPage JSON-LD. ERROR on every config string; verticals-audit.mjs checks the HTML too.
  *  (One workspace per CLIENT company stays right: gtm-agencies, marketing-agencies.) */
 export const WORKSPACE_SPLIT =
   /\bone (sender|fixed sequence) per workspace\b|\b(each|every) workspace (has|runs) one (sender|fixed sequence)\b|\b(account|sender)[^.]{0,20} per workspace\b|\bworkspace per (offer|desk|market|audience)\b|\bsecond \$99 workspace\b|\b(market|offer|desk|audience) in its own workspace\b|\b(its|their) own \$99 plan\b/i;
@@ -435,15 +435,18 @@ export function validateVerticals(all: VerticalConfig[], demos: Record<string, D
         }
       }
     }
-    // ── "Play" / "sequence", never "campaign" (CAMPAIGN, 2026-10-07), same two passes; and no
-    //    workspace-per-audience pricing (WORKSPACE_SPLIT, audit 1.4) in any config string ──
+    // ── "Play" / "sequence", never "campaign" (CAMPAIGN, 2026-10-07), same two passes; no
+    //    workspace-per-audience pricing (WORKSPACE_SPLIT, audit 1.4) and no price of the old
+    //    credit plan (OLD_OFFER, 2026-12-15) in any config string ──
     {
       let said = false;
       for (const [path, str] of configStrings(src)) {
+        const o = str.match(OLD_OFFER);
+        if (o) err(s, `${path}: sells the old credit plan ("${o[0]}"): the price is a monthly quote (lib/offer.ts): "${str}"`);
         const m = str.match(CAMPAIGN);
         if (m) { said = true; err(s, `${path}: says "${m[0]}", say Play or sequence: "${str}"`); }
         const w = str.match(WORKSPACE_SPLIT);
-        if (w) err(s, `${path}: splits one company across workspaces ("${w[0]}"): a second audience is a second Play, same workspace, same $99: "${str}"`);
+        if (w) err(s, `${path}: splits one company across workspaces ("${w[0]}"): a second audience is a second Play in the same workspace: "${str}"`);
       }
       if (!said && !fixedCampaign) {
         for (const [path, str] of composed()) {
@@ -556,6 +559,9 @@ export function validateVerticals(all: VerticalConfig[], demos: Record<string, D
     // CAMPAIGN (2026-10-07): the mock app says Sequence, as the app does
     const cp = str.match(CAMPAIGN);
     if (cp) err("vx-copy", `${path}: says "${cp[0]}", say Play or sequence: "${str}"`);
+    // OLD_OFFER (2026-12-15): the price is a monthly quote
+    const oo = str.match(OLD_OFFER);
+    if (oo) err("vx-copy", `${path}: sells the old credit plan ("${oo[0]}"): the price is a monthly quote (lib/offer.ts): "${str}"`);
     // AI_SEO (2026-09-30): every fixed string is Pancake describing itself, VX_HUB included
     const seo = aiSeoHit(str);
     if (seo) err("vx-copy", `${path}: AI SEO retired 2026-09-30 ("${seo}"), never a Pancake claim: "${str}"`);

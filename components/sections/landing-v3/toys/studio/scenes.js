@@ -6,5 +6,6 @@ import merge from "./scene-merge.js";
 import ping from "./scene-ping.js";
 import radar from "./scene-radar.js";
 import sources from "./scene-sources.js";
+import { agents, builds, dots, truth } from "./scene-why.js";
 
-export const SCENES = { sources, radar, engine, journey, merge, ping };
+export const SCENES = { sources, radar, engine, journey, merge, ping, truth, builds, dots, agents };

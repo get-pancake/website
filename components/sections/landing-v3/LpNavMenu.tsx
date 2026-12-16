@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type SyntheticEvent } from "react";
 
 import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
+import { LpNavUseCasesRows, type UseCaseMenu } from "@/components/sections/landing-v3/LpNavUseCases";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
+import { PRICING_PATH } from "@/lib/offer";
 
 /** One page in a nav menu (LpNav's RESOURCES_MENU). */
 export type LpNavItem = {
@@ -23,32 +25,31 @@ export type LpNavItem = {
  * The bar's "Get started" pill moves in here on mobile and keeps its
  * allow-listed app_nav id; "Talk to sales" is a same-tab link to /demo, like
  * the bar's pill (François, 2026-09-16), and keeps its call_nav id.
- * 2026-10-07: the sheet carries the desktop bar's entries — Product,
- * Industries, Pricing, Resources (LpNav's RESOURCES_MENU, the same prop, so
- * both stay in step), Sign in. Product is one link since 2026-10-13, like the
- * bar's.
+ * 2026-10-07: the sheet carries the desktop bar's entries: Product, Use cases
+ * (it was Industries until 2026-12-16), Pricing, Resources (LpNav's own menus,
+ * the same props, so both stay in step). Product is one link since 2026-10-13,
+ * like the bar's.
  * 2026-11-03 (founder, on the plum sheet: "bad drawer - check mobbin or get
  * something beautiful and best practice from top company"): redrawn after the
  * phone menus of the top SaaS sites (read at 402 wide the same day: Claude,
  * Stripe and Vercel share one shape). The sheet is the page's own
  * cream; its head is the bar (the logo where the bar has it, the close mark
  * on the burger's spot, compact or not); the entries are reading-size rows
- * between hairlines; Resources is one row that folds open on Blog, Compare
- * and Support (a <details>, click only like the bar's menus); the hero's
- * pair, Start free and Talk to sales, sits side by side at the sheet's foot.
+ * between hairlines; Use cases and Resources are rows that fold open on
+ * their pages (a <details>, click only like the bar's menus); the hero's
+ * button sits at the sheet's foot.
  */
-export function LpNavMenu({ resources }: { resources: LpNavItem[] }) {
+export function LpNavMenu({ resources, useCases }: { resources: LpNavItem[]; useCases: UseCaseMenu }) {
   const [open, setOpen] = useState(false);
   const openBtnRef = useRef<HTMLButtonElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
-  const resourcesRef = useRef<HTMLDetailsElement>(null);
 
   const close = useCallback(() => {
     setOpen(false);
     document.body.classList.remove("menu-open");
     // the sheet opens folded next time
-    if (resourcesRef.current) resourcesRef.current.open = false;
+    sheetRef.current?.querySelectorAll("details").forEach((fold) => (fold.open = false));
     openBtnRef.current?.focus({ preventScroll: true });
   }, []);
 
@@ -134,7 +135,7 @@ export function LpNavMenu({ resources }: { resources: LpNavItem[] }) {
   // next route scroll-locked — same belt-and-braces as LpModals.
   useEffect(() => () => document.body.classList.remove("menu-open"), []);
 
-  // Desktop disclosures — Industries, Resources (LpNav renders them
+  // Desktop disclosures: Use cases, Resources (LpNav renders them
   // on the server; this client island drives them). One controller per
   // .lp-nav-dd entry (wireDisclosure below), and one open at a time: an
   // entry that opens closes the others.
@@ -216,39 +217,27 @@ export function LpNavMenu({ resources }: { resources: LpNavItem[] }) {
                 Product
               </a>
             </li>
-            {/* the /for hub (the desktop bar's Industries panel lists every
-                vertical; on phones the hub page is the list) */}
+            {/* the bar's Use cases ▾, folded: a tap opens the nine pages and the one that lists them */}
+            <LpNavMenuFold label="Use cases">
+              <LpNavUseCasesRows menu={useCases} onPick={close} />
+            </LpNavMenuFold>
             <li>
-              <a className="lp-nav-menu-row" href="/for" onClick={close}>
-                Industries
-              </a>
-            </li>
-            <li>
-              <a className="lp-nav-menu-row" href="/pricing" onClick={close}>
+              <a className="lp-nav-menu-row" href={PRICING_PATH} onClick={close}>
                 Pricing
               </a>
             </li>
             {/* the bar's Resources ▾, folded: a tap opens Blog, Compare, Support under it */}
-            <li>
-              <details ref={resourcesRef} className="lp-nav-menu-acc">
-                <summary className="lp-nav-menu-row">
-                  Resources
-                  {/* the bar's caret (LpNav .lp-nav-dd__caret), drawn at the row's size */}
-                  <svg className="lp-nav-menu-caret" viewBox="0 0 10 10" width="14" height="14" aria-hidden="true" focusable="false">
-                    <path d="M2 3.75 5 6.75l3-3" />
-                  </svg>
-                </summary>
-                <ul className="lp-nav-menu-sub">
-                  {resources.map((item) => (
-                    <li key={item.href}>
-                      <a href={item.href} onClick={close}>
-                        {item.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            </li>
+            <LpNavMenuFold label="Resources">
+              <ul className="lp-nav-menu-sub">
+                {resources.map((item) => (
+                  <li key={item.href}>
+                    <a href={item.href} onClick={close}>
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </LpNavMenuFold>
             {/* 2026-10-07 to 2026-12-14 a "Sign in" row closed this list; the
                 founder took every sign-in flow off the site (LpNav). */}
           </ul>
@@ -269,6 +258,33 @@ export function LpNavMenu({ resources }: { resources: LpNavItem[] }) {
         </div>
       </div>
     </>
+  );
+}
+
+/** What a row opens may lie under the button at the sheet's foot, when the list above it is long
+ *  (Resources once Use cases is open): it scrolls into view, as little as it takes. */
+function showOpened(event: SyntheticEvent<HTMLDetailsElement>) {
+  const fold = event.currentTarget;
+  if (!fold.open) return;
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  fold.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
+}
+
+/** A row of the sheet that folds open on its pages. */
+function LpNavMenuFold({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <li>
+      <details className="lp-nav-menu-acc" onToggle={showOpened}>
+        <summary className="lp-nav-menu-row">
+          {label}
+          {/* the bar's caret (LpNav .lp-nav-dd__caret), drawn at the row's size */}
+          <svg className="lp-nav-menu-caret" viewBox="0 0 10 10" width="14" height="14" aria-hidden="true" focusable="false">
+            <path d="M2 3.75 5 6.75l3-3" />
+          </svg>
+        </summary>
+        {children}
+      </details>
+    </li>
   );
 }
 
@@ -299,8 +315,8 @@ function wireDisclosure(entry: HTMLElement, closeOthers: (self: Disclosure) => v
   let state: "closed" | "open" | "closing" = "closed";
   let fadeTimer = 0;
 
-  // The Industries card spans the bar's frame (logo left edge → pills right
-  // edge), a function of the bar's width: 100vw would count a classic
+  // The Use cases card is at most as wide as the bar's frame (logo left edge →
+  // pills right edge), a function of the bar's width: 100vw would count a classic
   // scrollbar. The compact card sizes to its content and ignores it.
   // Every card's max-height counts from where the bar actually sits:
   // /guides/claude's promo bar pushes it down, and a fixed 100vh − 124px ran

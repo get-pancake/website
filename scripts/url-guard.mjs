@@ -8,8 +8,8 @@
  * throws that ranking away.
  *
  * Every path in scripts/known-urls.txt must still resolve to something this
- * repo serves (app page, blog post, /for vertical, route handler, metadata
- * file, file in public/) or be the `source` of a redirect in next.config.mjs
+ * repo serves (app page, blog post, /for vertical, use case, route handler,
+ * metadata file, file in public/) or be the `source` of a redirect in next.config.mjs
  * whose destination resolves too. Every redirect is checked the same way,
  * listed or not: one that points at a page that is gone is a 404 with an extra
  * hop. A path that next.config.mjs rewrites to another host (/record, /learn),
@@ -48,6 +48,13 @@ const METADATA_FILES = {
 };
 const MAX_HOPS = 5;
 
+/** The use cases app/use-cases/[slug] serves: its pages are the `slug` of each entry of this file. */
+const USE_CASES = new Set(
+  [...fs.readFileSync(path.join(ROOT, "components/sections/warehouse/use-cases/data.ts"), "utf8").matchAll(/^\s+slug: "([^"]+)"/gm)].map(
+    (m) => m[1],
+  ),
+);
+
 /**
  * Whether a redirect's destination answers. Another host is taken on trust (the guard reads
  * this repo, it fetches nothing), and so is a destination built from the source's parameters
@@ -70,6 +77,8 @@ function resolves(url, hops = 0) {
   if (blog) return exists("content/blog", `${blog[1]}.mdx`) && "post";
   const vertical = url.match(/^\/for\/([^/]+)$/);
   if (vertical) return exists("lib/verticals/data", `${vertical[1]}.ts`) && "vertical";
+  const useCase = url.match(/^\/use-cases\/([^/]+)$/);
+  if (useCase) return USE_CASES.has(useCase[1]) && "use case";
   return (exists("app", url, "page.tsx") || exists("app", url, "page.ts")) && "page";
 }
 

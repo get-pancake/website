@@ -1,4 +1,4 @@
-/* ── Kitchen — "We keep the kitchen clean." (2026-11-12) ──────────────────────────────────────
+/* ── Kitchen — "Keep the kitchen clean" (2026-11-12) ──────────────────────────────────────────
    No Figma frame: the section is built from the steps section's own measures (wrapper p-16,
    org py-128, a 752 heading block, the same title box and the same breakpoints) and from the
    tokens. The picture is a 16:9 stage on the 1296 content grid; the scene's canvas and its
@@ -68,7 +68,7 @@
   color: var(--lp-text-on-inverted);
 }
 .lp-kitchen__option:focus-visible {
-  outline: 2px solid var(--lp-interactive-text);
+  outline: 2px solid var(--lp-text);
   outline-offset: 2px;
 }
 @media (hover: hover) {

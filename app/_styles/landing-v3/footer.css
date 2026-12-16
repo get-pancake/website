@@ -97,8 +97,8 @@
 .lp-foot-links a:last-child {
   margin-bottom: 0;
 }
-/* Hover: the Industries panel's "all" link recipe (nav.css
-   .lp-nav-ind__all), so a long list shows which link the pointer is on. */
+/* Hover: the menu's "All use cases" link recipe (nav-use-cases.css
+   .lp-nav-uc__more), so a long list shows which link the pointer is on. */
 @media (hover: hover) {
   .lp-foot a:hover {
     text-decoration: underline;
@@ -204,16 +204,12 @@
   .lp-foot-col {
     min-width: 0; /* a long label wraps inside its cell rather than widen the page */
   }
-  /* Under 375 two equal columns are narrower than the longest label of the
-     left one ("Gojiberry vs Pancake", 153px at 16): it wrapped at 360 and six
-     labels wrapped at 320, which threw the two columns' rows out of step.
-     The left column takes its labels' width, the right one the rest; under
-     360 the labels drop to 13.333 so both still fit (128 + 12 + 120 in 272
-     at 320), on the same 24px line so each keeps its 44px tap height. */
+  /* Narrow phones: less room between the two columns, and under 360 the
+     labels drop to 13.333, on the same 24px line so each keeps its 44px
+     tap height. */
   @media (max-width: 374px) {
     .lp-foot-cols {
       column-gap: 12px;
-      grid-template-columns: max-content minmax(0, 1fr);
     }
   }
   @media (max-width: 359px) {
@@ -260,6 +256,22 @@
   }
 }
 
+/* ── the columns of 2026-12-16 ── the edges are the bar's (nav.css: 648 from the middle), as for
+   every block of the homepage. The labels are short: on a tablet the five columns hold in one row. */
+@media (min-width: 1200px) {
+  .lp-foot .lp-foot-frame {
+    padding-inline: max(32px, calc(min(1654px, 100%) / 2 - 648px));
+  }
+  .lp-foot .lp-news {
+    width: min(1296px, 100% - 64px);
+  }
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  .lp-foot .lp-foot-cols {
+    display: flex;
+    justify-content: space-between;
+  }
+}
 /* ── Y Combinator badge (2026-11-30; LpYcBadge.tsx; .lp-yc is in hero.css, which loads after this sheet and zeroes the
    margin: hence the doubled class):
    the same line in the footer's white, between the logo (bottom edge

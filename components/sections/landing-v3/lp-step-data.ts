@@ -170,7 +170,7 @@ export const S1_REST_LEAVES = 1;
     cheap af", then "a la place des noms on peut mettre des roles comme GTM @ xyz en mettant des
     vraies companies"; the signals are illustrative). The avatar carries the company's initial. Mastra is
     the page's one lead: the account block 1 picks, the lead both sides find in the dive's
-    lineage picture and the /pricing example (lib/copy.ts pricingLead). Each one teaches a row of
+    lineage picture. Each one teaches a row of
     the panel: the funded founder "Ideal clients", the agency "Skip", the reply "Best signal"
     (S1_ROWS) */
 export const S1_LEADS: readonly SxLead[] = [

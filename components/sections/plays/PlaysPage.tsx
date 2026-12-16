@@ -7,10 +7,8 @@ import { PlaysExamples } from "@/components/sections/plays/PlaysExamples";
 import { PlaysFaq } from "@/components/sections/plays/PlaysFaq";
 import { PlaysHead } from "@/components/sections/plays/PlaysHead";
 import { PlaysWays } from "@/components/sections/plays/PlaysWays";
-import { PLAYS_CTA } from "@/components/sections/plays/plays-copy";
 import { playGroups, playsDescription } from "@/components/sections/plays/plays-data";
 import { playsJsonLd } from "@/components/sections/plays/plays-jsonld";
-import { VX_PRICING_CHECKLIST, VX_PRICING_MODE } from "@/components/sections/verticals/vx-copy";
 import { serializeJsonLd } from "@/lib/json-ld";
 
 /**
@@ -20,7 +18,7 @@ import { serializeJsonLd } from "@/lib/json-ld";
  *
  *   Nav → Head (H1 + CTA pair + jump links) → the 120 /for prompts by signal kind, each linking
  *   to its /for page → More ways (funding, lookalikes, role match, web evidence, one post) →
- *   FAQ → CTA card → Pricing (the /for checklist) → Footer
+ *   FAQ → CTA card → Pricing → Footer
  *
  * Every section is a server component with zero JS of its own; the client islands are the shared
  * landing-v3 ones (nav menu, pills, the CTA and pricing rainbow canvases).
@@ -41,8 +39,8 @@ export function PlaysPage() {
       <PlaysExamples groups={groups} />
       <PlaysWays />
       <PlaysFaq />
-      <LpCta title={PLAYS_CTA.title} body={PLAYS_CTA.body} />
-      <LpPricing checklist={VX_PRICING_MODE === "truthful" ? VX_PRICING_CHECKLIST : undefined} />
+      <LpCta />
+      <LpPricing />
       <LpFooter />
     </main>
   );

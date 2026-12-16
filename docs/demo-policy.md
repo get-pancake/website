@@ -77,7 +77,7 @@ François approved retiring group demos on October 18, 2026.
 - White Glove interest takes precedence at every company size.
 - Otherwise only the 51+ employee bucket reaches the enterprise calendar. Exactly 50 belongs to self-service.
 - Everyone else gets Start free, an embedded recorded YouTube demo with a direct YouTube fallback, and support. No contact details are required to watch.
-- Explain White Glove at qualification and link to the self-serve / White Glove comparison at `/pricing#white-glove`. The founder-confirmed offer includes a GTM engineer, Brain and Play setup, and unlimited Pancake credits.
+- Explain White Glove at qualification and link to its page, `/white-glove` (`/pricing#white-glove` opens it since 2026-12-15). The founder-confirmed offer includes a GTM engineer, Brain and Play setup, and unlimited Pancake credits.
 - The API validates qualification before CRM delivery. A failure, malformed response, or honeypot response cannot open a calendar. Voice answers cannot replace the visitor's qualification choices.
 - Existing signup and onboarding behavior is unchanged.
 

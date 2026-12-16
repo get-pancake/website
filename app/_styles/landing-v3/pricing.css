@@ -1,19 +1,25 @@
 /* ── Landing v3 · Pricing (node 4257:5083, 1654×890, bg #000) ─────────────────
-   lp-pancakes-pricing.svg (1654×1039) sits at section x0 y-0.66 and paints the
-   cream top + rainbow wave; the 148px spill past y890 is black-on-black against
-   the footer → the section x-clips it and lets y spill (see .lp-price).
-   Content coords are frame-anchored:
-   x259 = calc(50% − 568px), x835 = calc(50% + 8px) — both the frame and the art
-   are center-anchored, so text↔art registration holds at any viewport ≥1025px
-   (≤1360 the side paddings scale down through the same calc()s). */
+   lp-pancakes-pricing.svg (1654×1039) paints the cream top + rainbow wave; its
+   spill past the section's bottom is black-on-black against the footer → the
+   section x-clips it and lets y spill (see .lp-price).
+   2026-12-15: one centred column (heading, sentence, button, link) over the
+   wave, in place of the price and its checklist. The cream is a disc of r 1220
+   about (560.1, -421.95) on the canvas, so it is deepest near the middle of the
+   page and runs out towards the right: a centred column has all the room it
+   needs and the wave can sit closer under it (--lp-price-lift). */
 
 .lp-price {
+  /* How far the art is raised, and the section shortened with it: at 1654 and
+     wider the wave's right end already starts under the top edge, so nothing;
+     narrower viewports crop that end (the canvas stays 1654 wide, centred),
+     which leaves the room. 128px at 1440. */
+  --lp-price-lift: clamp(0px, (1654px - 100vw) * 0.6, 130px);
   background: #000;
   /* 53.81vw = 890/1654: past the artboard width the section grows with the
      art (width: max(1654px,100%)) so the wave's cut edge stays in the
      black-on-black spill zone instead of slicing strands mid-curve (sweep
-     2026-08-31, ≥1440). Exactly 890px at 1654 — gate untouched. */
-  height: max(890px, 53.81vw);
+     2026-08-31, ≥1440). Exactly 890px at 1654. */
+  height: calc(max(890px, 53.81vw) - var(--lp-price-lift));
   /* No own clip: the rotating yellow ring dips up to ~15 canvas px below the
      y890 crop line once per loop (max rotational extent 904.6 vs the settled
      889.1 the crop was fitted to), and any y-clip here slices that dip into a
@@ -46,160 +52,87 @@
    never comes closer to it than 1236.1 at any angle of the loop (each ring
    covers the next one's hole, see LpPancakes): the disc is under opaque ink
    on every frame, so the finished picture is the same pixel for pixel. All
-   the text lies inside it (farthest corner, the checklist's: 1190). It ends
-   at y 798, above the section's bottom edge, so nothing of it reaches the
-   footer (LpPricing's note about an opaque backing). */
+   the text lies inside it. It ends at y 798 of the canvas, above the
+   section's bottom edge, so nothing of it reaches the footer (LpPricing's
+   note about an opaque backing). */
 .lp-price-art {
   background-image: radial-gradient(
     ellipse 73.7606% 117.4206% at 33.8634% -40.6112%,
     #fbf6f1 99.9%,
     rgb(251 246 241 / 0) 100%
   );
+  /* raised, the drawing's cream would cover the end of the section above: cut
+     along this section's top edge, free on its three other sides */
+  clip-path: inset(calc(var(--lp-price-lift) + 0.66px) -100vw -100vh);
   height: auto;
   left: 50%;
   pointer-events: none;
   position: absolute;
-  top: -0.66px;
+  top: calc(-0.66px - var(--lp-price-lift));
   transform: translateX(-50%);
   width: max(1654px, 100%);
   z-index: 0;
 }
 .lp-price-frame {
-  height: 100%;
+  align-items: center;
+  display: flex;
+  flex-direction: column;
   margin-inline: auto;
+  padding: 120px 32px 0;
   position: relative;
+  text-align: center;
   /* stable own layer — text overlaps animated rings; WebKit's heuristic
      overlap-promotion drops such layers on scroll-return (hero.css note) */
   transform: translateZ(0);
   width: min(1654px, 100%);
   z-index: 1;
 }
-.lp-price-title {
-  left: max(32px, calc(50% - 568px));
-  margin: 0;
-  position: absolute;
-  top: 103.99px;
-  width: min(1136px, calc(100% - 64px));
-}
-.lp-price-price {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-  left: max(32px, calc(50% - 568px));
-  padding: 16px 0;
-  position: absolute;
-  top: 235.99px;
-  width: 528px;
-}
-.lp-price-amount {
-  font-family: var(--lp-font-cond-x); /* the 900 cut lives in the on-demand face */
-  font-size: 143.34px;
-  font-weight: 900;
-  letter-spacing: -4.3002px;
-  line-height: 1.2;
-  text-box-trim: trim-both;
-  text-box-edge: cap alphabetic;
-  text-box: trim-both cap alphabetic;
-}
-/* Engines without text-box (Firefox <154, Safari 17, older Chromium): emulate
-   the cap trim with margins (half-leading minus cap/descender overshoot for
-   Aeonik Condensed Black 143.34/1.2 — audit-measured) so the price block
-   keeps Figma's height and the CTA below stays clear */
-@supports not (text-box: trim-both cap alphabetic) {
-  .lp-price-amount {
-    margin-top: -36.2px;
-    margin-bottom: -35.5px;
+/* past the artboard's width the wave grows with the page: the column sits in
+   the middle of the cream instead of at its top */
+@media (min-width: 1655px) {
+  .lp-price-frame {
+    padding-top: calc(120px + (100vw - 1654px) * 0.22);
   }
 }
-/* Inline "/month" after the $99 (founder copy 2026-09-03) — same face and
-   size as the artboard's "per month, flat" line, baseline-aligned, without
-   the display line's −4.3px tracking. */
-.lp-price-per {
-  font-family: var(--lp-font-cond);
-  font-size: 32px;
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1.2;
-}
-.lp-price-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  left: calc(50% + 8px);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  position: absolute;
-  top: 241.99px;
-  width: min(560px, calc(50% - 40px));
-}
-.lp-price-item {
-  align-items: flex-start;
-  display: flex;
-  gap: 8px;
-}
-.lp-price-item img {
-  flex: none;
-}
-/* CTA slot (founder 2026-09-03): "Start free" alone — pricing is the one
-   surface without the secondary pill ("enlève Book a demo du pricing"). The
-   flex wrapper stays so a second pill would drop in without layout work
-   (203 + 16 + 203 = 422px would fit the 528px price block). */
-.lp-price-ctas {
-  display: flex;
-  gap: 16px;
-  left: max(32px, calc(50% - 568px));
-  position: absolute;
-  top: 462.99px;
-}
-/* One line since 2026-10-13: the note names the trial's credits ("15,000
-   free credits, valid for 7 days"), wider than the 203px CTA it sat under. */
-.lp-price-note {
-  left: max(32px, calc(50% - 568px));
-  position: absolute;
-  top: 550.99px;
-  white-space: nowrap;
-}
-/* the route to /pricing (2026-10-07): one text line under the note (its 24px
-   line + 12), still on the cream. At this x the art's first band starts near
-   y675 (lp-pancakes-pricing.svg), about 60px under the line, so the rings'
-   ~15px rotation dip stays clear of it */
-.lp-price-more {
-  left: max(32px, calc(50% - 568px));
-  position: absolute;
-  top: 586.99px;
-  white-space: nowrap;
-}
-/* A second plan (LpPricing `full`): under the checklist, on the CTA's line, and narrow enough to
-   stay on the cream (the art's first band comes closer on this side: at 360 wide its far corner
-   is as far from the rings' centre as the checklist's). */
-.lp-price-full {
-  left: calc(50% + 8px);
-  position: absolute;
-  top: 462.99px;
-  width: min(360px, calc(50% - 40px));
-}
-.lp .lp-price-full__title {
-  color: var(--lp-text);
-  font-family: var(--lp-font-sans);
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 28px;
+.lp-price-title {
+  line-height: 1.05;
   margin: 0;
 }
-.lp .lp-price-full__body {
+/* 0,2,0: outranks foundation's `.lp p { margin: 0 }` (0,1,1) */
+.lp-price .lp-price-lede {
   color: var(--lp-text);
-  font-size: var(--lp-text-md);
+  font-size: var(--lp-text-lg);
   line-height: 1.5;
-  margin-top: 4px;
+  margin-top: 24px;
+  max-width: 32em;
+  text-wrap: balance;
 }
-.lp .lp-price-full__cta {
-  margin-top: 8px;
+.lp-price-ctas {
+  margin-top: 40px;
+}
+.lp-price .lp-price-more {
+  margin-top: 20px;
+}
+
+/* The homepage (LpPricing `sky`): the blue sky of the section above ends on this
+   section's cream, along the hill the artboard drew for phones (a strip of sky
+   whose lower edge is the hill's curve), stretched to the width. Over the art,
+   under the text. */
+.lp-price-hill {
+  aspect-ratio: 402 / 44;
+  background: url("/lp/lp-sky-cta-hill-phone.svg") 0 0 / 100% 100% no-repeat;
+  display: block;
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  top: -1px; /* no hairline between the two blues at fractional heights */
+  width: 100%;
+  z-index: 1;
 }
 
 /* ── Quiet text links (2026-10-07): a line of body copy, underlined, never a
-   pill. Under the pricing card's Start free (above: Start free stays the
-   card's one CTA). Shared recipe (pricing, the deep-dive carousel's "See
+   pill. Under the pricing block's Book a demo (above: the button stays the
+   block's one CTA). Shared recipe (pricing, the deep-dive carousel's "See
    how →", the Claude guide, VxPromptRows): keep it here. The homepage demo
    tour's "Works in Claude and Codex. See how →" line left with the tour
    (2026-10-09: the V2 demo window's chip links /guides/claude instead).
@@ -223,7 +156,7 @@
   outline: 2px solid var(--lp-text);
   outline-offset: 3px;
 }
-/* Touch: the link's box is 21px tall (under the pricing card's Start free).
+/* Touch: the link's box is 21px tall (under the pricing block's button).
    12px more above and below make a 45px target without moving the text.
    The deep dive's "See how →" sets its own (dive.css, higher specificity). */
 @media (pointer: coarse) {
@@ -247,113 +180,52 @@
    the cream top, not a black box under the text (2026-10-13). */
 @media (max-width: 1024px) {
   .lp-price {
+    --lp-price-lift: 0px;
     background: #fbf6f1;
     height: auto;
   }
   .lp-price-frame {
-    height: auto;
-    padding: 72px 48px 0;
-    width: 100%;
+    padding: 88px 48px 0;
   }
-  .lp-price-title,
-  .lp-price-price,
-  .lp-price-list,
-  .lp-price-ctas,
-  .lp-price-note,
-  .lp-price-more,
-  .lp-price-full {
-    left: auto;
-    position: static;
-    top: auto;
-    width: auto;
-  }
-  .lp-price-full {
-    margin-top: 40px;
-    max-width: 560px;
-  }
-  .lp-price-title {
-    max-width: 640px;
-  }
-  .lp-price-body {
-    align-items: flex-start;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 40px 96px;
-  }
-  .lp-price-price {
-    padding: 16px 0 0;
-  }
-  .lp-price-list {
-    margin-top: 16px;
-    max-width: 560px;
-  }
-  .lp-price-ctas {
-    margin-top: 48px;
-  }
-  /* 0,2,0 — outranks foundation's `.lp p { margin: 0 }` (0,1,1), which
-     silently zeroed a plain .lp-price-note margin */
-  .lp-price .lp-price-note {
-    margin-top: 16px;
-  }
-  .lp-price .lp-price-more {
-    margin-top: 8px;
-  }
+  /* the cream is deepest in the middle, under a column that is narrow there:
+     the drawing rises behind the text's last lines instead of leaving a blank
+     as tall as they are */
   .lp-price-art {
     background-color: #000;
+    clip-path: none;
     height: auto;
-    margin-top: 32px;
+    margin-top: calc(32px - 30vw);
     position: static;
     transform: none;
     width: 100%;
   }
 }
 
-/* ≤767: single column, scaled type; CTA stays ≥40px tall. The price block's
-   internal gap and the list's extra offset scale down with the 96px type so
-   amount + per + checklist read as one composed block; the CTA stretches
-   full-width (block-level flex — the squircle clip is ≥768-only, so the pill
-   keeps its fluid metrics) and the art tucks 16px under the note. */
+/* ≤767: the phone's sizes. The button keeps its own width, as in /pricing's
+   card: full-width, its right end would meet the wave. */
 @media (max-width: 767px) {
   .lp-price-frame {
     /* the page's one phone margin since 2026-11-12 (was 24) */
-    padding: 64px 16px 0;
+    padding: 72px 16px 0;
   }
   .lp-price-title {
     font-size: 40px;
     letter-spacing: -1.2px;
   }
-  .lp-price-amount {
-    font-size: 96px;
-    letter-spacing: -2.88px;
-  }
-  .lp-price-per {
-    font-size: 24px;
-  }
-  .lp-price-body {
-    gap: 32px;
-  }
-  .lp-price-price {
-    gap: 20px;
-  }
-  .lp-price-list {
-    margin-top: 0;
+  .lp-price .lp-price-lede {
+    font-size: var(--lp-text-md);
+    margin-top: 16px;
   }
   .lp-price-ctas {
-    flex-direction: column;
-    gap: 12px;
+    margin-top: 32px;
   }
   .lp-price-cta.lp-btn[data-size="lg"] {
     border-radius: 14px;
-    display: flex;
     font-size: 20px;
     padding: 14px 26px;
-    width: 100%;
-  }
-  .lp-price .lp-price-note {
-    margin-top: 12px;
+    width: auto; /* the phone's pills are 135px wide (foundation.css), too narrow at this size */
   }
   .lp-price-art {
-    margin-top: 16px;
+    margin-top: calc(16px - 20vw);
   }
 }
-

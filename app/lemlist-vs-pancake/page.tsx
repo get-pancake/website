@@ -3,8 +3,10 @@ import type { Metadata } from "next";
 import {
   comparisonViewport,
   GtmComparisonPage,
+  PANCAKE_PRICE,
   type GtmComparisonConfig,
 } from "@/components/sections/comparison/GtmComparisonPage";
+import { OFFER_LINES } from "@/lib/offer";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 import { social } from "@/lib/social-meta";
 
@@ -42,7 +44,7 @@ const config: GtmComparisonConfig = {
     { feature: "Outbound channels", competitor: { text: "Email, social steps, calls, WhatsApp, and SMS", mark: "yes" }, pancake: { text: "Direct messages under your name, from the accounts you send from" } },
     { feature: "Deliverability tooling", competitor: { text: "Dedicated hub and lemwarm", mark: "yes" }, pancake: { text: "—" } },
     { feature: "Shared GTM Brain", competitor: { text: "Campaign and lead context" }, pancake: { text: "Your ideal customer, competitors, and voice, researched from your website", mark: "yes" } },
-    { feature: "Pricing model", competitor: { text: "Tiered plans; cost depends on plan and team needs" }, pancake: { text: "From $99/month per workspace, one plan, no seats", mark: "yes" } },
+    { feature: "Pricing model", competitor: { text: "Tiered plans; cost depends on plan and team needs" }, pancake: PANCAKE_PRICE },
     { feature: "Best for", competitor: { text: "Sales teams and agencies wanting control" }, pancake: { text: "Revenue teams that want a shared account history without maintaining the warehouse" } },
   ],
   closingTitle: "See it with your stack",
@@ -52,7 +54,7 @@ const config: GtmComparisonConfig = {
     { q: "Do we have to build our own warehouse?", a: "Pancake builds and maintains the company and contact tables. Your team defines which accounts matter, which to skip and who should follow up. We scope custom connectors and direct warehouse access separately." },
     { q: "Which product supports more outbound channels?", a: "Lemlist publicly supports a broader set of outbound channels, including email, social, calls, WhatsApp, and SMS. Pancake sends direct messages under your name, each one written from why the lead fits. A reply stops the sequence." },
     { q: "Does Pancake replace a sales team?", a: "Pancake lets a GTM engineer run outbound without hiring an SDR or sales-operations team. It finds the buyers and opens the conversations. You set the direction and handle the conversations that need you." },
-    { q: "How does pricing compare?", a: "Lemlist uses tiered plans whose current price and included channels depend on the package and team needs. Pancake has one plan with every feature: from $99 a month per workspace, by monthly credits, after a 7-day free trial (card required). Check Lemlist's pricing page for current limits before deciding." },
+    { q: "How does pricing compare?", a: `Lemlist uses tiered plans whose current price and included channels depend on the package and team needs. ${OFFER_LINES.sentence} Check Lemlist's pricing page for current limits before deciding.` },
     { q: "Can Lemlist and Pancake work together?", a: "They can run side by side. A sales team can keep Lemlist for email sequencing and deliverability while Pancake runs Plays and opens conversations from your own account." },
   ],
   related: [

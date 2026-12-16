@@ -87,12 +87,20 @@
   right: 0;
   top: 100%;
 }
-.lp-hero-install:hover .lp-hero-install__card,
 .lp-hero-install[data-open] .lp-hero-install__card {
   opacity: 1;
   transform: none;
   transition-delay: 0s;
   visibility: visible;
+}
+/* only with a pointer: a tap leaves :hover on, and a second one would not close the card */
+@media (hover: hover) {
+  .lp-hero-install:hover .lp-hero-install__card {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s;
+    visibility: visible;
+  }
 }
 .lp-hero-install .lp-hero-install__head {
   align-items: center;
@@ -161,9 +169,13 @@
   text-align: left;
   transform: translate(-50%, 6px);
 }
-.lp-hero-install--cta:hover .lp-hero-install__card,
 .lp-hero-install--cta[data-open] .lp-hero-install__card {
   transform: translate(-50%, 0);
+}
+@media (hover: hover) {
+  .lp-hero-install--cta:hover .lp-hero-install__card {
+    transform: translate(-50%, 0);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .lp-hero-install--cta .lp-hero-install__card {

@@ -2,48 +2,38 @@ import { COMPARE_PATH } from "@/components/sections/compare/compare-data";
 import { LpNewsletter } from "./LpNewsletter";
 import { CONNECT_PATHS } from "@/components/sections/guide-claude/connect-copy";
 import { GUIDE_PATH } from "@/components/sections/guide-claude/guide-copy";
-import { PLAYS_PATH } from "@/components/sections/plays/plays-copy";
-import { SIGNAL_PAGE_ORDER, SIGNAL_PAGES } from "@/components/sections/plays/plays-signals";
 import { LpYcBadge } from "@/components/sections/landing-v3/LpYcBadge";
+import { linksOfUseCases } from "@/components/sections/warehouse/use-cases/data";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { SUPPORT_PATH } from "@/lib/contact";
+import { PRICING_PATH } from "@/lib/offer";
 
 type FootLink = { label: string; href: string; external?: boolean; analyticsId?: string };
 
+/** Since 2026-12-16 the use cases have their column, as they have their menu. The example Plays, the
+ *  signal pages and the industries are online and out of the footer. */
 const COLUMNS: { id: string; title: string; links: FootLink[] }[] = [
   {
     id: "product",
     title: "Product",
     links: [
       { label: "How it works", href: "/#how-it-works" },
-      { label: "Example Plays", href: PLAYS_PATH },
-      { label: "Pricing", href: "/pricing" },
-      { label: "Industries", href: "/for" },
+      { label: "Pricing", href: PRICING_PATH },
+      { label: "Build vs. buy", href: COMPARE_PATH },
       // "Sign in" left on 2026-12-14 with every sign-in flow (LpNav)
     ],
   },
   {
     id: "features",
-    title: "Features",
+    title: "Works with",
     links: [
       // one page per AI client (Claude's is the guide, which covers Claude Code too)
-      { label: "Connect Claude", href: GUIDE_PATH },
-      { label: "Connect ChatGPT", href: CONNECT_PATHS.chatgpt },
-      { label: "Connect Codex", href: CONNECT_PATHS.codex },
-      // one page per way a Play finds companies (plays-signals.ts)
-      ...SIGNAL_PAGE_ORDER.map((id) => ({ label: SIGNAL_PAGES[id].footerLabel, href: SIGNAL_PAGES[id].path })),
+      { label: "Claude", href: GUIDE_PATH },
+      { label: "ChatGPT", href: CONNECT_PATHS.chatgpt },
+      { label: "Codex", href: CONNECT_PATHS.codex },
     ],
   },
-  {
-    id: "warehouse",
-    title: "Warehouse",
-    links: [
-      // the homepage's own sections (How it works is under Product) and the build-or-buy hub
-      { label: "See it in action", href: "/#examples" },
-      { label: "Your Brain", href: "/#brain" },
-      { label: "Build vs. buy", href: COMPARE_PATH },
-    ],
-  },
+  { id: "use-cases", title: "Use cases", links: linksOfUseCases() },
   {
     id: "company",
     title: "Company",

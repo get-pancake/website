@@ -6,13 +6,7 @@ import { LpFooter } from "@/components/sections/landing-v3/LpFooter";
 import { LpNav } from "@/components/sections/landing-v3/LpNav";
 import { LpPricing } from "@/components/sections/landing-v3/LpPricing";
 import { VxHubGrid } from "@/components/sections/verticals/VxHubGrid";
-import {
-  VX_CTA_BODY,
-  VX_HUB,
-  VX_META,
-  VX_PRICING_CHECKLIST,
-  VX_PRICING_MODE,
-} from "@/components/sections/verticals/vx-copy";
+import { VX_HUB, VX_META } from "@/components/sections/verticals/vx-copy";
 import { hubJsonLd } from "@/components/sections/verticals/vx-jsonld";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { social } from "@/lib/social-meta";
@@ -24,7 +18,7 @@ import "@/app/_styles/verticals-hub.css";
  * /for — "Industries" hub (spec §3; founder 2026-09-22 "do like Origami":
  * a hub + an Industries entry in the global nav). Static. Lists every
  * approved vertical grouped by category (drafts too outside Vercel
- * production), then the homepage CTA card and pricing, then the footer.
+ * production), then the site's closing card and pricing, then the footer.
  */
 
 export const viewport: Viewport = { themeColor: "#fbf6f1" };
@@ -56,8 +50,8 @@ export default function IndustriesHub() {
       <LpFitVars />
       <LpNav />
       <VxHubGrid />
-      <LpCta body={VX_CTA_BODY} />
-      <LpPricing checklist={VX_PRICING_MODE === "truthful" ? VX_PRICING_CHECKLIST : undefined} />
+      <LpCta />
+      <LpPricing />
       <LpFooter />
     </main>
   );

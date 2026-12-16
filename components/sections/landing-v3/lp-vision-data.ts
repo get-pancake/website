@@ -29,7 +29,6 @@
  * of them with an email).
  */
 
-import { BASE_LEVEL, formatCredits } from "@/lib/pricing";
 
 /* The hero is the designer's (LpHero): its H1, "The revenue data warehouse for agents" since
    2026-12-14, is in LpAudienceHeadline.tsx, and its lede is SITE_DESCRIPTION (lib/copy.ts: it is
@@ -377,34 +376,3 @@ export const VISION_FEATURES: {
     },
   ],
 };
-
-/** the close */
-export const VISION_CLOSE = {
-  // founder 2026-11-12: context AND data, as the page's own line says ("Unified context and data
-  // layer for the best revenue teams.")
-  title: "The context and data layer every revenue agent runs on.",
-  // 2026-12-01 (founders): new customers start with a demo; was "Start free. Your agent is one
-  // sign-in away."
-  body: "Book a demo. We set it up with you.",
-} as const;
-
-/** Pricing, back on the page (the meeting, 2026-11-11), as two plans. The starter is the site's
- *  own plan and card (LpPricing): its first line was "Built to land 2 to 3 customers a month.",
- *  "less transactional" now, the founder's pick. The full plan is described and has no price
- *  (his call): it is a conversation. */
-export const VISION_PLANS = {
-  starter: [
-    // \u00a0 keeps the last two words together when a narrow phone wraps the line (LpPricing)
-    "Your tables of companies and people, built for\u00a0you.",
-    `${formatCredits(BASE_LEVEL.credits)} credits a month. Every lead checked against your\u00a0ICP.`,
-    "Slow month? Unused credits roll\u00a0over.",
-    "Try any idea. Building a Play is\u00a0free.",
-    "A personal message for each lead, in your\u00a0voice.",
-  ],
-  full: {
-    title: "Need your own data warehouse?",
-    // founder 2026-11-12: "The full plan" read as jargon; say what it adds
-    body: "Custom connectors for your CRM, product and events, custom signals, and one warehouse you can query yourself.",
-    cta: "Talk to sales",
-  },
-} as const;

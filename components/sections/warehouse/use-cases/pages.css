@@ -1,0 +1,893 @@
+/* ── the pages of the use cases: the nine (UseCasePage.tsx) and the one that lists them
+   (app/use-cases/page.tsx) ──
+   Every colour, face and size is a token of foundation.css. Two-class selectors: the order of the
+   stylesheets between pages is not guaranteed. */
+.lp.uc {
+  --uc-wide: min(1280px, calc(100% - 48px));
+  --uc-gap: 120px; /* between two blocks */
+  /* the line of the three moments: four stripes of 4px, so each one stays sharp, and its rings */
+  --uc-stripes: var(--lp-yellow-30) 0 25%, var(--lp-pink-30) 0 50%, var(--lp-purple-30) 0 75%, var(--lp-blue-30) 0;
+  --uc-line: 16px;
+  --uc-ring: 26px;
+}
+:where(.lp.uc) :where(h1, h2, h3, p, ul, ol, blockquote) {
+  margin: 0;
+}
+:where(.lp.uc) :where(ul, ol) {
+  list-style: none;
+  padding: 0;
+}
+.lp.uc h2.lp-title-section {
+  color: var(--lp-text);
+  font-size: clamp(34px, 3.12vw, var(--lp-text-4xlg));
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.lp :is(.uc-back, .uc-tile--all) svg {
+  fill: none;
+  flex: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+/* ── the picture at the top (PageScene.tsx) ── the mark of the account, and the tag of your agent,
+   which goes out to the right of it so the machine stays in view */
+.hs-note > .hs-co {
+  flex: none;
+  height: 18px;
+  width: 18px;
+}
+.hs-note[data-small="yes"][data-tag*="-next-"] {
+  --left: clamp(4px, var(--x) - 24%, 100cqw - 100% - 4px);
+}
+
+/* ── the opening: the text on the left, the picture on the right ── */
+.lp .uc-hero {
+  align-items: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.32fr);
+  margin-inline: auto;
+  outline: none; /* the skip link's target */
+  width: var(--uc-wide);
+}
+.lp .uc-hero__text {
+  padding-bottom: 32px;
+}
+.lp .uc-back {
+  align-items: center;
+  color: var(--lp-ink-90);
+  display: inline-flex;
+  font: 500 var(--lp-text-sm) / 20px var(--lp-font-sans);
+  gap: 8px;
+  padding: 10px 0;
+}
+.lp .uc-hero h1 {
+  color: var(--lp-text);
+  font-size: clamp(40px, 4.4vw, var(--lp-text-6xlg));
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin-top: 6px;
+  text-wrap: balance;
+}
+.lp .uc-hero__text > p {
+  color: var(--lp-ink-90);
+  font: 400 var(--lp-text-lg) / 1.45 var(--lp-font-sans);
+  margin: 20px 0 28px;
+  max-width: 30em;
+  text-wrap: pretty;
+}
+/* what the scene draws is 2.6% to 92.3% of its width, and 10% of it is empty under its pad */
+.lp .uc-hero__pic {
+  margin: 0 -4% -4% 0;
+}
+
+/* ── how it goes (Board.tsx) ── */
+.lp .uc-board {
+  margin-inline: auto;
+  padding-top: calc(var(--uc-gap) - 32px);
+  width: var(--uc-wide);
+}
+.lp .uc-board > h2 {
+  margin-inline: auto;
+  max-width: 19em;
+  text-align: center;
+}
+.lp .uc-panel {
+  background: var(--lp-card-cream);
+  border: 1px solid var(--lp-ink-tr-10);
+  border-radius: var(--lp-r-xlg);
+  margin-top: 40px;
+  overflow: hidden;
+  padding: 32px 32px 36px;
+  position: relative;
+}
+/* you ask once */
+.lp .uc-ask {
+  align-items: center;
+  display: flex;
+  gap: 16px;
+}
+.lp .uc-ask > img {
+  flex: none;
+  height: 88px;
+  margin-left: -20px; /* its body, not its shadow, level with the first column */
+  width: 88px;
+}
+.lp .uc-ask__where {
+  align-items: center;
+  color: var(--lp-ink-90);
+  display: flex;
+  font: 500 var(--lp-text-sm) / 20px var(--lp-font-sans);
+  gap: 10px;
+}
+.lp .uc-ask__where > span {
+  display: inline-flex;
+  gap: 8px;
+}
+.lp .uc-ask__where svg {
+  height: 16px;
+  width: 16px;
+}
+.lp .uc-ask blockquote {
+  background: var(--lp-inverted-surface);
+  border-radius: var(--lp-r-m) var(--lp-r-m) var(--lp-r-m) var(--lp-r-2xsm);
+  color: var(--lp-text-on-inverted);
+  font: 500 var(--lp-text-lg) / 1.4 var(--lp-font-sans);
+  letter-spacing: -0.01em;
+  margin-top: 8px;
+  padding: 14px 20px;
+  text-wrap: pretty;
+}
+/* the line comes in from the left of the panel and ends in the last of the three rings */
+.lp .uc-pipe {
+  background: linear-gradient(var(--uc-stripes));
+  display: block;
+  height: var(--uc-line);
+  margin: 34px 0 0 -32px;
+  transform-origin: 0 50%;
+  width: calc(32px + (100% - 48px) * 0.71 + 48px + var(--uc-ring) / 2);
+}
+.lp .uc-steps {
+  column-gap: 24px;
+  display: grid;
+  grid-template-columns: 21fr 50fr 29fr;
+}
+.lp .uc-steps > li {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  position: relative;
+}
+/* its ring, in the middle of the line and level with the column */
+.lp .uc-steps > li::before {
+  background: var(--lp-ink-0);
+  border: 6px solid var(--lp-text);
+  border-radius: 50%;
+  box-sizing: border-box;
+  content: "";
+  height: var(--uc-ring);
+  left: 0;
+  position: absolute;
+  top: calc((var(--uc-line) + var(--uc-ring)) / -2);
+  width: var(--uc-ring);
+}
+.lp .uc-steps h3 {
+  color: var(--lp-text);
+  font: 600 var(--lp-text-2xlg) / 1.1 var(--lp-font-cond);
+  letter-spacing: -0.02em;
+  margin-top: 22px;
+}
+.lp .uc-steps__line {
+  color: var(--lp-ink-90);
+  font: 400 var(--lp-text-md) / 1.4 var(--lp-font-sans);
+  margin-top: 4px;
+  text-wrap: pretty;
+}
+/* the three cards start level, under the longest of the three lines */
+@media (min-width: 1141px) {
+  .lp .uc-steps {
+    grid-template-rows: auto auto 1fr;
+  }
+  .lp .uc-steps > li {
+    display: grid;
+    grid-row: span 3;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+  }
+}
+.lp .uc-card {
+  background: var(--lp-ink-0);
+  border: 1px solid var(--lp-ink-tr-10);
+  border-radius: var(--lp-r-m);
+  color: var(--lp-text);
+  font: 400 var(--lp-text-md) / 1.4 var(--lp-font-sans);
+}
+.lp .uc-steps .uc-card {
+  flex: 1;
+  margin-top: 14px;
+}
+.lp .uc-card__head {
+  align-items: center;
+  color: var(--lp-ink-90);
+  display: flex;
+  font: 500 var(--lp-text-sm) / 20px var(--lp-font-sans);
+  gap: 8px;
+}
+/* your rule, and how it changes */
+.lp .uc-rule {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px 16px;
+}
+.lp .uc-rule__text {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-top: 6px;
+  text-wrap: pretty;
+}
+.lp .uc-rule__how {
+  color: var(--lp-ink-90);
+  font: 500 var(--lp-text-sm) / 20px var(--lp-font-sans);
+  margin-top: auto;
+  padding-top: 20px;
+}
+.lp .uc-rule__ask {
+  background: var(--lp-ink-30);
+  border-radius: var(--lp-r-sm) var(--lp-r-sm) var(--lp-r-sm) var(--lp-r-2xsm);
+  font-size: 14.5px;
+  margin-top: 6px;
+  padding: 9px 12px;
+  text-wrap: pretty;
+}
+/* what it finds */
+.lp .uc-find {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.lp .uc-find table {
+  border-collapse: collapse;
+  flex: 1;
+  width: 100%;
+}
+.lp .uc-find :is(th, td) {
+  border-bottom: 1px solid var(--lp-ink-tr-10);
+  font-weight: 400;
+  height: 64px;
+  padding: 10px 8px;
+  text-align: left;
+  vertical-align: middle;
+}
+.lp .uc-find :is(th, td):first-child {
+  padding-left: 16px;
+}
+.lp .uc-find td {
+  white-space: nowrap;
+}
+.lp .uc-find thead th {
+  background: var(--lp-ink-30);
+  border: 0;
+  color: var(--lp-ink-90);
+  font: 500 var(--lp-text-sm) / 20px var(--lp-font-sans);
+  height: auto;
+}
+.lp .uc-who {
+  align-items: center;
+  display: flex;
+  font-weight: 600;
+  gap: 10px;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+.lp .uc-who small,
+.lp .uc-facts small {
+  color: var(--lp-ink-80);
+  display: block;
+  font: 400 var(--lp-text-sm) / 1.35 var(--lp-font-sans);
+  letter-spacing: 0;
+}
+.lp .uc-who .hs-co {
+  flex: none;
+  height: 22px;
+  width: 22px;
+}
+.lp .uc-person {
+  align-items: center;
+  background: var(--lp-pink-10);
+  border-radius: 50%;
+  color: var(--lp-text);
+  display: inline-flex;
+  flex: none;
+  height: 30px;
+  justify-content: center;
+  width: 30px;
+}
+.lp .uc-person svg {
+  fill: currentColor;
+}
+.lp .uc-person[data-tone="1"] {
+  background: var(--lp-yellow-10);
+}
+.lp .uc-person[data-tone="2"] {
+  background: var(--lp-purple-10);
+}
+.lp .uc-find mark {
+  background: var(--lp-green-10);
+  border-radius: var(--lp-r-xsm);
+  color: var(--lp-green-40);
+  display: inline-block;
+  font-weight: 500;
+  margin-left: -8px;
+  padding: 3px 8px;
+}
+.lp .uc-find td > span {
+  display: inline-block;
+  padding-block: 3px;
+}
+.lp .uc-find__rest {
+  color: var(--lp-ink-80);
+  font-size: 14.5px;
+  padding: 12px 16px;
+}
+/* what it does */
+.lp .uc-do {
+  overflow: hidden;
+}
+.lp .uc-do > .uc-card__head {
+  background: var(--lp-ink-30);
+  padding: 10px 16px;
+}
+.lp .uc-do li {
+  border-bottom: 1px solid var(--lp-ink-tr-10);
+  padding: 14px 16px 14px 46px;
+  position: relative;
+}
+.lp .uc-do li:last-child {
+  border: 0;
+}
+.lp .uc-do li::before {
+  border: 1.5px solid var(--lp-ink-60);
+  border-radius: 6px;
+  content: "";
+  height: 18px;
+  left: 16px;
+  position: absolute;
+  top: 16px;
+  width: 18px;
+}
+.lp .uc-do [data-done] li::before {
+  background: var(--lp-green-30);
+  border-color: var(--lp-green-30);
+}
+.lp .uc-do [data-done] li::after {
+  border: solid var(--lp-ink-0);
+  border-width: 0 2px 2px 0;
+  content: "";
+  height: 9px;
+  left: 22px;
+  position: absolute;
+  top: 19px;
+  transform: rotate(45deg);
+  width: 6px;
+}
+.lp .uc-do b {
+  display: block;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.lp .uc-do li > span {
+  color: var(--lp-ink-90);
+  display: block;
+  font-size: 14.5px;
+  margin-top: 2px;
+  text-wrap: pretty;
+}
+/* the tool a fact comes from */
+.lp .hs-mark {
+  align-items: center;
+  display: inline-flex;
+  flex: none;
+  height: 20px;
+  justify-content: center;
+  width: 20px;
+}
+.lp .hs-mark img {
+  display: block;
+  height: 100%;
+  object-fit: contain;
+  width: 100%;
+}
+
+/* ── one of them, up close: three cards in the sky ── */
+.lp .uc-story {
+  margin-inline: auto;
+  padding-top: var(--uc-gap);
+  width: var(--uc-wide);
+}
+.lp .uc-sky {
+  background: var(--lp-sky);
+  border-radius: var(--lp-r-xlg);
+  padding: 56px 32px 32px;
+}
+.lp .uc-sky > h2 {
+  text-align: center;
+}
+.lp .uc-story__cols {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 36px;
+}
+.lp .uc-sky .uc-card {
+  border: 0;
+  border-radius: var(--lp-r-lg);
+  padding: 24px;
+}
+.lp .uc-sky h3 {
+  font: 600 var(--lp-text-xlg) / 1.2 var(--lp-font-cond);
+  letter-spacing: -0.02em;
+}
+.lp .uc-sky .uc-card :is(ul, ol) {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+.lp .uc-facts li {
+  align-items: flex-start;
+  display: flex;
+  gap: 12px;
+  line-height: 1.35;
+}
+.lp .uc-facts .hs-mark {
+  background: var(--lp-ink-30);
+  border-radius: var(--lp-r-xsm);
+  height: 36px;
+  padding: 8px;
+  width: 36px;
+}
+.lp .uc-facts[data-new] .hs-mark {
+  background: var(--lp-green-10);
+}
+/* our own 3D marks have air around them */
+.lp .uc-facts .hs-mark:is([data-from="market"], [data-from="agent"]) {
+  padding: 2px;
+}
+.lp .uc-facts li > span:last-child {
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+.lp .uc-sky .uc-card--plum {
+  background: var(--lp-inverted-surface);
+  color: var(--lp-text-on-inverted);
+}
+.lp .uc-card--plum ol {
+  counter-reset: step;
+}
+.lp .uc-card--plum li {
+  align-items: flex-start;
+  counter-increment: step;
+  display: flex;
+  font-weight: 500;
+  gap: 12px;
+  line-height: 1.35;
+  min-height: 36px;
+  padding-top: 7px;
+  position: relative;
+  text-wrap: pretty;
+}
+.lp .uc-card--plum li::before {
+  align-items: center;
+  background: var(--lp-yellow-30);
+  border-radius: 50%;
+  color: var(--lp-text);
+  content: counter(step);
+  display: inline-flex;
+  flex: none;
+  font: 600 var(--lp-text-sm) / 1 var(--lp-font-sans);
+  height: 24px;
+  justify-content: center;
+  margin-top: -2px;
+  width: 24px;
+}
+.lp .uc-note {
+  color: var(--lp-ink-80);
+  font: 400 var(--lp-text-sm) / 20px var(--lp-font-sans);
+  padding: 14px 16px 0;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ── the others, and the page that lists them ── */
+/* "account-based" stays in one piece */
+.lp .uc-more h2 span {
+  white-space: nowrap;
+}
+.lp .uc-more {
+  margin-inline: auto;
+  padding-top: var(--uc-gap);
+  width: var(--uc-wide);
+}
+.lp .uc-tiles {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 32px;
+}
+.lp .uc-tiles > li {
+  display: flex;
+}
+.lp .uc-tile {
+  background: var(--lp-card-cream);
+  border: 1px solid var(--lp-ink-tr-10);
+  border-radius: var(--lp-r-lg);
+  color: var(--lp-ink-90);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  font: 400 var(--lp-text-md) / 1.4 var(--lp-font-sans);
+  overflow: hidden;
+  padding: 8px 8px 24px;
+  text-wrap: pretty;
+}
+.lp .uc-tile__art {
+  --tone: var(--lp-pink-10);
+  align-items: center;
+  background: var(--tone);
+  border-radius: var(--lp-r-m);
+  display: flex;
+  height: 208px;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+.lp .uc-tile[data-group="sales"] .uc-tile__art {
+  --tone: var(--lp-yellow-10);
+}
+.lp .uc-tile[data-group="account"] .uc-tile__art {
+  --tone: var(--lp-sky);
+}
+.lp .uc-tile__art img {
+  height: 160px;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  width: 160px;
+}
+.lp .uc-tile b {
+  color: var(--lp-text);
+  font: 600 var(--lp-text-lg) / 1.3 var(--lp-font-sans);
+  letter-spacing: -0.015em;
+}
+.lp .uc-tile:not(.uc-tile--all) > :not(.uc-tile__art) {
+  padding-inline: 16px;
+}
+.lp .uc-tile b + span {
+  margin-top: 4px;
+}
+.lp .uc-tile--all {
+  align-items: center;
+  background: none;
+  color: var(--lp-text);
+  flex-direction: row;
+  font-weight: 600;
+  gap: 10px;
+  justify-content: center;
+  padding: 24px;
+}
+@media (hover: hover) {
+  .lp .uc-tile:hover .uc-tile__art img {
+    transform: scale(1.06);
+  }
+  .lp .uc-tile--all:hover,
+  .lp .uc-back:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+.lp.uc a:focus-visible {
+  border-radius: var(--lp-r-xsm);
+  outline: 2px solid var(--lp-text);
+  outline-offset: 3px;
+}
+.lp.uc .uc-tile:focus-visible {
+  border-radius: var(--lp-r-lg);
+}
+.lp .uc-top {
+  margin-inline: auto;
+  outline: none;
+  padding-top: 40px;
+  text-align: center;
+  width: var(--uc-wide);
+}
+.lp .uc-top h1 {
+  color: var(--lp-text);
+  font-size: clamp(40px, 4.4vw, var(--lp-text-6xlg));
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.lp .uc-top p {
+  color: var(--lp-ink-90);
+  font: 400 var(--lp-text-lg) / 1.45 var(--lp-font-sans);
+  margin: 16px auto 0;
+  max-width: 34em;
+  text-wrap: balance;
+}
+.lp .uc-group {
+  margin-inline: auto;
+  padding-top: 72px;
+  width: var(--uc-wide);
+}
+.lp .uc-group > h2 {
+  color: var(--lp-text);
+  font: 600 var(--lp-text-3xlg) / 1.15 var(--lp-font-cond);
+  letter-spacing: -0.025em;
+}
+.lp .uc-group > p {
+  color: var(--lp-ink-90);
+  font: 400 var(--lp-text-md) / 1.4 var(--lp-font-sans);
+  margin-top: 4px;
+  text-wrap: balance;
+}
+.lp .uc-group .uc-tiles {
+  margin-top: 20px;
+}
+
+/* ── how a block comes in (Reveal.tsx): its pieces one after the other, the pipe with them ── */
+[data-seen] :is(.uc-ask, .uc-steps > li, .uc-steps > li > *, .uc-story__cols > .uc-card) {
+  transition:
+    opacity 0.5s ease,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--turn, 0) * 0.25s);
+}
+[data-seen] .uc-pipe {
+  transition: transform 0.8s cubic-bezier(0.4, 0, 0.3, 1) 0.1s;
+}
+[data-seen="no"] :is(.uc-ask, .uc-steps > li, .uc-story__cols > .uc-card) {
+  opacity: 0;
+}
+/* a ring never leaves its line: only the words and the cards slide */
+[data-seen="no"] :is(.uc-ask, .uc-steps > li > *, .uc-story__cols > .uc-card) {
+  transform: translateY(14px);
+}
+[data-seen="no"] .uc-pipe {
+  transform: scaleX(0);
+}
+
+/* ── tablets: the three moments one under the other ── */
+@media (max-width: 1140px) {
+  .lp .uc-panel {
+    --uc-x: 26px; /* the middle of the line, and of the robot */
+  }
+  .lp .uc-pipe {
+    display: none;
+  }
+  .lp .uc-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* the line goes down from under the robot, along the words, and into each card */
+  .lp .uc-ask {
+    align-items: flex-end;
+    position: relative;
+    z-index: 1;
+  }
+  .lp .uc-ask > img {
+    margin-left: calc(var(--uc-x) - 44px);
+  }
+  .lp .uc-steps > li {
+    isolation: isolate;
+    padding-top: 28px;
+  }
+  .lp .uc-steps > li::before {
+    left: calc(var(--uc-x) - var(--uc-ring) / 2);
+    top: calc(28px + (1.1 * var(--lp-text-2xlg) - var(--uc-ring)) / 2);
+  }
+  .lp .uc-steps > li::after {
+    background: linear-gradient(90deg, var(--uc-stripes));
+    bottom: 40px; /* behind the card */
+    content: "";
+    left: calc(var(--uc-x) - var(--uc-line) / 2);
+    position: absolute;
+    top: 0;
+    width: var(--uc-line);
+    z-index: -1;
+  }
+  .lp .uc-steps > li:first-child::after {
+    top: -24px; /* from behind the robot */
+  }
+  .lp .uc-steps h3 {
+    margin-top: 0;
+  }
+  .lp .uc-steps > li > :is(h3, p) {
+    padding-left: calc(var(--uc-x) + var(--uc-ring) / 2 + 11px);
+  }
+}
+@media (max-width: 900px) {
+  .lp.uc {
+    --uc-gap: 72px;
+    --uc-wide: calc(100% - 32px);
+  }
+  .lp.uc h2.lp-title-section {
+    font-size: clamp(27px, 8.2vw, 36px);
+  }
+  .lp .uc-hero {
+    display: block;
+  }
+  .lp .uc-hero__text {
+    padding: 0;
+  }
+  .lp .uc-hero h1,
+  .lp .uc-top h1 {
+    font-size: clamp(36px, 10.6vw, 52px);
+  }
+  .lp :is(.uc-hero__text, .uc-top) > p {
+    font-size: 17px;
+    margin-top: 14px;
+  }
+  .lp .uc-hero__text > p {
+    margin-bottom: 20px;
+  }
+  /* past both edges of the screen; the tags stay 8px inside */
+  .lp .uc-hero__pic {
+    margin: 8px -27px 0 -19px;
+  }
+  .lp .uc-hero__pic .hs-note {
+    --left: clamp(11px, var(--x) - 50%, 100cqw - 100% - 19px);
+  }
+  .lp .uc-hero__pic .hs-note[data-tag*="-next-"] {
+    --left: clamp(11px, var(--x) - 24%, 100cqw - 100% - 19px);
+  }
+  .lp .uc-board {
+    padding-top: calc(var(--uc-gap) - 24px);
+    width: auto;
+  }
+  .lp .uc-board > h2 {
+    max-width: none;
+    padding-inline: 16px;
+    text-align: left;
+  }
+  .lp .uc-panel {
+    border-inline: 0;
+    border-radius: 0;
+    margin-top: 24px;
+    padding: 20px 16px 24px;
+  }
+  .lp .uc-ask {
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .lp .uc-ask > img {
+    height: 64px;
+    margin-left: calc(var(--uc-x) - 32px);
+    width: 64px;
+  }
+  .lp .uc-ask blockquote {
+    font-size: 17px;
+    padding: 12px 16px;
+  }
+  .lp .uc-story {
+    width: auto;
+  }
+  .lp .uc-sky {
+    border-radius: 0;
+    padding: 40px 16px 16px;
+  }
+  .lp .uc-sky > h2 {
+    text-align: left;
+  }
+  .lp .uc-story__cols {
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 24px;
+  }
+  .lp .uc-sky .uc-card {
+    border-radius: var(--lp-r-m);
+    padding: 20px;
+  }
+  .lp .uc-tiles {
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .lp .uc-tile__art {
+    height: 168px;
+  }
+  .lp .uc-tile__art img {
+    height: 132px;
+    width: 132px;
+  }
+  .lp .uc-top {
+    padding-top: 24px;
+    text-align: left;
+  }
+  .lp .uc-group {
+    padding-top: 48px;
+  }
+}
+/* narrow phones: the tag of your agent goes up, clear of the account's */
+@media (max-width: 389px) {
+  .lp .uc-hero__pic .hs-note[data-tag*="-next-"] {
+    --up: 22px;
+  }
+}
+/* phones: a row of the table is a card of its own, and a tile is a line */
+@media (max-width: 660px) {
+  .lp .uc-find table {
+    display: block;
+  }
+  /* the values stand in line from one row to the next, each column as wide as it needs */
+  .lp .uc-find tbody {
+    display: grid;
+    grid-template-columns: repeat(var(--cells), auto);
+  }
+  .lp .uc-find thead {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    width: 1px;
+  }
+  .lp .uc-find tr {
+    border-bottom: 1px solid var(--lp-ink-tr-10);
+    display: grid;
+    gap: 8px 12px;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    padding: 14px 16px;
+  }
+  .lp .uc-find :is(th, td),
+  .lp .uc-find :is(th, td):first-child {
+    border: 0;
+    height: auto;
+    padding: 0;
+  }
+  .lp .uc-find tbody th {
+    grid-column: 1 / -1;
+  }
+  .lp .uc-find td {
+    white-space: normal;
+  }
+  .lp .uc-find td::before {
+    color: var(--lp-ink-80);
+    content: attr(data-label);
+    display: block;
+    font-size: var(--lp-text-sm);
+    margin-bottom: 2px;
+  }
+  .lp .uc-find mark {
+    margin-left: 0;
+  }
+  .lp .uc-tiles {
+    gap: 8px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lp .uc-tile {
+    column-gap: 16px;
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    padding: 8px 16px 8px 8px;
+  }
+  .lp .uc-tile__art {
+    grid-row: 1 / 3;
+    height: 96px;
+    margin: 0;
+  }
+  .lp .uc-tile__art img {
+    height: 80px;
+    width: 80px;
+  }
+  .lp .uc-tile:not(.uc-tile--all) > :not(.uc-tile__art) {
+    padding: 0;
+  }
+  .lp .uc-tile b {
+    align-self: end;
+  }
+  .lp .uc-tile b + span {
+    font-size: 15px;
+    margin-top: 0;
+    text-wrap: balance;
+  }
+  .lp .uc-tile--all {
+    display: flex;
+    padding: 18px;
+  }
+}

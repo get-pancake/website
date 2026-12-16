@@ -739,10 +739,10 @@ export function* createMess(world, root, tex, opts = {}) {
       list.push({ id: "m-leak", kind: "warn", icon: "warn", text: WORDS.pipeLeak, at: [LEAK[0] + 1.3, LEAK[1] + 1.25, LEAK[2] - 0.4], scale: ease.outBack(clamp(xl / 0.3), 2) * k, alpha: (1 - prog(xl, 2.6, 3.0)) * k });
       const xr = mod(t, RELOAD);
       const pct = Math.floor(4 + 90 * (xr / RELOAD));
-      list.push({ id: "m-tank", kind: "wait", icon: "wait", text: xr < 1.4 ? WORDS.tankRebuilding : `${WORDS.tankLoading} ${pct}%`, at: [TANK.x - 0.1, TANK.h + 1.4, TANK.z], scale: k * (1 + 0.1 * bump(prog(xr, 0, 0.5))), alpha: k });
+      list.push({ id: "m-tank", kind: "wait", icon: "wait", text: xr < 1.4 ? WORDS.tankRebuilding : `${WORDS.tankLoading} ${pct}%`, at: [TANK.x - 0.1, TANK.h + 1.4, TANK.z], row: 1.5, scale: k * (1 + 0.1 * bump(prog(xr, 0, 0.5))), alpha: k, phone: prog(xr, 1.4, 1.7) });
       const xe = mod(t - EXIT, ORDER);
       const late = WORDS.late[mod(Math.floor((t - EXIT) / ORDER), WORDS.late.length)];
-      list.push({ id: "m-out", kind: "late", icon: late.icon, text: late.text, at: feed, scale: k * (1 + 0.16 * wobble(xe, 1, 16, 6)), alpha: k });
+      list.push({ id: "m-out", kind: "late", icon: late.icon, text: late.text, at: feed, scale: k * (1 + 0.16 * wobble(xe, 1, 16, 6)), alpha: k, phone: 1 });
     },
     dispose() {
       plates.forEach((p) => p.dispose());

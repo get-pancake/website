@@ -654,13 +654,6 @@
   color: var(--lp-subtle-text);
   font-size: var(--lp-text-xlg);
 }
-.lp-wg .wg-price__alt-price {
-  font-family: var(--lp-font-cond);
-  font-size: var(--lp-text-3xlg);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
 .lp-wg .wg-price__alt-body {
   color: var(--lp-ink-90);
   line-height: 1.5;

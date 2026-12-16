@@ -5,6 +5,7 @@ import {
   GtmComparisonPage,
   type GtmComparisonConfig,
 } from "@/components/sections/comparison/GtmComparisonPage";
+import { OFFER_LINES } from "@/lib/offer";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 import { social } from "@/lib/social-meta";
 
@@ -57,7 +58,7 @@ const config: GtmComparisonConfig = {
     { q: "What roles do 11x and Pancake play?", a: description },
     { q: "Do we have to build our own warehouse?", a: "Pancake builds and maintains the company and contact tables. Your team defines which accounts matter, which to skip and who should follow up. We scope custom connectors and direct warehouse access separately." },
     { q: "How much does 11x cost?", a: "As of November 2026, 11x publishes no prices. Its site asks you to book a demo." },
-    { q: "Is there a free trial?", a: "11x's site offers a demo. Pancake has a 7-day free trial with 30,000 credits, and a card is required to start it." },
+    { q: "How do I get started?", a: `11x's site offers a demo. With Pancake: ${OFFER_LINES.start}` },
     { q: "Can I run Pancake from Claude?", a: "Yes. Pancake connects to Claude, Claude Code, ChatGPT and Codex with a browser sign-in and no API key. You create Plays, review leads and edit messages from the chat." },
   ],
   related: [

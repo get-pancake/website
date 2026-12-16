@@ -16,7 +16,7 @@ on every page lives in `vx-copy.ts`. Full spec: the session's
 |---|---|
 | Descriptive `<title>` on /for pages (`meta.seoTitle`); the homepage, /agents and /demo keep exactly "Pancake" | `VX_TITLE_MODE = "descriptive"` (vx-copy.ts) |
 | All 40 pages indexed and in the sitemap (`status: "approved"`); the draft/noindex machinery stays, unused | configs, `app/sitemap.ts`, `lib/verticals` `isApproved` |
-| "Do like Origami": the `/for` hub + an **Industries** entry in the global nav (dropdown, categories as columns, "All industries"), links in the server HTML; "Industries" in the phone menu sheet | `app/for/page.tsx`, `LpNav.tsx`, `LpNavMenu.tsx`, `landing-v3/nav.css` |
+| "Do like Origami": the `/for` hub + an **Industries** entry in the global nav, until 2026-12-16: **Use cases** took its place in the menu and in the footer. The hub and the 40 pages stay online and in the sitemap | `app/for/page.tsx`, `LpNav.tsx` |
 | Solar = commercial & industrial solar installers (`/for/solar-companies`) | its config |
 | "Not sure we should re-do the full landing each time, which is more inspirational than functional — check Origami!" → functional hero (breadcrumb, H1 = "Pancake for {plural}" badge + `hero.title`, lede, CTA pair, example-prompt rows that drive the demo), no homepage art; the demo right under it with a horizontal tab bar and the full-width app window | `VxHero`, `VxDemo`, `VxDemoPlayer`, `hero.css`, `demo.css` |
 
@@ -46,8 +46,7 @@ included) and what the fixed templates render with each config; "LI" as a
 word is a warning. Out of scope: the shared footer's link to Pancake's own
 company page (site chrome) and the homepage, /agents and the blog.
 
-Still open (spec defaults hold, flagged to the founder): the truthful
-checklist on /for pages only (`VX_PRICING_MODE`), Fono eyebrows
+Still open (spec defaults hold, flagged to the founder): Fono eyebrows
 (`--vx-eyebrow-font`).
 
 ## 2026-10-07: the demo shows the app's Plays, one moment per tab
@@ -95,13 +94,22 @@ workspace), and Plays became the core of Pancake v2. On /for pages:
 | Lead signal lines never say "Liked … post" (an error): a competitor lead reads "Engaged with {Company}", an expert lead "Engaged with a {Name} post" where it fits 24 characters, else "Engaged with a post" (a bare surname read as engaging with the person) | configs, `home-demo.ts`, `validate.ts` |
 | Hub H1 "Find customers in your industry."; `data-nosnippet` on the demo stage (Google only) | `VX_HUB`, `VxDemoPlayer.tsx` |
 
+## 2026-12-15: one offer, on a monthly quote
+
+| Change | Where |
+|---|---|
+| The pricing section has no checklist, plan or figure any more: every /for page shows the site's one `LpPricing`, whose words live in `lib/offer.ts`. `VX_PRICING_MODE`, `VX_PRICING_CHECKLIST` and `VX_CTA_BODY` are gone; the closing card keeps each page's own title over the shared line (`CLOSING`) | `VxPage`, `app/for/page.tsx`, `vx-copy.ts` |
+| Three shared Q/As, not four: "How many leads will I get?" was an estimate worked out from the credit plan. "What does it cost?" reads `OFFER_LINES` | `VX_FAQ.shared` |
+| Eight configs answered a question with the old price: each now gives its own point, without a figure | configs |
+| `OLD_OFFER` (an error, no allowance): the old levels, credit allowances, free trial, "per workspace", "unlimited credits" | `validate.ts`, `verticals-audit.mjs` |
+
 ## Files
 
 | Piece | Where |
 |---|---|
 | Route | `app/for/[vertical]/page.tsx` — `generateStaticParams` from the registry, `dynamicParams = false` (unknown slug → 404), `generateMetadata` (title, description = lede, canonical apex URL, robots by status, og/twitter "Pancake for {plural}") |
 | Hub | `app/for/page.tsx` + `VxHubGrid.tsx` |
-| Registry | `lib/verticals/index.ts` (lookups, `relatedFor`, `faqItems`, `hubGroups`, `navGroups`, validation at module load) reading `lib/verticals/data/index.ts` (**generated**) |
+| Registry | `lib/verticals/index.ts` (lookups, `relatedFor`, `faqItems`, `hubGroups`, validation at module load) reading `lib/verticals/data/index.ts` (**generated**) |
 | Schema / rules | `lib/verticals/types.ts`, `lib/verticals/validate.ts` |
 | Page | `VxPage.tsx`: LpFitVars (CTA + pricing arts) → LpAnimFreeze (marquee) → LpNav → VxHero → VxDemo → LpMarquee → VxSignals → VxControl → VxFaq → VxRelated → LpCta → LpPricing → LpFooter |
 | Sections | `VxHero` (breadcrumb, H1, lede, CTA pair, example-prompt rows = `VxPromptRows`), `VxHead` (the one section head), `VxSignals`, `VxControl`, `VxFaq`, `VxRelated`, `VxHubGrid` — server components, zero JS |
@@ -111,8 +119,7 @@ workspace), and Plays became the core of Pancake v2. On /for pages:
 | Scripts | `scripts/verticals-registry.mjs`, `scripts/verticals-budget.mjs`, `scripts/verticals-audit.mjs` |
 
 Shared-file edits are optional props whose defaults keep the homepage
-byte-identical: `LpCta` (`title?`, `body?`), `LpPricing` (`checklist?`). The
-nav's Industries entry is the one founder-approved change to every page.
+byte-identical: `LpCta` (`title?`, `body?`). `LpPricing` takes no copy.
 Never edit `LpMarquee.tsx`.
 
 ## Adding or changing a vertical
@@ -143,10 +150,9 @@ Never edit `LpMarquee.tsx`.
    visitors; "Play" and "sequence", never "campaign"; no draft mode or
    per-message approval (reading and editing messages is optional); no AI
    SEO for Pancake (articles, AI search, Google / ChatGPT rankings or
-   citations, GEO / AEO: `AI_SEO`, no negation allowance); from $99/month
-   with monthly credits (`lib/pricing.ts`; never "flat" or "as many leads
-   as you want"); 7-day trial with 30,000 credits and a card
-   (`lib/trial.ts`). `BANNED` in validate.ts is the gate;
+   citations, GEO / AEO: `AI_SEO`, no negation allowance); the price is a
+   monthly quote (`lib/offer.ts`; no figure, trial or credits: `OLD_OFFER`).
+   `BANNED` in validate.ts is the gate;
    FAQ answers may negate ("No. …").
 2. **Tokens only** in `app/_styles/verticals/` — lp tokens + `color-mix()`.
    The only literals allowed are custom properties in `demo.css` (the app's
@@ -167,8 +173,8 @@ Never edit `LpMarquee.tsx`.
    element (the hero H1 spans use `font: inherit`).
 7. **Specificity.** Write `.lp-vx .x` (0,2,0) — the kit's `.lp p`/`.lp img`/
    `.lp button` resets are 0,1,1.
-8. **Copy.** Capital-P Pancake; CTA pair "Start free" (`app_*`) then "Book a
-   demo" (`/demo`, `call_*`); no new analytics ids; left-justified copy; no
+8. **Copy.** Capital-P Pancake; one button, "Book a demo" (`/demo`,
+   `call_*`); no new analytics ids; left-justified copy; no
    `<br>` in headings (the H1 is the label badge + an sr-only ": " + the
    title, so its text reads "Pancake for {plural}: {hero.title}");
    `vx-copy.ts` never names a vertical (validator lint); never echo Origami's
@@ -186,7 +192,7 @@ Never edit `LpMarquee.tsx`.
 | Signals 4 columns ≥1025 | 4 columns ≥1201, 2 × 2 at 768–1200 | At 1025–1200 four cards run 172–216px wide (3-line titles, 6-line bodies) |
 | Control text card: facts pinned to the bottom (LpSteps spacer) | three equal bands with hairlines, content centred in each | The H2 moved to the section head, so nothing sat above the spacer: a ~150px empty band at 1440 |
 | Control dialog values on 1 line, ellipsis on "Messages" | values wrap (`text-wrap: pretty`) | At the 400px stage "First action", "Objective" and "Messages" need 2 lines; truncating hid "in your Brain voice" |
-| DOM ≤1,400 in `<main>` | nav Industries panel counted apart | the founder's site-wide nav addition grows with the registry (~160 elements at 40 pages) |
+| DOM ≤1,400 in `<main>` | the bar's menu panels counted apart | they are the same on every page of the site |
 | Budget: Watching chips ≤2 rows | warn at 3, fail at 4 | see subgrid above |
 | Demo ≤650 elements in `.vx-demo__card` | same budget, three savings (integration pass, 40 configs: 606–645) | the finished configs put 30 of 40 pages at 651–675. (1) Signal-card views that are identical across prompts share one element: `data-p` lists every prompt a variant covers (`"12"`), and demo.css hides a variant whose list lacks the current prompt. (2) The proposal row's kind chip is `li::before` (`data-kind` + `data-label`). (3) The lead sheet's property grid is shared; only company and seniority sit in variants. Pixel-identical before/after at 1440 and 390, all 12 frames, 3 pages |
 

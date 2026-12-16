@@ -15,9 +15,20 @@ Sources of truth:
 | Placeholder gate | `lib/placeholders.ts` (`SHOW_PLACEHOLDERS`, `ContentStatus`, `visibleEntries`) |
 | Stage harness (dev / preview only) | `app/lp-dev/stages/` → `/lp-dev/stages` |
 
-## The homepage since V2 (2026-10-09; second and final passes 2026-10-12)
+## The homepage since the warehouse (2026-12-16)
 
-Page order (`app/page.tsx`): `LpNav` · `LpHero` · `LpVideo` (was `LpDemo` until 2026-11-03) · `LpMarquee labelled` · `LpAgentLab` (agents view only) · `LpSteps` · `LpBanner` (sky) · `LpDive` · `LpCta sky` · `LpBento` · `LpPricing` · `LpFooter`. At 1654 with motion the page is 8586 tall on a preview (nav 120, hero 657, demo 793, logos 130, steps 1773, banner 753, dive 894, CTA 624, bento 1448, pricing 890, footer 504: every section starts on V2's y) and 7138 in production, where the bento is held back by `BENTO_LIVE` (8195 once its five final cards are live, 1057 tall). At 402 a preview is 11148 tall.
+Page order (`app/page.tsx`): `LpNav` · `LpHero` · `Base` · `LpMarquee labelled` · `LpAgentLab` (agents view only) · `UseCases` · `Why` · `LpKitchen sky` · `LpBento sky` · `LpPricing sky` · `LpFooter`.
+
+- `Base`, `UseCases` and `Why` live in `components/sections/warehouse/`, with their own CSS next to them (`scheme.css`, `use-cases.css`, `why.css`), imported by the page after `landing-v3.css`. The sections above and below them are the ones of this folder.
+- **The scenes.** `Base` (the warehouse) and the six use cases are small 3D scenes on one canvas each (`useScene.ts`: built a screen ahead, running only while on screen, and rested when the page is hidden). Each one has a still picture of itself (`public/lp-scheme/still`), which is what the server sends, what shows while the scene is being built, and what stays on a computer without 3D, with less motion asked for, or too slow to run it. `node scripts/home-scheme-stills.mjs` redraws the stills from the scenes, through `/lp-dev/home-scheme` (development and previews only), and notes where the tags stand (`stills.json`).
+- `Why` (the four reasons) plays one drawn picture per reason (`why/Pictures.tsx`, `why/play.ts`), no 3D: names on the left and one stage on a wide screen, each reason with its own picture under it on a tablet or a phone. Its texts and the six titles of the use cases are the founder's: do not rewrite them.
+- **The use case pages.** `/use-cases` and `/use-cases/<slug>` (`app/use-cases`) read everything from `warehouse/use-cases/data.ts`, and so do the menu of the bar, the phone sheet, the footer and the sitemap. To add one: an entry there, its scene, its still, its line in `scripts/known-urls.txt` and in `public/llms.txt`.
+- **Nobody is named** in an example: a person is a role, never an invented name. The companies are invented.
+- Off the page, files kept: `LpVisionCurtain`, `LpVisionSteps`, `LpBanner`, `LpVision`, and what the section below describes.
+
+## The homepage from V2 to December 2026 (2026-10-09; second and final passes 2026-10-12)
+
+Page order at the time: `LpNav` · `LpHero` · `LpVideo` (was `LpDemo` until 2026-11-03) · `LpMarquee labelled` · `LpAgentLab` (agents view only) · `LpSteps` · `LpBanner` (sky) · `LpDive` · `LpCta sky` · `LpBento` · `LpPricing` · `LpFooter`. At 1654 with motion the page is 8586 tall on a preview (nav 120, hero 657, demo 793, logos 130, steps 1773, banner 753, dive 894, CTA 624, bento 1448, pricing 890, footer 504: every section starts on V2's y) and 7138 in production, where the bento is held back by `BENTO_LIVE` (8195 once its five final cards are live, 1057 tall). At 402 a preview is 11148 tall.
 
 Every section is a **direct `<section>` child of `main.lp`**: the agents view (`?audience=agents`) hides all of them except `.lp-hero` and `.lp-agent-lab` (one rule in `audience.css`, integrator-owned). A new section that is not a direct child stays visible there.
 
@@ -241,6 +252,13 @@ the static artboard (enforced by a pixel-parity gate).
 - Perf note: transform-only compositor animations; the software-GL headless QA
   harness caps at ~35 fps (its compositor, not main-thread — static page reads
   63 fps there). Verify scroll feel on the Vercel preview with a real GPU.
+
+## The pricing section (2026-12-15)
+
+One offer, on a monthly quote: the heading, one sentence, Book a demo, and a link to `/pricing`. Every word is in `lib/offer.ts`; `LpPricing` takes no copy. It replaced the $99 card, its checklist and its trial line, so the pricing lines of the 2026-09-03 list below are history.
+
+- The homepage passes `sky`: its last sky section used to end on the closing card's cream hill, and the two closing sections are now one. Without the prop the section opens on cream, as on `/for`, `/plays` and `/agents`.
+- The rings sit higher than the artboard's (`--lp-price-lift`), because the block is shorter than the card was. The art is clipped at the section's own top, so it never covers the section before it.
 
 ## Founder overrides of the artboard (2026-08-28)
 

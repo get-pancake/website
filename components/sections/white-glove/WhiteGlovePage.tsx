@@ -3,7 +3,7 @@ import { LpFitVars } from "@/components/sections/landing-v3/LpFitVars";
 import { LpFooter } from "@/components/sections/landing-v3/LpFooter";
 import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
 import { LpNav } from "@/components/sections/landing-v3/LpNav";
-import { WHITE_GLOVE_PRICING_HREF } from "@/lib/white-glove";
+import { PRICING_PATH } from "@/lib/offer";
 import { WG_BOOK_ANCHOR } from "@/lib/white-glove-demo";
 import { WgHero } from "./WgHero";
 import { WG_CTA, WG_FAQ, WG_GET, WG_PRICE, WG_PRICE_PANEL } from "./white-glove-copy";
@@ -12,8 +12,8 @@ import { WG_CTA, WG_FAQ, WG_GET, WG_PRICE, WG_PRICE_PANEL } from "./white-glove-
  * /white-glove — the White Glove offer (PAN-2368, offer confirmed October 18,
  * 2026). Sitewide chrome (LpNav, LpCta, LpFooter) around four sections: the
  * hero with the demo film and the "Book a demo" card (WgHero, since
- * 2026-11-05), what the customer gets as a ruled list, the price next to
- * self-serve, then the questions. Every "Book a demo" on the page scrolls to
+ * 2026-11-05), what the customer gets as a ruled list, the price next to a
+ * way out to the general offer, then the questions. Every "Book a demo" on the page scrolls to
  * the card (#book-demo); /demo and its review flow are unchanged. Client
  * code: the card, the film, the shared pill FX and the CTA's rainbow.
  * Styles: app/white-glove/white-glove.css, scoped to .lp-wg. Copy:
@@ -84,13 +84,12 @@ export function WhiteGlovePage({ jsonLd }: { jsonLd: string[] }) {
                   </li>
                 ))}
               </ul>
-              <LpFxLink href={BOOK_HREF}>{WG_PRICE_PANEL.cta}</LpFxLink>
+              <LpFxLink href={BOOK_HREF} className="lp-btn--demo">{WG_PRICE_PANEL.cta}</LpFxLink>
             </article>
             <aside className="wg-price__alt" aria-labelledby="wg-price-alt-title">
               <h3 id="wg-price-alt-title" className="wg-price__name">{WG_PRICE_PANEL.alt.name}</h3>
-              <p className="wg-price__alt-price">{WG_PRICE_PANEL.alt.price}</p>
               <p className="wg-price__alt-body">{WG_PRICE_PANEL.alt.body}</p>
-              <a className="wg-link" href={WHITE_GLOVE_PRICING_HREF}>
+              <a className="wg-link" href={PRICING_PATH}>
                 {WG_PRICE_PANEL.alt.cta}
                 <span aria-hidden="true"> →</span>
               </a>
@@ -122,14 +121,7 @@ export function WhiteGlovePage({ jsonLd }: { jsonLd: string[] }) {
         title={WG_CTA.title}
         body={WG_CTA.body}
         note={WG_CTA.note}
-        buttons={
-          <>
-            <LpFxLink href={BOOK_HREF}>{WG_CTA.primary}</LpFxLink>
-            <LpFxLink href={WHITE_GLOVE_PRICING_HREF} className="lp-btn--tinted lp-btn--demo">
-              {WG_CTA.secondary}
-            </LpFxLink>
-          </>
-        }
+        buttons={<LpFxLink href={BOOK_HREF} className="lp-btn--demo">{WG_CTA.primary}</LpFxLink>}
       />
       <LpFooter />
     </main>

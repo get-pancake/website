@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 
 import { GtmComparisonPage, type GtmComparisonConfig } from "@/components/sections/comparison/GtmComparisonPage";
+import { OFFER_LINES } from "@/lib/offer";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 import { social } from "@/lib/social-meta";
 
@@ -54,7 +55,7 @@ const config: GtmComparisonConfig = {
     { q: "What roles do Alta and Pancake play?", a: description },
     { q: "Do we have to build our own warehouse?", a: "Pancake builds and maintains the company and contact tables. Your team defines which accounts matter, which to skip and who should follow up. We scope custom connectors and direct warehouse access separately." },
     { q: "How much does Alta cost?", a: "As of October 2026, Alta publishes no prices. Its plans page asks for your team size and goals, then sends a custom quote. It says you pay for what you use." },
-    { q: "Is there a free trial?", a: "Alta's site offers a demo and a custom quote. Pancake has a 7-day free trial with 30,000 credits, and a card is required to start it." },
+    { q: "How do I get started?", a: `Alta's site offers a demo and a custom quote. With Pancake: ${OFFER_LINES.start}` },
     { q: "Can I run Pancake from Claude?", a: "Yes. Pancake connects to Claude, Claude Code, ChatGPT and Codex with a browser sign-in. You create Plays, review leads and edit messages from the agent, on the same Brain as the app." },
   ],
   related: [

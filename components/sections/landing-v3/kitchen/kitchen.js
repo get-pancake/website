@@ -255,7 +255,7 @@ function* setUp(container, options) {
   renderer.shadowMap.enabled = opts.shadows !== "none";
   renderer.shadowMap.type = opts.shadows === "pcf" ? THREE.PCFSoftShadowMap : THREE.VSMShadowMap;
   const canvas = renderer.domElement;
-  canvas.style.cssText = "display:block;width:100%;height:100%;touch-action:pan-y;";
+  canvas.style.cssText = "display:block;width:100%;height:100%;touch-action:pan-y pinch-zoom;";
   canvas.setAttribute("role", "img");
   container.appendChild(canvas);
 
@@ -277,6 +277,10 @@ function* setUp(container, options) {
     disposeMaterials();
     if (envTarget) envTarget.dispose();
     renderer.dispose();
+    // a browser keeps few contexts alive (8 to 16) and frees one when it likes: a phone, which lets
+    // the kitchen go each time it is far, piled them up (measured 2026-12-16: 4, then 10 after five
+    // trips)
+    renderer.forceContextLoss();
     canvas.remove();
   }
   try {
@@ -518,23 +522,25 @@ function* setUp(container, options) {
 
     // ── only run while on screen and in a visible tab ──
     let wanted = false;
+    let near = true; // until the observer answers
+    function follow() {
+      visible = near && !document.hidden;
+      if (visible && wanted) start();
+      else stop();
+    }
     const io =
       typeof IntersectionObserver === "function"
         ? new IntersectionObserver(
-            ([entry]) => {
-              visible = entry.isIntersecting && !document.hidden;
-              if (visible && wanted) start();
-              else stop();
+            (entries) => {
+              near = entries[entries.length - 1].isIntersecting;
+              follow();
             },
             { rootMargin: "120px" },
           )
         : null;
     if (io) io.observe(container);
-    function onVisibility() {
-      visible = !document.hidden;
-      if (visible && wanted) start();
-      else stop();
-    }
+    // (back to the tab: the kitchen may be off the screen, and then it stays still)
+    const onVisibility = follow;
     document.addEventListener("visibilitychange", onVisibility);
     const ro = typeof ResizeObserver === "function" ? new ResizeObserver(resize) : null;
     if (ro) ro.observe(container);

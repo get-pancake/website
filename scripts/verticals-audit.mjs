@@ -13,15 +13,16 @@
 //                 5-word-shingle containment |A∩B|/|A| ≤ 0.50, both ways.
 //   2. JSON-LD    every block parses; exactly one WebPage; FAQPage = the page's own vertical
 //                 Q/As (v.faq, in order), every one verbatim in a visible <details>, none of
-//                 the 4 shared Q/As (VX_FAQ.shared stay visible-only: the same four answers on
+//                 the shared Q/As (VX_FAQ.shared stay visible-only: the same answers on
 //                 40 pages are not this page's FAQ, SEO-JSONLD-05); BreadcrumbList = Home →
 //                 Industries → page, URLs resolve. Hub: ItemList = the approved pages.
 //   3. Lints      BANNED (validate.ts) over the rendered <main> text minus LpNav and LpFooter
-//                 (FAQ answers keep their negation allowance; LpPricing's lines are
-//                 allow-listed only when VX_PRICING_MODE = "homepage"), lowercase "pancake";
-//                 and, with no allowance, CAMPAIGN ("Play" / "sequence", never "campaign") and
-//                 WORKSPACE_SPLIT (a second audience is a second Play, never a second $99
-//                 workspace: audit 1.4, 2026-10-07).
+//                 (FAQ answers keep their negation allowance; the site's one offer and its
+//                 closing words, lib/offer.ts, are allow-listed: they say "your agent"),
+//                 lowercase "pancake"; and, with no allowance, CAMPAIGN ("Play" / "sequence",
+//                 never "campaign"), WORKSPACE_SPLIT (a second audience is a second Play, never a
+//                 second workspace: audit 1.4, 2026-10-07) and OLD_OFFER (the credit plan is not
+//                 the offer, 2026-12-15).
 //   4. DOM        ≤1,400 elements in <main> (the nav's panels not counted: Industries is the
 //                 founder's site-wide addition and grows with the registry), ≤650 in
 //                 .vx-demo__card, exactly one <h1>, and
@@ -44,6 +45,7 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { OLD_OFFER } from "../lib/old-offer.mjs";
 import { SITE_ORIGIN } from "../lib/site-config.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -63,6 +65,7 @@ const jiti = req("jiti")(join(root, "index.js"), { alias: { "@": root }, interop
 const { ALL_VERTICALS } = jiti("./lib/verticals/data/index.ts");
 const { BANNED, CAMPAIGN, WORKSPACE_SPLIT } = jiti("./lib/verticals/validate.ts");
 const COPY = jiti("./components/sections/verticals/vx-copy.ts");
+const { CLOSING, OFFER } = jiti("./lib/offer.ts");
 const approved = ALL_VERTICALS.filter((v) => v.status === "approved");
 
 const fails = [];
@@ -130,7 +133,6 @@ async function extract(html) {
     // lint scope: <main> minus nav + footer, FAQ answers split out (negation allowance)
     const lintRoot = main ? main.cloneNode(true) : document.body.cloneNode(true);
     lintRoot.querySelectorAll("header.lp-nav, .lp-foot, script, style, .vx-qa__a").forEach((e) => e.remove());
-    const pricingLines = [...(main?.querySelectorAll(".lp-price-item") ?? [])].map(textOf);
     const blocks = [];
     lintRoot.querySelectorAll("*").forEach((el) => {
       const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue).join(" ");
@@ -148,7 +150,6 @@ async function extract(html) {
       content,
       blocks,
       faqAnswers: faq.map((f) => f.a),
-      pricingLines,
       faq,
       ld,
       h1s,
@@ -169,19 +170,21 @@ const NEGATION = /^(No\b|Not\b|Never\b|There[’']?s no\b|There is no\b|Pancake 
 const sentences = (s) => s.split(/(?<=[.!?])\s+/);
 const shingles = new Map();
 
-/** Rules with no allowance (not even in FAQ answers or homepage pricing lines). */
+/** Rules with no allowance (not even in FAQ answers or the site's own offer lines). */
 const STRICT = [
   [CAMPAIGN, "campaign: say Play or sequence"],
-  [WORKSPACE_SPLIT, "one company split across $99 workspaces"],
+  [WORKSPACE_SPLIT, "one company split across workspaces"],
+  [OLD_OFFER, "the old credit plan: the price is a monthly quote"],
 ];
 
-function lintText(where, blocks, faqAnswers, pricingLines) {
-  const allow = new Set(COPY.VX_PRICING_MODE === "homepage" ? pricingLines : []);
+const OFFER_WORDS = new Set([CLOSING.body, OFFER.lede].map((s) => s.replace(/\s+/g, " ").trim()));
+
+function lintText(where, blocks, faqAnswers) {
   for (const b of [...blocks, ...faqAnswers]) {
     for (const [re, label] of STRICT) if (re.test(b)) fail("lints", where, `banned (${label}): "${b.slice(0, 140)}"`);
   }
   for (const b of blocks) {
-    if (allow.has(b)) continue;
+    if (OFFER_WORDS.has(b)) continue;
     for (const [re, label] of BANNED) if (re.test(b)) fail("lints", where, `banned (${label}): "${b.slice(0, 140)}"`);
     if (/\bpancake\b/.test(b)) fail("lints", where, `lowercase "pancake": "${b.slice(0, 140)}"`);
   }
@@ -228,7 +231,7 @@ for (const v of ALL_VERTICALS) {
     if (x.h1s[0] !== wantH1) fail("dom", path, `H1 text "${x.h1s[0]}" ≠ "${wantH1}"`);
   }
   // 3. lints
-  lintText(path, x.blocks, x.faqAnswers, x.pricingLines);
+  lintText(path, x.blocks, x.faqAnswers);
   // 2. JSON-LD
   const g = graphOf(x.ld, path);
   const pages = g.filter((n) => n["@type"] === "WebPage");
@@ -245,7 +248,7 @@ for (const v of ALL_VERTICALS) {
     const want = v.faq.map((f) => ({ q: normWs(f.q), a: normWs(f.a) }));
     const same = ldQa.length === want.length && ldQa.every((qa, i) => qa.q === want[i].q && qa.a === want[i].a);
     if (!same) fail("jsonld", path, `FAQPage (${ldQa.length} Q/As) ≠ the page's ${want.length} vertical Q/As (v.faq)`);
-    // (c) the 5 shared Q/As are visible-only
+    // (c) the shared Q/As are visible-only
     const leaked = ldQa.filter((qa) => SHARED_FAQ_Q.has(qa.q));
     if (leaked.length) fail("jsonld", path, `FAQPage carries ${leaked.length} shared Q/A(s) (VX_FAQ.shared stays out of the JSON-LD): ${leaked.map((qa) => `"${qa.q}"`).join(", ")}`);
     // (d) every vertical Q/A is visible
@@ -270,7 +273,7 @@ for (const v of ALL_VERTICALS) {
   else {
     const x = await extract(html);
     if (x.h1s.length !== 1) fail("dom", "/for", `${x.h1s.length} <h1> (want exactly 1)`);
-    lintText("/for", x.blocks, x.faqAnswers, x.pricingLines);
+    lintText("/for", x.blocks, x.faqAnswers);
     const g = graphOf(x.ld, "/for");
     if (g.filter((n) => n["@type"] === "WebPage").length !== 1) fail("jsonld", "/for", "want exactly one WebPage");
     const list = g.find((n) => n["@type"] === "ItemList");

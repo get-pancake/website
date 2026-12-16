@@ -311,3 +311,15 @@
 /ai-sales-agents
 /lead-generation-software
 /chatgpt-for-sales
+
+# The use cases: the page that lists them and one page each (2026-12-16)
+/use-cases
+/use-cases/churn-alerts
+/use-cases/ambassadors
+/use-cases/bigger-plans
+/use-cases/warm-contacts
+/use-cases/market-upsell
+/use-cases/fresh-tam
+/use-cases/account-story
+/use-cases/hot-accounts
+/use-cases/missing-roles

@@ -2,7 +2,7 @@
 // 3D canvas) so they stay sharp at any size and take the page's own font.
 //
 // The show gives a list of badges for the frame, each with a point of the kitchen to stand at;
-// this file places them. A badge is `{ id, kind, icon, text, at: [x, y, z], scale, alpha, row }`.
+// this file places them. A badge is `{ id, kind, icon, text, at: [x, y, z], scale, alpha, row, phone }`.
 //   kind   "in"    a signal coming in: a tool's logo and two words
 //          "out"   what a plate becomes: dark pill, an icon on the order's tone
 //          "late"  what comes out without Pancake
@@ -11,6 +11,8 @@
 //   icon   a key of logos.js, or one of the glyphs below (user, event, chart, up and jobs stand
 //          in for a tool's logo)
 //   row    how many lines the badge is pushed up (the older badges of a small feed)
+//   phone  how much of it shows on a phone, 0 to 1 (none if it is not given): there is room for two,
+//          what comes in and what goes out
 
 import { LOGOS, logoSvg } from "./logos.js";
 
@@ -50,6 +52,10 @@ const CSS = `
 .pk-num{font-variant-numeric:tabular-nums}
 `;
 
+/** on a phone, how many lines up a badge stands: what goes out is clear of the griddle, in the sky
+ *  beside the tickets, and the tank's is clear of its lid */
+const PHONE_ROW = { out: 0.9, late: 0.9, wait: 0.6 };
+
 let styled = null;
 
 function style(doc) {
@@ -75,7 +81,7 @@ export function createOverlay(container, THREE) {
   container.appendChild(layer);
   const els = new Map();
   const v = new THREE.Vector3();
-  let font = 12;
+  let font = 0; // the size in use: none before the first frame
 
   function element(id) {
     let e = els.get(id);
@@ -92,18 +98,21 @@ export function createOverlay(container, THREE) {
 
   /** places the badges of this frame; the ones not in the list are hidden */
   function draw(list, camera, width, height) {
-    // the pills scale with the scene, and give way when it gets too small to read them
-    const size = Math.max(10, Math.min(14, width / 90));
-    const on = width >= 460;
+    // the pills scale with the scene and stop where a word gets hard to read. A phone's picture is
+    // too small for all of them: it has two, on the page's own margin
+    const phone = width < 460;
+    const size = phone ? 12 : Math.max(13, Math.min(14, width / 90));
+    const edge = phone ? 16 : 6;
     if (size !== font) {
       font = size;
       layer.style.fontSize = `${size}px`;
       els.forEach((e) => (e.half = 0));
     }
     els.forEach((e) => (e.seen = false));
-    if (on) {
+    if (width > 0) {
       for (const b of list) {
-        if (!(b.alpha > 0.01) || !(b.scale > 0.01)) continue;
+        const alpha = b.alpha * (phone ? b.phone || 0 : 1);
+        if (!(alpha > 0.01) || !(b.scale > 0.01)) continue;
         const e = element(b.id);
         e.seen = true;
         if (e.icon !== b.icon) {
@@ -125,12 +134,14 @@ export function createOverlay(container, THREE) {
           continue;
         }
         if (!e.half) e.half = e.node.offsetWidth / 2 || 40;
-        const lift = (b.row || 0) * size * 2.5;
+        const lift = ((phone ? PHONE_ROW[b.kind] : b.row) || 0) * size * 2.5;
         // near an edge, it is nudged in so that it shows whole
-        const x = Math.max(e.half + 6, Math.min(width - e.half - 6, (v.x * 0.5 + 0.5) * width));
+        // (a phone: what goes out has the right, up to 148 px of it; what comes in stops before)
+        const end = width - edge - (phone && (b.kind === "in" || b.kind === "wait") ? 154 : 0);
+        const x = Math.max(e.half + edge, Math.min(end - e.half, (v.x * 0.5 + 0.5) * width));
         const y = Math.max(size * 1.4, (0.5 - v.y * 0.5) * height - lift);
         e.node.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%) scale(${b.scale.toFixed(3)})`;
-        e.node.style.opacity = Math.min(1, b.alpha).toFixed(3);
+        e.node.style.opacity = Math.min(1, alpha).toFixed(3);
         if (!e.shown) {
           e.shown = true;
           e.node.style.visibility = "visible";
