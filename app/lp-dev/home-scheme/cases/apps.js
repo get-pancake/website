@@ -26,7 +26,7 @@ const LISTS = [
   ],
   [
     ["Webflow", "Asked for a demo", TONE.pink],
-    ["Miro", "Out of seats", TONE.purple],
+    ["Miro", "Came back today", TONE.purple],
     ["Framer", "New signup", TONE.yellow],
   ],
 ];

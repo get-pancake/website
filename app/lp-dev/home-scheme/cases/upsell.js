@@ -1,5 +1,5 @@
-// Upsell machine. Each customer is a building and its lit windows are its seats. When every seat
-// is taken and people wait at the door, your agent pulls the lever: the building gets a floor.
+// Upsell machine. Each customer is a building and its lit windows are its people. When it is full
+// and more of them wait at the door, your agent pulls the lever: the building gets a floor.
 // Buildings only grow: three houses become three towers, then the next three customers are there.
 
 import { C } from "@/components/sections/landing-v3/kitchen/palette.js";
@@ -148,7 +148,7 @@ export async function createUpsell(container, options) {
         g.visible = k < base || (last && size > 0.02);
         g.position.set(p.x, TOP + k * F.h + (last ? jump * GAP : 0), p.z);
         g.scale.setScalar(size);
-        // a new floor fills up, seat by seat
+        // a new floor fills up, window by window
         lit.visible = !last;
         fresh.visible = last;
         if (last) panes.forEach((glow, n) => glow(DARK, LIT, soft(u, 2.35 + n * 0.14, 2.6 + n * 0.14)));

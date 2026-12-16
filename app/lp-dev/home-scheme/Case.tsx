@@ -56,8 +56,8 @@ const REPLIES = ["Yes, tell me more", "Good timing. Tuesday?", "Happy to talk", 
 /** who is ready for more: three customers, then the next three; why, and what it becomes */
 const GROW: readonly (readonly Company[])[] = [["Notion", "Linear", "Figma"], ["Loom", "Miro", "Framer"]];
 const WHY = [
-  ["Out of seats", "12 more seats"],
-  ["New team joined", "20 more seats"],
+  ["Invited 8 people", "Upgraded"],
+  ["New team joined", "Bigger contract"],
   ["Usage doubled", "Bigger plan"],
 ];
 /** nine floors, three each: a customer never grows twice for the same reason */
@@ -65,7 +65,7 @@ const FLOORS = Array.from({ length: 9 }, (_, n) => ({ who: n % 3, why: WHY[((n %
 /** who goes quiet, then comes back */
 const QUIET: readonly [Company, string][] = [
   ["Airtable", "Logins down by half"],
-  ["Webflow", "Seats left empty"],
+  ["Webflow", "Skipped two calls"],
   ["Supabase", "Stopped using the API"],
 ];
 
