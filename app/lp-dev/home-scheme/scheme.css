@@ -1,0 +1,217 @@
+/* Homepage scheme: the warehouse under the hero, then the use cases. Every colour and face is a token
+   of foundation.css. */
+
+/* ── the warehouse (Base.tsx) ── */
+.hs-base {
+  padding: 8px 0 60px;
+  position: relative;
+}
+.hs-base__stage {
+  --hs-face: 1;
+  aspect-ratio: 8 / 5;
+  margin-inline: auto;
+  max-width: 1280px;
+  position: relative;
+  width: 100%;
+}
+.hs-base__stage > canvas {
+  inset: 0;
+  position: absolute;
+}
+.lp .hs-base__face {
+  font-family: var(--lp-font-cond);
+  position: absolute;
+}
+.hs-base__tag {
+  align-items: center;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(44, 0, 42, 0.1), 0 6px 16px rgba(44, 0, 42, 0.14);
+  color: var(--lp-ink-100);
+  display: flex;
+  gap: 10px;
+  height: 44px;
+  padding: 0 13px;
+  position: absolute;
+  transform: scale(var(--size)) translate(-74%, 4px);
+  transform-origin: 0 0;
+  white-space: nowrap;
+}
+.hs-base__tag[data-out] {
+  transform: scale(var(--size)) translate(-40px, 4px);
+}
+.lp .hs-base__tag strong {
+  font: 600 24px/1 var(--lp-font-cond);
+  letter-spacing: -0.3px;
+  margin-right: 2px;
+}
+.lp .hs-base__tag :is(svg, img) {
+  display: block;
+  flex: none;
+  height: 24px;
+  object-fit: contain;
+  width: 24px;
+}
+.lp .hs-base__tag b {
+  font: 600 16px var(--lp-font-sans);
+}
+
+/* ── the use cases: a title and its scene, six outposts of the base ── */
+.hs-uc {
+  padding: 60px 0 112px;
+}
+.lp .hs-uc > h2 {
+  color: var(--lp-text);
+  margin: 0 auto;
+  text-align: center;
+  text-wrap: balance;
+  width: min(1136px, calc(100% - 48px));
+}
+.lp .hs-uc__grid {
+  display: grid;
+  gap: 72px 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  list-style: none;
+  margin: 72px auto 0;
+  padding: 0;
+  width: min(1136px, calc(100% - 48px));
+}
+.lp .hs-uc__grid h3 {
+  color: var(--lp-text);
+  font: 600 34px/1.1 var(--lp-font-cond);
+  letter-spacing: -0.8px;
+  margin: 0;
+  text-wrap: balance;
+}
+.hs-scene {
+  aspect-ratio: 39 / 28;
+  overflow: hidden;
+  position: relative;
+}
+.hs-scene > canvas {
+  inset: 0;
+  position: absolute;
+}
+
+/* what the scene says: a tag of the page, held over the thing it talks about */
+.hs-note {
+  --on: 1;
+  align-items: center;
+  background: #fff;
+  border-radius: 11px;
+  box-shadow: 0 1px 2px rgba(44, 0, 42, 0.1), 0 5px 14px rgba(44, 0, 42, 0.13);
+  color: var(--lp-ink-100);
+  display: flex;
+  font: 500 14px/1 var(--lp-font-sans);
+  gap: 8px;
+  height: 36px;
+  letter-spacing: -0.1px;
+  padding: 0 12px;
+  position: absolute;
+  transform: translate(-50%, -100%) translateY(calc((1 - var(--on)) * 8px - 9px));
+  visibility: hidden;
+  white-space: nowrap;
+  z-index: 1;
+}
+/* the tip that says which thing it talks about */
+.hs-note::after {
+  background: #fff;
+  border-radius: 0 0 3px 0;
+  bottom: -4.5px;
+  content: "";
+  height: 10px;
+  left: calc(50% - 5px + var(--tip, 0px));
+  position: absolute;
+  transform: rotate(45deg);
+  width: 10px;
+}
+.lp .hs-note b {
+  font-weight: 650;
+  margin-right: 2px;
+}
+.lp .hs-note img {
+  display: block;
+  flex: none;
+  height: 18px;
+  object-fit: contain;
+  width: 18px;
+}
+/* a word on one piece: how it went, what somebody says */
+.hs-note[data-small] {
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  height: 28px;
+  padding: 0 10px;
+}
+.hs-note[data-small="yes"] {
+  color: #0b6b43;
+}
+.hs-note[data-small="no"] {
+  color: var(--lp-ink-90);
+}
+
+/* tablets and phones: one under the other */
+@media (max-width: 900px) {
+  .lp .hs-uc__grid {
+    gap: 56px;
+    grid-template-columns: minmax(0, 556px);
+    justify-content: center;
+    margin-top: 48px;
+  }
+}
+@media (max-width: 560px) {
+  .lp .hs-uc > h2 {
+    font-size: 40px;
+    letter-spacing: -1.2px;
+    line-height: 1.1;
+  }
+  .lp .hs-uc__grid h3 {
+    font-size: 28px;
+    letter-spacing: -0.6px;
+  }
+  .hs-note {
+    border-radius: 9px;
+    font-size: 12px;
+    gap: 6px;
+    height: 29px;
+    padding: 0 9px;
+  }
+  .hs-note[data-small] {
+    border-radius: 8px;
+    font-size: 11.5px;
+    height: 24px;
+    padding: 0 8px;
+  }
+  .lp .hs-note img {
+    height: 15px;
+    width: 15px;
+  }
+}
+
+/* one scene alone and larger, for the captures */
+.hs-alone {
+  background: var(--lp-bg, #fbf6f1);
+  min-height: 100vh;
+  padding: 40px;
+}
+.hs-alone .hs-scene {
+  width: 780px;
+}
+.hs-alone .hs-note {
+  border-radius: 13px;
+  font-size: 16px;
+  gap: 9px;
+  height: 42px;
+  padding: 0 15px;
+}
+.hs-alone .hs-note[data-small] {
+  border-radius: 10px;
+  font-size: 14px;
+  height: 30px;
+  padding: 0 11px;
+}
+.lp.hs-alone .hs-note img {
+  height: 20px;
+  width: 20px;
+}

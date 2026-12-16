@@ -56,11 +56,13 @@ import {
  * your AI agent into your best GTM engineer." What Pancake does with a team's data, and what its
  * agent becomes: the GTM engineer that the teams Pancake is for (B2B teams with a GTM engineer)
  * rely on. The hero sets it on two lines on desktop, broken after the comma
- * (SITE_DESCRIPTION_LINES, 745 and 503 px at 22 px Geist); tablets and phones wrap it. Search
- * results and shared links read the one sentence.
+ * (SITE_DESCRIPTION_LINES); tablets and phones wrap it. Search results and shared links read
+ * the one sentence.
+ * 2026-12-15, with the homepage refactor: the line says where the data goes, "in one live GTM
+ * warehouse".
  */
 export const SITE_DESCRIPTION_LINES = [
-  "Pancake unifies and maintains your CRM, product, billing and market data,",
+  "Pancake unifies your CRM, product, billing and market data in one live GTM warehouse,",
   "turning your AI agent into your best GTM engineer.",
 ] as const;
 export const SITE_DESCRIPTION = SITE_DESCRIPTION_LINES.join(" ");
