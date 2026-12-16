@@ -210,7 +210,7 @@
 .hs-note [data-words] {
   font-variant-numeric: tabular-nums;
 }
-.lp .hs-note img {
+.lp .hs-note :is(img, svg) {
   display: block;
   flex: none;
   height: 18px;
@@ -246,7 +246,7 @@
     height: 24px;
     padding: 0 8px;
   }
-  .lp .hs-note img {
+  .lp .hs-note :is(img, svg) {
     height: 15px;
     width: 15px;
   }
@@ -322,7 +322,7 @@
   height: 30px;
   padding: 0 11px;
 }
-.lp.hs-alone .hs-note img {
+.lp.hs-alone .hs-note :is(img, svg) {
   height: 20px;
   width: 20px;
 }

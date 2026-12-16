@@ -300,6 +300,7 @@ type Disclosure = { close: () => void; destroy: () => void };
  * - Escape closes it and returns focus from the panel to the button (WCAG
  *   1.4.13); ArrowUp / ArrowDown / Home / End walk the panel links;
  * - focus moving out of the entry, or a press outside it, closes it;
+ * - a link in it to a part of this same page closes it too: the page stays, and scrolls there;
  * - another entry opening closes it (one open at a time, 2026-10-07);
  * - closing moves focus out of the panel first and makes the fading panel
  *   inert, so Tab during the fade lands on the next entry, never on <body>.
@@ -325,7 +326,8 @@ function wireDisclosure(entry: HTMLElement, closeOthers: (self: Disclosure) => v
     entry.style.setProperty("--lp-nav-w", `${nav.clientWidth}px`);
     entry.style.setProperty("--lp-nav-top", `${Math.round(nav.getBoundingClientRect().top)}px`);
   };
-  const links = () => Array.from(panel.querySelectorAll<HTMLAnchorElement>("a[href]"));
+  // The links on screen: a narrow bar hides the Use cases picture, and a hidden link takes no focus.
+  const links = () => Array.from(panel.querySelectorAll<HTMLAnchorElement>("a[href]")).filter((a) => a.getClientRects().length > 0);
 
   const open = () => {
     if (state === "open") return;
@@ -392,6 +394,14 @@ function wireDisclosure(entry: HTMLElement, closeOthers: (self: Disclosure) => v
   const onPointerDown = (e: PointerEvent) => {
     if (state === "open" && e.target instanceof Node && !entry.contains(e.target)) close();
   };
+  // LpNavScroll.tsx scrolls to a part of this page: the visitor stays, so the panel gets out of the
+  // way. A link to another page leaves it open until that page comes, and a click that opens a new
+  // tab leaves everything as it is.
+  const onPick = (e: MouseEvent) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>("a[href]") : null;
+    if (link?.hash && link.origin === window.location.origin && link.pathname === window.location.pathname) close();
+  };
   // Back/forward cache: the page comes back as it was left, possibly with
   // the panel open.
   const onPageShow = (e: PageTransitionEvent) => {
@@ -400,6 +410,7 @@ function wireDisclosure(entry: HTMLElement, closeOthers: (self: Disclosure) => v
 
   entry.addEventListener("focusout", onFocusOut);
   trigger.addEventListener("click", onTrigger);
+  panel.addEventListener("click", onPick);
   document.addEventListener("keydown", onKey);
   document.addEventListener("pointerdown", onPointerDown, true);
   window.addEventListener("pageshow", onPageShow);
@@ -410,6 +421,7 @@ function wireDisclosure(entry: HTMLElement, closeOthers: (self: Disclosure) => v
       window.clearTimeout(fadeTimer);
       entry.removeEventListener("focusout", onFocusOut);
       trigger.removeEventListener("click", onTrigger);
+      panel.removeEventListener("click", onPick);
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onPointerDown, true);
       window.removeEventListener("pageshow", onPageShow);

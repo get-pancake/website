@@ -60,7 +60,8 @@ export function UseCases({ all }: { all?: string }) {
 
   return (
     <section className="hs-uc" id="use-cases" aria-labelledby="hs-uc-title">
-      <div className="hs-uc__in">
+      {/* #examples: where links to the old homepage's window arrive */}
+      <div className="hs-uc__in" id="examples">
         <div className="hs-uc__text">
           <h2 id="hs-uc-title" className="lp-title-section">
             The last GTM subscription

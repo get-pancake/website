@@ -24,6 +24,7 @@ Page order (`app/page.tsx`): `LpNav` · `LpHero` · `Base` · `LpMarquee labelle
 - `Why` (the four reasons) plays one drawn picture per reason (`why/Pictures.tsx`, `why/play.ts`), no 3D: names on the left and one stage on a wide screen, each reason with its own picture under it on a tablet or a phone. Its texts and the six titles of the use cases are the founder's: do not rewrite them.
 - **The use case pages.** `/use-cases` and `/use-cases/<slug>` (`app/use-cases`) read everything from `warehouse/use-cases/data.ts`, and so do the menu of the bar, the phone sheet, the footer and the sitemap. To add one: an entry there, its scene, its still, its line in `scripts/known-urls.txt` and in `public/llms.txt`.
 - **Nobody is named** in an example: a person is a role, never an invented name. The companies are invented.
+- **Old links keep their place.** `#examples` (in `UseCases`), `#why` and `#brain` (in `Why`) were places of the page before: people saved and shared them. Keep the three ids on the closest section.
 - Off the page, files kept: `LpVisionCurtain`, `LpVisionSteps`, `LpBanner`, `LpVision`, and what the section below describes.
 
 ## The homepage from V2 to December 2026 (2026-10-09; second and final passes 2026-10-12)

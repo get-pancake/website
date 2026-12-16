@@ -27,7 +27,25 @@ export function SourceMark({ from }: { from: SourceId }) {
   );
 }
 
-/** the marks of the example companies, which do not exist: one shape each, in one of our colours */
+/** The mark of a company that does not exist: its shapes, each in one of the page's colours. */
+export type Mark = readonly (readonly [shape: string, ink: string])[];
+export function MadeUpMark({ of }: { of: Mark }) {
+  return (
+    <svg className="hs-co" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      {of.map(([shape, ink]) => (
+        <path key={shape} d={shape} fill={`var(${ink})`} />
+      ))}
+    </svg>
+  );
+}
+/** the same as a picture, for the scenes: `on` is an element of the page, which has the colours */
+export function markPicture(of: Mark, on: Element) {
+  const colours = getComputedStyle(on);
+  const paths = of.map(([shape, ink]) => `<path d="${shape}" fill="${colours.getPropertyValue(ink).trim()}"/>`).join("");
+  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">${paths}</svg>`)}`;
+}
+
+/** the example companies of the use case pages: one shape each, in one colour */
 const SHAPES = [
   "M24 5a19 19 0 1 0 19 19H24z",
   "M24 4l10 10-10 10L14 14zM34 24l10 10-10 10-10-10zM14 24l10 10-10 10L4 34z",
@@ -42,21 +60,9 @@ const COMPANIES = [
   ...["Northwind Labs", "Orbit Freight", "Kestrel AI", "Harborline", "Oakfield Group", "Pinecrest Bio", "Altamar Bank", "Ironbridge", "Bluepeak"],
   ...["Larkfield Systems", "Thornbury Labs", "Redwater Cloud", "Meridian Bank", "Solara Retail", "Atlas Mobility"],
 ];
-const markOf = (name: string) => {
+const markOf = (name: string): Mark => {
   const n = Math.max(0, COMPANIES.indexOf(name));
-  return { shape: SHAPES[n % SHAPES.length], ink: INKS[n % INKS.length] };
+  return [[SHAPES[n % SHAPES.length], INKS[n % INKS.length]]];
 };
-export function CompanyMark({ name }: { name: string }) {
-  const { shape, ink } = markOf(name);
-  return (
-    <svg className="hs-co" viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill={`var(${ink})`}>
-      <path d={shape} />
-    </svg>
-  );
-}
-/** the same as a picture, for the scenes: `on` is an element of the page, which has the colours */
-export function companyPicture(name: string, on: Element) {
-  const { shape, ink } = markOf(name);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48"><path d="${shape}" fill="${getComputedStyle(on).getPropertyValue(ink).trim()}"/></svg>`;
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
-}
+export const CompanyMark = ({ name }: { name: string }) => <MadeUpMark of={markOf(name)} />;
+export const companyPicture = (name: string, on: Element) => markPicture(markOf(name), on);

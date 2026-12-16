@@ -33,13 +33,8 @@
   stroke-width: 1.6;
 }
 
-/* ── the picture at the top (PageScene.tsx) ── the mark of the account, and the tag of your agent,
-   which goes out to the right of it so the machine stays in view */
-.hs-note > .hs-co {
-  flex: none;
-  height: 18px;
-  width: 18px;
-}
+/* ── the picture at the top (PageScene.tsx) ── the tag of your agent goes out to the right of it, so
+   the machine stays in view */
 .hs-note[data-small="yes"][data-tag*="-next-"] {
   --left: clamp(4px, var(--x) - 24%, 100cqw - 100% - 4px);
 }

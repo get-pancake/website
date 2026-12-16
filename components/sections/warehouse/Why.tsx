@@ -60,11 +60,12 @@ export function Why() {
   const stage = useRef<HTMLDivElement>(null);
   const watched = useWatched(stage);
   return (
-    <section className="hs-why" aria-labelledby="hs-why-title">
+    <section className="hs-why" id="why" aria-labelledby="hs-why-title">
       <span aria-hidden="true" className="lp-sky-cloud lp-sky-cloud--a" />
       <span aria-hidden="true" className="lp-sky-cloud lp-sky-cloud--b" />
       <h2 id="hs-why-title" className="lp-title-section">
-        {TITLE}
+        {/* #brain: where links to the old homepage's third step arrive */}
+        <span id="brain">{TITLE}</span>
       </h2>
       <div className="hs-why__in">
         <TurnNames turns={turns} run={watched} labelledBy="hs-why-title" panel={placeOf} />
