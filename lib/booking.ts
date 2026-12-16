@@ -1,4 +1,4 @@
-import { TEAM_SIZES, type Goal, type HasAccount, type TeamSize } from "@/lib/demo-request";
+import type { Goal, HasAccount, TeamSize } from "@/lib/demo-request";
 import { SITE_HOST } from "@/lib/site-config.mjs";
 
 /**
@@ -11,16 +11,14 @@ import { SITE_HOST } from "@/lib/site-config.mjs";
  *
  * Since 2026-12-02 /demo books one call (DEMO_CALL): its form asks three
  * questions and a work email (lib/demo-qualification.ts) and the calendar
- * opens in the card. /white-glove books the same call from its own form
- * (lib/white-glove-demo.ts).
+ * opens in the card.
  *
  * Before that, /demo asked the routing form's questions itself
  * (lib/demo-request.ts) and embedded the calendar those answers route to
  * (demoBookingDestination, demoBookingEventUrl), not the routing form, which
  * would ask the same questions again (François, 2026-09-16: "could we use the
  * questions from the demo page as answers to the router directly, and route
- * you to the right calendar?"). Those cards (DemoForm, DemoBooking) are
- * unmounted.
+ * you to the right calendar?"). Those cards were deleted on 2026-12-16.
  *
  * DEMO_BOOKING_URL is Calendly's qualification/routing form "Pancake
  * discovery call" (id 402887), still the public booking link: Calendly
@@ -35,11 +33,10 @@ export const DEMO_BOOKING_URL = "https://calendly.com/d/d3zd-2yc-x2s";
 /** Where every demo-booking CTA on the site points (same tab). */
 export const DEMO_PAGE_PATH = "/demo";
 
-/** Sales consultations: explicit White Glove interest takes precedence over size.
- * Keep the independent Calendly routing form in sync. Unknown answers never
- * fall back to an unrestricted calendar. Group event IDs remain in historical analytics only.
+/** Sales consultations, by company size. Unknown answers never fall back to an
+ * unrestricted calendar. Group event IDs remain in historical analytics only.
  */
-export type DemoBookingDestinationKey = "enterprise" | "whiteGlove";
+export type DemoBookingDestinationKey = "enterprise";
 export type DemoBookingDestination = Readonly<{
   key: DemoBookingDestinationKey;
   name: string;
@@ -55,34 +52,23 @@ export const DEMO_BOOKING_DESTINATIONS: Readonly<Record<DemoBookingDestinationKe
     eventTypeUri: "https://api.calendly.com/event_types/e377c789-7c07-4b99-84cd-5a5464b7ce31",
     answerParam: "a2",
   },
-  whiteGlove: {
-    key: "whiteGlove",
-    name: "Pancake Whiteglove",
-    url: "https://calendly.com/getpancake/pancake-whiteglove",
-    eventTypeUri: "https://api.calendly.com/event_types/4038695d-6406-483f-b395-533f6a3aee77",
-    answerParam: "a1",
-  },
 };
 
-export function demoBookingDestination(teamSize: string, whiteGlove?: string): DemoBookingDestination | null {
-  if (!(TEAM_SIZES as readonly string[]).includes(teamSize)) return null;
-  if (whiteGlove === "yes") return DEMO_BOOKING_DESTINATIONS.whiteGlove;
-  if (teamSize === "51+" && whiteGlove === "no") return DEMO_BOOKING_DESTINATIONS.enterprise;
-  return null;
+export function demoBookingDestination(teamSize: string): DemoBookingDestination | null {
+  return teamSize === "51+" ? DEMO_BOOKING_DESTINATIONS.enterprise : null;
 }
 
 /**
  * The demo call since 2026-12-02: one call with François, the same event the
- * team shares by email. /demo and /white-glove open it in their card
+ * team shares by email. /demo opens it in its card
  * (demoCallEmbedUrl), and the invitations sent from Slack link to it
- * (lib/demo-invitation.ts). It replaces the enterprise and White Glove calendars.
+ * (lib/demo-invitation.ts). It replaces the calendars /demo used before.
  *
  * Calendly owns its length. `minutes` repeats it for the pages' copy and for
  * Juicy: change it here when it changes there. Since 2026-12-09 the call is the
  * event whose address says 30 minutes, like its length. The old address
  * (call-with-francois-20-minutes) stays open only so links already sent keep
- * working: never link to it again. The White Glove campaign page (the separate
- * brain app) repeats both: change them there too.
+ * working: never link to it again.
  */
 export const DEMO_CALL = {
   minutes: 30,
@@ -172,7 +158,6 @@ export type DemoBookingAnswers = {
   /** normalised (lib/demo-request.ts normalizeWebsite) */
   website: string;
   teamSize: TeamSize;
-  whiteGlove: "yes" | "no";
   hasAccount: HasAccount;
   /** optional question: left out of the context line when empty */
   goal?: Goal | "";
@@ -194,7 +179,7 @@ const HAS_ACCOUNT_TEXT: Record<HasAccount, "Yes" | "No"> = { yes: "Yes", no: "No
  * website rather than cut a URL in half.
  */
 export function demoBookingContext(answers: DemoBookingAnswers): string {
-  const facts = [`White Glove interest: ${answers.whiteGlove === "yes" ? "Yes" : "No"}.`, `Team size: ${answers.teamSize}.`, `Pancake account: ${HAS_ACCOUNT_TEXT[answers.hasAccount]}.`];
+  const facts = [`Team size: ${answers.teamSize}.`, `Pancake account: ${HAS_ACCOUNT_TEXT[answers.hasAccount]}.`];
   if (answers.goal) facts.push(`Goal: ${answers.goal}.`);
   const website = answers.website.trim();
   const line = [...facts, ...(website ? [`Website: ${website}`] : [])].join(" ");
@@ -284,7 +269,7 @@ export function demoBookingEventUrl(answers: DemoBookingAnswers, options: EmbedO
   if (name) params.set("name", name);
   const email = answers.email.trim();
   if (email) params.set("email", email);
-  const destination = demoBookingDestination(answers.teamSize, answers.whiteGlove);
+  const destination = demoBookingDestination(answers.teamSize);
   if (!destination) return null;
   const { url, answerParam } = destination;
   params.set(answerParam, demoBookingContext(answers));
@@ -294,8 +279,8 @@ export function demoBookingEventUrl(answers: DemoBookingAnswers, options: EmbedO
 
 /**
  * The demo call (DEMO_CALL) as an Inline embed, for a card that asked a work
- * email and got `book` back: /demo's (DemoCalendar) and /white-glove's
- * (WgBookDemo). The embed and color params, the email, and the answers line in
+ * email and got `book` back: /demo's (DemoCalendar).
+ * The embed and color params, the email, and the answers line in
  * the event's prep question (answerParam), so the host reads them before the
  * call. No name: the forms do not ask it, Calendly does. Call only from the
  * browser.

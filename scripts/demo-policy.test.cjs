@@ -47,39 +47,37 @@ function modules({ production = false, delivery = 'none' } = {}) {
   return { load: name => load(path.join(root, name)), calls };
 }
 
-const lead = { firstName: 'Demo', lastName: 'Tester', email: 'demo@example.com', website: 'https://example.com/', teamSize: '51+', whiteGlove: 'no', hasAccount: 'no' };
+const lead = { firstName: 'Demo', lastName: 'Tester', email: 'demo@example.com', website: 'https://example.com/', teamSize: '51+', hasAccount: 'no' };
 const shared = modules();
 const booking = shared.load('lib/booking.ts');
 const contract = shared.load('lib/demo-request.ts');
 const voice = shared.load('lib/ai-sales.ts');
 
 for (const size of ['1-2', '3-20', '21-50', '51+']) {
-  for (const interest of ['yes', 'no']) {
-    const expected = interest === 'yes' ? 'whiteGlove' : size === '51+' ? 'enterprise' : null;
-    test(`${size}, White Glove ${interest}: ${expected ?? 'self-service'}`, () => {
-      const answers = { ...lead, teamSize: size, whiteGlove: interest };
-      assert.equal(booking.demoBookingDestination(size, interest)?.key ?? null, expected);
-      const url = booking.demoBookingEventUrl(answers);
-      assert.equal(url !== null, expected !== null);
-      if (url) assert.ok(url.startsWith(booking.DEMO_BOOKING_DESTINATIONS[expected].url));
-      const vars = voice.aiSalesBookingVariables(answers, { enterprise: 'Enterprise', whiteGlove: 'White Glove' });
-      assert.equal(vars.form_sent, expected ? 'yes' : 'no');
-      assert.equal(Boolean(vars.booking_event_type), Boolean(expected));
-    });
-  }
+  const expected = size === '51+' ? 'enterprise' : null;
+  test(`${size}: ${expected ?? 'self-service'}`, () => {
+    const answers = { ...lead, teamSize: size };
+    assert.equal(booking.demoBookingDestination(size)?.key ?? null, expected);
+    const url = booking.demoBookingEventUrl(answers);
+    assert.equal(url !== null, expected !== null);
+    if (url) assert.ok(url.startsWith(booking.DEMO_BOOKING_DESTINATIONS[expected].url));
+    const vars = voice.aiSalesBookingVariables(answers, { enterprise: 'Enterprise' });
+    assert.equal(vars.form_sent, expected ? 'yes' : 'no');
+    assert.equal(Boolean(vars.booking_event_type), Boolean(expected));
+  });
 }
 
 test('missing and unknown qualification never produces a booking destination', () => {
-  for (const [size, interest] of [['51+', undefined], ['51+', 'maybe'], ['unknown', 'yes']]) {
-    assert.equal(booking.demoBookingDestination(size, interest), null);
+  for (const size of [undefined, '', 'unknown']) {
+    assert.equal(booking.demoBookingDestination(size), null);
   }
-  assert.equal(contract.parseDemoRequest({ ...lead, whiteGlove: undefined }).ok, false);
-  assert.equal(voice.completeAnswers({ ...lead, whiteGlove: undefined }), null);
+  assert.equal(contract.parseDemoRequest({ ...lead, teamSize: undefined }).ok, false);
+  assert.equal(voice.completeAnswers({ ...lead, teamSize: undefined }), null);
 });
 
 test('client admission rejects malformed successes, legacy destinations and honeypot responses', () => {
-  for (const body of [null, {}, { ok: true }, { ok: true, delivered: [] }, { ok: true, delivered: [], destination: 'group' }, { ok: true, delivered: ['unknown'], destination: 'enterprise' }]) {
+  for (const body of [null, {}, { ok: true }, { ok: true, delivered: [] }, { ok: true, delivered: [], destination: 'group' }, { ok: true, delivered: ['attio'], destination: 'whiteGlove' }, { ok: true, delivered: ['unknown'], destination: 'enterprise' }]) {
     assert.equal(contract.isDemoRequestOk(body), false);
   }
-  assert.equal(contract.isDemoRequestOk({ ok: true, delivered: ['attio'], destination: 'whiteGlove' }), true);
+  assert.equal(contract.isDemoRequestOk({ ok: true, delivered: ['attio'], destination: 'enterprise' }), true);
 });

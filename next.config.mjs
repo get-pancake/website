@@ -140,11 +140,15 @@ const nextConfig = {
       // test, an empty build-in-public shell, and the V1 "meeting booked" page
       // (old nav to the Squads product, a game naming a former teammate).
       // Nothing in this repo sends anyone to /booked any more: /demo shows its
-      // own booked state (DemoBooked) — so a stray Calendly redirect lands there.
+      // own booked state — so a stray Calendly redirect lands there.
       // /booked is temporary (307) until the Calendly event types' "After
       // booking" settings are confirmed not to redirect to it.
       { source: "/kit-test", destination: "/", statusCode: 301 },
       { source: "/build-in-public", destination: "/", statusCode: 301 },
+      // White Glove left the site on 2026-12-16: one offer, the GTM warehouse. Its page was a
+      // demo form, so the links already shared land on /demo.
+      { source: "/white-glove", destination: "/demo", statusCode: 301 },
+      { source: "/white-glove.md", destination: "/pricing.md", statusCode: 301 },
       { source: "/booked", destination: "/demo", permanent: false },
     ];
   },

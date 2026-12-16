@@ -1,12 +1,12 @@
 # Demo requests and approval
 
-The public `/demo` page asks a goal, a role, a company type, a company size and a work email. Teams of 11 or more, and GTM engineers at any size, get François's calendar in the card at once. Agencies, companies that sell to consumers and the other small teams wait for the team's review. The routing table and the reasons are in `docs/demo-policy.md`. The White Glove pages send the requests that wait for a review to the same place (`docs/white-glove-demo.md`).
+The public `/demo` page asks a goal, a role, a company type, a company size and a work email. Teams of 11 or more, and GTM engineers at any size, get François's calendar in the card at once. Agencies, companies that sell to consumers and the other small teams wait for the team's review. The routing table and the reasons are in `docs/demo-policy.md`.
 
 ## Since December 7, 2026: the review happens in Slack
 
 Until then the website kept the requests in its own Supabase project and François approved them on a staff page, `/demo/review`, next to an AI research step. All three are gone. A request that waits now goes to the Inbox, Pancake's internal app, which already posts the team's booking and outbound cards in Slack. The website keeps no copy of a request: Attio has the answers.
 
-1. The visitor sends the form. `/api/demo-request` (or `/api/white-glove/demo`) checks it, then hands the request to the Inbox (`lib/demo-queue.ts`): its id (the form's submission UUID), the email, the page, why it waits and the answers.
+1. The visitor sends the form. `/api/demo-request` checks it, then hands the request to the Inbox (`lib/demo-queue.ts`): its id (the form's submission UUID), the email, the page, why it waits and the answers.
 2. The Inbox keeps it and posts a card in the team's channel: the email, the company's domain, why it waits and the answers, with two buttons, **Send calendar link** and **Not a fit**.
 3. A teammate clicks **Send calendar link** and confirms. The Inbox marks the request as being sent, so a second click, by anyone, sends nothing, then calls `POST /api/demo-invitation` on this site. The site emails the invitation (below) and adds a note in Attio. The card shows who sent it and when.
 4. When the person books the call, the Inbox matches the booking to the request and marks the card **Booked**, with the time.
@@ -58,6 +58,6 @@ Without `DEMO_QUEUE_URL` and `DEMO_QUEUE_SECRET`, every request that waits goes 
 
 ## Validation
 
-Run `node --test scripts/demo-policy.test.cjs scripts/demo-review.test.cjs scripts/white-glove-demo.test.cjs`, `npx tsc --noEmit`, and `npm run build`. The tests fake the Inbox, Attio, Slack and SendGrid and never send an email. To try the whole flow in production, send a request with a pancake.ai address to the Inbox directly (the public forms write nothing for team addresses), click the button in Slack, and do not book a slot.
+Run `node --test scripts/demo-policy.test.cjs scripts/demo-review.test.cjs`, `npx tsc --noEmit`, and `npm run build`. The tests fake the Inbox, Attio, Slack and SendGrid and never send an email. To try the whole flow in production, send a request with a pancake.ai address to the Inbox directly (the public forms write nothing for team addresses), click the button in Slack, and do not book a slot.
 
 Earlier requests stay where they were written: the `demo_requests` table in the website's Supabase project from November 4 to December 7, 2026 (its migration stays in `supabase/migrations/` as the record), and Airtable before that.

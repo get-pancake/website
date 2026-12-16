@@ -831,7 +831,7 @@ test("voice startup rejection is a failure even when remote disconnect looks nor
 test("Juicy on /demo: knows the stage, never gets the email, a calendar or a sign-up to offer", () => {
   const { aiSalesDynamicVariables, demoRequestContext, demoRequestKnown } = runtime()("lib/ai-sales.ts");
   const { DEMO_CALL } = runtime()("lib/booking.ts");
-  const meetingNames = { enterprise: "enterprise call", whiteGlove: "White Glove consultation" };
+  const meetingNames = { enterprise: "enterprise call" };
   const variables = (email) =>
     aiSalesDynamicVariables(demoRequestKnown(email), {
       sent: false,

@@ -540,7 +540,7 @@
 .request-select__value[data-placeholder] {
   color: var(--lp-subtle-text);
 }
-/* the panel of the White Glove country list (white-glove.css .wg-combo__list) */
+/* the open list of answers */
 .request-select__list {
   position: absolute;
   z-index: 5;

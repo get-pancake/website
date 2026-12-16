@@ -21,80 +21,7 @@ export const META = {
   description: "See Pancake run your go-to-market. Tell us about your team and request a demo.",
 } as const;
 
-/**
- * The homepage's hero, word for word, since 2026-10-13 (founder, launch audit: "solve … /demo
- * wording (Now in early access)"): the H1 on its two lines and the lede (= SITE_DESCRIPTION in
- * lib/copy.ts; kept in three parts here so "go-to-market" never breaks). Until then this block
- * was the Brain landing's hero, verbatim: "Now in early access", "Put your GTM on / full
- * autopilot", "Pancake lets your Claude or ChatGPT run your go-to-market…". Pancake is live,
- * "autopilot" left the positioning, and the page every "Book a demo" opens said neither. No
- * eyebrow: the founder's "no kicker badge" (2026-10-13). When the homepage H1 or lede changes,
- * change this block too.
- */
-export const HERO = {
-  titleLine1: "Infrastructure powering",
-  titleLine2: "your GTM factory",
-  ledeBefore: "Pancake gives your agent the brain, the data and the tools to run your ",
-  ledeNowrap: "go-to-market",
-  ledeAfter: ".",
-} as const;
-
 export const TRUST = { before: "Trusted by dozens of ", ycAlt: "YC", after: " companies" } as const;
-
-/** Step 1 of the card (identity). `submit` advances to step 2; `submitting`
-    is the step-2 pill's busy label. `talk` is the voice path beside the
-    submit on both steps (François, 2026-09-16: "choose to directly talk to
-    Pancake's AI instead ... next to Let's go ... on both steps of the
-    form"): Pancake asks the questions left, fills the form and opens a
-    time. It reads "Talk to our AI" since 2026-09-16 (François: "Talk to
-    Pancake" could mean talking to a representative of Pancake): the button
-    says who answers, and the agent keeps the name Pancake inside the call.
-    Four words: a named exception to landing-voice's 3-word label cap, like
-    BOOKED.restart. */
-export const CARD = {
-  title: "Book a consultation",
-  intro: "Share your contact details and what you need help with, then pick a time.",
-  submit: "Let's go",
-  talk: "Talk to our AI",
-  submitting: "Sending…",
-  /** visually hidden status line while the request is in flight */
-  sending: "Sending your request.",
-  helpBefore: "Looking for help? Visit our ",
-  helpLink: "support page",
-  helpAfter: ".",
-} as const;
-
-/** Context collected after company size and White Glove qualification. */
-export const STEP2 = {
-  title: "Tell us what you need",
-  intro: "A little context so we come prepared.",
-  back: "Back",
-  submit: "Pick a time",
-} as const;
-
-/** Visually hidden text of the two-segment progress bar; the bar itself is aria-hidden. */
-export const PROGRESS = {
-  step1: "Step 1 of 2",
-  step2: "Step 2 of 2",
-} as const;
-
-export const FIELDS = {
-  firstName: "First name",
-  lastName: "Last name",
-  email: "Work email",
-  website: "Company website",
-  teamSize: "Company size",
-  hasAccount: "Do you already have a Pancake account?",
-  goal: "What is the #1 thing Pancake can do for you?",
-  required: "*",
-  /** placeholder option of both selects */
-  choose: "Choose one",
-  yes: "Yes",
-  no: "No",
-  /** brain's own placeholder (SignupForm.tsx) */
-  emailPlaceholder: "name@company.com",
-  websitePlaceholder: "acme.com",
-} as const;
 
 export const ERRORS = {
   firstName: "Enter your first name.",
@@ -109,7 +36,6 @@ export const ERRORS = {
   emailPersonalVisible: { before: "Use your work email. No work email? ", link: "Start free", after: " instead." },
   website: "Enter a website like acme.com.",
   teamSize: "Pick a company size.",
-  whiteGlove: "Tell us whether you are interested in White Glove.",
   hasAccount: "Tell us if you have a Pancake account.",
   goal: "Pick one of the options.",
   submissionId: "Check the form and try again.",
@@ -148,7 +74,6 @@ export const BOOKING = {
   /** per lib/booking.ts DEMO_BOOKING_DESTINATIONS key */
   calendar: {
     enterprise: "enterprise call",
-    whiteGlove: "White Glove consultation",
   } satisfies Record<DemoBookingDestinationKey, string>,
   /** the iframe's accessible name (= the retired dialog's frame title) */
   frameTitle: "Book a consultation with Pancake",
@@ -305,21 +230,5 @@ export const REQUEST = {
   },
 } as const;
 
-/** The same recording is available to self-service and booked visitors. */
-export const DEMO_VIDEO = {
-  title: "Pancake demo",
-  src: "https://www.youtube-nocookie.com/embed/cJP1Id9P-aI?rel=0",
-  href: "https://www.youtube.com/watch?v=cJP1Id9P-aI",
-} as const;
-
-/** The booked state, once Calendly reports the booking (DemoBooked). */
-export const BOOKED = {
-  title: "You're booked",
-  body: "Check your inbox for the calendar invite.",
-  again: "To submit updated details, start a new submission below:",
-  restart: "Start a new submission",
-} as const;
-
 // "©" added 2026-10-07 to match the site footer ("© 2026 Pancake").
 export const FOOTER = { line: "© 2026 Pancake · San Francisco, CA · ", privacy: "Privacy", terms: "Terms", sep: " · " } as const;
-export const SUPPORT_HREF = "/support";

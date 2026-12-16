@@ -8,8 +8,7 @@ import { rateLimit } from "@/lib/rate-limit";
  * Tells the team about a demo request that waits for a review when the queue
  * cannot show it in Slack (lib/demo-queue.ts): the queue is down, or it kept
  * the request but Slack refused the card (a later pass posts it). Called by
- * /demo (app/api/demo-request) and by the White Glove pages
- * (app/api/white-glove/demo).
+ * /demo (app/api/demo-request).
  *
  *   SLACK_DEMO_WEBHOOK_URL set      → a message in that webhook's channel
  *   unset, or Slack refuses it      → an email to the reviewers through SendGrid

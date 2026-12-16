@@ -13,7 +13,7 @@ import { DEMO_PAGE_PATH } from "@/lib/booking";
  *   unit.
  * - The credit plan (lib/pricing.ts, lib/trial.ts) is the billing of the workspaces already on
  *   it. It shows in one place, the closed details at the end of /pricing (SELF_SERVE below).
- * - White Glove (lib/white-glove.ts) is a separate managed outbound service, on its own page.
+ * - One offer on the site: White Glove, the managed outbound service, left it on 2026-12-16.
  */
 export const PRICING_PATH = "/pricing";
 

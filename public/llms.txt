@@ -53,8 +53,6 @@ Pancake maintains the customer's GTM warehouse and Brain. The price is a monthly
 
 Workspaces already on a self-serve plan, which use credits for prospect research and contact lookups, keep that plan. Their billing details are at https://pancake.ai/pricing#self-serve, and each workspace finds its own plan in Settings → Billing.
 
-White Glove is a separate managed outbound service, with its own price and terms: https://pancake.ai/white-glove
-
 ## Facts
 
 - A sequence is a light warm-up, then up to 3 messages, sent on weekdays between 09:00 and 18:00 in the customer's time zone.
@@ -80,7 +78,6 @@ Pancake maintains a company's GTM data, finds its buyers and starts the conversa
 - [Hot accounts](https://pancake.ai/use-cases/hot-accounts) — the customer's agent compares each target account with its usual week, and tells the team in Slack when one gets busy
 - [Missing roles](https://pancake.ai/use-cases/missing-roles) — the customer's agent checks who the team knows in each top account, finds the missing person and adds them to their CRM
 - [Pricing](https://pancake.ai/pricing) — a monthly quote for a maintained GTM warehouse and Brain, and what the quote covers ([Markdown](https://pancake.ai/pricing.md))
-- [White Glove](https://pancake.ai/white-glove) — managed outbound, a separate service: our team builds your custom GTM Brain and runs your Plays with you, with weekly office hours, for $3,000 a month ([Markdown](https://pancake.ai/white-glove.md))
 - [Example Plays](https://pancake.ai/plays) — 120 example Plays for 40 kinds of B2B business, grouped by how each Play finds people, plus funding, lookalikes, role match, web evidence and reactions to one post
 - [Recently funded startups](https://pancake.ai/plays/recently-funded-startups) — Plays that find startups with a dated funding round, then the people to sell to there
 - [Companies hiring](https://pancake.ai/plays/companies-hiring) — Plays that find companies with recent job posts for a role, staffing agencies left out

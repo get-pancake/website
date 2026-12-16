@@ -18,7 +18,7 @@ import { demoDetailsToken } from "@/lib/demo-details-token";
 import { queueDemoReview } from "@/lib/demo-queue";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { hasApprovedOrigin } from "@/lib/request-origin";
-import { isTeamEmail } from "@/lib/white-glove-demo";
+import { isTeamEmail } from "@/lib/personal-email";
 
 /**
  * POST /api/demo-request: the /demo card (DemoRequestFlow). Routes one request

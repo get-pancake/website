@@ -7,7 +7,6 @@ import { hrefOf, USE_CASE_PAGES, USE_CASES_PATH } from "@/components/sections/wa
 import { getAllPosts } from "@/lib/posts";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 import { approvedVerticals, verticalUrl } from "@/lib/verticals";
-import { WHITE_GLOVE_PAGE_HREF } from "@/lib/white-glove";
 
 /** Hourly, so a scheduled post (lib/posts.ts publishedAt) is listed once it is live, not before. */
 export const revalidate = 3600;
@@ -90,15 +89,13 @@ function newestPostDate(): Date {
  * the Plays pages and the comparisons that quoted Pancake's old price. ZoomInfo's did not.
  *
  * 2026-12-16: the homepage was rebuilt around the GTM warehouse, and /use-cases with its nine pages
- * are new (USE_CASES_CHANGED).
+ * are new (USE_CASES_CHANGED). /white-glove left the site (a 301 to /demo, next.config.mjs).
  */
 const STATIC_PAGES: { path: string; updated: string; priority: number }[] = [
   { path: "", updated: "2026-12-16", priority: 1.0 },
   { path: USE_CASES_PATH, updated: USE_CASES_CHANGED, priority: 0.8 },
   ...USE_CASE_PAGES.map((page) => ({ path: hrefOf(page), updated: USE_CASES_CHANGED, priority: 0.8 })),
   { path: "/pricing", updated: OFFER_CHANGED, priority: 0.8 },
-  // the White Glove offer page (PAN-2368), new on 2026-10-18
-  { path: WHITE_GLOVE_PAGE_HREF, updated: OFFER_CHANGED, priority: 0.7 },
   { path: "/careers", updated: "2026-10-13", priority: 0.5 },
   { path: "/research", updated: "2026-11-05", priority: 0.7 },
   { path: "/research/marketing-memory", updated: "2026-11-05", priority: 0.7 },

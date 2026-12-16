@@ -5,8 +5,7 @@ import "server-only";
  * 2026-12-07: the Inbox, Pancake's internal app (DEMO_QUEUE_URL, authorized
  * with DEMO_QUEUE_SECRET). It keeps the request and posts it in the team's
  * Slack, where a "Send calendar link" button has this site email the person
- * (app/api/demo-invitation). Called by /demo (app/api/demo-request) and by the
- * White Glove pages (app/api/white-glove/demo).
+ * (app/api/demo-invitation). Called by /demo (app/api/demo-request).
  *
  *   created  kept now; `card` says whether the team's Slack shows it yet
  *   again    the same submission was kept before (a retry after a timeout):
