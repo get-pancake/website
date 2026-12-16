@@ -3,18 +3,18 @@ import type { Metadata } from "next";
 import {
   comparisonViewport,
   GtmComparisonPage,
+  PANCAKE_PRICE,
   type GtmComparisonConfig,
 } from "@/components/sections/comparison/GtmComparisonPage";
+import { OFFER_LINES } from "@/lib/offer";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 import { social } from "@/lib/social-meta";
 
 // 2026-10-07: origami.chat now recommends plays and runs the ones you approve ("Origami gets
 // customers for you"), so the "suggestions vs Plays that run" framing is gone.
-// 2026-10-13: "credits versus one price" is gone too, because Pancake bills in credits since
-// the credit plan (pancake-cmo PR #1220, lib/pricing.ts). The angle is what a search leaves you
+// 2026-10-13: "credits versus one price" is gone too. The angle is what a search leaves you
 // with: Origami researches the live web and builds lists on demand; a Pancake Play searches
-// again on the schedule the customer picks and opens the conversation. The two credits are
-// different units, so the page never sets the numbers side by side as if they were one.
+// again on the schedule the customer picks and opens the conversation.
 // Whether an approved Origami play repeats on its own is not on its site, so this
 // page never claims it doesn't. Title and verdict await the founder's sign-off.
 const title = "Origami and Pancake | Where each fits in your stack";
@@ -51,7 +51,7 @@ const config: GtmComparisonConfig = {
     { feature: "Content", competitor: { text: "Drafts posts and visuals on Pro and up", mark: "yes" }, pancake: { text: "Focused on outbound" } },
     { feature: "Outbound", competitor: { text: "Included multichannel sequencer", mark: "yes" }, pancake: { text: "A personal message for every lead, from your own account", mark: "yes" } },
     { feature: "Shared GTM Brain", competitor: { text: "Research and workflow context" }, pancake: { text: "Built from your website; every Play starts from it", mark: "yes" } },
-    { feature: "Public starting price", competitor: { text: "$49/month, 4,000 credits", mark: "yes" }, pancake: { text: "$99/month, 60,000 credits", mark: "yes" } },
+    { feature: "Pricing", competitor: { text: "$49/month, 4,000 credits", mark: "yes" }, pancake: PANCAKE_PRICE },
     { feature: "Best for", competitor: { text: "Teams that want live-web lists, contact data, and content" }, pancake: { text: "Revenue teams that want a shared account history without maintaining the warehouse" } },
   ],
   closingTitle: "See it with your stack",
@@ -62,7 +62,7 @@ const config: GtmComparisonConfig = {
     { q: "Does Origami create content?", a: "Yes, on Pro and up. Its Content mode drafts a post and a branded visual for your review. Pancake doesn't create content: it finds your buyers and starts the conversation." },
     { q: "Does Origami run outbound?", a: "Origami includes a multichannel sequencer, so it can support outbound execution after a list is created. Pancake ties outreach to the lead: each one arrives with one line on why they fit, and its personal message is written from that reason. A reply stops the sequence." },
     { q: "Which is better for prospect research?", a: "Origami may be the better fit for teams that primarily want natural-language searches across many live sources, data waterfalls, and flexible list building. Pancake is the better fit when you want a Play that keeps searching and starts each conversation for you." },
-    { q: "How does pricing compare?", a: "As of October 2026, Origami starts free, then $49, $129 or $399 a month by credits and senders. Pancake starts at $99 a month per workspace with 60,000 credits, and unused credits roll over. A credit is a different unit in each product, so compare what each plan covers before purchasing." },
+    { q: "How does pricing compare?", a: `As of October 2026, Origami starts free, then $49, $129 or $399 a month by credits and senders. ${OFFER_LINES.sentence}` },
   ],
   related: [
     { href: "/lemlist-vs-pancake", label: "Lemlist and Pancake" },

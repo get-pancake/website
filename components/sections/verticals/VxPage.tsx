@@ -11,11 +11,6 @@ import { VxFaq } from "@/components/sections/verticals/VxFaq";
 import { VxHero } from "@/components/sections/verticals/VxHero";
 import { VxRelated } from "@/components/sections/verticals/VxRelated";
 import { VxSignals } from "@/components/sections/verticals/VxSignals";
-import {
-  VX_CTA_BODY,
-  VX_PRICING_CHECKLIST,
-  VX_PRICING_MODE,
-} from "@/components/sections/verticals/vx-copy";
 import { verticalJsonLd } from "@/components/sections/verticals/vx-jsonld";
 import { serializeJsonLd } from "@/lib/json-ld";
 import type { VerticalConfig } from "@/lib/verticals/types";
@@ -54,8 +49,8 @@ export function VxPage({ v }: { v: VerticalConfig }) {
       <VxControl v={v} />
       <VxFaq v={v} />
       <VxRelated v={v} />
-      <LpCta title={v.cta.title} body={VX_CTA_BODY} />
-      <LpPricing checklist={VX_PRICING_MODE === "truthful" ? VX_PRICING_CHECKLIST : undefined} />
+      <LpCta title={v.cta.title} />
+      <LpPricing />
       <LpFooter />
     </main>
   );

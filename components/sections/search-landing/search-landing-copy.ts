@@ -1,14 +1,6 @@
 import { CONTROL, FAQ, FINAL, WHAT } from "@/components/sections/guide-claude/guide-copy";
 import { BENTO_TITLE, type BentoSlotId } from "@/components/sections/landing-v3/lp-bento-data";
-import {
-  BASE_LEVEL,
-  PHONE_CREDITS,
-  WORK_EMAIL_CREDITS,
-  formatCredits,
-  formatDollars,
-  leadsEstimateLabel,
-} from "@/lib/pricing";
-import { TRIAL_CARD_REQUIREMENT, TRIAL_CREDITS_LABEL, TRIAL_LABEL } from "@/lib/trial";
+import { OFFER, OFFER_LINES } from "@/lib/offer";
 
 /**
  * The paid search landing pages (2026-11-13): one page per search intent the ads answer, so the
@@ -32,7 +24,8 @@ import { TRIAL_CARD_REQUIREMENT, TRIAL_CREDITS_LABEL, TRIAL_LABEL } from "@/lib/
  * Plays, and "Run your GTM from …" on the closing card.
  *
  * noindex, out of the sitemap and llms.txt, linked from no page (SearchLandingPage.tsx says
- * why). Every figure comes from lib/trial.ts and lib/pricing.ts; the customer proof is the
+ * why). What Pancake costs is lib/offer.ts's: a monthly quote, with no figure and no trial
+ * (2026-12-15; check an ad's own words before it runs again). The customer proof is the
  * homepage's own cards (lp-bento-data.ts); the eight ways, the control cards and two FAQ answers
  * are the Claude guide's (guide-copy.ts). Linted with the homepage copy (scripts/homepage-lint.mjs).
  */
@@ -65,10 +58,9 @@ export type SearchLandingCopy = {
 export const SL_CTA = {
   primary: "Book a demo",
   demo: "Watch demo",
+  /** the line under the buttons, here and on the comparison pages (it was the entry price) */
+  note: "We’ll map your first workflow together.",
 } as const;
-
-/** Under the hero buttons: the entry price. It named the free trial first until 2026-12-01. */
-export const SL_PRICE_LINE = `From ${formatDollars(BASE_LEVEL.dollars)} a month per workspace.`;
 
 /** The film's section name, for the "Watch the demo" anchor. */
 export const SL_DEMO_ID = "demo";
@@ -109,7 +101,7 @@ function guideQa(q: string): Qa {
 
 const COST: Qa = {
   q: "What does it cost?",
-  a: `Pancake starts with a ${TRIAL_LABEL} and ${TRIAL_CREDITS_LABEL}, then costs from ${formatDollars(BASE_LEVEL.dollars)} a month per workspace. ${TRIAL_CARD_REQUIREMENT}.`,
+  a: `${OFFER_LINES.sentence} ${OFFER_LINES.start}`,
 };
 
 const WHO: Qa = {
@@ -233,7 +225,7 @@ export const SEARCH_LANDINGS: Record<SearchLandingId, SearchLandingCopy> = {
       },
       {
         q: "Can it find emails and phone numbers?",
-        a: "Yes. Pancake finds a lead's work email or phone number when you ask, and charges nothing when none is found.",
+        a: "Yes. Pancake finds a lead's work email or phone number when you ask.",
       },
       {
         q: "Does it work from Claude?",
@@ -252,7 +244,8 @@ export const SEARCH_LANDINGS: Record<SearchLandingId, SearchLandingCopy> = {
     path: "/lead-generation-software",
     meta: {
       title: "Lead Generation Software for B2B: Warm Leads That Keep Coming | Pancake",
-      description: `B2B lead generation software. Tell Pancake who you want to reach: it finds them, checks they fit and keeps searching. From ${formatDollars(BASE_LEVEL.dollars)} a month, with a ${TRIAL_LABEL}.`,
+      description:
+        "B2B lead generation software. Tell Pancake who you want to reach: it finds them, checks they fit and keeps searching, with a reason on every lead.",
       ogTitle: "Lead generation software",
     },
     hero: {
@@ -286,18 +279,8 @@ export const SEARCH_LANDINGS: Record<SearchLandingId, SearchLandingCopy> = {
     },
     cards: {
       eyebrow: "Pricing",
-      h2: `One plan, from ${formatDollars(BASE_LEVEL.dollars)} a month`,
-      items: [
-        { title: "Your whole team.", body: "One plan per workspace, with every Play and one sending account." },
-        {
-          title: `About ${leadsEstimateLabel(BASE_LEVEL.credits)} leads a month.`,
-          body: `On ${formatCredits(BASE_LEVEL.credits)} credits. A narrow audience costs more, and Pancake shows the estimate before a search runs.`,
-        },
-        {
-          title: "Emails and phone numbers.",
-          body: `A work email is ${WORK_EMAIL_CREDITS} credits, a phone number ${PHONE_CREDITS}. Nothing is charged when none is found.`,
-        },
-      ],
+      h2: OFFER.title,
+      items: OFFER.rows.map((row) => ({ title: row.label, body: row.body })),
     },
     faq: [
       {

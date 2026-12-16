@@ -67,8 +67,9 @@ export function LpNavScroll() {
     top.setAttribute("aria-hidden", "true");
     top.style.cssText = "position:absolute;top:0;left:0;width:1px;height:8px;pointer-events:none;visibility:hidden";
     document.body.appendChild(top);
-    const io = new IntersectionObserver(([entry]) => {
-      if (entry) nav.classList.toggle("is-scrolled", !entry.isIntersecting);
+    const io = new IntersectionObserver((entries) => {
+      // a jump can bring two reports in one go: the last one is where the page is now
+      nav.classList.toggle("is-scrolled", !entries[entries.length - 1].isIntersecting);
     });
     io.observe(top);
     return () => {

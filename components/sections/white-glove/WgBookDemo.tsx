@@ -13,7 +13,6 @@ import {
   isCalendlyEventScheduled,
 } from "@/lib/booking";
 import { isPersonalEmail } from "@/lib/personal-email";
-import { WHITE_GLOVE_PRICING_HREF } from "@/lib/white-glove";
 import {
   WG_BOOK_ANCHOR,
   WG_BUDGET,
@@ -37,7 +36,7 @@ import { WG_BOOK as c } from "./white-glove-copy";
  * (lib/white-glove-demo.ts wgRoute; docs/white-glove-demo.md):
  *   form ──book──▶ calendar ──calendly.event_scheduled──▶ booked
  *        ──review──▶ review (François's queue emails a booking link)
- *        ──self_serve──▶ self-serve (Book a demo on /demo since 2026-12-01; Start free before): a team of 1–2, or no budget
+ *        ──self_serve──▶ explore (the general demo, /demo): a team of 1–2, or no budget
  * The calendar is the demo call, /demo's since 2026-12-02 (the White Glove
  * event before), as an Inline embed prefilled with the email and the answers
  * line (lib/booking.ts demoCallEmbedUrl); nothing from Calendly loads before a
@@ -55,7 +54,7 @@ type View =
   | { kind: "calendar"; answers: WgAnswers }
   | { kind: "booked" }
   | { kind: "review" }
-  | { kind: "self_serve"; noBudget: boolean };
+  | { kind: "explore" };
 type FormError = { field?: WgField; message: string };
 
 const EMPTY: Draft = { email: "", size: "", country: "", gtmTeam: "", budget: "" };
@@ -145,7 +144,7 @@ export function WgBookDemo() {
       if (result.route === "book") {
         setView({ kind: "calendar", answers: { ...(draft as WgAnswers), email: draft.email.trim().toLowerCase() } });
       } else if (result.route === "self_serve") {
-        setView({ kind: "self_serve", noBudget: draft.size !== "1–2" && draft.budget === "no" });
+        setView({ kind: "explore" });
       } else {
         setView({ kind: "review" });
       }
@@ -322,27 +321,18 @@ export function WgBookDemo() {
               ? c.booked.title
               : view.kind === "review"
                 ? c.review.title
-                : view.noBudget
-                  ? c.selfServe.budgetTitle
-                  : c.selfServe.title}
+                : c.explore.title}
           </h2>
           <p className="wg-book__lede">
             {view.kind === "booked"
               ? c.booked.body
               : view.kind === "review"
                 ? c.review.body
-                : view.noBudget
-                  ? c.selfServe.budgetBody
-                  : c.selfServe.body}
+                : c.explore.body}
           </p>
-          {view.kind === "self_serve" ? (
+          {view.kind === "explore" ? (
             <div className="wg-book__actions">
-              {/* 2026-12-01 (founders): self-serve starts with a demo too, on /demo */}
-              <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--demo">{c.selfServe.cta}</LpFxLink>
-              <a className="wg-link" href={WHITE_GLOVE_PRICING_HREF}>
-                {c.selfServe.alt}
-                <span aria-hidden="true"> →</span>
-              </a>
+              <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--demo">{c.explore.cta}</LpFxLink>
             </div>
           ) : null}
         </div>

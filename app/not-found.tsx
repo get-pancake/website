@@ -6,6 +6,7 @@ import { LpNav } from "@/components/sections/landing-v3/LpNav";
 import { PLAYS_PATH } from "@/components/sections/plays/plays-copy";
 import { VxHead } from "@/components/sections/verticals/VxHead";
 import { VxArrow } from "@/components/sections/verticals/VxRelated";
+import { USE_CASES_PATH } from "@/components/sections/warehouse/use-cases/data";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { SUPPORT_PATH } from "@/lib/contact";
 import "@/app/_styles/landing-v3.css";
@@ -22,6 +23,7 @@ import "@/app/_styles/verticals-hub.css";
  * Industries, the page its examples come from. Its line is the second half of
  * the /plays lede (the first, "It builds the Play.", needs the H1 above it).
  * Six cards fill two rows of three.
+ * 2026-12-16: Use cases took the place of Industries, as in the menu.
  */
 
 export const metadata: Metadata = {
@@ -30,8 +32,8 @@ export const metadata: Metadata = {
 
 const WAYS_BACK = [
   { name: "Home", href: "/", line: "The revenue data warehouse for agents." },
-  { name: "Pricing", href: "/pricing", line: "From $99 a month per workspace." },
-  { name: "Industries", href: "/for", line: "Pancake for your industry, with example Plays." },
+  { name: "Pricing", href: "/pricing", line: "A monthly quote for your GTM warehouse." },
+  { name: "Use cases", href: USE_CASES_PATH, line: "Nine jobs to hand to your agent." },
   { name: "Example Plays", href: PLAYS_PATH, line: "Start from an example, or write your own." },
   { name: "Blog", href: "/blog", line: "Guides and comparisons for GTM teams." },
   { name: "Support", href: SUPPORT_PATH, line: "Questions about your account, billing or a connection." },

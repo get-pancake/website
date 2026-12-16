@@ -103,7 +103,7 @@ export const verticalUrl = (v: VerticalConfig | string) =>
   `${SITE_URL}/for/${typeof v === "string" ? v : v.slug}`;
 export const verticalPath = (v: VerticalConfig | string) => `/for/${typeof v === "string" ? v : v.slug}`;
 
-/** Approved pages, hub order — sitemap, hub ItemList, nav. */
+/** Approved pages, hub order — sitemap, hub ItemList. */
 export function approvedVerticals(): VerticalConfig[] {
   return VERTICALS.filter(isApproved);
 }
@@ -115,14 +115,6 @@ export function hubGroups(): VerticalGroup[] {
   return CATEGORY_ORDER.map((category) => ({
     category,
     items: VERTICALS.filter((v) => v.category === category && isListed(v)),
-  })).filter((g) => g.items.length > 0);
-}
-
-/** Nav "Industries" menu: approved pages only (the nav ships on production pages). */
-export function navGroups(): VerticalGroup[] {
-  return CATEGORY_ORDER.map((category) => ({
-    category,
-    items: VERTICALS.filter((v) => v.category === category && isApproved(v)),
   })).filter((g) => g.items.length > 0);
 }
 

@@ -6,6 +6,93 @@
  * WRITTEN BY scripts/toy-art.mjs FROM THE 3D SETS (toys/studio/scene-*.js). Never edit it by
  * hand: change the set and run the script, which redraws the pictures with it.
  */
+export const ART_AGENTS = {
+ "size": [752,489],
+ "px": 57.85,
+ "ground": [57.85,0,0,37.19,376,277.73],
+ "up": [0,-44.31],
+ "layers": {
+  "plate": {"src":"/lp/toys/agents/plate.webp","x":19,"y":82,"w":548,"h":385},
+  "ribbons": {"src":"/lp/toys/agents/ribbons.webp","x":155,"y":109,"w":343,"h":330},
+  "rings": {"src":"/lp/toys/agents/rings.webp","x":428,"y":82,"w":127,"h":372},
+  "agents": {"src":"/lp/toys/agents/agents.webp","x":453,"y":23,"w":136,"h":404}
+ },
+ "anchors": {
+  "agent0": [562.26,100.02],
+  "agent1": [562.26,243.17],
+  "agent2": [562.26,386.32],
+  "under": [156.18,365.11]
+ },
+ "paths": {
+
+ }
+} as const;
+
+export const ART_BUILDS = {
+ "size": [752,489],
+ "px": 57.85,
+ "ground": [57.85,0,0,37.18,376,346.42],
+ "up": [0,-44.31],
+ "layers": {
+  "step0": {"src":"/lp/toys/builds/step0.webp","x":45,"y":243,"w":682,"h":156},
+  "thing0": {"src":"/lp/toys/builds/thing0.webp","x":105,"y":184,"w":133,"h":109},
+  "step1": {"src":"/lp/toys/builds/step1.webp","x":247,"y":191,"w":437,"h":154},
+  "thing1": {"src":"/lp/toys/builds/thing1.webp","x":288,"y":172,"w":143,"h":77},
+  "step2": {"src":"/lp/toys/builds/step2.webp","x":429,"y":138,"w":255,"h":155},
+  "thing2": {"src":"/lp/toys/builds/thing2.webp","x":451,"y":110,"w":133,"h":82},
+  "account": {"src":"/lp/toys/builds/account.webp","x":558,"y":83,"w":174,"h":128}
+ },
+ "anchors": {
+  "left0": [46.28,372.33],
+  "right0": [682.58,372.33],
+  "left1": [248.74,320.04],
+  "right1": [682.58,320.04],
+  "left2": [430.95,267.75],
+  "right2": [682.58,267.75],
+  "account": [613.17,189.55],
+  "lower": [613.17,241.84]
+ },
+ "paths": {
+
+ }
+} as const;
+
+export const ART_DOTS = {
+ "size": [752,489],
+ "px": 57.85,
+ "ground": [57.85,0,0,37.18,376,397.38],
+ "up": [0,-44.31],
+ "layers": {
+  "sheet0": {"src":"/lp/toys/dots/sheet0.webp","x":247,"y":221,"w":397,"h":95},
+  "found0": {"src":"/lp/toys/dots/found0.webp","x":275,"y":222,"w":156,"h":78},
+  "match0": {"src":"/lp/toys/dots/match0.webp","x":460,"y":262,"w":63,"h":38},
+  "dot0": {"src":"/lp/toys/dots/dot0.webp","x":479,"y":257,"w":26,"h":26},
+  "line0": {"src":"/lp/toys/dots/line0.webp","x":485,"y":266,"w":13,"h":98},
+  "sheet1": {"src":"/lp/toys/dots/sheet1.webp","x":247,"y":130,"w":397,"h":95},
+  "found1": {"src":"/lp/toys/dots/found1.webp","x":275,"y":131,"w":341,"h":77},
+  "match1": {"src":"/lp/toys/dots/match1.webp","x":460,"y":171,"w":63,"h":37},
+  "dot1": {"src":"/lp/toys/dots/dot1.webp","x":479,"y":166,"w":26,"h":26},
+  "line1": {"src":"/lp/toys/dots/line1.webp","x":485,"y":174,"w":13,"h":101},
+  "sheet2": {"src":"/lp/toys/dots/sheet2.webp","x":247,"y":38,"w":397,"h":95},
+  "found2": {"src":"/lp/toys/dots/found2.webp","x":368,"y":40,"w":248,"h":77},
+  "match2": {"src":"/lp/toys/dots/match2.webp","x":460,"y":80,"w":63,"h":37},
+  "dot2": {"src":"/lp/toys/dots/dot2.webp","x":479,"y":75,"w":26,"h":26},
+  "line2": {"src":"/lp/toys/dots/line2.webp","x":485,"y":83,"w":13,"h":101},
+  "pad": {"src":"/lp/toys/dots/pad.webp","x":412,"y":361,"w":161,"h":107},
+  "dark": {"src":"/lp/toys/dots/dark.webp","x":445,"y":325,"w":147,"h":107},
+  "account": {"src":"/lp/toys/dots/account.webp","x":445,"y":325,"w":147,"h":107}
+ },
+ "anchors": {
+  "edge0": [248.74,269.76],
+  "edge1": [248.74,178.47],
+  "edge2": [248.74,87.19],
+  "account": [413.6,410.81]
+ },
+ "paths": {
+
+ }
+} as const;
+
 export const ART_ENGINE = {
  "size": [752,489],
  "px": 51.51,
@@ -242,5 +329,38 @@ export const ART_SOURCES = {
  }
 } as const;
 
+export const ART_TRUTH = {
+ "size": [752,489],
+ "px": 57.85,
+ "ground": [57.85,0,0,37.18,376,260.01],
+ "up": [0,-44.31],
+ "layers": {
+  "plate": {"src":"/lp/toys/truth/plate.webp","x":218,"y":31,"w":522,"h":429},
+  "road0": {"src":"/lp/toys/truth/road0.webp","x":262,"y":70,"w":336,"h":148},
+  "road1": {"src":"/lp/toys/truth/road1.webp","x":262,"y":156,"w":336,"h":88},
+  "road2": {"src":"/lp/toys/truth/road2.webp","x":262,"y":241,"w":336,"h":33},
+  "road3": {"src":"/lp/toys/truth/road3.webp","x":262,"y":271,"w":336,"h":88},
+  "road4": {"src":"/lp/toys/truth/road4.webp","x":262,"y":297,"w":336,"h":148},
+  "part0": {"src":"/lp/toys/truth/part0.webp","x":621,"y":170,"w":86,"h":73},
+  "part1": {"src":"/lp/toys/truth/part1.webp","x":507,"y":165,"w":119,"h":47},
+  "part2": {"src":"/lp/toys/truth/part2.webp","x":482,"y":197,"w":46,"h":86},
+  "part3": {"src":"/lp/toys/truth/part3.webp","x":507,"y":268,"w":118,"h":48},
+  "part4": {"src":"/lp/toys/truth/part4.webp","x":621,"y":238,"w":86,"h":73},
+  "dark": {"src":"/lp/toys/truth/dark.webp","x":536,"y":139,"w":178,"h":130},
+  "account": {"src":"/lp/toys/truth/account.webp","x":536,"y":139,"w":178,"h":130}
+ },
+ "anchors": {
+  "field0": [219.24,72.57],
+  "field1": [219.24,158.09],
+  "field2": [219.24,243.61],
+  "field3": [219.24,329.13],
+  "field4": [219.24,414.65],
+  "under": [592.92,347.39]
+ },
+ "paths": {
+
+ }
+} as const;
+
 /** every set, by the name of its folder in public/lp/toys (the stages' own lookups: LpToyKit.tsx) */
-export const TOY_ART = { engine: ART_ENGINE, journey: ART_JOURNEY, merge: ART_MERGE, ping: ART_PING, radar: ART_RADAR, sources: ART_SOURCES } as const;
+export const TOY_ART = { agents: ART_AGENTS, builds: ART_BUILDS, dots: ART_DOTS, engine: ART_ENGINE, journey: ART_JOURNEY, merge: ART_MERGE, ping: ART_PING, radar: ART_RADAR, sources: ART_SOURCES, truth: ART_TRUTH } as const;

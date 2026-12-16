@@ -145,8 +145,8 @@ export const solopreneurs: VerticalConfig = {
 
   faq: [
     {
-      q: "Is $99 worth it before I have revenue?",
-      a: "You see the first leads Pancake found before your trial starts. After the 7-day trial and its 30,000 credits, it starts at $99 a month per workspace.",
+      q: "Is it worth it before I have revenue?",
+      a: "See it first. Bring one account you want to understand to the demo, and we’ll show you what Pancake can do with its history.",
     },
     {
       q: "My buyers are consumers. Will it work?",

@@ -7,7 +7,7 @@
 // Founder, same day: the pages must be simple and explain the guidelines clearly and
 // efficiently. So each page says what you get in one line, how to ask for it (three steps),
 // shows example requests, then lists the details in plain sight ("Good to know", no accordion).
-// No CTA card: Start free sits in the head.
+// No CTA card: Book a demo sits in the head.
 //
 // Truth (pancake-cmo, checked 2026-10-17):
 //   - funding: a `company_first` Play (PAN-997) on Coresignal's dated funding rounds: stages, an
@@ -25,7 +25,7 @@
 // "50+ data providers" (homepage-lint ALLOW). scripts/homepage-lint.mjs reads this file.
 
 import { PLAYS_PATH, PLAYS_WAYS } from "@/components/sections/plays/plays-copy";
-import { pricingV2 } from "@/lib/copy";
+import { OFFER_LINES } from "@/lib/offer";
 import { OG_IMAGE_ALT } from "@/lib/social-meta";
 import type { SignalKind } from "@/lib/verticals/types";
 
@@ -63,7 +63,7 @@ const MESSAGE_STEP = {
   body: "Each lead comes with one line on why it fits. Pancake writes the first message from that line, in your voice.",
 };
 
-const COST_KNOW = `From $${pricingV2.monthlyDollars} a month per workspace. A search uses credits, and Pancake shows the estimate first.`;
+const COST_KNOW = OFFER_LINES.sentence;
 
 export const SIGNAL_SHARED = {
   /** The head's eyebrow and the breadcrumb's middle step: the hub. */

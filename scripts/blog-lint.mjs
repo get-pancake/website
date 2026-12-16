@@ -9,13 +9,16 @@
  *   node scripts/blog-lint.mjs a.mdx b.mdx
  *
  * ERRORS fail the build. WARNINGS are printed for the author to judge
- * (snippet lengths, claims about Pancake that break the copy rules). Two
+ * (snippet lengths, claims about Pancake that break the copy rules). Three
  * claims are ERRORS: AI SEO as something Pancake does (retired 2026-09-30),
- * and "AI GTM team" as what Pancake is (retired 2026-10-07).
+ * "AI GTM team" as what Pancake is (retired 2026-10-07), and the credit plan
+ * as Pancake's price (2026-12-15: it is a monthly quote, lib/offer.ts).
  */
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+
+import { OLD_OFFER } from "../lib/old-offer.mjs";
 
 const ROOT = process.cwd();
 const DIR = path.join(ROOT, "content/blog");
@@ -67,15 +70,20 @@ const PANCAKE_CLAIMS = [
   // Retired with the October 2026 launch (founder 2026-10-06): Pancake is where
   // GTM runs, not an "AI GTM team".
   [/\bAI (?:GTM|go-to-market) teams?\b/i, "\"AI GTM team\" retired 2026-10-07 (say what Pancake does: it finds buyers and starts the conversation)", "error"],
+  // 2026-12-15: Pancake quotes a monthly price. A competitor's price is fine in its own sentence,
+  // after ", while" / ", whereas", or in its own column.
+  [OLD_OFFER, "the old credit plan: say \"Pancake quotes a monthly price\" and link /pricing (lib/offer.ts)", "error"],
   // Founder 2026-10-09: the customer picks each Play's schedule; copy never names a frequency.
   [/\bevery ?night\b|\beach night\b|\bnightly\b|\b(?:leads?|pipeline|buyers?|contacts?)\b[^.!?\n]{0,70}\b(?:every|each) (?:morning|day)\b|\b(?:every|each) (?:morning|day)\b[^.!?\n]{0,70}\b(?:leads?|Pancake|buyers?)\b|\bleads? (?:land|arrive)s? daily\b|\bdaily leads\b/i, "fixed frequency (the customer picks each Play's schedule)", "error"],
 ];
 const NEGATION = /\b(not|isn[’']t|doesn[’']t|don[’']t|no longer|never|without|instead of|unlike|rather than|no)\b/i;
 const NAMES_PANCAKE = /\bPancake\b/;
+// a clause that sends the reader to our own price speaks for Pancake, named or not
+const LINKS_PRICING = /\]\((?:https:\/\/pancake\.ai)?\/pricing\b/;
 
 /**
  * What a post says about Pancake, at the grain an "error" rule needs: every clause
- * that names Pancake (body prose, FAQ answers, the description — split at sentence
+ * that names Pancake or links /pricing (body prose, FAQ answers, the description — split at sentence
  * ends, ";" and ", while/whereas", so "Jasper writes articles, while Pancake finds
  * buyers" leaves Pancake's half clean), plus the table cells that speak for it. A
  * comparison table names Pancake once, in its header, so every cell of that column
@@ -122,7 +130,7 @@ function pancakeUnits(body, fm) {
     for (const raw of para.split(/(?<=[.!?][*_]*)\s+|;|, (?:while|whereas) /i)) {
       const s = raw.replace(/[*_`>#]/g, " ").replace(/\s+/g, " ").trim();
       if (!s) continue;
-      if (NAMES_PANCAKE.test(s) || (speaksForPancake && POINTS_BACK.test(s))) {
+      if (NAMES_PANCAKE.test(s) || LINKS_PRICING.test(s) || (speaksForPancake && POINTS_BACK.test(s))) {
         clauses.push(s);
         speaksForPancake = true;
       } else speaksForPancake = false;

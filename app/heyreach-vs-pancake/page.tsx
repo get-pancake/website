@@ -3,8 +3,10 @@ import type { Metadata } from "next";
 import {
   comparisonViewport,
   GtmComparisonPage,
+  PANCAKE_PRICE,
   type GtmComparisonConfig,
 } from "@/components/sections/comparison/GtmComparisonPage";
+import { OFFER_LINES } from "@/lib/offer";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 import { social } from "@/lib/social-meta";
 
@@ -47,13 +49,12 @@ const config: GtmComparisonConfig = {
     { feature: "Where leads come from", competitor: { text: "Lists you import from Clay, HubSpot, RB2B and other tools" }, pancake: { text: "A search across 50+ data providers", mark: "yes" } },
     { feature: "Qualification", competitor: { text: "You import leads already qualified" }, pancake: { text: "Every lead checked against your ICP", mark: "yes" } },
     { feature: "Messages", competitor: { text: "Sequences of steps, with conditions", mark: "yes" }, pancake: { text: "A personal message for each lead, in your voice", mark: "yes" } },
-    { feature: "Senders", competitor: { text: "Auto-rotation; unlimited senders on the top plan", mark: "yes" }, pancake: { text: "One sending account included; a Play rotates across up to ten", mark: "yes" } },
+    { feature: "Senders", competitor: { text: "Auto-rotation; unlimited senders on the top plan", mark: "yes" }, pancake: { text: "A Play sends from one account or rotates across up to ten", mark: "yes" } },
     { feature: "Replies", competitor: { text: "One unified inbox for every sender", mark: "yes" }, pancake: { text: "A reply stops the sequence", mark: "yes" } },
     { feature: "Email", competitor: { text: "Through Instantly and Smartlead integrations; finds verified emails", mark: "yes" }, pancake: { text: "No email outreach; finds a lead's work email on demand" } },
     { feature: "CRM", competitor: { text: "HubSpot sync", mark: "yes" }, pancake: { text: "No sync: a one-way export to HubSpot, Attio, Pipedrive and others", mark: "no" } },
     { feature: "AI agents", competitor: { text: "MCP server, CLI and API", mark: "yes" }, pancake: { text: "Claude, Claude Code, ChatGPT and Codex, with a browser sign-in", mark: "yes" } },
-    { feature: "Pricing", competitor: { text: "$79 a month per sender; $999 for 25 senders; $2,999 unlimited" }, pancake: { text: "From $99 a month per workspace; extra sending accounts $39 a month" } },
-    { feature: "Free trial", competitor: { text: "Free to try, no card", mark: "yes" }, pancake: { text: "7-day free trial with 30,000 credits, card required", mark: "yes" } },
+    { feature: "Pricing", competitor: { text: "$79 a month per sender; $999 for 25 senders; $2,999 unlimited" }, pancake: PANCAKE_PRICE },
     { feature: "Best for", competitor: { text: "Agencies and sales teams with many senders and their own lists" }, pancake: { text: "Revenue teams that want a shared account history without maintaining the warehouse" } },
   ],
   closingTitle: "See it with your stack",
@@ -61,10 +62,10 @@ const config: GtmComparisonConfig = {
   faqs: [
     { q: "What roles do HeyReach and Pancake play?", a: description },
     { q: "Do we have to build our own warehouse?", a: "Pancake builds and maintains the company and contact tables. Your team defines which accounts matter, which to skip and who should follow up. We scope custom connectors and direct warehouse access separately." },
-    { q: "How does pricing compare?", a: "As of November 2026, HeyReach's Growth plan is $79 a month per sender, Agency is $999 a month for 25 senders and Unlimited is $2,999 a month. Pancake starts at $99 a month per workspace with one sending account. Each extra account is $39 a month." },
+    { q: "How does pricing compare?", a: `As of November 2026, HeyReach's Growth plan is $79 a month per sender, Agency is $999 a month for 25 senders and Unlimited is $2,999 a month. ${OFFER_LINES.sentence}` },
     { q: "Where do the leads come from?", a: "In HeyReach, from lists you import from tools such as Clay, HubSpot or RB2B. In Pancake, from the Play: it searches 50+ data providers for the people you described and checks each one against your ICP." },
     { q: "Do both work from Claude?", a: "Yes. HeyReach has an MCP server, a CLI and an API. Pancake connects to Claude, Claude Code, ChatGPT and Codex with a browser sign-in and no API key." },
-    { q: "Can I send from several accounts with Pancake?", a: "Yes. One sending account is included, and each extra one is $39 a month. A Play sends from one account or rotates across up to ten." },
+    { q: "Can I send from several accounts with Pancake?", a: "Yes. Connect each account, then choose: a Play sends from one of them or rotates across up to ten." },
   ],
   related: [
     { href: "/lemlist-vs-pancake", label: "Lemlist and Pancake" },

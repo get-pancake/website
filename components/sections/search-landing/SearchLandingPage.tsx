@@ -11,7 +11,6 @@ import {
   SL_DEMO_ID,
   SL_EXAMPLES,
   SL_FAQ_HEAD,
-  SL_PRICE_LINE,
   SL_WAYS,
   type SearchLandingCopy,
 } from "@/components/sections/search-landing/search-landing-copy";
@@ -40,14 +39,14 @@ export function searchLandingMetadata(c: SearchLandingCopy): Metadata {
  * answer the ad, light and fast: the /for kit and the Claude guide's sheet (.lp-vx, .lp-guide)
  * plus search-landing.css, none of the homepage's canvases or scroll scenes.
  *
- *   nav → hero (H1 = the searcher's words + the ad's promise, Start free above the fold, the
- *   trial line) → the demo film (click to play, nothing loads before) → customer logos →
+ *   nav → hero (H1 = the searcher's words + the ad's promise, Book a demo above the fold) → the
+ *   demo film (click to play, nothing loads before) → customer logos →
  *   how it works (3 steps) → Plays (example requests + the eight ways) → customer proof →
  *   control or pricing (3 cards) → FAQ → closing card → footer.
  *
- * Start free is the homepage's: same address (the app's origin) and the same allow-listed
- * analytics ids, app_hero in the hero and app_final in the closing card; page_path tells the
- * pages apart. The film's anchor (#demo) is a plain in-page link, not tracked.
+ * Book a demo opens /demo with the allow-listed analytics ids, call_hero in the hero and
+ * call_final in the closing card; page_path tells the pages apart. The film's anchor (#demo) is
+ * a plain in-page link, not tracked.
  *
  * noindex (each page.tsx): these pages answer the ads. The blog's guides cover the same
  * searches for organic traffic (claude-for-sales-prospecting, mcp-for-sales, ai-sdr,
@@ -82,7 +81,7 @@ export function SearchLandingPage({ c }: { c: SearchLandingCopy }) {
               {SL_CTA.demo}
             </LpFxLink>
           </div>
-          <p className="sl-trial">{SL_PRICE_LINE}</p>
+          <p className="sl-trial">{SL_CTA.note}</p>
         </div>
       </section>
 
@@ -190,7 +189,7 @@ export function SearchLandingPage({ c }: { c: SearchLandingCopy }) {
                 {SL_CTA.primary}
               </LpFxLink>
             </div>
-            <p className="sl-trial">{SL_PRICE_LINE}</p>
+            <p className="sl-trial">{SL_CTA.note}</p>
           </div>
         </div>
       </section>

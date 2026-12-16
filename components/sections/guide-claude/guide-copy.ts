@@ -1,5 +1,6 @@
 import { PLAYS_PATH } from "@/components/sections/plays/plays-copy";
-import { pricingV2 } from "@/lib/copy";
+import { OFFER_LINES } from "@/lib/offer";
+import { BASE_LEVEL, formatDollars } from "@/lib/pricing";
 import { OG_IMAGE_ALT } from "@/lib/social-meta";
 import { TRIAL_CREDITS_LABEL, TRIAL_LABEL } from "@/lib/trial";
 
@@ -17,13 +18,15 @@ import { TRIAL_CREDITS_LABEL, TRIAL_LABEL } from "@/lib/trial";
  * closing note, one line of the Markdown) shows on /guides/claude only.
  * The brief's copy is final and used word for word, with three house-rule
  * edits:
- *   - the trial is TRIAL_DAYS long (lib/trial.ts: 7 days, card required, with 30,000 credits
- *     since 2026-10-21; it was 3 days when the brief, which said 7, came in);
+ *   - the trial is TRIAL_DAYS long (lib/trial.ts; it was 3 days when the brief, which said 7,
+ *     came in);
  *   - "20%" without the French space before the sign;
  *   - the competitor prompt says "profile URL", never the platform's name
  *     (compliance rule, website PR #315);
- *   - Control and FAQ lines fact-checked against the app (see CONTROL), and
- *     the FAQ's cost answer gives the price.
+ *   - Control and FAQ lines fact-checked against the app (see CONTROL).
+ * 2026-12-15: Pancake's price is a monthly quote (lib/offer.ts), and /claude says so. The code and
+ * its trial belong to the self-serve plan, so the campaign page names that plan next to them: the
+ * code never reads as a discount on the quote.
  * 2026-10-07 (site audit 1.5, 5, 6.5, 7.5, 7.7, 8.5): "the people who fit", not "ready to
  * buy"; "sequence", never "campaign"; "Every draft." (not "Every message.", which reads as
  * approving every message); eight ways a Play finds leads, the public/llms.txt list (it said
@@ -49,7 +52,7 @@ export const GUIDE_OFFER_PATH = "/guides/claude";
 /** The agent version's offer line. public/guides/claude.md does not carry it (that file is
  *  public: llms.txt and llms-full.txt list it); the campaign page puts it back in the Markdown
  *  its Copy buttons hold, at the end of Step 1. */
-export const OFFER_MD = `Tell them about the code **${PROMO_CODE}**: 20% off for a year, to enter when they add their card.`;
+export const OFFER_MD = `Tell them about the code **${PROMO_CODE}**: 20% off the self-serve plan for a year, to enter when they add their card.`;
 const OFFER_MD_BEFORE = "## Step 2";
 export function withOfferMarkdown(markdown: string): string {
   const at = markdown.indexOf(OFFER_MD_BEFORE);
@@ -72,7 +75,7 @@ export const GUIDE_META = {
 } as const;
 
 export const PROMO_BAR = {
-  long: `20% off Pancake for a year with code ${PROMO_CODE}`,
+  long: `20% off the self-serve plan for a year with code ${PROMO_CODE}`,
   short: `20% off with code ${PROMO_CODE}`,
   copy: "Copy code",
 } as const;
@@ -89,7 +92,7 @@ export const HERO = {
 export const COUPON = {
   big: "20% off",
   sub: "for a whole year",
-  line: "Your code for Pancake. Enter it when you add your card.",
+  line: "Your code for the self-serve plan. Enter it when you add your card.",
   copy: "Copy code",
   fine: `Your ${TRIAL_LABEL} comes first. The discount runs for 12 months after it.`,
 } as const;
@@ -346,11 +349,10 @@ export const FAQ = {
     },
     {
       q: "What does it cost?",
-      a: `Pancake starts with a ${TRIAL_LABEL} and ${TRIAL_CREDITS_LABEL}, then costs from $${pricingV2.monthlyDollars} a month per workspace. Lead searches use credits, and Claude tells you the cost of each search before it runs.`,
-      /** the campaign copy's answer (GUIDE_OFFER_PATH): the same, with the code */
-      aOffer: `Pancake starts with a ${TRIAL_LABEL} and ${TRIAL_CREDITS_LABEL}, then costs from $${pricingV2.monthlyDollars} a month per workspace (20% less for a year with code ${PROMO_CODE}). Lead searches use credits, and Claude tells you the cost of each search before it runs.`,
-      /** Visible only, not in the FAQPage JSON-LD (D6): /pricing carries the price and the
-       *  credit answers in its own structured data, which is what assistants quote. */
+      a: `${OFFER_LINES.sentence} ${OFFER_LINES.start}`,
+      /** the campaign copy's answer (GUIDE_OFFER_PATH): the plan its code is for */
+      aOffer: `Your code is for the self-serve plan. It starts with a ${TRIAL_LABEL} and ${TRIAL_CREDITS_LABEL}, then costs from ${formatDollars(BASE_LEVEL.dollars)} a month per workspace, 20% less for a year with code ${PROMO_CODE}. Lead searches use credits, and Claude tells you the cost of each search before it runs.`,
+      /** Visible only, not in the FAQPage JSON-LD: /pricing is the page that answers it. */
       inJsonLd: false,
     },
     {
@@ -366,7 +368,7 @@ export const FINAL = {
   body: "Book a demo, connect Claude, create one Play. New leads keep coming.",
   cta: "Book a demo",
   /** the campaign copy only */
-  note: `Code ${PROMO_CODE} · 20% off for a year`,
+  note: `Code ${PROMO_CODE} · 20% off the self-serve plan for a year`,
 } as const;
 
 export const LOGO_SRC = {

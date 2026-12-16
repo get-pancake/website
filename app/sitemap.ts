@@ -3,6 +3,7 @@ import { COMPARE_PATH } from "@/components/sections/compare/compare-data";
 import { CONNECT_PATHS } from "@/components/sections/guide-claude/connect-copy";
 import { PLAYS_PATH } from "@/components/sections/plays/plays-copy";
 import { SIGNAL_PATHS } from "@/components/sections/plays/plays-signals";
+import { hrefOf, USE_CASE_PAGES, USE_CASES_PATH } from "@/components/sections/warehouse/use-cases/data";
 import { getAllPosts } from "@/lib/posts";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 import { approvedVerticals, verticalUrl } from "@/lib/verticals";
@@ -20,6 +21,14 @@ function safeDate(value: string | undefined): Date {
   const parsed = new Date(value ?? "");
   return Number.isNaN(parsed.getTime()) ? new Date() : parsed;
 }
+
+/** 2026-12-15: the public offer became a monthly quote (lib/offer.ts). Every page that shows the
+ *  pricing section, the closing words or a price answer changed with it: the 40 industries, their
+ *  hub, /plays and its three examples. */
+const OFFER_CHANGED = "2026-12-15";
+
+/** The use cases (warehouse/use-cases/data.ts): move it when their words change. */
+const USE_CASES_CHANGED = "2026-12-16";
 
 /** The hub changes when any listed page does: its lastmod = the newest approved config date. */
 function maxUpdated(): string {
@@ -76,49 +85,57 @@ function newestPostDate(): Date {
  * 2026-11-17: the thirteen GTM tool comparison pages name the search people make for another
  * tool ("Clay alternative" over the H1, "Is Pancake a Clay alternative?" in the FAQ, "More
  * competitors compared"). The four AI agent pages and /compare did not change.
+ *
+ * 2026-12-15: the offer (OFFER_CHANGED): the homepage, /pricing, /white-glove, /support, /claude,
+ * the Plays pages and the comparisons that quoted Pancake's old price. ZoomInfo's did not.
+ *
+ * 2026-12-16: the homepage was rebuilt around the GTM warehouse, and /use-cases with its nine pages
+ * are new (USE_CASES_CHANGED).
  */
 const STATIC_PAGES: { path: string; updated: string; priority: number }[] = [
-  { path: "", updated: "2026-12-14", priority: 1.0 },
-  { path: "/pricing", updated: "2026-11-13", priority: 0.8 },
+  { path: "", updated: "2026-12-16", priority: 1.0 },
+  { path: USE_CASES_PATH, updated: USE_CASES_CHANGED, priority: 0.8 },
+  ...USE_CASE_PAGES.map((page) => ({ path: hrefOf(page), updated: USE_CASES_CHANGED, priority: 0.8 })),
+  { path: "/pricing", updated: OFFER_CHANGED, priority: 0.8 },
   // the White Glove offer page (PAN-2368), new on 2026-10-18
-  { path: WHITE_GLOVE_PAGE_HREF, updated: "2026-11-08", priority: 0.7 },
+  { path: WHITE_GLOVE_PAGE_HREF, updated: OFFER_CHANGED, priority: 0.7 },
   { path: "/careers", updated: "2026-10-13", priority: 0.5 },
   { path: "/research", updated: "2026-11-05", priority: 0.7 },
   { path: "/research/marketing-memory", updated: "2026-11-05", priority: 0.7 },
   { path: "/privacy", updated: "2026-10-13", priority: 0.3 },
   { path: "/terms", updated: "2026-09-18", priority: 0.3 },
-  { path: "/support", updated: "2026-11-18", priority: 0.3 },
+  { path: "/support", updated: OFFER_CHANGED, priority: 0.3 },
   { path: "/support/attio", updated: "2026-11-18", priority: 0.3 },
   { path: "/support/hubspot", updated: "2026-11-18", priority: 0.3 },
   // the guide the site links; its twin with the campaign offer (/guides/claude) is noindex
   // 2026-11-20: the setup steps list the fifth skill (pancake-onboarding), as the plugins ship it
-  { path: "/claude", updated: "2026-11-20", priority: 0.7 },
+  { path: "/claude", updated: OFFER_CHANGED, priority: 0.7 },
   // one page per AI client besides Claude (connect-copy.ts), new on 2026-10-17
   { path: CONNECT_PATHS.chatgpt, updated: "2026-10-17", priority: 0.7 },
   { path: CONNECT_PATHS.codex, updated: "2026-10-17", priority: 0.7 },
   // example Plays (audit plan 3.7), new on 2026-10-07
-  { path: PLAYS_PATH, updated: newest("2026-11-16", maxUpdated()), priority: 0.7 },
+  { path: PLAYS_PATH, updated: newest(OFFER_CHANGED, maxUpdated()), priority: 0.7 },
   // one page per way a Play finds companies (plays-signals.ts), new on 2026-10-17; the hiring and
   // tech-stack pages show /for prompts, so they move with that data too
-  { path: SIGNAL_PATHS.funding, updated: "2026-10-17", priority: 0.7 },
-  { path: SIGNAL_PATHS.hiring, updated: newest("2026-10-17", maxUpdated()), priority: 0.7 },
-  { path: SIGNAL_PATHS.stack, updated: newest("2026-10-17", maxUpdated()), priority: 0.7 },
+  { path: SIGNAL_PATHS.funding, updated: OFFER_CHANGED, priority: 0.7 },
+  { path: SIGNAL_PATHS.hiring, updated: newest(OFFER_CHANGED, maxUpdated()), priority: 0.7 },
+  { path: SIGNAL_PATHS.stack, updated: newest(OFFER_CHANGED, maxUpdated()), priority: 0.7 },
   // Only indexed tool guides appear here. The four archived assistant pages stay at their original URLs.
   { path: COMPARE_PATH, updated: "2026-12-14", priority: 0.7 },
-  { path: "/lemlist-vs-pancake", updated: "2026-12-14", priority: 0.8 },
-  { path: "/origami-vs-pancake", updated: "2026-12-14", priority: 0.8 },
+  { path: "/lemlist-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
+  { path: "/origami-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
   // the GTM competitors buyers compare (audit plan 3.10), new on 2026-10-07
-  { path: "/unify-vs-pancake", updated: "2026-12-14", priority: 0.8 },
-  { path: "/octave-vs-pancake", updated: "2026-12-14", priority: 0.8 },
-  { path: "/alta-vs-pancake", updated: "2026-12-14", priority: 0.8 },
+  { path: "/unify-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
+  { path: "/octave-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
+  { path: "/alta-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
   // data, cold email and outreach tools, new on 2026-11-10 (each page's own `modified`)
-  { path: "/clay-vs-pancake", updated: "2026-12-14", priority: 0.8 },
-  { path: "/apollo-vs-pancake", updated: "2026-12-14", priority: 0.8 },
+  { path: "/clay-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
+  { path: "/apollo-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
   { path: "/zoominfo-vs-pancake", updated: "2026-12-14", priority: 0.8 },
-  { path: "/instantly-vs-pancake", updated: "2026-12-14", priority: 0.8 },
-  { path: "/heyreach-vs-pancake", updated: "2026-12-14", priority: 0.8 },
-  { path: "/11x-vs-pancake", updated: "2026-12-14", priority: 0.8 },
-  { path: "/smartlead-vs-pancake", updated: "2026-12-14", priority: 0.8 },
+  { path: "/instantly-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
+  { path: "/heyreach-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
+  { path: "/11x-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
+  { path: "/smartlead-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -130,13 +147,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: `${SITE_ORIGIN}/blog`, lastModified: newestPostDate(), priority: 0.8 },
     // /for — the Industries hub + every APPROVED vertical (drafts are noindex and
-    // stay out). lastModified = the config's fixed `updated` date (no daily churn).
+    // stay out). lastModified = the config's fixed `updated` date (no daily churn), or the last
+    // change of the blocks they all share.
     ...(approvedVerticals().length
-      ? [{ url: `${SITE_ORIGIN}/for`, lastModified: new Date(maxUpdated()), priority: 0.7 }]
+      ? [{ url: `${SITE_ORIGIN}/for`, lastModified: new Date(newest(OFFER_CHANGED, maxUpdated())), priority: 0.7 }]
       : []),
     ...approvedVerticals().map((v) => ({
       url: verticalUrl(v),
-      lastModified: new Date(v.updated),
+      lastModified: new Date(newest(v.updated, OFFER_CHANGED)),
       priority: 0.7 as number,
     })),
     ...getAllPosts().map((post) => ({

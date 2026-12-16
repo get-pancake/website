@@ -26,6 +26,10 @@
  *     setup time is fine; guarantees, "instant" and leads "in minutes" are not). "GitHub
  *     Copilot" names a client.
  *   - ORIGAMI_TAGLINE from validate.ts (never echo "not a stale database").
+ *   - OLD_OFFER (lib/old-offer.mjs): the credit plan is not the offer any more, the price is a
+ *     monthly quote (lib/offer.ts, 2026-12-15). Also read in the agent-facing files, and on
+ *     Pancake's side of the comparison pages (its cells, and the sentences that name it). The
+ *     Claude guide is exempt: its campaign code is for the self-serve plan.
  *   - EXTRA: the old domain, "AI GTM team" as what Pancake is, and the retired TAGLINE
  *     "Your agent decides, Pancake runs it" (also read in the agent-facing files).
  *   - BENTO KPI: every KPI card of lp-bento-data.ts, as "value label", must be on BENTO_KPI_ALLOW,
@@ -38,6 +42,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { OLD_OFFER } from "../lib/old-offer.mjs";
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const req = createRequire(join(ROOT, "package.json"));
 const ts = req("typescript");
@@ -47,6 +53,9 @@ const { BANNED, CAMPAIGN, ORIGAMI_TAGLINE, PLATFORM, SEQUENCE } = jiti("./lib/ve
 /** The homepage sections' copy (the demo tour is lib/verticals/home-demo.ts, which validate.ts
  *  already checks) and the Claude guide's copy. */
 const FILES = [
+  // the offer's words and the page that carries them (2026-12-15)
+  "lib/offer.ts",
+  "app/pricing/page.tsx",
   "components/sections/landing-v3/LpSteps.tsx",
   "components/sections/landing-v3/lp-step-data.ts",
   "components/sections/landing-v3/LpBanner.tsx",
@@ -106,6 +115,22 @@ const FILES = [
   "components/sections/landing-v3/lp-toy-data.ts",
   "components/sections/landing-v3/LpToySteps.tsx",
   "components/sections/landing-v3/LpToyStories.tsx",
+  // the warehouse homepage and the use case pages (2026-12-16)
+  "components/sections/warehouse/Base.tsx",
+  "components/sections/warehouse/Case.tsx",
+  "components/sections/warehouse/UseCases.tsx",
+  "components/sections/warehouse/Why.tsx",
+  "components/sections/warehouse/data.ts",
+  "components/sections/warehouse/use-cases.ts",
+  "components/sections/warehouse/why/Pictures.tsx",
+  "components/sections/warehouse/use-cases/Board.tsx",
+  "components/sections/warehouse/use-cases/Tiles.tsx",
+  "components/sections/warehouse/use-cases/UseCasePage.tsx",
+  "components/sections/warehouse/use-cases/data.ts",
+  "app/use-cases/page.tsx",
+  "app/use-cases/[slug]/page.tsx",
+  "components/sections/landing-v3/LpNavUseCases.tsx",
+  "components/sections/landing-v3/LpNavMenu.tsx",
   // the kitchen under the clouds (2026-11-12)
   "components/sections/landing-v3/LpKitchen.tsx",
   "components/sections/landing-v3/kitchen/words.js",
@@ -152,6 +177,15 @@ const ALLOW = [
   // the Codex plugin's install id in /codex's commands (2026-10-17): "pancake@pancake" is a
   // marketplace qualifier, not an "@Pancake" mention in Slack
   [BANNED.find(([, label]) => label === "Slack chat")[0], /\bpancake@pancake\b/g],
+  // the billing block's column heading (lib/offer.ts SELF_SERVE)
+  [OLD_OFFER, /^Per workspace \/ month$/g],
+  // the use case pages (2026-12-16): an invite there is a user bringing teammates into the
+  // customer's product (a usage figure), or the customer's own ambassador program or workshop,
+  // never a step of a sequence; "Job changes" is the name of a source on the Market layer; and
+  // one example account "is hiring 4 reps" (a fact on it, not a threshold to search with)
+  [SEQUENCE, /\binvited \d+ (teammates|people)\b|\bteammates invited\b|^\d+ invited$|\b\d+ invites\b|^Invites$|\binvites? (them )?to (the|your) (ambassador )?program\b|\bbecomes a power user, and your agent invites them\b|^Invite the COO to the workshop$/gi],
+  [BANNED.find(([, label]) => label === "fundraising/job-change/news signal")[0], /^Job changes$/g],
+  [BANNED.find(([, label]) => label === "job-count threshold")[0], /\bhiring 4 reps\b/gi],
 ];
 /** Rules a negated sentence may cross (the product's boundaries, said as boundaries). */
 const NEGATABLE = new Set(["email outreach", "calls", "CRM sync", "website visitors", "local/consumer leads"]);
@@ -161,6 +195,7 @@ const NEGATION = /^(No\b|Not\b|Never\b|There[’']?s no\b|There is no\b|Pancake 
  * the customer asks and what Pancake does instead. Read in the copy here and, line by line, in
  * the agent-facing files below (public/llms.txt carried it). */
 const TAGLINE = /\byour agent decides[.,;:]?\s*pancake runs it\b/i;
+const OLD_OFFER_LABEL = "the old credit plan: the price is a monthly quote (lib/offer.ts)";
 const RULES = [
   [CAMPAIGN, "campaign: say Play or sequence"],
   [PLATFORM, "names the platform"],
@@ -170,7 +205,10 @@ const RULES = [
   [/getpancake\.ai/i, "old domain (pancake.ai only)"],
   [/\bAI GTM (team|co-?pilot)s?\b|\bGTM team (that|you hire|of agents)\b/i, "GTM team as what Pancake is"],
   [TAGLINE, "retired tagline: say what the customer asks and what Pancake does"],
+  [OLD_OFFER, OLD_OFFER_LABEL],
 ];
+/** Files that name the self-serve plan on purpose (see lib/old-offer.mjs). */
+const OLD_OFFER_EXEMPT = new Set(["components/sections/guide-claude/guide-copy.ts"]);
 
 /* ── strings from the syntax tree ──────────────────────────────────────────── */
 
@@ -250,6 +288,7 @@ for (const file of files) {
     count++;
     if (dump) console.log(`${relative(ROOT, file)}:${line}  ${text}`);
     for (const [re, label] of RULES) {
+      if (re === OLD_OFFER && OLD_OFFER_EXEMPT.has(relative(ROOT, file))) continue;
       let probe = text;
       for (const [rule, allow] of ALLOW) if (String(rule) === String(re)) probe = probe.replace(allow, "");
       if (!re.test(probe)) continue;
@@ -277,6 +316,35 @@ for (const f of FREQUENCY_FILES) {
     if (FREQUENCY.test(text)) hits.push(`${f}:${i + 1}  fixed frequency ("${text.match(FREQUENCY)[0]}"): "${text.trim().slice(0, 160)}"`);
     if (TAGLINE.test(text)) hits.push(`${f}:${i + 1}  retired tagline ("${text.match(TAGLINE)[0]}"): "${text.trim().slice(0, 160)}"`);
   });
+}
+/* 2026-12-15: the offer is a monthly quote. The comparison pages quote other products' prices, so
+ * only Pancake's side is read: the strings under a `pancake:` key and the sentences that name it.
+ * The agent-facing text files are read line by line; White Glove's own lines state its price. */
+const COMPARISON_PAGES = readdirSync(join(ROOT, "app")).filter((d) => d.endsWith("-vs-pancake")).map((d) => `app/${d}/page.tsx`);
+if (!named.length) {
+  for (const f of COMPARISON_PAGES) {
+    const sf = ts.createSourceFile(f, readFileSync(join(ROOT, f), "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    const lineOf = (node) => sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
+    const walk = (node, ours) => {
+      const side = ours || (ts.isPropertyAssignment(node) && nameOf(node.name) === "pancake");
+      const text = ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)
+        ? node.text
+        : ts.isTemplateExpression(node) ? node.head.text + node.templateSpans.map((s) => `{x}${s.literal.text}`).join("") : "";
+      if (text) {
+        const said = side ? [text] : text.split(/(?<=[.!?])\s+/).filter((s) => /\bPancake\b/.test(s));
+        for (const s of said) if (OLD_OFFER.test(s)) hits.push(`${f}:${lineOf(node)}  ${OLD_OFFER_LABEL} ("${s.match(OLD_OFFER)[0]}"): "${s.slice(0, 160)}"`);
+      }
+      ts.forEachChild(node, (child) => walk(child, side));
+    };
+    walk(sf, false);
+  }
+  for (const f of ["public/llms.txt", "public/pricing.md", "public/install.md", "public/guides/claude.md"]) {
+    readFileSync(join(ROOT, f), "utf8").split("\n").forEach((text, i) => {
+      // an article's line quotes its own title and description: blog-lint reads those
+      if (/\]\(https:\/\/pancake\.ai\/blog\//.test(text)) return;
+      if (OLD_OFFER.test(text)) hits.push(`${f}:${i + 1}  ${OLD_OFFER_LABEL} ("${text.match(OLD_OFFER)[0]}"): "${text.trim().slice(0, 160)}"`);
+    });
+  }
 }
 /* Bento KPI cards (V2 4911:762, decisions §9): customer-stated figures. A figure such as "10%+" is
  * code-like to the string reader above and its label sits in another string, so no rule ever sees

@@ -160,7 +160,7 @@ export const developerTools: VerticalConfig = {
     },
     {
       q: "Can each teammate send from their own account?",
-      a: "Yes. Connect each teammate’s account and choose who sends for each Play, or rotate a Play across up to ten accounts. One sending account is in the plan, and each extra one is $39 a month.",
+      a: "Yes. Connect each teammate’s account and choose who sends for each Play, or rotate a Play across up to ten accounts.",
     },
   ],
 

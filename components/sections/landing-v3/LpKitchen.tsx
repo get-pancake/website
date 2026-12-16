@@ -7,9 +7,9 @@ import { WORDS } from "./kitchen/words";
 import { whenInput } from "./lp-play-once";
 
 /**
- * Kitchen — "We keep the kitchen clean." (2026-11-12). Pancake as a kitchen that runs by
- * itself: signals ride in as ingredients, three chefs cook, stacks of pancakes leave as leads. A
- * switch shows the same kitchen without Pancake. The title is the same for both (until
+ * Kitchen — "Keep the kitchen clean" (2026-11-12). Pancake as a kitchen that runs by itself:
+ * signals ride in as ingredients, three chefs cook, stacks of pancakes leave as things to do for
+ * the team. A switch shows the same kitchen without Pancake. The title is the same for both (until
  * 2026-11-12 it changed with the switch: "Anyone can cook." / "Always overcooked.").
  *
  * Every word is in kitchen/words.js. The third-party marks are in kitchen/logos.js: read the
@@ -54,12 +54,15 @@ const FAR = "200% 0px";
 const MODES = ["with", "without"] as const;
 /** this visit's verdict: the device could not hold the loop, the poster is the render */
 let tooSlow = false;
+/** where the section is now: a jump right after the first touch can bring two reports in one go,
+ *  "out" then "in", and only the last one is true */
+const last = (entries: IntersectionObserverEntry[]) => entries[entries.length - 1];
 
 /** the still pictures: one per mode and cast, and one without the vendor marks on the tank */
 function poster(mode: KitchenMode, cast: KitchenCast, vendorLogos: boolean) {
   const name = `/lp/kitchen/${mode}-${cast}${mode === "without" && !vendorLogos ? "-plain" : ""}`;
-  /* wide: 1944 x 1094, with the badges. phone: 1170 x 546, in PHONE_VIEW, without the badges
-     (too small to read there) */
+  /* wide: 1944 x 1094, with the badges. phone: 1170 x 546, in PHONE_VIEW, with two of them (what
+     comes in, what goes out: there is no room for more) */
   return { wide: `${name}.webp`, phone: `${name}-phone.webp` };
 }
 
@@ -109,6 +112,8 @@ export function LpKitchen({
       booting?.abort();
       booting = undefined;
       far?.disconnect();
+      // let go, the scene gives its context back: that loss is ours, not the browser's
+      kitchen.current?.canvas.removeEventListener("webglcontextlost", stop);
       kitchen.current?.dispose();
       kitchen.current = null;
       setBooted(null);
@@ -116,8 +121,8 @@ export function LpKitchen({
     const watch = () => {
       if (gone || tooSlow) return;
       near = new IntersectionObserver(
-        ([entry]) => {
-          if (!entry?.isIntersecting) return;
+        (entries) => {
+          if (!last(entries).isIntersecting) return;
           near?.disconnect();
           const boot = new AbortController();
           booting = boot;
@@ -125,8 +130,8 @@ export function LpKitchen({
           // boots again on the way back
           if (phone.matches) {
             far = new IntersectionObserver(
-              ([away]) => {
-                if (!away || away.isIntersecting) return;
+              (entries) => {
+                if (last(entries).isIntersecting) return;
                 stop();
                 watch();
               },

@@ -34,7 +34,7 @@ export function CrmSetupGuide({ provider }: { provider: "attio" | "hubspot" }) {
             <li>A lead in a Pancake Play, with an email or a LinkedIn profile mapped to a suitable {name} field.</li>
           </ul>
           <p>
-            Pancake’s subscription and trial are described on the <Link href="/pricing">pricing page</Link>.
+            Pancake is a paid subscription, described on the <Link href="/pricing">pricing page</Link>.
             You also need your own {name} account; its plan and permissions determine which fields and objects are available.
           </p>
 

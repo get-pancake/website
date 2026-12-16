@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 
-import { GtmComparisonPage, type GtmComparisonConfig } from "@/components/sections/comparison/GtmComparisonPage";
+import { GtmComparisonPage, PANCAKE_PRICE, type GtmComparisonConfig } from "@/components/sections/comparison/GtmComparisonPage";
+import { OFFER_LINES } from "@/lib/offer";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 import { social } from "@/lib/social-meta";
 
@@ -44,9 +45,9 @@ const config: GtmComparisonConfig = {
     { feature: "Outreach", competitor: { text: "Through the execution tools you choose" }, pancake: { text: "A personal message for each lead, from the accounts you send from", mark: "yes" } },
     { feature: "AI agents", competitor: { text: "MCP, API, CLI and a Claude Code plugin", mark: "yes" }, pancake: { text: "MCP for Claude, Claude Code, ChatGPT and Codex", mark: "yes" } },
     { feature: "Integrations", competitor: { text: "Salesforce, HubSpot, Gong, Clay and more", mark: "yes" }, pancake: { text: "A one-way lead export to HubSpot, Attio, Pipedrive and others" } },
-    { feature: "Team", competitor: { text: "Unlimited users", mark: "yes" }, pancake: { text: "Whole team included", mark: "yes" } },
+    { feature: "Team", competitor: { text: "Unlimited users", mark: "yes" }, pancake: { text: "One Brain, shared by the team and its AI agents", mark: "yes" } },
     { feature: "Admin and support", competitor: { text: "SSO, role-based access, dedicated CSM", mark: "yes" }, pancake: { text: "No SSO or dedicated CSM", mark: "no" } },
-    { feature: "Pricing", competitor: { text: "From $1,500/month billed annually, plus credits" }, pancake: { text: "From $99 a month per workspace, credits included", mark: "yes" } },
+    { feature: "Pricing", competitor: { text: "From $1,500/month billed annually, plus credits" }, pancake: PANCAKE_PRICE },
     { feature: "Getting started", competitor: { text: "A two-week trial, built with Octave's team" }, pancake: { text: "Book a demo to map your first workflow", mark: "yes" } },
     { feature: "Best for", competitor: { text: "Teams across sales, marketing and RevOps" }, pancake: { text: "Revenue teams that want a shared account history without maintaining the warehouse" } },
   ],
@@ -55,9 +56,9 @@ const config: GtmComparisonConfig = {
   faqs: [
     { q: "What roles do Octave and Pancake play?", a: description },
     { q: "Do we have to build our own warehouse?", a: "Pancake builds and maintains the company and contact tables. Your team defines which accounts matter, which to skip and who should follow up. We scope custom connectors and direct warehouse access separately." },
-    { q: "How does pricing compare?", a: "As of October 2026, Octave charges a platform fee plus usage credits. Octave Ultra starts at $1,500 a month, billed annually. Pancake starts at $99 a month per workspace, with 60,000 credits included." },
+    { q: "How does pricing compare?", a: `As of October 2026, Octave charges a platform fee plus usage credits. Octave Ultra starts at $1,500 a month, billed annually. ${OFFER_LINES.sentence}` },
     { q: "Do both work in Claude?", a: "Yes. Octave offers MCP, an API, a CLI and a Claude Code plugin. Pancake connects to Claude, Claude Code, ChatGPT and Codex with a browser sign-in. You create Plays and review leads from the agent." },
-    { q: "What is a Play?", a: "A Play is how Pancake finds one audience. Tell it who to reach in one sentence. It asks what it needs, then searches again on your schedule, with no cap on leads per search." },
+    { q: "What is a Play?", a: "A Play is how Pancake finds one audience. Tell it who to reach in one sentence. It asks what it needs, then searches again on your schedule." },
   ],
   related: [
     { href: "/unify-vs-pancake", label: "Unify and Pancake" },

@@ -331,9 +331,8 @@ const BENTO_ENTRIES: BentoEntries = {
      signals, with a dollar amount on that pipeline. The card showed the amount until 2026-10-17
      (founder: "il faut changer les testimonials de vector legal pour ne pas parler d'argent",
      then "find a quote that is cool to read and not money oriented" and "quote should still be
-     promotional and bullish"): it keeps her time and her outcome, never a sum. /pricing quotes
-     her with the same claim, "Pancake built our pipeline in 7 days." (lib/copy.ts
-     pricingProof). Her yes on the new wording is the founder's to get. No other record of it
+     promotional and bullish"): it keeps her time and her outcome, never a sum. /pricing quoted
+     her with the same claim until 2026-12-15. Her yes on the new wording is the founder's to get. No other record of it
      is in the repository (scripts/homepage-lint.mjs BENTO_KPI_ALLOW). */
   kpiA: [
     { status: "final", kind: "kpi", logo: VECTOR_LEGAL, value: "7 days", label: "to real pipeline", source: "Vector Legal, written statement relayed by the founder on 2026-10-13, without its dollar amount since 2026-10-17 (see the comment above)." },

@@ -1,14 +1,16 @@
 import { DEMO_CALL } from "@/lib/booking";
-import { BASE_LEVEL, formatDollars } from "@/lib/pricing";
+import { formatDollars } from "@/lib/pricing";
 import { WHITE_GLOVE_INITIAL_MONTHS, WHITE_GLOVE_MONTHLY_DOLLARS } from "@/lib/white-glove";
 
 /**
  * /white-glove copy (PAN-2368). Every fact is the owner-confirmed offer of
  * October 18, 2026 (pancake/gtm/white-glove-program): the price and term come
- * from lib/white-glove.ts, the self-serve entry price from lib/pricing.ts.
+ * from lib/white-glove.ts. Since 2026-12-15 the page says what it is, managed
+ * outbound, next to the GTM warehouse that the rest of the site sells on a
+ * monthly quote (lib/offer.ts): its price, term and credits are never that
+ * offer's, and a visitor it does not fit is sent to that one.
  * Never add guarantees, capacity, sending volume, Slack, SLAs, integration
- * counts, bespoke terms or results here. Enterprise connectors are a separate
- * offer and are only named to tell the two apart. The hero H1 is François's,
+ * counts, bespoke terms or results here. The hero H1 is François's,
  * verbatim (October 18, 2026). Since November 5, 2026 the hero holds the demo
  * film and the "Book a demo" card (WG_BOOK, the White Glove campaign's ask)
  * where the order ticket was. The offer always leads with the
@@ -17,27 +19,32 @@ import { WHITE_GLOVE_INITIAL_MONTHS, WHITE_GLOVE_MONTHLY_DOLLARS } from "@/lib/w
 
 export const WG_PRICE = formatDollars(WHITE_GLOVE_MONTHLY_DOLLARS);
 export const WG_TERM = `${WHITE_GLOVE_INITIAL_MONTHS}-month initial commitment, then month to month.`;
-const SELF_SERVE_FROM = formatDollars(BASE_LEVEL.dollars);
+
+/** For a visitor White Glove does not fit: the general offer, never a price. */
+const EXPLORE = {
+  title: "Explore Pancake for your team",
+  body: "Talk to us about your data and the workflows you want to run.",
+} as const;
 
 export const WG_META = {
-  title: "Pancake White Glove: we build your outbound machine",
+  title: "Pancake White Glove: managed outbound by our team",
   ogTitle: "Pancake White Glove: we build your outbound machine.",
   // <= 155 characters so search results show the price (it was 175, cut before it).
-  description: `Our team builds your outbound machine: a custom GTM Brain, unlimited Plays and credits, weekly office hours with a dedicated GTM engineer. ${WG_PRICE} a month.`,
+  description: `Managed outbound. Our team builds your GTM Brain and Plays and runs them with you, with weekly office hours. ${WG_PRICE} a month.`,
 };
 
 export const WG_HERO = {
   title: "We build your outbound machine.",
   /** the same title in two lines, broken where the homepage H1 breaks */
   lines: ["We build your", "outbound machine."],
-  lede: "Our team builds your custom GTM Brain and runs your Plays with you, on unlimited credits.",
+  lede: "White Glove is managed outbound. Our team builds your custom GTM Brain and runs your Plays with you, on unlimited credits.",
 };
 
 /**
  * The hero's "Book a demo" card (WgBookDemo.tsx): a work email and three
  * questions (the campaign's ask, 2026-11-05) plus /demo's budget question
  * (2026-11-08), then the demo call's calendar, François's
- * review queue or self-serve (lib/white-glove-demo.ts says who goes where).
+ * review queue or the general demo (lib/white-glove-demo.ts says who goes where).
  * The price and term sit in the lede: the card books a paid service. The call
  * is /demo's since 2026-12-02, so its length comes from lib/booking.ts.
  */
@@ -77,20 +84,13 @@ export const WG_BOOK = {
     title: "Thanks. We'll be in touch.",
     body: "Our team reads every request and emails you a booking link if White Glove fits.",
   },
-  selfServe: {
-    title: "White Glove is built for teams.",
-    body: `You can use Pancake without it, from ${SELF_SERVE_FROM} a month. Start with a demo.`,
-    /** the budget does not stretch to White Glove */
-    budgetTitle: "Pancake without White Glove.",
-    budgetBody: `From ${SELF_SERVE_FROM} a month. You build and run your Plays. Start with a demo.`,
-    cta: "Book a demo",
-    alt: "Compare plans",
-  },
+  /** the answer of a team of 1 or 2, or with no budget for it (the `self_serve` route) */
+  explore: { title: `${EXPLORE.title}.`, body: EXPLORE.body, cta: "Book a demo" },
 } as const;
 
 export const WG_GET = {
   title: "What you get.",
-  lede: "Everything self-serve does, built and run by our team.",
+  lede: "Your outbound, built by our team and run with you.",
   items: [
     {
       tone: "brain",
@@ -126,7 +126,7 @@ export const WG_GET = {
 } as const;
 
 export const WG_PRICE_PANEL = {
-  title: "One price. No credit math.",
+  title: "One price for managed outbound.",
   name: "White Glove",
   caption: "per month, unlimited Pancake credits included",
   terms: [
@@ -135,12 +135,8 @@ export const WG_PRICE_PANEL = {
     "For companies of any size",
   ],
   cta: "Book a demo",
-  alt: {
-    name: "Self-serve",
-    price: `From ${SELF_SERVE_FROM}/month`,
-    body: "Build and run your Plays yourself, on monthly credits.",
-    cta: "Compare plans",
-  },
+  /** beside it, the offer the rest of the site sells */
+  alt: { name: EXPLORE.title, body: EXPLORE.body, cta: "See pricing" },
 };
 
 export const WG_FAQ = {
@@ -163,12 +159,8 @@ export const WG_FAQ = {
       a: "Yes. White Glove and Pancake Forward Deployed are two names for the same paid service.",
     },
     {
-      q: "How is it different from self-serve?",
-      a: `On self-serve you build and run your Plays yourself, from ${SELF_SERVE_FROM} a month on monthly credits. On White Glove a dedicated GTM engineer builds them and runs them with you, on unlimited credits.`,
-    },
-    {
-      q: "How is it different from Enterprise?",
-      a: "Enterprise is a separate offer with custom pricing. Beyond the build, it adds Custom Plays for your sales motion, all data providers through one endpoint, custom GTM Brain connectors and a GTM Brain synced with GitHub.",
+      q: "How is it different from the GTM warehouse?",
+      a: "White Glove is managed outbound: a dedicated GTM engineer builds your Plays and runs them with you. The GTM warehouse is a separate offer, on a monthly quote: Pancake maintains your account data and your Brain, for your team and its agents.",
     },
     {
       q: "How do I start?",
@@ -181,6 +173,5 @@ export const WG_CTA = {
   title: "Hand us the build",
   body: "Our team builds your custom GTM Brain and your Plays, and meets you every week.",
   primary: "Book a demo",
-  secondary: "See pricing",
   note: `${WG_PRICE} a month. ${WG_TERM}`,
 };

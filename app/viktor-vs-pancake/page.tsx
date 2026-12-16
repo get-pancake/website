@@ -3,8 +3,10 @@ import type { Metadata } from "next";
 import {
   comparisonViewport,
   GtmComparisonPage,
+  PANCAKE_PRICE,
   type GtmComparisonConfig,
 } from "@/components/sections/comparison/GtmComparisonPage";
+import { OFFER_LINES } from "@/lib/offer";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 import { social } from "@/lib/social-meta";
 
@@ -34,7 +36,7 @@ const config: GtmComparisonConfig = {
     { n: "02", title: "Shared workspace memory versus a structured GTM Brain", body: "Viktor remembers company context and prior work. Pancake reads your website and builds a Brain of your ideal customer, personas, competitors, messaging, and voice. Every new Play starts from it.", angle: "One memory, built for winning customers." },
     { n: "03", title: "Tasks across tools versus Plays that find buyers", body: "Viktor can build reports, update tools, create apps, and schedule recurring work. Pancake runs Plays. Each search discovers, enriches, and qualifies leads. Then Pancake starts the conversation.", angle: "Breadth of tasks versus depth of outcome." },
     { n: "04", title: "Viktor wins on interface and integration breadth", body: "Viktor's Slack and Teams presence, fast install, and 3,200+ advertised integrations make it compelling for organizations that want a shared employee in their existing communication layer. New Pancake leads arrive in Slack, and you can run it all from Claude, Claude Code, ChatGPT or Codex.", angle: "Choose Viktor when the collaboration surface matters most." },
-    { n: "05", title: "Different entry prices", body: "Viktor publicly starts at $50 per month after free credits. Pancake starts at $99 a month per workspace, with 60,000 credits for lead searches and no seats. Compare what each subscription gets done every month.", angle: "A lower generalist entry price versus one plan built for GTM." },
+    { n: "05", title: "Different ways to price", body: `Viktor publicly starts at $50 per month after free credits. ${OFFER_LINES.sentence} Compare what each subscription gets done every month.`, angle: "A generalist's public price versus a quote for your GTM data." },
   ],
   rows: [
     { feature: "Core job", competitor: { text: "General AI employee across company functions", mark: "yes" }, pancake: { text: "GTM platform that finds buyers and starts conversations", mark: "yes" } },
@@ -43,7 +45,7 @@ const config: GtmComparisonConfig = {
     { feature: "Recurring work", competitor: { text: "Scheduled tasks and proactive suggestions", mark: "yes" }, pancake: { text: "New leads that keep coming, each with why they fit", mark: "yes" } },
     { feature: "GTM Brain", competitor: { text: "Shared company memory" }, pancake: { text: "Ideal customer, personas, competitors, messaging, and voice, researched from your website", mark: "yes" } },
     { feature: "Outreach", competitor: { text: "Can manage workflows across connected tools" }, pancake: { text: "A warm-up, then up to three messages under your name", mark: "yes" } },
-    { feature: "Public starting price", competitor: { text: "$50/month after free credits", mark: "yes" }, pancake: { text: "From $99/month per workspace, one plan", mark: "yes" } },
+    { feature: "Pricing", competitor: { text: "$50/month after free credits", mark: "yes" }, pancake: PANCAKE_PRICE },
     { feature: "Best for", competitor: { text: "Teams wanting one broad shared AI employee" }, pancake: { text: "B2B teams with a GTM engineer who need pipeline" } },
   ],
   closingTitle: "Put Pancake on your pipeline.",
@@ -53,7 +55,7 @@ const config: GtmComparisonConfig = {
     { q: "Does Viktor work without prompting?", a: "Yes. Viktor supports scheduled tasks and proactive automations, so it is not prompt-only. Pancake works without prompting too: each Play keeps searching on its own, and every new lead arrives with why it fits." },
     { q: "Which product has more integrations?", a: "Viktor advertises more than 3,200 integrations and wins on breadth. Pancake connects where GTM happens: your own accounts for outreach, Slack for new leads, and Claude, Claude Code or Codex through its MCP server." },
     { q: "Which is better for outreach?", a: "Pancake. Finding buyers and starting conversations is its core work, and every Play draws on the same Brain. Viktor fits better when outreach is a small part of a company-wide workload." },
-    { q: "How does pricing compare?", a: "At the time of review, Viktor advertised paid plans from $50 per month after free credits. Pancake starts with a 7-day free trial (card required), then costs from $99 a month per workspace. Confirm Viktor's current limits before buying." },
+    { q: "How does pricing compare?", a: `At the time of review, Viktor advertised paid plans from $50 per month after free credits. ${OFFER_LINES.sentence} Confirm Viktor's current limits before buying.` },
   ],
   related: [{ href: "/claude-tag-vs-pancake", label: "Claude Tag vs Pancake" }, { href: "/openclaw-vs-pancake", label: "OpenClaw vs Pancake" }, { href: "/", label: "how Pancake works" }],
   sources: [{ href: "https://viktor.com/", label: "Viktor product page" }, { href: "https://viktor.com/docs/getting-started", label: "Viktor documentation" }, { href: `${SITE_ORIGIN}/`, label: "Pancake product page" }],

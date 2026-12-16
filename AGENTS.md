@@ -16,6 +16,7 @@ Refinements (copy, perf, polish) come later. Don't pre-optimize.
 ## Routes (paths stay the same)
 
 - `/`
+- `/use-cases` and `/use-cases/<slug>`: nine use cases (since 2026-12-16); their words, the menu and the footer's column come from `components/sections/warehouse/use-cases/data.ts`
 - `/pricing`
 - `/build-in-public`
 - `/signup` — visual refresh only, form/submit logic untouched
@@ -36,21 +37,27 @@ Refinements (copy, perf, polish) come later. Don't pre-optimize.
 
 ## Hard rules
 
-### Confirmed product facts — the credit plan, October 13, 2026
+### The public offer — December 15, 2026
 
-Source: pancake-cmo PR #1220 (ADR 0078, `packages/backend/billing/src/domain/package-catalog.ts`). The numbers live in `lib/pricing.ts` and `lib/trial.ts`; never retype them in copy.
+Source: the founder's pricing direction of December 15, 2026. The words live in `lib/offer.ts`. `public/pricing.md`, `public/llms.txt` and the articles in `content/blog` carry the same facts by hand: change them in the same commit.
 
-- **One plan, five levels of monthly credits**: 60,000 for $99, 120,000 for $189, 240,000 for $359, 480,000 for $679, 960,000 for $1,299, per workspace, billed monthly. Every level is the same product. Say "from $99 a month", never "flat", "no tiers" or "everything included".
+- **One offer, one action.** Pancake maintains a GTM warehouse, with a GTM Brain on top, that powers the customer's AI agents. The price is a **monthly quote** based on data volume, market data needs and setup requirements. The button is **Book a demo**, to `/demo`.
+- **Never a public price for it**: no number, no range, no "from", no trial, no credits, no "per workspace". Structured data carries no Offer or AggregateOffer for it, and zero is never a stand-in.
+- How many accounts a company tracks and which signals it needs open the conversation. They are not billing units: never write a price per account or per signal.
+- In a comparison table the price row is `PANCAKE_PRICE` (GtmComparisonPage). In an article one sentence with a link to `/pricing` is enough. A competitor's own prices stay.
+- Three pages keep figures of their own, each labelled as what it is: `/pricing#self-serve` (billing details for workspaces already on a self-serve plan, closed by default, `data-nosnippet`), `/white-glove` (managed outbound, a separate service) and `/guides/claude` (a campaign whose code is for the self-serve plan).
+- `scripts/blog-lint.mjs`, `scripts/homepage-lint.mjs` and `lib/verticals/validate.ts` fail the build when the old offer comes back on a page that sells Pancake.
+
+### The self-serve credit plan: billing facts for existing workspaces
+
+Source: pancake-cmo PR #1220 (ADR 0078, `packages/backend/billing/src/domain/package-catalog.ts`). The numbers live in `lib/pricing.ts` and `lib/trial.ts`; never retype them in copy, and never present them as the public offer.
+
+- Five levels of monthly credits: 60,000 for $99, 120,000 for $189, 240,000 for $359, 480,000 for $679, 960,000 for $1,299, per workspace, billed monthly. Every level is the same product.
 - **What credits pay for**: the research a search does, each work email found (50 credits) and each phone number found (500 credits, since 2026-10-28, pancake-cmo PAN-2280), as the app's own Credits copy says. Nothing is charged when no email or phone number is found. Building and testing Plays, messages, replies and teammates use no credits. Never write "as many leads as you want" or "unlimited leads": a search uses credits.
-- **Never a dollar value for a credit.** Leads per credit is an ESTIMATE only: always "about", always the range built from `CREDITS_PER_LEAD` in `lib/pricing.ts` ("about 120 to 600 leads a month" on 60,000 credits), never a figure retyped by hand and never a promise. Those two numbers are planning figures from pancake-cmo ADR 0078, to be replaced by the measured range when engineering has it. Add that a narrow audience costs more and that the app shows the real estimate before a search runs.
-- **A pricing page says what the buyer gets** (leads, messages, replies, customers' own results), then what a level gets them. It does not explain how credits work beyond one line (founder, 2026-10-13: "you're being soooo conceptual and answering things no one asks").
+- **Never a dollar value for a credit**, and never a number of leads per credit.
 - Unused credits roll over, up to one month of credits. Out of credits, searches pause: no overage and no automatic top-up. Still no "spend cap" wording (founder, 2026-09-19).
 - One sending account is in the plan; each extra one is $39 a month. Teammates are free and unlimited.
-- The free trial lasts **7 days** and comes with **30,000 credits**, the same at every level (since 2026-10-21, pancake-cmo PAN-2391 #1867; it was 15,000 before).
-- Visitors can **begin signup without a credit card**. A **credit card is required to start** the trial (confirmed September 18, 2026, unchanged).
-- The homepage pricing card names the trial as "30,000 free credits, valid for 7 days" (`TRIAL_OFFER`), without a card caption. Explain the card requirement on Support and Pricing.
-- Pricing bullets say what the buyer gets, not how the plan is built (founder, 2026-10-13).
-- Multi-website limits and Gmail signup eligibility are not yet confirmed. Do not infer them from the paid plan.
+- The free trial lasts 7 days and comes with 30,000 credits, the same at every level (since 2026-10-21, pancake-cmo PAN-2391 #1867). A credit card is required to start it. The website's sign-up is closed, so only `/guides/claude` names the trial.
 
 ### CRM export and contact lookups — November 3, 2026
 
@@ -63,7 +70,7 @@ Source: pancake-cmo `main`, checked 2026-11-03 (PAN-2405 #1871, PAN-2280, #1990,
 ### AI SEO retired — September 30, 2026
 
 - **AI SEO is retired** (2026-09-30, pancake-cmo PR #1037): never present SEO articles, AI search visibility, Google/ChatGPT rankings or citations as something Pancake does.
-- **Plays are the core product.** The site description lives once, in `lib/copy.ts` `SITE_DESCRIPTION` (hero lede + every meta/JSON-LD copy). Change it only with Tristan's sign-off.
+- **The positioning is the maintained GTM warehouse with a GTM Brain on top** (December 15, 2026). Plays are what the customer's agent runs on it. The site description lives once, in `lib/copy.ts` `SITE_DESCRIPTION` (hero lede + every meta/JSON-LD copy). Change it only with Tristan's sign-off.
 - SEO as a topic (a blog post, SEO agencies as an industry, a competitor's SEO product) is fine.
 
 ### /learn is served by a partner — November 3, 2026

@@ -46,7 +46,7 @@ const PHONE_VIEW = readFileSync(join(ROOT, "components/sections/landing-v3/kitch
   .map(Number);
 /** [name suffix, viewport, device pixels per CSS pixel, what the review page is asked]: 1944 x 1094
  *  with the badges, and 1170 x 546 for phones, in the phone's window and from its still angle (at
- *  that width the scene shows no badge: they could not be read) */
+ *  that width the scene shows two badges: what comes in, what goes out) */
 const SIZES = [
   ["", { width: 1296, height: 729 }, 1.5, ""],
   ["-phone", { width: 390, height: Math.round((390 * (PHONE_VIEW?.[3] - PHONE_VIEW?.[2])) / (PHONE_VIEW?.[1] - PHONE_VIEW?.[0])) }, 3, "&phone=1"],

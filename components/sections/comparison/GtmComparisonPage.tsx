@@ -25,6 +25,7 @@ import { VxHead } from "@/components/sections/verticals/VxHead";
 import { vxNoWidow } from "@/components/sections/verticals/vx-text";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { serializeJsonLd } from "@/lib/json-ld";
+import { OFFER_LINES, PRICING_PATH } from "@/lib/offer";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 import "@/app/_styles/landing-v3.css";
 import "@/app/_styles/verticals.css";
@@ -68,17 +69,31 @@ const ACCOUNT_STEPS = [
 //   steps show how it works, and the table marks Pancake's column only. Gone: the two neutral
 //   cards, the "Choose <Tool> · Best fit" card, the "<Tool> wins on …" differences and the
 //   table rows where Pancake has no answer. The competitor facts are unchanged, word for word.
-const PAGE_MODIFIED = "2026-12-14";
+//   2026-12-15: Pancake's price is a monthly quote (lib/offer.ts). The price row says so and links
+//   /pricing, and the seats, credits and free trial rows left with the credit plan.
+const PAGE_MODIFIED = "2026-12-15";
 const FACTS_REVIEWED = "October 7, 2026";
 
 /** Status-bar zone matches the landing cream (the Dynamic Island fix every main.lp page carries). */
 export const comparisonViewport: Viewport = { themeColor: "#fbf6f1" };
 
-export type ComparisonCellData = { text: string; mark?: "yes" | "no" };
+export type ComparisonCellData = {
+  text: string;
+  mark?: "yes" | "no";
+  /** a link after the text */
+  link?: { href: string; label: string };
+};
 export type ComparisonRow = {
   feature: string;
   competitor: ComparisonCellData;
   pancake: ComparisonCellData;
+};
+
+/** Pancake's answer in every price row: a quote, and where to read what it covers. No tick: the
+ *  tick says Pancake has what the row names, and a quote is not a win on price. */
+export const PANCAKE_PRICE: ComparisonCellData = {
+  text: OFFER_LINES.tableCell,
+  link: { href: PRICING_PATH, label: "See pricing" },
 };
 
 export type GtmComparisonConfig = {
@@ -103,7 +118,21 @@ export type GtmComparisonConfig = {
 };
 
 function ComparisonCell({ cell }: { cell: ComparisonCellData }) {
-  if (!cell.mark) return <span className="cmp-mark__text">{cell.text}</span>;
+  if (!cell.mark) {
+    return (
+      <span className="cmp-mark__text">
+        {cell.text}
+        {cell.link ? (
+          <>
+            {" "}
+            <Link className="lp-textlink" href={cell.link.href}>
+              {cell.link.label}
+            </Link>
+          </>
+        ) : null}
+      </span>
+    );
+  }
   const Icon = cell.mark === "yes" ? LuCheck : LuX;
   return (
     <span className="cmp-mark">
@@ -224,7 +253,7 @@ export function GtmComparisonPage({ config }: { config: GtmComparisonConfig }) {
               {SL_CTA.demo}
             </LpFxLink>
           </div>
-          <p className="sl-trial">We’ll map your first workflow together.</p>
+          <p className="sl-trial">{SL_CTA.note}</p>
         </div>
       </section>
 
@@ -378,7 +407,7 @@ export function GtmComparisonPage({ config }: { config: GtmComparisonConfig }) {
                 {SL_CTA.primary}
               </LpFxLink>
             </div>
-            <p className="sl-trial">We’ll map your first workflow together.</p>
+            <p className="sl-trial">{SL_CTA.note}</p>
             {/* back to the /compare hub (2026-10-07); the arrow is aria-hidden, so the link reads its words only */}
             <p className="cmp-all">
               <Link href={COMPARE_PATH}>

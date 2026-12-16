@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { pricingFaq, pricingV2 } from "@/lib/copy";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 
 /**
@@ -12,7 +11,7 @@ import { SITE_ORIGIN } from "@/lib/site-config.mjs";
  *   - public/llms.txt          → /llms.txt
  *   - public/install.md        → /install.md
  *   - public/guides/claude.md  → /guides/claude.md
- *   - pricingFaq (lib/copy.ts), the answers /pricing shows
+ *   - public/pricing.md        → /pricing.md, what /pricing says
  */
 export const dynamic = "force-static";
 
@@ -22,18 +21,11 @@ const read = (file: string) => readFileSync(path.join(process.cwd(), "public", f
 const section = (url: string, body: string) => `Source: ${url}\n\n${body}`;
 
 export function GET() {
-  const pricing = [
-    "# Pricing questions",
-    "",
-    pricingV2.blurb,
-    ...pricingFaq.items.flatMap((item) => ["", `## ${item.q}`, "", item.a]),
-  ].join("\n");
-
   const body = [
     section(`${SITE_ORIGIN}/llms.txt`, read("llms.txt")),
     section(`${SITE_ORIGIN}/install.md`, read("install.md")),
     section(`${SITE_ORIGIN}/guides/claude.md`, read("guides/claude.md")),
-    section(`${SITE_ORIGIN}/pricing`, pricing),
+    section(`${SITE_ORIGIN}/pricing.md`, read("pricing.md")),
   ].join("\n\n---\n\n");
 
   return new Response(`${body}\n`, {

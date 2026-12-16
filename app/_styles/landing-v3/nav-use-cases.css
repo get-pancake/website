@@ -1,0 +1,158 @@
+/* ── Landing v3 · the use cases in the menus (LpNavUseCases.tsx) ──
+   The panel of the bar is the shared disclosure of nav.css (.lp-nav-dd), centred on the page: it hangs
+   from .lp-nav-links (its translate makes it the containing block) and the x offset undoes the row's
+   shift on narrow desktops. Three groups of three pages side by side, then one picture. */
+.lp-nav-uc__panel {
+  --lp-dd-x: calc(-50% - var(--lp-nav-shift, 0px));
+  left: 50%;
+  width: min(1096px, calc(var(--lp-nav-w, 100vw) - 64px));
+}
+.lp-nav-uc__card {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  padding: 23px 15px 15px 23px;
+}
+.lp-nav-uc__cols {
+  align-content: space-between;
+  display: grid;
+  gap: 16px 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.lp .lp-nav-uc__head {
+  color: var(--lp-ink-80);
+  font: 500 var(--lp-text-sm) / 20px var(--lp-font-sans);
+  margin: 0 0 6px;
+}
+.lp-nav-uc__col ul {
+  list-style: none;
+  margin: 0 0 0 -8px;
+  padding: 0;
+}
+/* a row: the mark, then the name over its line */
+.lp .lp-nav-uc__col a {
+  align-items: center;
+  border-radius: var(--lp-r-sm);
+  color: var(--lp-text);
+  display: flex;
+  gap: 10px;
+  padding: 7px 8px;
+}
+.lp .lp-nav-uc__col img {
+  flex: none;
+  height: 44px;
+  width: 44px;
+}
+.lp .lp-nav-uc__card b {
+  display: block;
+  font: 600 14.5px/20px var(--lp-font-sans);
+  letter-spacing: -0.005em;
+}
+.lp .lp-nav-uc__line {
+  color: var(--lp-ink-90);
+  display: block;
+  font: 400 var(--lp-text-sm) / 18px var(--lp-font-sans);
+}
+.lp .lp-nav-uc__more {
+  align-items: center;
+  color: var(--lp-text);
+  display: flex;
+  font: 600 var(--lp-text-sm) / 20px var(--lp-font-sans);
+  gap: 8px;
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 8px 0;
+}
+.lp-nav-uc__more svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+/* the picture: the warehouse, on the sky */
+.lp .lp-nav-uc__pic {
+  background: var(--lp-sky);
+  border-radius: var(--lp-r-m);
+  color: var(--lp-text);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  padding: 0 16px 14px;
+}
+.lp .lp-nav-uc__pic img {
+  flex: 1 1 0;
+  height: auto;
+  margin: 0 -16px;
+  max-width: none;
+  min-height: 0;
+  object-fit: contain;
+  width: calc(100% + 32px);
+}
+@media (hover: hover) {
+  .lp .lp-nav-uc__col a:hover {
+    background: var(--lp-surface);
+  }
+  .lp .lp-nav-uc__more:hover,
+  .lp .lp-nav-uc__pic:hover b {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+/* narrow desktops: the list alone, as wide as it needs */
+@media (max-width: 1080px) {
+  .lp-nav-uc__card {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 23px;
+  }
+  .lp .lp-nav-uc__pic {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  .lp-nav-uc__card {
+    padding: 19px 15px;
+  }
+  .lp .lp-nav-uc__col img {
+    height: 36px;
+    width: 36px;
+  }
+}
+
+/* the phone's sheet: the fold of nav.css (.lp-nav-menu-acc), a mark before each name */
+.lp-nav-menu-uc {
+  display: grid;
+  gap: 12px;
+  padding: 4px 0 12px 12px;
+}
+.lp .lp-nav-menu-uc .lp-nav-uc__head {
+  margin: 0 0 2px;
+}
+.lp-nav-menu-uc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lp .lp-nav-menu-uc li a {
+  align-items: center;
+  color: var(--lp-text);
+  display: flex;
+  font: 500 var(--lp-text-md) / 1.4 var(--lp-font-sans);
+  gap: 12px;
+  min-height: 44px;
+}
+.lp .lp-nav-menu-uc li img {
+  flex: none;
+  height: 32px;
+  width: 32px;
+}
+.lp .lp-nav-menu-uc .lp-nav-uc__more {
+  font-size: var(--lp-text-md);
+  min-height: 44px;
+}
+.lp .lp-nav-menu-uc a:focus-visible {
+  border-radius: var(--lp-r-2xsm);
+  outline: 2px solid var(--lp-text);
+  outline-offset: 2px;
+}

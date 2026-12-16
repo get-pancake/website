@@ -4,6 +4,7 @@ import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
 import { LpPancakes } from "@/components/sections/landing-v3/LpPancakes";
 import { LpRainbowGL } from "@/components/sections/landing-v3/LpRainbowGL";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
+import { CLOSING } from "@/lib/offer";
 
 /**
  * Landing v3 — Section 7: CTA "Try Pancake now" (Figma node 4389:4492).
@@ -15,8 +16,9 @@ import { DEMO_PAGE_PATH } from "@/lib/booking";
  * (-918, -1019) — sliver-relative. The card's overflow clip crops the rest.
  *
  * Optional `title` / `body` (the /for pages, spec §2.9): omitted, the card
- * renders the homepage copy below, byte for byte. A vertical passes its own
- * one-line title (≤464px at 48px) and two body lines.
+ * renders the site's closing words (CLOSING, lib/offer.ts: no price, since
+ * 2026-12-15 the offer is a quote). A vertical passes its own one-line title
+ * (≤464px at 48px).
  *
  * Optional `buttons` / `note` (/guides/claude, 2026-10-06): a page may swap
  * the CTA pair for its own buttons and add one small line under them; its
@@ -25,20 +27,10 @@ import { DEMO_PAGE_PATH } from "@/lib/booking";
  * 2026-12-01 (founders): new customers start with a demo, so the card's one
  * button is Book a demo and the default title no longer says "Try Pancake
  * now" (it was the Figma's).
+ *
+ * Optional `level` / `id` (/pricing, 2026-12-15): the card opens the page there, so its title is
+ * the page's h1 and the section is the skip link's target.
  */
-const CTA_TITLE = "See Pancake live";
-/* "Pancake can’t overspend." retired (founder 2026-09-19); the line after it
-   named the flat price until the credit plan (2026-10-13), and now gives the
-   entry price ("From": lib/pricing.ts has the higher levels).
-   2026-10-07 (founder): "Every lead arrives with its conversation attached."
-   cut as filler. Like every competitor's closing band, line one restates the
-   promise (the approved ads line) and line two says what the price is per
-   (as /pricing since #326) plus what is NOT billed: teammates are free. The
-   /for pages pass the same two lines (VX_CTA_BODY). */
-const CTA_BODY: readonly [string, string] = [
-  "Tell Pancake who to reach. It builds the Play.",
-  "From $99 a month per workspace. Your whole team included.",
-];
 
 /* One span per sentence, the text and its spaces unchanged. On phones each is
    an inline-block (cta.css, the ≤767 block): a line too long for the card
@@ -58,27 +50,30 @@ const sentences = (line: string) =>
 const NOSCRIPT_CSS = "<style>.lp-cta__card .lp-cta__art .lp-anim-box{visibility:visible}</style>";
 
 export function LpCta({
-  title = CTA_TITLE,
-  body = CTA_BODY,
+  title = CLOSING.title,
+  body = CLOSING.body,
   buttons,
   note,
   setup,
   sky = false,
+  level: Heading = "h2",
+  id,
 }: {
-  title?: string;
+  title?: ReactNode;
   body?: readonly [string, string] | string;
   buttons?: ReactNode;
   /** the line under the buttons. Left out: the demo request line. `null`: no line at all (the
-      homepage, founder 2026-11-12: the card ends on its buttons and the setup line; the demo
-      page says how a request is handled). */
+      demo page says how a request is handled). */
   note?: string | null;
-  /** one row under the buttons (the homepage: the install row, LpHeroInstall place="cta",
-      since 2026-11-16; the one-line setup's outlined copy pill from 2026-10-21 until then) */
+  /** one row under the buttons */
   setup?: ReactNode;
   /** homepage only (V2 4911:739 "Transition from previous section", owner blue-band): the
       blue sky of the deep dive ending on a cream hill, two clouds around the card, and the
       card's r24. Off (the default), every other surface renders exactly as before. */
   sky?: boolean;
+  /** the title's rank in the page: "h1" where the card is the page's opening */
+  level?: "h1" | "h2";
+  id?: string;
 } = {}) {
   const card = (
     <div className="lp-cta__card">
@@ -99,7 +94,7 @@ export function LpCta({
       </div>
       <div className="lp-cta__content">
         <div className="lp-cta__text">
-          <h2 className="lp-title-card lp-cta__title">{title}</h2>
+          <Heading className="lp-title-card lp-cta__title">{title}</Heading>
           <p className="lp-cta__body">
             {typeof body === "string" ? (
               sentences(body)
@@ -130,7 +125,13 @@ export function LpCta({
       </div>
     </div>
   );
-  if (!sky) return <section className="lp-cta">{card}</section>;
+  if (!sky) {
+    return (
+      <section id={id} tabIndex={id ? -1 : undefined} className="lp-cta">
+        {card}
+      </section>
+    );
+  }
   /* DOM order = paint order: cloud B sits behind the card's right edge, cloud A over its
      top-left corner (Figma 4939:3972 / 4939:3456). Phones show A only, over the card's
      top-right corner (mobile artboard 5061:702). Both drift on scroll (LpSkyParallax,

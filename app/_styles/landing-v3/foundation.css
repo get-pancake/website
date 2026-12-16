@@ -488,6 +488,16 @@ body:has(main.lp) {
       height: 38px;
       width: 110px;
     }
+    /* the clip rounds the pill; the focus ring, drawn inside it, needs round corners of its own */
+    .lp-btn:focus-visible {
+      border-radius: 12px;
+    }
+    .lp-btn[data-size="sm"]:focus-visible {
+      border-radius: 9px;
+    }
+    .lp-btn[data-size="lg"]:focus-visible {
+      border-radius: 18px;
+    }
     .lp-btn[data-size="lg"] {
       border-radius: 0;
       clip-path: path("M 171.5 0 c 12.64 0 18.96 0 23.5 3.034 a 18 18 0 0 1 4.966 4.966 c 3.034 4.54 3.034 10.86 3.034 23.5 L 203 40.5 c 0 12.64 0 18.96 -3.034 23.5 a 18 18 0 0 1 -4.966 4.966 c -4.54 3.034 -10.86 3.034 -23.5 3.034 L 31.5 72 c -12.64 0 -18.96 0 -23.5 -3.034 a 18 18 0 0 1 -4.966 -4.966 c -3.034 -4.54 -3.034 -10.86 -3.034 -23.5 L 0 31.5 c 0 -12.64 0 -18.96 3.034 -23.5 a 18 18 0 0 1 4.966 -4.966 c 4.54 -3.034 10.86 -3.034 23.5 -3.034 Z");

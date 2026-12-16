@@ -22,7 +22,6 @@ import * as THREE from "three";
 import { C, FOOD, TONES } from "./palette.js";
 import * as G from "./geo.js";
 import * as M from "./mats.js";
-import * as T_ from "./textures.js";
 import { BOWL, INTAKE, GRIDDLE, PASS, OUT, RAIL, STAGES, CAST } from "./layout.js";
 import { WORDS } from "./words.js";
 import { mesh, group, CHEVRON } from "./world.js";
@@ -184,14 +183,6 @@ export function* createShow(world, scene, opts = {}) {
   };
   const ripples = [0, 1, 2].map(() => ring("#ffffff"));
   const bellRings = [0, 1].map(() => ring(C.yellow40));
-  const plusTex = T_.plusOne();
-  const plus = new THREE.Mesh(
-    G.plane(0.8, 0.48),
-    new THREE.MeshBasicMaterial({ map: plusTex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }),
-  );
-  plus.visible = false;
-  plus.renderOrder = 4;
-  root.add(plus);
 
   yield "show: effects";
 
@@ -464,8 +455,10 @@ export function* createShow(world, scene, opts = {}) {
   // ── belts and the bowl ─────────────────────────────────────────────────────
   const PERIOD = INTAKE.gap / INTAKE.speed;
   const DROP = 0.4;
-  // which ingredients of belt `b` come in as a signal: the even ones, the odd ones on belt 1
-  const signalParity = (b) => (b === 1 ? 1 : 0);
+  // which ingredients come in as a signal: one in four, each belt in its turn. So a signal comes
+  // every 2.2 s and stays 2.1 s: there is one to read at a time, never two
+  const SIGNAL_EVERY = 4;
+  const isSignal = (b, n) => mod(n - b, SIGNAL_EVERY) === 0;
   let dotCursor = 0;
   const nextDot = () => batterDots[dotCursor++];
 
@@ -501,8 +494,8 @@ export function* createShow(world, scene, opts = {}) {
         const spilt = broken > 0.5 && SPILL[b] && beltDown(b, phase + n * PERIOD + atHinge);
         if (s <= belt.main || (!spilt && s <= spec.len)) {
           const p = on(s);
-          // every other one was a signal a moment ago (drawBadges): it pops as it comes out
-          const pop = mod(n, 2) === signalParity(b) ? wobble(age - belt.mouth / INTAKE.speed, 0.34, 17, 5.5) : 0;
+          // it was a signal a moment ago (drawBadges): it pops as it comes out
+          const pop = isSignal(b, n) ? wobble(age - belt.mouth / INTAKE.speed, 0.34, 17, 5.5) : 0;
           item.g.visible = s > 0.3;
           item.g.position.set(p[0], p[1], p[2]);
           item.g.rotation.set(0, turn, Math.sin(t * 9 + n) * 0.02);
@@ -706,7 +699,7 @@ export function* createShow(world, scene, opts = {}) {
   let puffCursor = 0;
   const bellAt = [STAGES.pancakes.bell[0], STAGES.pancakes.bell[1]];
 
-  function drawPass(t, appear, intro) {
+  function drawPass(t, appear) {
     plates.forEach((p) => (p.group.visible = false));
     for (let i = 27; i < puffs.length; i++) puffs[i].visible = false;
     puffCursor = 27;
@@ -830,11 +823,6 @@ export function* createShow(world, scene, opts = {}) {
     world.out.counter.set(wild ? COUNT_WITHOUT + Math.max(0, messy.served(t) - messy.served(messSince)) : COUNT_FROM + served);
     const xe = t - EXIT_TAU - served * T;
     world.out.board.scale.setScalar(1 + (wild ? 0 : wobble(xe, 0.16, 20, 7)));
-    const pv = prog(xe, 0, 1.0);
-    plus.visible = pv < 1 && appear > 0.9 && intro > 0.9;
-    plus.position.set(OUT.portalX + 0.15, 3.78 + 0.6 * ease.outCubic(pv), OUT.z + 0.35);
-    plus.material.opacity = pv < 0.7 ? 1 : 1 - (pv - 0.7) / 0.3;
-    plus.scale.setScalar(ease.outBack(clamp(pv / 0.25), 2.6));
   }
 
   // ── the tickets ────────────────────────────────────────────────────────────
@@ -899,19 +887,20 @@ export function* createShow(world, scene, opts = {}) {
 
   // ── the badges ─────────────────────────────────────────────────────────────
   // A signal pops over a tunnel, hangs there long enough to be read, then drops into the
-  // tunnel as an ingredient rides out of it: every other ingredient of each belt has one.
+  // tunnel as an ingredient rides out of it (isSignal).
   const badges = [];
   const FEED = [OUT.portalX - 1.3, 3.85, OUT.z - 0.4]; // where the badges of the way out stand
   const poofs = pool(root, 9, dot, M.soft(C.ink0, 0.9));
 
   function drawBadges(t, intro) {
     badges.length = 0;
+    const calm = 1 - prog(mess, 0, 0.4);
     world.belts.forEach((belt, b) => {
       const spec = INTAKE.belts[b];
       const out = belt.mouth / INTAKE.speed; // when its ingredient comes out of the tunnel
-      const first = (b * PERIOD) / 3 + signalParity(b) * PERIOD + out;
-      const i = Math.floor((t - first + 2.4) / (2 * PERIOD));
-      const x = t - (first + i * 2 * PERIOD); // -2.4 at the pop, 0 as the ingredient is out
+      const first = (b * PERIOD) / 3 + b * PERIOD + out;
+      const i = Math.floor((t - first + 2.4) / (SIGNAL_EVERY * PERIOD));
+      const x = t - (first + i * SIGNAL_EVERY * PERIOD); // -2.4 at the pop, 0 as the ingredient is out
       const over = [spec.from[0] + spec.dir[0] * 0.8, belt.top + 0.6, spec.from[1] + spec.dir[1] * 0.8];
       const mouth = [spec.from[0] + spec.dir[0] * 1.1, INTAKE.y + 0.5, spec.from[1] + spec.dir[1] * 1.1];
       // a poof at the mouth, as the signal goes in and the ingredient comes out
@@ -925,7 +914,8 @@ export function* createShow(world, scene, opts = {}) {
           u > 0 && u < 1 ? 0.13 * bump(u) * intro : 0,
         );
       }
-      if (x > -0.25 || intro < 0.5) return;
+      // (without Pancake there is enough to read: what broke, the tank, the lead that is late)
+      if (x > -0.25 || intro < 0.5 || calm < 0.01) return;
       const { icon, text } = WORDS.signals[b][mod(i, WORDS.signals[b].length)];
       const fall = ease.inCubic(prog(x, -0.95, -0.3));
       badges.push({
@@ -935,12 +925,13 @@ export function* createShow(world, scene, opts = {}) {
         text,
         at: mix3(over, mouth, fall),
         scale: ease.outBack(prog(x, -2.4, -2.12), 2) * (1 - 0.62 * fall),
-        alpha: 1 - prog(x, -0.5, -0.27),
+        alpha: (1 - prog(x, -0.5, -0.27)) * calm,
+        phone: 1,
       });
     });
     if (intro < 0.5) return;
-    // what the last two plates have become: the newer one under the older
-    const calm = 1 - prog(mess, 0, 0.4);
+    // what the last two plates have become: the newer one under the older. One thing after another, so
+    // that no pill crosses another: the oldest goes, the next one moves up, then the new one pops
     const served = Math.floor((t - EXIT_TAU) / T);
     for (let e = 0; e < 2 && calm > 0.01; e++) {
       const k = served - e;
@@ -953,9 +944,10 @@ export function* createShow(world, scene, opts = {}) {
         text,
         tone: TONES[toneOf(k)].c30,
         at: FEED,
-        row: ease.inOutCubic(prog(x, T, T + 0.35)),
+        row: ease.inOutCubic(prog(x, T - 0.3, T)),
         scale: ease.outBack(prog(x, 0, 0.26), 2.2),
-        alpha: (1 - prog(x, 2 * T - 0.5, 2 * T - 0.1)) * calm,
+        alpha: (1 - prog(x, 2 * T - 0.6, 2 * T - 0.3)) * calm,
+        phone: 1 - prog(x, T - 0.4, T - 0.1), // alone there: gone as the next one comes
       });
     }
     messy.badges(t, mess, badges, FEED);
@@ -986,7 +978,6 @@ export function* createShow(world, scene, opts = {}) {
       camRight.normalize();
       camBack.y = 0;
       camBack.normalize();
-      plus.quaternion.copy(camera.quaternion);
     }
     pointer.on += ((pointer.x || pointer.y ? 1 : 0) - pointer.on) * (1 - Math.exp(-dt * 4));
     for (const [g, delay] of INTRO) {
@@ -1003,7 +994,7 @@ export function* createShow(world, scene, opts = {}) {
     dotCursor = 0;
     drawIntake(t, intro);
     drawGriddle(t, calm, S);
-    drawPass(t, calm, intro);
+    drawPass(t, calm);
     drawTickets(t, calm);
     messy.draw(t, ease.outBack(prog(mess, 0.45, 0.95), 1.3) * prog(introT, 0.3, 0.9), wild, camAz);
 
@@ -1092,7 +1083,6 @@ export function* createShow(world, scene, opts = {}) {
       disposeTicketKit();
       steamMat.dispose();
       sparkGeo.dispose();
-      plusTex.dispose();
       world.out.counter.tex.dispose();
     },
   };

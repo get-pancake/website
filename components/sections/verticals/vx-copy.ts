@@ -10,22 +10,17 @@
 // 2026-10-07 (audit 1.3): the app renamed Campaign to Sequence (pancake-cmo app-nav.ts
 // PLAY_PAGE_ITEMS, campaigns/copy.ts), so the mock says Sequence too, and no visible string
 // says "campaign" (validate.ts CAMPAIGN).
-// In the repo, import TRIAL_LABEL from "@/lib/trial" instead of the local constant below.
 
-import { BASE_LEVEL, formatCredits, leadsEstimateLabel } from "@/lib/pricing";
-import { TRIAL_CREDITS_LABEL, TRIAL_LABEL } from "@/lib/trial";
+import { OFFER_LINES } from "@/lib/offer";
 import type { SignalKind, VerticalConfig } from "@/lib/verticals/types";
-
 
 /* ─── switches (one line each = one founder answer) ─────────────────────────── */
 
 /** D1. "brand" = <title>Pancake</title> (the landings rule, as /agents and /demo).
  *  Founder answer 2026-09-22: descriptive titles win on the /for pages (the homepage stays "Pancake"). */
 export const VX_TITLE_MODE = "descriptive" as "brand" | "descriptive"; // founder 2026-09-22: descriptive SEO titles on /for/*
-/** D15. "truthful" = VX_PRICING_CHECKLIST on /for pages; "homepage" = LpPricing default. */
-export const VX_PRICING_MODE: "truthful" | "homepage" = "truthful";
-// D3 (one AI SEO line in the pricing checklist) is gone: AI SEO retired from the product on
-// 2026-09-30 (pancake-cmo PR #1037). validate.ts AI_SEO fails the build on any AI SEO claim.
+// AI SEO retired from the product on 2026-09-30 (pancake-cmo PR #1037): validate.ts AI_SEO fails
+// the build on any AI SEO claim.
 
 /* ─── signal vocabulary ─────────────────────────────────────────────────────── */
 
@@ -226,7 +221,8 @@ export const VX_FAQ = {
   eyebrow: "FAQ",
   h2: (v: VerticalConfig) => `Questions ${v.name.short} ask.`,
   /** Appended after the 3–4 vertical items, in this order (visible list only: the FAQPage
-   *  JSON-LD carries the vertical items alone, so these 4 don't repeat on 40 URLs). */
+   *  JSON-LD carries the vertical items alone, so these don't repeat on 40 URLs). 2026-12-15:
+   *  "How many leads will I get?" left with the credit plan its estimate was worked out from. */
   shared: [
     {
       q: "What does Pancake send?",
@@ -237,12 +233,8 @@ export const VX_FAQ = {
       a: "Yes. Each lead gets personal messages in your voice. Read and edit any of them before it goes out, or let them send as written. A reply stops the sequence.",
     },
     {
-      q: "How many leads will I get?",
-      a: `About ${leadsEstimateLabel(BASE_LEVEL.credits)} qualified leads a month on ${formatCredits(BASE_LEVEL.credits)} credits, more on a higher level. Each one is matched to your ICP by your Brain. It is an estimate: a narrow audience costs more, and Pancake shows the real one before a search runs.`,
-    },
-    {
       q: "What does it cost?",
-      a: `From $${BASE_LEVEL.dollars} a month per workspace, with ${formatCredits(BASE_LEVEL.credits)} credits and unlimited seats. The ${TRIAL_LABEL} comes with ${TRIAL_CREDITS_LABEL} and needs a card.`,
+      a: `${OFFER_LINES.sentence} ${OFFER_LINES.start}`,
     },
   ],
 };
@@ -255,27 +247,6 @@ export const VX_RELATED = {
   h2: "Pancake for teams like yours.",
   hubRow: { title: "All industries", line: "See every industry Pancake works for." },
 };
-
-/* ─── LpCta / LpPricing overrides (optional props, homepage defaults untouched) ─ */
-
-/** 2026-10-07: the same two lines as the homepage band (LpCta CTA_BODY): the promise, then the
- *  price unit and what is not billed. */
-export const VX_CTA_BODY: [string, string] = [
-  "Tell Pancake who to reach. It builds the Play.",
-  "From $99 a month per workspace. Your whole team included.",
-];
-
-/** The /for pricing checklist: the same six lines on every /for page and the hub. 2026-10-13,
- *  the credit plan: the first and fifth lines are the homepage card's (what the credits do, and
- *  the month rollover saves), in place of "As many Plays and leads as you want." (searches use
- *  credits now); seats are said as the bill you don't get. Each line is what the buyer gets. */
-export const VX_PRICING_CHECKLIST: readonly string[] = [
-  `${formatCredits(BASE_LEVEL.credits)} credits a month to keep warm leads\u00a0coming.`,
-  "Every lead comes with its reason.",
-  "Outreach from your own account.",
-  "Slow month? Unused credits roll\u00a0over.",
-  "Your whole team, with no seats to\u00a0pay.",
-];
 
 /* ─── /for hub ──────────────────────────────────────────────────────────────── */
 

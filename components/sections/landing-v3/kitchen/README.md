@@ -37,7 +37,7 @@ After a change to the words, draw the still pictures again. The next section tel
 
 ## Draw the still pictures again
 
-The section shows a still picture before the scene starts. `LpKitchen.tsx` starts the scene at the exact moment of the still (`POSTER_TIMES` in `kitchen.js`), so the scene takes over without a jump. Since 2026-11-12 a phone starts the scene too (until then the still was all it showed). A phone's still has no badge, as the scene at that width, and both use the small shadow map (see "What it costs"). A phone also shows its own window on the kitchen, from a still angle (see "What a phone shows"), and its still is drawn the same way.
+The section shows a still picture before the scene starts. `LpKitchen.tsx` starts the scene at the exact moment of the still (`POSTER_TIMES` in `kitchen.js`), so the scene takes over without a jump. Since 2026-11-12 a phone starts the scene too (until then the still was all it showed). A phone's still has two badges (what comes in, what goes out), as the scene at that width, and both use the small shadow map (see "What it costs"). A phone also shows its own window on the kitchen, from a still angle (see "What a phone shows"), and its still is drawn the same way.
 
 If you change the scene, its words or its logos, the stills are out of date. Run this command from the root of the repository:
 

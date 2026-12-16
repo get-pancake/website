@@ -3,15 +3,16 @@ import Link from "next/link";
 
 import { LpFooter } from "@/components/sections/landing-v3/LpFooter";
 import { LpNav } from "@/components/sections/landing-v3/LpNav";
+import { DEMO_PAGE_PATH } from "@/lib/booking";
 import {
   SECURITY_EMAIL_URL,
   SUPPORT_EMAIL,
   SUPPORT_EMAIL_URL,
   SUPPORT_GMAIL_URL,
 } from "@/lib/contact";
+import { PRICING_PATH, SELF_SERVE } from "@/lib/offer";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 import { social } from "@/lib/social-meta";
-import { TRIAL_CREDITS_LABEL, TRIAL_DAYS } from "@/lib/trial";
 import "@/app/_styles/landing-v3.css";
 import "@/app/_styles/landing-v3/legal.css";
 
@@ -57,11 +58,13 @@ export default function SupportPage() {
             . You do not need a Pancake account to contact us.
           </p>
 
-          <h2>Free trial</h2>
+          {/* OFFER_LINES.start and .customer (lib/offer.ts), with their links */}
+          <h2>Where to start</h2>
           <p>
-            You can begin signup without a credit card. Pancake offers a {TRIAL_DAYS}-day
-            free trial with {TRIAL_CREDITS_LABEL}, and a credit card is required to start the
-            trial.
+            <Link href={DEMO_PAGE_PATH}>Book a demo</Link> to discuss your data sources and get a
+            quote. Already using Pancake? Check Settings&nbsp;→&nbsp;Billing for your plan. The prices of
+            self-serve plans are in the{" "}
+            <Link href={`${PRICING_PATH}#${SELF_SERVE.anchor}`}>billing details</Link>.
           </p>
 
           <h2>Billing, cancellations, and refunds</h2>

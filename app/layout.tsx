@@ -88,8 +88,8 @@ const aeonikFono = localFont({
 // Two declarations since 2026-10-13 (Lighthouse pass on PR #333): next/font
 // preloads every cut of a face, and a computed-style census of every route
 // found the condensed face rendered in 600 on each first screen, 500 on the
-// kickers below it, 400 and 900 on the pricing section's "$99" and "/month"
-// alone, and 700 nowhere. The Bold and Black cuts were 44 KB of preloaded
+// kickers below it, 400 and 900 on the pricing section's price alone (a
+// section without one since 2026-12-15), and 700 nowhere. The Bold and Black cuts were 44 KB of preloaded
 // OTF ahead of the first paint on every visit; they now load when a rule
 // asks for them, through --lp-font-cond-x (foundation.css). The Regular cut
 // stays first in BOTH lists: next/font derives the size-adjusted fallback

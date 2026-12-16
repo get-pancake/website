@@ -1,802 +1,205 @@
-/* /pricing only — imported by app/pricing/page.tsx AFTER landing-v3.css and
-   landing-v2.css (2026-10-07). The page wears the sitewide chrome (LpNav +
-   LpFooter inside main.lp) around the lv2 pricing body (div.lv2), so these
-   rules keep the lv2 sections whole inside the .lp scope and lay out the
-   sections added since. Two-class selectors throughout: both kits
-   are unlayered, and CSS chunk order across routes is not guaranteed, so
-   nothing here may depend on source order. */
+/* /pricing only: the offer's card, three rows, one closed block (2026-12-15).
+   Imported by app/pricing/page.tsx after landing-v3.css. Two-class selectors
+   throughout: CSS chunk order across routes is not guaranteed, so nothing here
+   may depend on source order. */
 
-/* ── Logos under the card (PricingLogos.tsx) ──
-   The homepage marquee as it is: one moving row with its edge fades (a mask,
-   so the pink ground shows through), slower under a pointer, wrapped and
-   still for reduced motion (marquee.css). Only the label and the spacing are
-   set here. It was frozen into two rows until 2026-10-13 (founder: "this =>
-   carousel"). */
-.lv2-pricing-logos {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin-top: clamp(2rem, 5vh, 3rem);
+/* ── the opening: the closing card's frame and rainbow edges (cta.css), one
+   size up, close under the nav so the button is on the first screen ── */
+.lp-pricing-page .lp-cta {
+  outline: none; /* the skip link's target, focused by script only */
+  padding: 16px 16px 0;
 }
-.lv2-pricing-logos .lv2-pricing-logos-label {
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--subtle-text);
+.lp-pricing-page .lp-cta__content {
+  gap: 40px;
+  max-width: 560px;
 }
-.lv2-pricing-logos .lp-marquee {
-  padding-block: 0.5rem;
+.lp-pricing-page .lp-cta__text {
+  gap: 24px;
 }
-
-/* Compact pricing comparison: Pancake's type, cream and plum, with a
-   narrow three-column grid inspired by the founder's reference. */
-.lp-pricing-page {
-  --pricing-width: calc(var(--lp-space-12) * 23);
-}
-.lp-pricing-page .lv2-pricing-page {
-  background: var(--lp-page-bg);
-  padding-block: var(--lp-space-4) var(--lp-space-12);
-}
-.lp-pricing-page .lv2-pricing-page > .lv2-container {
-  max-width: var(--pricing-width);
-  width: calc(100% - var(--lp-space-8));
-  padding: 0;
-}
-.lv2-pricing-page .lv2-section-header {
-  align-items: center;
-  text-align: center;
-  max-width: none;
-  gap: var(--lp-space-4);
-  margin-bottom: var(--lp-space-8);
-}
-.lv2-pricing-page .lv2-pricing-headline {
-  font-family: var(--lp-font-cond);
+.lp-pricing-page .lp-cta__title {
   font-size: var(--lp-text-6xlg);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  letter-spacing: -1.7201px;
 }
-.lv2-pricing-page .lv2-section-header .lv2-section-lede {
-  color: var(--lp-ink-90);
+.lp-pricing-page .lp-cta__text > .lp-cta__body {
   font-size: var(--lp-text-lg);
-  line-height: 1.5;
-}
-.pricing-plans {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border: var(--lp-line) solid var(--lp-subtle-stroke);
-  border-radius: var(--lp-r-lg);
-  overflow: hidden;
-  background: var(--lp-surface);
-  scroll-margin-top: calc(var(--lp-space-12) * 2);
-}
-.pricing-plans .pricing-plan {
-  display: flex;
-  flex-direction: column;
-  padding: var(--lp-space-8);
-  min-width: 0;
-  color: var(--lp-text);
-}
-.pricing-plans .pricing-plan + .pricing-plan {
-  border-left: var(--lp-line) solid var(--lp-subtle-stroke);
-}
-.pricing-plans .pricing-plan--white-glove {
-  background: linear-gradient(155deg, var(--lp-purple-10), var(--lp-surface-2) 48%);
-}
-.pricing-plans .pricing-plan__heading {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--lp-space-2);
-  min-height: var(--lp-space-8);
-  margin-bottom: var(--lp-space-4);
-}
-.pricing-plans h2 {
-  font-size: var(--lp-text-2xlg);
-  line-height: 1.15;
-  margin: 0;
-}
-.pricing-plans .pricing-plan__badge {
-  padding: var(--lp-space-1) var(--lp-space-2);
-  border-radius: var(--lp-r-2xlg);
-  background: var(--lp-surface);
-  color: var(--lp-text);
-  font-size: var(--lp-text-xsm);
-  white-space: nowrap;
-}
-.pricing-plans .pricing-plan__price {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  min-height: calc(var(--lp-space-12) * 2 + var(--lp-space-2));
-  gap: var(--lp-space-2);
-  font-variant-numeric: tabular-nums;
-}
-.pricing-plans .pricing-plan__price > p:first-child {
-  display: flex;
-  align-items: baseline;
-  gap: var(--lp-space-1);
-  line-height: 1;
-}
-.pricing-plans .pricing-plan__amount {
-  font-size: var(--lp-text-6xlg);
-  letter-spacing: -0.03em;
-}
-.pricing-plans .pricing-plan__period {
-  font-size: var(--lp-text-xlg);
-  color: var(--lp-ink-80);
-}
-.pricing-plans .pricing-plan__price .pricing-plan__custom {
-  font-size: var(--lp-text-4xlg);
-  min-height: var(--lp-text-6xlg);
-  align-items: center;
-  letter-spacing: -0.03em;
-}
-.pricing-plans .pricing-plan__caption {
-  color: var(--lp-ink-90);
-  font-size: var(--lp-text-sm);
-  line-height: 1.4;
-}
-.pricing-plans .pricing-plan__choice {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  gap: var(--lp-space-2);
-  min-height: calc(var(--lp-space-12) * 2 + var(--lp-space-4) + var(--lp-space-1));
-  padding-block: var(--lp-space-4) calc(var(--lp-space-4) + var(--lp-space-2));
-  color: var(--lp-ink-90);
-  font-size: var(--lp-text-md);
-  line-height: 1.5;
-}
-/* White Glove's "Learn more" (/white-glove): an inline text link, no new row */
-.pricing-plans .pricing-plan__choice a {
-  color: var(--lp-text);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-/* the five levels as one segmented control: native radios (arrow keys,
-   one tab stop), drawn as chips in Fono */
-.lp-pricing-page .pricing-levels-picker {
-  border: 0;
-  margin: 0;
-  min-width: 0;
-  padding: 0;
-}
-.lp-pricing-page .pricing-levels-picker legend {
-  color: var(--lp-subtle-text);
-  font-family: var(--lp-font-fono);
-  font-size: var(--lp-text-xsm);
-  letter-spacing: 0.06em;
-  margin-bottom: var(--lp-space-2);
-  padding: 0;
-  text-transform: uppercase;
-}
-.lp-pricing-page .pricing-levels-picker__track {
-  background: var(--lp-surface-3);
-  border-radius: var(--lp-r-sm);
-  box-shadow: inset 0 0 0 var(--lp-line) var(--lp-ink-40);
-  display: grid;
-  gap: var(--lp-space-1);
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  padding: var(--lp-space-1);
-}
-.lp-pricing-page .pricing-levels-picker__option {
-  cursor: pointer;
-  position: relative;
-}
-.lp-pricing-page .pricing-levels-picker__option input {
-  cursor: pointer;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  position: absolute;
-}
-.lp-pricing-page .pricing-levels-picker__option input + span {
-  border-radius: var(--lp-r-xsm);
-  color: var(--lp-ink-90);
-  display: block;
-  font-family: var(--lp-font-fono);
-  font-size: var(--lp-text-sm);
-  font-variant-numeric: tabular-nums;
-  font-weight: 500;
-  line-height: 1;
-  padding: var(--lp-space-3) 0;
-  text-align: center;
-  transition: background-color 0.16s ease-out, color 0.16s ease-out;
-}
-.lp-pricing-page .pricing-levels-picker__option:hover input:not(:checked) + span {
-  background: var(--lp-ink-tr-5);
-  color: var(--lp-text);
-}
-.lp-pricing-page .pricing-levels-picker__option input:checked + span {
-  background: var(--lp-inverted-surface);
-  color: var(--lp-text-on-inverted);
-}
-.lp-pricing-page .pricing-levels-picker__option input:focus-visible + span {
-  outline: calc(var(--lp-line) * 2) solid var(--lp-purple-40);
-  outline-offset: var(--lp-line);
-}
-@media (max-width: 359px) {
-  .lp-pricing-page .pricing-levels-picker__option input + span {
-    font-size: var(--lp-text-xsm);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .lp-pricing-page .pricing-levels-picker__option input + span {
-    transition: none;
-  }
-}
-.pricing-plans :focus-visible {
-  outline: calc(var(--lp-line) * 2) solid var(--lp-purple-40);
-  outline-offset: var(--lp-space-1);
-}
-.pricing-plans .pricing-plan__features {
-  flex: 1;
-  padding-block: var(--lp-space-4) var(--lp-space-8);
-  border-top: var(--lp-line) solid var(--lp-subtle-stroke);
-}
-.pricing-plans .pricing-plan__intro {
-  min-height: calc(var(--lp-space-4) + var(--lp-space-2));
-  color: var(--lp-text);
-  font-size: var(--lp-text-md);
-  line-height: 1.5;
-  margin-bottom: var(--lp-space-4);
-}
-.pricing-plans ul {
-  display: flex;
-  flex-direction: column;
-  gap: var(--lp-space-3);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.pricing-plans li {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--lp-space-3);
-  color: var(--lp-ink-90);
-  font-size: var(--lp-text-md);
-  line-height: 1.5;
-}
-.pricing-plans li svg {
-  flex: none;
-  width: var(--lp-text-lg);
-  height: var(--lp-text-lg);
-  margin-top: var(--lp-space-1);
-}
-.pricing-plans .pricing-plan__action {
-  display: flex;
-  flex-direction: column;
-  gap: var(--lp-space-4);
-}
-.pricing-plans .pricing-plan__action .lp-btn {
-  width: 100%;
-  min-height: var(--lp-space-12);
-  border-radius: var(--lp-r-2xlg);
-  /* The shared desktop squircle clips to a fixed 136px-wide path. */
-  clip-path: none;
-}
-.pricing-plans .pricing-plan__action p {
-  font-size: var(--lp-text-xsm);
-  line-height: 1.5;
-  color: var(--lp-ink-90);
-  text-align: center;
-}
-@media (min-width: 960px) and (max-width: 1023px) {
-  .pricing-plans .pricing-plan {
-    padding: var(--lp-space-4);
-  }
-  .pricing-plans .pricing-plan__heading {
-    min-height: calc(var(--lp-space-12) + var(--lp-space-4));
-    align-content: flex-start;
-  }
-  .pricing-plans .pricing-plan__amount {
-    font-size: var(--lp-text-5xlg);
-  }
-  .pricing-plans .pricing-plan__price .pricing-plan__custom {
-    font-size: var(--lp-text-3xlg);
-  }
-}
-@media (max-width: 959px) {
-  .pricing-plans .pricing-plan {
-    padding: calc(var(--lp-space-4) + var(--lp-space-2));
-  }
-  .lv2-pricing-page .lv2-pricing-headline {
-    font-size: var(--lp-text-4xlg);
-  }
-  .lv2-pricing-page .lv2-section-header .lv2-section-lede {
-    font-size: var(--lp-text-md);
-  }
-  .pricing-plans {
-    max-width: calc(var(--lp-space-12) * 9);
-    margin-inline: auto;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .pricing-plans .pricing-plan + .pricing-plan {
-    border-left: 0;
-    border-top: var(--lp-line) solid var(--lp-subtle-stroke);
-  }
-  .pricing-plans .pricing-plan__choice,
-  .pricing-plans .pricing-plan__intro {
-    min-height: 0;
-  }
-}
-@media (max-width: 359px) {
-  .pricing-plans .pricing-plan__amount {
-    font-size: var(--lp-text-5xlg);
-  }
-  .pricing-plans .pricing-plan__price .pricing-plan__custom {
-    font-size: var(--lp-text-3xlg);
-  }
-}
-
-/* ── "Not names. Buyers with a reason to talk." (PricingLead.tsx) ──
-   The four things a lead comes with on the left, an example lead as a card
-   on the right, both as tall as each other. One column below 1024px. */
-.lv2-lead .lv2-section-header {
-  max-width: none;
-}
-.lv2-lead .lv2-lead-grid {
-  align-items: stretch;
-  display: grid;
-  gap: clamp(1.5rem, 4vw, 3.5rem);
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-}
-@media (max-width: 1023px) {
-  .lv2-lead .lv2-lead-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.lv2-lead .lv2-lead-points {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.lv2-lead .lv2-lead-point {
-  border-top: 1px solid color-mix(in srgb, var(--palette-chrome-100) 10%, transparent);
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 1.25rem 0;
-}
-.lv2-lead .lv2-lead-point:first-child {
-  border-top: 0;
-  padding-top: 0;
-}
-.lv2-lead .lv2-lead-point:last-child {
-  padding-bottom: 0;
-}
-.lv2-lead .lv2-lead-point-title {
-  font-size: clamp(1.25rem, 1.9vw, 1.5rem);
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
-}
-.lv2-lead .lv2-lead-point-body {
-  color: var(--subtle-text);
-  font-size: 1.0625rem;
-  line-height: 1.5;
-  text-wrap: pretty;
-}
-.lv2-lead .lv2-lead-card {
-  background: var(--alt-surface);
-  border-radius: 28px;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--palette-chrome-100) 8%, transparent);
-  corner-shape: round;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  margin: 0;
-  padding: clamp(1.5rem, 3vw, 2rem);
-}
-.lv2-lead .lv2-lead-card-kicker {
-  color: var(--palette-pink-40);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-.lv2-lead .lv2-lead-who {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 0.875rem;
-}
-.lv2-lead .lv2-lead-avatar {
-  align-items: center;
-  background: var(--palette-purple-10);
-  border-radius: 999px;
-  display: flex;
-  flex: none;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  height: 2.75rem;
-  justify-content: center;
-  width: 2.75rem;
-}
-.lv2-lead .lv2-lead-name {
-  font-size: 1.125rem;
-  font-weight: 700;
-  line-height: 1.25;
-}
-.lv2-lead .lv2-lead-role {
-  color: var(--subtle-text);
-  font-size: 0.9375rem;
-  line-height: 1.4;
-}
-/* the signals: what was found on the left, the provider behind it on the
-   right as a kit badge */
-.lv2-lead .lv2-lead-signals {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  list-style: none;
-  margin: 0.125rem 0 0;
-  padding: 0;
-}
-.lv2-lead .lv2-lead-signals li {
-  align-items: center;
-  display: flex;
-  font-size: 1.0625rem;
-  gap: 0.75rem;
-  justify-content: space-between;
-  line-height: 1.4;
-}
-.lv2-lead .lv2-lead-signals .badge {
-  flex: none;
-}
-.lv2-lead .lv2-lead-block {
-  border-top: 1px solid color-mix(in srgb, var(--palette-chrome-100) 10%, transparent);
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  padding-top: 1.125rem;
-}
-.lv2-lead .lv2-lead-label {
-  color: var(--subtle-text);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-.lv2-lead .lv2-lead-text {
-  font-size: 1.0625rem;
-  line-height: 1.5;
-  text-wrap: pretty;
-}
-/* the message reads as something written: a tinted bubble under its label */
-.lv2-lead .lv2-lead-block--message .lv2-lead-text {
-  background: var(--surface);
-  border-radius: 16px 16px 16px 4px;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--palette-chrome-100) 8%, transparent);
-  margin-top: 0.25rem;
-  padding: 0.875rem 1rem;
-}
-
-/* ── "Take it from them" (PricingProof.tsx) ──
-   Four cards of equal height: a figure and what it counts, or a sentence,
-   then who said it and their wordmark at the foot. Four columns from 1100px,
-   two from 640px, where the two figures sit above the two sentences: the
-   rows share one height so all four cards still match. */
-.lv2-proof .lv2-proof-list {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: minmax(0, 1fr);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-@media (min-width: 640px) {
-  .lv2-proof .lv2-proof-list {
-    grid-auto-rows: 1fr;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 1100px) {
-  .lv2-proof .lv2-proof-list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-.lv2-proof .lv2-proof-card {
-  background: var(--alt-surface);
-  border-radius: 24px;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--palette-chrome-100) 8%, transparent);
-  corner-shape: round;
-  display: flex;
-  flex-direction: column;
-  gap: 1.75rem;
-  justify-content: space-between;
-  padding: clamp(1.5rem, 2.4vw, 1.75rem);
-}
-.lv2-proof .lv2-proof-result {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-}
-.lv2-proof .lv2-proof-figure {
-  font-size: clamp(3rem, 5vw, 4rem);
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1;
-}
-/* sized so "meetings booked in a week" holds on one line in a quarter-width
-   card */
-.lv2-proof .lv2-proof-label {
-  font-size: 1.0625rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.3;
-}
-.lv2-proof .lv2-proof-quote {
-  margin: 0;
-}
-.lv2-proof .lv2-proof-quote p {
-  font-size: clamp(1.25rem, 1.7vw, 1.4375rem);
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
+  margin-inline: auto;
+  max-width: 28em;
   text-wrap: balance;
 }
-.lv2-proof .lv2-proof-by {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-/* the customer's wordmark (public/logos/customers), painted as a mask in the
-   card's ink, like the homepage testimonials */
-.lv2-proof .lv2-proof-logo {
-  background: currentColor;
-  display: block;
-  height: 1.25rem;
-  -webkit-mask: var(--proof-logo) left center / contain no-repeat;
-  mask: var(--proof-logo) left center / contain no-repeat;
-}
-.lv2-proof .lv2-proof-who {
-  color: var(--subtle-text);
-  font-size: 0.9375rem;
-  line-height: 1.4;
-}
 
-/* ── "More credits, more leads." (PricingLevels.tsx) ──
-   A real table drawn as rows on rules: what the level gets you first (ink,
-   large), then its credits, then its price with the saving. On a phone each
-   row becomes a small block. */
-.lv2-levels .lv2-section-header {
-  max-width: none;
+/* ── the three rows and the billing block: one column, left-aligned, parted by
+   hairlines ── */
+.lp-pricing-page :is(.pr-rows, .pr-billing) {
+  margin-inline: auto;
+  max-width: 865px;
+  width: calc(100% - 64px);
 }
-.lv2-levels .lv2-levels-table {
-  border-collapse: collapse;
-  width: 100%;
+.lp-pricing-page .pr-rows {
+  padding-top: 40px;
 }
-.lv2-levels .lv2-levels-table th,
-.lv2-levels .lv2-levels-table td {
-  border-top: 1px solid color-mix(in srgb, var(--palette-chrome-100) 10%, transparent);
-  padding: 1.125rem 1.5rem 1.125rem 0;
-  text-align: left;
-  vertical-align: baseline;
-}
-.lv2-levels .lv2-levels-table thead th {
-  border-top: 0;
-  color: var(--subtle-text);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  padding-block: 0 0.75rem;
-}
-.lv2-levels .lv2-levels-table tbody tr:last-child th,
-.lv2-levels .lv2-levels-table tbody tr:last-child td {
-  border-bottom: 1px solid color-mix(in srgb, var(--palette-chrome-100) 10%, transparent);
-}
-.lv2-levels .lv2-levels-leads {
-  font-size: clamp(1.25rem, 1.9vw, 1.5rem);
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  width: 42%;
-}
-.lv2-levels .lv2-levels-credits {
-  color: var(--subtle-text);
-  font-size: 1.0625rem;
-  font-variant-numeric: tabular-nums;
-}
-.lv2-levels .lv2-levels-price {
-  font-size: 1.0625rem;
-  font-variant-numeric: tabular-nums;
-}
-.lv2-levels .lv2-levels-price strong {
-  font-weight: 700;
-}
-.lv2-levels .lv2-levels-price {
-  white-space: nowrap;
-}
-/* the saving's own column: every badge starts on the same line, and the
-   cell is only as wide as the longest one */
-.lv2-levels .lv2-levels-table .lv2-levels-save {
-  padding-right: 0;
-  white-space: nowrap;
-  width: 1%;
-}
-/* every badge as wide as the longest, so both edges line up */
-.lv2-levels .lv2-levels-save .badge {
-  display: flex;
-  justify-content: center;
-}
-.lv2-levels .lv2-levels-note {
-  color: var(--subtle-text);
-  font-size: 1rem;
-  line-height: 1.5;
-  margin-top: 1.25rem;
-}
-@media (max-width: 639px) {
-  .lv2-levels .lv2-levels-table thead {
-    display: none;
-  }
-  .lv2-levels .lv2-levels-table tr {
-    border-top: 1px solid color-mix(in srgb, var(--palette-chrome-100) 10%, transparent);
-    display: grid;
-    gap: 0.25rem 1rem;
-    grid-template-columns: minmax(0, 1fr) auto;
-    padding: 1rem 0;
-  }
-  .lv2-levels .lv2-levels-table th,
-  .lv2-levels .lv2-levels-table td {
-    border: 0;
-    padding: 0;
-    width: auto;
-  }
-  .lv2-levels .lv2-levels-table tbody tr:last-child th,
-  .lv2-levels .lv2-levels-table tbody tr:last-child td {
-    border-bottom: 0;
-  }
-  .lv2-levels .lv2-levels-leads {
-    grid-column: 1 / -1;
-  }
-  /* the column headings are hidden on a phone: each figure names its unit */
-  .lv2-levels .lv2-levels-leads::after {
-    content: " leads";
-  }
-  .lv2-levels .lv2-levels-credits::after {
-    content: " credits";
-  }
-  .lv2-levels .lv2-levels-price {
-    text-align: right;
-  }
-  .lv2-levels .lv2-levels-table .lv2-levels-save {
-    display: none;
-  }
-}
-
-/* ── "Billing questions." (BillingFaq.tsx) ──
-   The heading and the way to support on one line, then the questions as
-   native <details> on rules, two columns across the container; a plus that
-   turns to a cross when its answer is open. */
-.lv2-billing .lv2-billing-head {
-  align-items: baseline;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 2rem;
-  justify-content: space-between;
-  margin-bottom: clamp(1.75rem, 4vh, 2.5rem);
-}
-.lv2-billing .lv2-billing-more {
-  font-size: 1rem;
-  line-height: 1.5;
-}
-.lv2-billing .lv2-billing-more a {
-  color: var(--text);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.lv2-billing .lv2-faq {
-  align-items: start;
+.lp-pricing-page .pr-row {
+  border-bottom: 1px solid var(--lp-ink-tr-10);
+  column-gap: 32px;
   display: grid;
-  gap: 0 clamp(2rem, 5vw, 4.5rem);
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 250px) minmax(0, 1fr);
+  padding-block: 28px;
 }
-@media (min-width: 900px) {
-  .lv2-billing .lv2-faq {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.lp-pricing-page .pr-row h2 {
+  color: var(--lp-text);
+  font-size: var(--lp-text-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 26px;
 }
-/* stacked on a phone, the second column continues the first: one rule
-   between them, not two */
-@media (max-width: 899px) {
-  .lv2-billing .lv2-faq-col + .lv2-faq-col .lv2-faq-item:first-child {
-    border-top: 0;
-  }
+.lp-pricing-page .pr-row p {
+  color: var(--lp-ink-90);
+  font-size: var(--lp-text-md);
+  line-height: 26px;
+  text-wrap: pretty;
 }
-.lv2-billing .lv2-faq-item {
-  border-top: 1px solid color-mix(in srgb, var(--palette-chrome-100) 12%, transparent);
+
+/* a compound kept on one line ("up-to-date") */
+.lp-pricing-page .pr-whole {
+  white-space: nowrap;
 }
-.lv2-billing .lv2-faq-item:last-child {
-  border-bottom: 1px solid color-mix(in srgb, var(--palette-chrome-100) 12%, transparent);
+
+/* ── the credit plan's billing details, closed (SelfServeBilling.tsx) ── */
+.lp-pricing-page .pr-billing {
+  padding-bottom: 120px;
 }
-.lv2-billing .lv2-faq-item summary {
+.lp-pricing-page .pr-billing summary {
   align-items: center;
+  color: var(--lp-text);
   cursor: pointer;
   display: flex;
-  font-size: 1.0625rem;
-  font-weight: 600;
-  gap: 1.5rem;
+  font-size: var(--lp-text-md);
+  font-weight: 500;
+  gap: 16px;
   justify-content: space-between;
-  line-height: 1.35;
+  line-height: 24px;
   list-style: none;
-  padding: 1.25rem 0;
-  text-wrap: pretty;
+  padding-block: 24px;
+  text-wrap: balance;
 }
-.lv2-billing .lv2-faq-item summary::-webkit-details-marker {
+.lp-pricing-page .pr-billing summary::-webkit-details-marker {
   display: none;
 }
-.lv2-billing .lv2-faq-item summary:focus-visible {
-  border-radius: 4px;
-  outline: 2px solid var(--text);
+.lp-pricing-page .pr-billing summary:focus-visible {
+  border-radius: var(--lp-r-2xsm);
+  outline: 2px solid var(--lp-text);
   outline-offset: 2px;
 }
-.lv2-billing .lv2-faq-icon {
-  background: color-mix(in srgb, var(--palette-chrome-100) 6%, transparent);
-  border-radius: 999px;
+/* a plus that loses its upright when the block opens */
+.lp-pricing-page .pr-billing__icon {
   flex: none;
-  height: 1.75rem;
+  height: 14px;
   position: relative;
-  transition: rotate 0.2s ease-out;
-  width: 1.75rem;
+  width: 14px;
 }
-.lv2-billing .lv2-faq-icon::before,
-.lv2-billing .lv2-faq-icon::after {
-  background: var(--text);
-  border-radius: 1px;
+.lp-pricing-page .pr-billing__icon::before,
+.lp-pricing-page .pr-billing__icon::after {
+  background: currentColor;
   content: "";
-  height: 1.5px;
-  inset: 50% auto auto 50%;
+  inset: 6px 0;
   position: absolute;
-  translate: -50% -50%;
-  width: 0.6875rem;
 }
-.lv2-billing .lv2-faq-icon::after {
-  rotate: 90deg;
+.lp-pricing-page .pr-billing__icon::after {
+  transform: rotate(90deg);
+  transition: transform 0.2s ease-out;
 }
-.lv2-billing .lv2-faq-item[open] .lv2-faq-icon {
-  rotate: 45deg;
+.lp-pricing-page .pr-billing [open] .pr-billing__icon::after {
+  transform: rotate(0deg);
 }
-.lv2-billing .lv2-faq-answer {
-  color: var(--subtle-text);
-  font-size: 1rem;
-  line-height: 1.55;
-  max-width: 40rem;
-  padding: 0 2.5rem 1.375rem 0;
-  text-wrap: pretty;
+.lp-pricing-page .pr-billing__body {
+  color: var(--lp-ink-90);
+  display: flex;
+  flex-direction: column;
+  font-size: var(--lp-text-md);
+  gap: 16px;
+  line-height: 26px;
+  max-width: 40em;
+  padding-top: 4px;
 }
+.lp-pricing-page .pr-billing__body a {
+  color: inherit;
+}
+.lp-pricing-page .pr-billing table {
+  border-collapse: collapse;
+  color: var(--lp-text);
+  font-variant-numeric: tabular-nums;
+  margin-block: 8px;
+  max-width: 420px;
+  width: 100%;
+}
+.lp-pricing-page .pr-billing :is(th, td) {
+  border-bottom: 1px solid var(--lp-ink-tr-10);
+  font-weight: 400;
+  padding-block: 10px;
+  text-align: left;
+}
+.lp-pricing-page .pr-billing :is(th, td):last-child {
+  text-align: right;
+}
+.lp-pricing-page .pr-billing thead th {
+  color: var(--lp-ink-90);
+  font-size: 14px;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .lv2-billing .lv2-faq-icon {
+  .lp-pricing-page .pr-billing__icon::after {
     transition: none;
   }
 }
 
-/* ── The closing band (PricingClose.tsx) ──
-   The trial on the left, the CTA pair and the way to /compare on the right;
-   stacked below 900px. */
-.lv2-close .lv2-close-row {
-  align-items: flex-end;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2rem 3rem;
-  justify-content: space-between;
+/* ── phones: the label over its sentence; the card keeps its two rainbow edges
+   (cta.css turns them into bands along the top and the bottom), drawn further
+   out so that the button stays on the first screen ── */
+@media (max-width: 767px) {
+  .lp-pricing-page .lp-cta {
+    padding: 8px 16px 0;
+  }
+  .lp-pricing-page .lp-cta__card {
+    padding: 88px 20px 92px;
+  }
+  .lp-pricing-page .lp-cta__card .lp-cta__art--left {
+    top: -64px;
+  }
+  .lp-pricing-page .lp-cta__card .lp-cta__art--right {
+    bottom: -120px;
+  }
+  .lp-pricing-page .lp-cta__content {
+    gap: 28px;
+  }
+  .lp-pricing-page .lp-cta__text {
+    gap: 16px;
+  }
+  .lp-pricing-page .lp-cta__title {
+    font-size: 40px;
+    letter-spacing: -1.2px;
+    max-width: none;
+  }
+  .lp-pricing-page .lp-cta__text > .lp-cta__body {
+    font-size: var(--lp-text-md);
+  }
+  .lp-pricing-page :is(.pr-rows, .pr-billing) {
+    width: calc(100% - 32px);
+  }
+  .lp-pricing-page .pr-rows {
+    padding-top: 24px;
+  }
+  .lp-pricing-page .pr-row {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 24px;
+    row-gap: 6px;
+  }
+  .lp-pricing-page .pr-billing {
+    padding-bottom: 80px;
+  }
 }
-.lv2-close .lv2-close-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-.lv2-close .lv2-close-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-.lv2-close .lv2-close-more {
-  font-size: 1rem;
-}
-.lv2-close .lv2-close-more a {
-  color: var(--text);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+
+/* the narrowest phones: "GTM warehouse" stays on one line */
+@media (max-width: 359px) {
+  .lp-pricing-page .lp-cta__title {
+    font-size: 36px;
+  }
 }
