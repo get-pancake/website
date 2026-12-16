@@ -13,18 +13,18 @@ import { AZ, EL, flat } from "../base/view.js";
 import { TOP, VIEW, agent, dye, lap, logoFace, makeLetter, openCase, pop, smooth, soft, span } from "./kit.js";
 
 const DEG = Math.PI / 180;
-// in the order the letters go out: from side to side, so that on a phone no tag covers the one before.
-// x and z are on the pad
+// in the order the letters go out: from side to side. x and z are on the pad. The scene comes in on the
+// last two (stills.json): what they say is over nothing but the pad
 const BOXES = [
   { co: "Framer", x: -1.15, z: 3.75 },
   { co: "Figma", x: 3.05, z: -0.85 },
-  { co: "Supabase", x: 1.25, z: -3.0 },
   { co: "Webflow", x: 1.1, z: 3.25 },
-  { co: "Notion", x: -0.95, z: 1.75 },
+  { co: "Supabase", x: 1.25, z: -3.0 },
   { co: "Miro", x: 3.1, z: 1.4 },
+  { co: "Notion", x: -0.95, z: 1.75 },
   { co: "Linear", x: 1.1, z: 1.0 },
 ];
-const STEP = 3.4; // seconds between two letters
+const STEP = 6; // seconds between two letters
 const LOOP = STEP * BOXES.length;
 const HOME = [-2.2, -2.35]; // your agent
 const W = 1.06;
@@ -99,38 +99,43 @@ export async function createSequences(container, options) {
   await breath();
 
   const start = new THREE.Vector3(HOME[0] + 0.9, TOP + 1.95, HOME[1] - 0.5);
-  // how high each letter flies: 2.5 over the straight line, or as high as the picture goes
+  // how high each letter flies: 2.5 over the straight line, or as high as the picture goes. One that
+  // would pass over your agent's face makes a bow, to the side it goes to
   const half = new THREE.Vector3();
   for (const b of boxes) {
     half.set(b.x, TOP + 1.25, b.z + 0.1).lerp(start, 0.5);
     b.arc = Math.min(2.5, (VIEW[3] - 0.5 - flat(half.toArray())[1]) / Math.cos(EL));
+    const side = b.x - b.z - HOME[0] + HOME[1];
+    b.bow = side < -2.5 || side > 1 ? 0 : side < -1 ? -0.6 : 0.75;
   }
   function draw(t) {
     stage.tick(t);
     letters.forEach((l) => (l.visible = false));
     for (const b of boxes) {
       const u = mod(t - b.i * STEP, LOOP);
-      // 0 the signal, 1.1 the letter leaves, 2.3 it lands, 3 the answer; the flag goes down for the next round
-      const sees = u < 0.8 ? pop(span(u, 0, 0.25)) * (1 - smooth(span(u, 0.55, 0.75))) : 0;
+      // 0 the signal, 2.3 the letter leaves, 3.45 it lands, 3.6 the answer, and all is still until the
+      // next one; the flag goes down for the next round
+      const sees = u < 0.7 ? pop(span(u, 0, 0.2)) * (1 - smooth(span(u, 0.4, 0.6))) : 0;
       b.sign.visible = sees > 0.02;
       b.sign.scale.setScalar(Math.max(sees, 0.01));
       b.sign.position.set(b.x, TOP + 2.45, b.z);
-      const fly = span(u, 1.1, 2.3);
-      if (u > 0.4 && u < 2.3) {
+      const fly = span(u, 2.3, 3.45);
+      if (u > 0.8 && u < 3.45) {
         const l = letters[b.i % 2];
         l.visible = true;
         const k = smooth(fly);
-        const up = pop(span(u, 0.4, 1.0));
-        l.position.set(lerp(start.x, b.x, k), lerp(start.y + (up - 1) * 1.3, TOP + 1.25, k) + b.arc * 4 * k * (1 - k), lerp(start.z, b.z + 0.1, k));
+        const up = pop(span(u, 0.8, 1.4));
+        const mid = 4 * k * (1 - k);
+        l.position.set(lerp(start.x, b.x, k) + b.bow * mid, lerp(start.y + (up - 1) * 1.3, TOP + 1.25, k) + b.arc * mid, lerp(start.z, b.z + 0.1, k) - b.bow * mid);
         l.rotation.set(-0.35 + 0.5 * Math.sin(k * Math.PI), AZ, 0.5 * Math.sin(k * Math.PI * 2), "YXZ");
-        l.scale.setScalar(Math.max(0.01, pop(span(u, 0.4, 0.8)) * (1 - 0.55 * smooth(span(fly, 0.86, 1)))));
+        l.scale.setScalar(Math.max(0.01, pop(span(u, 0.8, 1.2)) * (1 - 0.55 * smooth(span(fly, 0.86, 1)))));
       }
-      const yes = u < 2.6 ? 0 : 1 - smooth(span(u, LOOP - 0.7, LOOP - 0.2));
-      b.arm.rotation.x = lerp(-96, 0, soft(u, 2.6, 3.05) * yes) * DEG;
-      b.skin(C.ink30, TONE.purple.c30, smooth(span(u, 2.55, 2.85)) * yes);
+      const yes = u < 3.4 ? 0 : 1 - smooth(span(u, LOOP - 0.25, LOOP));
+      b.arm.rotation.x = lerp(-96, 0, soft(u, 3.45, 3.9) * yes) * DEG;
+      b.skin(C.ink30, TONE.purple.c30, smooth(span(u, 3.4, 3.7)) * yes);
       // what happened there, then what they answer
-      stage.tag(`seq-signal-${b.i}`, b.x, TOP + 1.95, b.z, Math.min(span(u, 0.6, 0.8), 1 - span(u, 1.8, 2.0)));
-      stage.tag(`seq-reply-${b.i}`, b.x, TOP + 1.95, b.z, Math.min(span(u, 2.8, 3.05), 1 - span(u, STEP + 1.5, STEP + 1.75)));
+      stage.tag(`seq-signal-${b.i}`, b.x, TOP + 1.95, b.z, Math.min(span(u, 0.4, 0.65), 1 - span(u, 2.65, 2.85)));
+      stage.tag(`seq-reply-${b.i}`, b.x, TOP + 1.95, b.z, Math.min(span(u, 3.6, 3.85), 1 - span(u, STEP - 0.15, STEP + 0.05)));
     }
     const [n, u] = lap(t, STEP);
     const [was, to] = [n - 1, n].map((k) => boxes[mod(k, boxes.length)].look);

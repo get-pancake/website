@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { CaseScene } from "./Case";
-import { TurnNames, useTurns } from "./Turns";
+import { TurnNames, useTurns, useWatched } from "./Turns";
 import { placeOf, USE_CASES } from "./use-cases";
 
 /** ms: the fade and the list are still by then. A set-up weighs a little on a slow device */
@@ -17,12 +17,12 @@ const SETTLED = 1000;
 export function UseCases({ all }: { all?: string }) {
   const turns = useTurns(USE_CASES);
   const { at, order, pick, step } = turns;
-  const [inView, setInView] = useState(false);
-  /** the scenes that run; the others show their still */
+  /** the scenes that are set up; the others show their still */
   const [live, setLive] = useState<readonly string[]>([]);
   /** the scenes to set up: each one that comes in front, and the next one a moment after that one runs */
   const [up, setUp] = useState<readonly number[]>([0]);
   const stage = useRef<HTMLDivElement>(null);
+  const watched = useWatched(stage);
   const none = !live.length;
   const runs = live.includes(USE_CASES[at].id);
   const after = step(1);
@@ -33,13 +33,8 @@ export function UseCases({ all }: { all?: string }) {
     const look = () => setLive(Array.from(el.querySelectorAll<HTMLElement>("[data-live]"), (scene) => scene.dataset.scene ?? ""));
     const changes = new MutationObserver(look);
     changes.observe(el, { attributeFilter: ["data-live"], subtree: true });
-    const view = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.35 });
-    view.observe(el);
     look();
-    return () => {
-      changes.disconnect();
-      view.disconnect();
-    };
+    return () => changes.disconnect();
   }, []);
   useEffect(() => {
     if (none) setUp([]); // they were all let go, as the visitor went far: the one in front starts over, alone
@@ -72,17 +67,17 @@ export function UseCases({ all }: { all?: string }) {
             <br />
             you’ll ever need
           </h2>
-          <TurnNames turns={turns} run={inView && runs} labelledBy="hs-uc-title" panel={placeOf} />
+          <TurnNames turns={turns} run={watched && runs} labelledBy="hs-uc-title" panel={placeOf} />
           {all ? (
             <a className="hs-uc__all" href={all}>
-              See all nine use cases
+              See more use cases
               <svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
                 <path d="M2 7h10M8 3l4 4-4 4" />
               </svg>
             </a>
           ) : null}
         </div>
-        <div className="hs-uc__stage" data-place ref={stage} {...turns.swipe}>
+        <div className="hs-uc__stage" data-place data-play={watched ? "" : undefined} ref={stage} {...turns.swipe}>
           {USE_CASES.map(({ id, label }, i) => (
             <div key={id} className="hs-uc__scene" role="tabpanel" id={placeOf(id)} aria-labelledby={`${placeOf(id)}-tab`} aria-hidden={i === at ? undefined : true} data-on={i === at ? "" : undefined} style={{ zIndex: order.indexOf(i) }}>
               <CaseScene id={id} label={label} wanted={up.includes(i)} />

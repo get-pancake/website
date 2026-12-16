@@ -15,7 +15,7 @@ import { Route } from "./pipes.js";
 import { panel } from "./cast.js";
 import { gone, smooth } from "./time.js";
 
-export const BEAT = 4; // seconds between two customers
+export const BEAT = 5.5; // seconds between two customers
 const LOAD = 5; // the slabs in a load of ore
 export const ROUND = LOAD * BEAT; // seconds between two loads of a layer
 const SLAB = { s: 0.7, d: 0.24, r: 0.16 };
@@ -58,9 +58,10 @@ const LINES = INTAKE.map((a) => {
 const taken = (i, j) => j * BEAT + (i ? i * LAG + SOFT / 2 : 0); // its slab of layer `i`
 const leaves = (i, j) => taken(i, j) - EARLY - LEG;
 const starts = (i, j) => leaves(i, j) - LINES[i].long / PACE - SOFT / 2;
-/** a load lands just before its first slab is cut. This is the customer each one starts with: the four
-    do not land at once, and no porter is in the way of another */
-const FIRST = [4, 4, 2, 3];
+/** a load lands just before its first slab is cut. This is the customer each one starts with. With this
+    order and BEAT, one or two porters are on their way at any time, so the eye has somebody to follow;
+    the four do not land at once, and no porter is in the way of another */
+const FIRST = [4, 4, 0, 1];
 export const landing = (i) => starts(i, FIRST[i]) - GROW - 0.1;
 export const intake = (i) => [slot(INTAKE[i], 0)[0], bed(i), LINE_Z];
 /** how big what is left of a load is, `u` seconds after it landed */

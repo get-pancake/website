@@ -3,23 +3,71 @@
 
 /* ── the warehouse (Base.tsx) ── */
 .hs-base {
-  padding: 8px 0 60px;
+  --hs-hang: 0px; /* how far its lowest tags hang under the picture */
+  padding: 8px 0 calc(16px + var(--hs-hang));
   position: relative;
 }
-/* the customers close the picture above them: more room under their logos than over them */
+/* the picture and the customers under it stand on one screen, under the menu: what is not the
+   picture (the menu, the line, the logos) takes 190px of it. The kitchen fits the same way */
+.hs-base__stage {
+  aspect-ratio: 8 / 5; /* ASPECT, in base/layout.js */
+  margin-inline: auto;
+  max-width: clamp(720px, (var(--lp-svh, 100svh) - 190px) * 8 / 5, 1280px);
+  width: 100%;
+}
+/* the customers belong to the picture: right under it, and the room goes under their logos */
 .hs-base + .lp-marquee {
-  margin-bottom: 80px;
+  margin-bottom: 64px;
+}
+@media (min-width: 768px) {
+  .hs-base + .lp-marquee .lp-marquee__slot {
+    min-height: calc(var(--lp-customer-logo-row-height) * var(--lp-marquee-scale) + 20px);
+  }
+}
+@media (max-width: 1024px) {
+  .hs-base {
+    margin-top: -48px; /* into the room the hero keeps under its buttons */
+  }
 }
 @media (max-width: 900px) {
   .hs-base + .lp-marquee {
     margin-bottom: 32px;
   }
 }
-.hs-base__stage {
-  aspect-ratio: 8 / 5; /* ASPECT, in base/layout.js */
-  margin-inline: auto;
-  max-width: 1280px;
-  width: 100%;
+@media (max-width: 767px) {
+  .hs-base {
+    margin-top: -60px;
+  }
+}
+/* the tags keep the size they can be read at, so they hang lower as the picture gets smaller */
+@media (max-width: 497px) {
+  .hs-base {
+    --hs-hang: calc((497px - 100vw) * 0.16);
+  }
+}
+
+/* ── the hero, on this page: on a phone and a tablet the rainbow and the text stand closer to the menu,
+      so that the first screen ends on the top of the warehouse (or, on a low tablet, holds the button) ── */
+@media (max-width: 1024px) {
+  .lp-hero--home {
+    --hs-lift: 44px; /* the top of the rainbow, at the highest of its turn, stays under the menu */
+  }
+  .lp-hero--home .lp-hero-art {
+    margin-top: calc(var(--hs-lift) * -1);
+  }
+  .lp-audience-page .lp-hero--home .lp-hero-inner {
+    padding-top: calc(34vw - var(--hs-lift));
+  }
+}
+@media (max-width: 767px) {
+  .lp-hero.lp-hero--home {
+    --hs-lift: 12.6vw;
+    /* on a short phone the button still clears the fold by 16px: it ends 48.84vw + 363px down */
+    --lp-hero-tuck: clamp(0px, calc(48.84vw + 379px - var(--lp-svh, 100svh)), 45px);
+  }
+  .lp-audience-page .lp-hero--home .lp-hero-inner {
+    padding-top: calc(61.44vw - var(--lp-switch-height) - 23px - var(--hs-lift) - var(--lp-hero-tuck) * 24 / 45);
+  }
 }
 /* a scene and its still, one over the other. The tags go by the size of the picture */
 :is(.hs-base__stage, .hs-scene) {
@@ -79,6 +127,35 @@
 }
 .lp .hs-base__tag b {
   font: 600 calc(var(--size) * 16) var(--lp-font-sans);
+}
+.hs-base__name {
+  display: none;
+}
+/* on a phone: the tags lower, to stay by the ore they name, and the names of the layers */
+@container (max-width: 640px) {
+  .hs-base__tag {
+    border-radius: 6px;
+    gap: calc(var(--size) * 9);
+    height: max(18px, calc(var(--size) * 36));
+    padding: 0 calc(var(--size) * 12);
+  }
+  .lp .hs-base__tag b {
+    font: 600 max(10.5px, calc(var(--size) * 22)) / 1 var(--lp-font-cond);
+  }
+  .lp .hs-base__name {
+    border-radius: 5px;
+    color: var(--lp-ink-100);
+    display: block;
+    font: 600 max(10.5px, 2.7cqw) / 1 var(--lp-font-cond);
+    left: var(--x);
+    letter-spacing: -0.005em;
+    padding: max(2px, 0.55cqw) max(5px, 1.3cqw) max(3px, 0.75cqw);
+    position: absolute;
+    top: var(--y);
+    transform: translate(1cqw, -62%);
+    white-space: nowrap;
+    z-index: 1;
+  }
 }
 
 /* ── a use case: its scene (the block itself is in use-cases.css) ── */

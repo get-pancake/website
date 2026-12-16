@@ -14,14 +14,14 @@ import { TOP, agent, lap, logoFace, makeToken, openCase, pop, soft, span } from 
 const N = 6;
 const PITCH = 1.05;
 const MID = 0.78; // the middle of the board, on x and z
-const STEP = 4.2; // seconds between two waves
+const STEP = 4.5; // seconds between two waves
 const DISH = [-2.98, -2.98];
 // row by row, from the back; the ones in `NEWS` are where they are on purpose
 const BOARD = [
   ["zoom", "Brex", "mark-2", "Intercom", "asana", "Loom"],
-  ["Miro", "mark-0", "canva", "sentry", "Figma", "quickbooks"],
+  ["Miro", "mark-0", "shopify", "sentry", "Figma", "quickbooks"],
   ["trello", "Mixpanel", "Notion", "mark-3", "dropbox", "Framer"],
-  ["mark-4", "shopify", "jira", "Vercel", "mark-1", "discord"],
+  ["mark-4", "canva", "jira", "Vercel", "mark-1", "discord"],
   ["Airtable", "clickup", "mark-5", "zendesk", "Linear", "docker"],
   ["Perplexity", "cloudflare", "Webflow", "calendly", "Supabase", "mark-6"],
 ];
@@ -77,7 +77,8 @@ export async function createTam(container, options) {
     const sign = bang(0.15, C.pink40);
     sign.rotation.set(-EL, AZ, 0, "YXZ");
     root.add(sign);
-    return { ...q, i, cell, token, base: own(token.base), tile: own(token.tile), c30: new THREE.Color(q.tone.c30), pillar, sign };
+    const late = 0.22 + cell.far / 5.2; // the wave is on it, seconds after it set off
+    return { ...q, i, cell, late, token, base: own(token.base), tile: own(token.tile), c30: new THREE.Color(q.tone.c30), pillar, sign };
   });
   await breath();
 
@@ -109,9 +110,9 @@ export async function createTam(container, options) {
     });
     tiles.instanceMatrix.needsUpdate = true;
     tiles.instanceColor.needsUpdate = true;
-    for (const { i, cell, token, base, tile, c30, pillar, sign } of news) {
+    for (const { i, cell, late, token, base, tile, c30, pillar, sign } of news) {
       // seconds since the wave was on it, for the one time out of six it has news
-      const a = mod(t - i * STEP, STEP * news.length) - (0.1 + cell.far / 5.2 + 0.12);
+      const a = mod(t - i * STEP, STEP * news.length) - late;
       // up when it lights, back in its row a step later, at rest two steps later
       const k = soft(a, 0, 0.25) * (1 - soft(a, STEP * 2.2, STEP * 2.6));
       const rise = soft(a, 0, 0.5) * (1 - 0.9 * soft(a, STEP - 0.7, STEP)) * k;
@@ -132,7 +133,9 @@ export async function createTam(container, options) {
       sign.visible = call > 0.02;
       sign.scale.setScalar(Math.max(call, 0.01));
       sign.position.set(cell.x, y0 + 2.05, cell.z);
-      stage.tag(`tam-${i}`, cell.x, y0 + up + 0.55, cell.z, a < STEP ? Math.min(span(a, 0.6, 0.82), 1 - span(a, STEP - 0.75, STEP - 0.5)) : 0);
+      // what it is, until the next wave sets off
+      const end = STEP + 0.15 - late;
+      stage.tag(`tam-${i}`, cell.x, y0 + up + 0.55, cell.z, Math.min(span(a, 0.6, 0.82), 1 - span(a, end - 0.2, end)));
     }
     // the dish looks where the news came from, and listens again
     const to = news[mod(n, news.length)].cell;

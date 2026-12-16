@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
 
 /**
  * A list of names, and a stage that shows one of them at a time: the use cases (UseCases.tsx) and the
@@ -47,7 +47,8 @@ export function useTurns(items: readonly Turn[]) {
     /** for the stage */
     swipe: {
       onPointerDown: (e: PointerEvent) => {
-        from.current = e.pointerType === "mouse" ? null : { x: e.clientX, y: e.clientY };
+        // a second finger is a pinch, not a swipe
+        from.current = e.pointerType === "mouse" || !e.isPrimary ? null : { x: e.clientX, y: e.clientY };
       },
       onPointerUp: (e: PointerEvent) => {
         const a = from.current;
@@ -63,8 +64,28 @@ export function useTurns(items: readonly Turn[]) {
   };
 }
 
+/** Whether somebody watches the stage: from the moment half of it is there, or it fills half of the
+    screen, until hardly any of it is. A story starts when there is somebody to see it */
+export function useWatched(stage: RefObject<HTMLElement>) {
+  const [watched, setWatched] = useState(false);
+  useEffect(() => {
+    const view = new IntersectionObserver(
+      ([{ intersectionRatio, intersectionRect, rootBounds }]) => {
+        const seen = Math.max(intersectionRatio, rootBounds ? intersectionRect.height / rootBounds.height : 0);
+        if (seen >= 0.5) setWatched(true);
+        else if (seen < 0.15) setWatched(false);
+      },
+      { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8] },
+    );
+    view.observe(stage.current!);
+    return () => view.disconnect();
+  }, [stage]);
+  return watched;
+}
+
 /** The names. `run` is whether the one in front plays: the strip that shows how far it is waits until
-    then. `panel` gives the id of its panel on the stage */
+    then, and while the keyboard is on the names. `panel` gives the id of its panel on the stage. Chromium
+    says that the strip is over, after no time at all, when it sets off: that one does not count */
 export function TurnNames({ turns, run, labelledBy, panel }: { turns: ReturnType<typeof useTurns>; run: boolean; labelledBy: string; panel: (id: string) => string }) {
   const { items, at, byHand, step, pick, next } = turns;
   const names = useRef<HTMLDivElement>(null);
@@ -92,7 +113,7 @@ export function TurnNames({ turns, run, labelledBy, panel }: { turns: ReturnType
         >
           <span className="hs-names__tab" aria-hidden="true">
             <span className="hs-names__short">{tab}</span>
-            {i === at && <span className="hs-names__bar" data-run={byHand ? undefined : run ? "on" : "held"} style={{ "--stay": `${stay}s` } as CSSProperties} onAnimationEnd={next} />}
+            {i === at && <span className="hs-names__bar" data-run={byHand ? undefined : run ? "on" : "held"} style={{ "--stay": `${stay}s` } as CSSProperties} onAnimationEnd={(e) => e.elapsedTime > 0 && next()} />}
           </span>
           <span className="hs-names__name" id={`${panel(id)}-name`}>
             {title}

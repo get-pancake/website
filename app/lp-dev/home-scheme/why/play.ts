@@ -29,15 +29,15 @@ const each = <T,>(n: number, make: (k: number) => T) => Array.from({ length: n }
 const REELS: Record<string, { time: number; tracks: Tracks }> = {
   // one source after the other comes in and makes its part of the ring; with the five, the lights go on
   truth: {
-    time: 4,
+    time: 4.5,
     tracks: Object.assign(
       {
-        account: fades(2.9),
-        result: rises(3.3),
+        account: fades(3.6),
+        result: rises(4),
       },
       ...each(5, (k) => ({
-        ...drawn(`road${k}`, 0.35 + k * 0.42, 0.62),
-        [`part${k}`]: fades(0.85 + k * 0.42, 0.35),
+        ...drawn(`road${k}`, 0.4 + k * 0.6, 0.6),
+        [`part${k}`]: fades(0.9 + k * 0.6, 0.35),
       })),
     ),
   },
@@ -80,16 +80,18 @@ const REELS: Record<string, { time: number; tracks: Tracks }> = {
   },
   // the same five colours reach the three agents together
   agents: {
-    time: 3,
+    time: 3.7,
     tracks: {
-      ...drawn("ribbons", 0.5, 1.3),
-      rings: fades(1.55, 0.45),
-      result: rises(2.1),
+      ...drawn("ribbons", 0.6, 1.8),
+      rings: fades(2.3),
+      result: rises(3.2),
     },
   },
 };
 
+/** a part comes to rest; what is drawn goes at a pace the eye can follow */
 const EASE = "cubic-bezier(0.22, 0.8, 0.26, 1)";
+const DRAW = "cubic-bezier(0.45, 0, 0.3, 1)";
 function frames(track: Track, time: number): Keyframe[] {
   const all = [...track];
   if (all[0][0] > 0) all.unshift([0, all[0][1]]);
@@ -98,18 +100,21 @@ function frames(track: Track, time: number): Keyframe[] {
   const fade = all.some(([, { o }]) => o !== undefined);
   const move = all.some(([, { x, y, w, h }]) => x || y || w || h);
   const grow = all.some(([, { long }]) => long !== undefined);
+  const easing = all.some(([, { w }]) => w) ? DRAW : EASE;
   const px = (n = 0) => `${((100 * n) / TOY_ART.truth.size[0]).toFixed(3)}cqw`;
   return all.map(([at, { o = 1, x, y, w, h, long = 1 }]) => ({
     offset: at / time,
-    easing: EASE,
+    easing,
     ...(fade && { opacity: o }),
     ...(move && { translate: `${w ? `${100 * w}%` : px(x)} ${h ? `${100 * h}%` : px(y)}` }),
     ...(grow && { scale: `1 ${long}` }),
   }));
 }
 
-/** The picture `id`, held on its first moment. Nothing for a visitor who asked for less motion */
-export function play(picture: HTMLElement, id: string) {
+export type Reel = ReturnType<typeof play>;
+/** The picture `id`, held on its first moment; `over` is called at its last one. Nothing moves for a
+    visitor who asked for less motion */
+export function play(picture: HTMLElement, id: string, over?: () => void) {
   const { time, tracks } = REELS[id];
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const parts = calm
@@ -121,6 +126,7 @@ export function play(picture: HTMLElement, id: string) {
         motion.pause();
         return [motion];
       });
+  if (over) parts[0]?.addEventListener("finish", over); // they are all as long
   const live = () => parts.filter(({ playState }) => playState !== "finished" && playState !== "idle");
   return {
     run: () => live().forEach((part) => part.play()),

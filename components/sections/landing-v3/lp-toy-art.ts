@@ -14,7 +14,7 @@ export const ART_AGENTS = {
  "layers": {
   "plate": {"src":"/lp/toys/agents/plate.webp","x":19,"y":82,"w":548,"h":385},
   "ribbons": {"src":"/lp/toys/agents/ribbons.webp","x":155,"y":109,"w":343,"h":330},
-  "rings": {"src":"/lp/toys/agents/rings.webp","x":428,"y":82,"w":127,"h":371},
+  "rings": {"src":"/lp/toys/agents/rings.webp","x":428,"y":82,"w":127,"h":372},
   "agents": {"src":"/lp/toys/agents/agents.webp","x":453,"y":23,"w":136,"h":404}
  },
  "anchors": {
@@ -337,15 +337,15 @@ export const ART_TRUTH = {
  "layers": {
   "plate": {"src":"/lp/toys/truth/plate.webp","x":218,"y":31,"w":522,"h":429},
   "road0": {"src":"/lp/toys/truth/road0.webp","x":262,"y":70,"w":336,"h":148},
-  "road1": {"src":"/lp/toys/truth/road1.webp","x":262,"y":155,"w":336,"h":89},
+  "road1": {"src":"/lp/toys/truth/road1.webp","x":262,"y":156,"w":336,"h":88},
   "road2": {"src":"/lp/toys/truth/road2.webp","x":262,"y":241,"w":336,"h":33},
-  "road3": {"src":"/lp/toys/truth/road3.webp","x":262,"y":270,"w":336,"h":89},
-  "road4": {"src":"/lp/toys/truth/road4.webp","x":262,"y":296,"w":336,"h":148},
-  "part0": {"src":"/lp/toys/truth/part0.webp","x":620,"y":169,"w":87,"h":73},
-  "part1": {"src":"/lp/toys/truth/part1.webp","x":505,"y":165,"w":121,"h":46},
+  "road3": {"src":"/lp/toys/truth/road3.webp","x":262,"y":271,"w":336,"h":88},
+  "road4": {"src":"/lp/toys/truth/road4.webp","x":262,"y":297,"w":336,"h":148},
+  "part0": {"src":"/lp/toys/truth/part0.webp","x":621,"y":170,"w":86,"h":73},
+  "part1": {"src":"/lp/toys/truth/part1.webp","x":507,"y":165,"w":119,"h":47},
   "part2": {"src":"/lp/toys/truth/part2.webp","x":482,"y":197,"w":46,"h":86},
-  "part3": {"src":"/lp/toys/truth/part3.webp","x":505,"y":268,"w":121,"h":47},
-  "part4": {"src":"/lp/toys/truth/part4.webp","x":620,"y":237,"w":87,"h":73},
+  "part3": {"src":"/lp/toys/truth/part3.webp","x":507,"y":268,"w":118,"h":48},
+  "part4": {"src":"/lp/toys/truth/part4.webp","x":621,"y":238,"w":86,"h":73},
   "dark": {"src":"/lp/toys/truth/dark.webp","x":536,"y":139,"w":178,"h":130},
   "account": {"src":"/lp/toys/truth/account.webp","x":536,"y":139,"w":178,"h":130}
  },

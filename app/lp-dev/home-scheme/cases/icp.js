@@ -14,7 +14,7 @@ import { TONE } from "../base/cast.js";
 import { TOP, agent, dye, makeFlag, makeToken, openCase, pop, smooth, soft, span } from "./kit.js";
 
 const DEG = Math.PI / 180;
-const LOOP = 10.6; // seconds
+const LOOP = 12; // seconds
 /** how wide the target is: at first, and after each turn of the dial */
 const WIDE = [3.45, 2.48, 1.42];
 /** how many people work there, from and to: the line of the tag, which goes with the target */
@@ -23,22 +23,22 @@ const PEOPLE = [
   [80, 600],
   [100, 400],
 ];
-const TURNS = [3.5, 7.2]; // when the dial turns: there is time to read what came before
+const TURNS = [3.3, 7.7]; // when the dial turns: there is time to read what came before
 const TURN = 1.1; // how long it takes
 /** who: how far from the middle, in which direction, and when the deal is won or lost. Those nobody
     heard of yet have no date */
 const DEALS = [
-  { co: "Notion", r: 0.9, a: 45, won: 1.4 },
-  { co: "Linear", r: 0.9, a: 165, won: 5.9 },
-  { co: "Vercel", r: 0.9, a: 285, won: 8.8 },
+  { co: "Notion", r: 0.9, a: 45, won: 1.1 },
+  { co: "Linear", r: 0.9, a: 165, won: 5.5 },
+  { co: "Vercel", r: 0.9, a: 285, won: 9.2 },
   { co: "Webflow", r: 1.99, a: 60 },
-  { co: "Mixpanel", r: 1.99, a: 350, lost: 5.1 },
+  { co: "mark-6", r: 1.99, a: 350, lost: 4.7 },
   { co: "Framer", r: 1.99, a: 140 },
   { co: "Airtable", r: 2.97, a: 110 },
   { co: "Miro", r: 2.97, a: 35 },
   { co: "Loom", r: 2.97, a: 170 },
   { co: "Figma", r: 2.97, a: 262 },
-  { co: "Brex", r: 2.97, a: 344, lost: 0.6 },
+  { co: "mark-5", r: 2.97, a: 344, lost: 0.4 },
 ];
 // the target, from its edge to its middle: each step is as wide as that part of it
 const STEPS = [

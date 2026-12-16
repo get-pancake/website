@@ -85,7 +85,7 @@ function rehearse(renderer, fn, into = null) {
 
 const FULL = 2; // device pixels for one of the page, at most
 const STEP = 0.75;
-const COVERED = 400; // ms: the fade between two scenes is over (use-cases.css)
+const COVERED = 500; // ms: the fade between two scenes is over (use-cases.css)
 let ratio = 1; // how much of that the scenes are drawn at
 let gaveUp = false;
 const alive = new Set();
@@ -268,7 +268,7 @@ export async function createStage(container, { view, still = false, signal, ligh
   renderer.shadowMap.type = THREE.VSMShadowMap;
   renderer.capabilities.getMaxAnisotropy(); // asked now: later, the card is busy
   const canvas = renderer.domElement;
-  canvas.style.cssText = "display:block;height:100%;touch-action:pan-y;visibility:hidden;width:100%";
+  canvas.style.cssText = "display:block;height:100%;touch-action:pan-y pinch-zoom;visibility:hidden;width:100%";
   canvas.addEventListener("webglcontextlost", dispose, { once: true }); // the browser took it back
   container.appendChild(canvas);
   if (still) container.querySelectorAll("[data-tag]").forEach((el) => el.removeAttribute("style")); // a capture shows its own moment
@@ -461,6 +461,11 @@ export async function createStage(container, { view, still = false, signal, ligh
         draw(now);
         render();
       },
+      /** back to its first moment, for the next time it is in front */
+      rewind() {
+        now = time;
+        going = 0;
+      },
       dispose,
     };
     api.seek(time);
@@ -470,14 +475,20 @@ export async function createStage(container, { view, still = false, signal, ligh
     alive.add(api);
     if (!still) {
       // off the screen it stops, and it goes on from the same moment. Where scenes take turns on one
-      // place (useScene.ts), so does the one that leaves, once the next one covers it
+      // place (useScene.ts), each turn tells its story from the start: the scene waits on its first
+      // moment until the place says `data-play`, and it goes back there once the next one covers it
       const turn = container.closest("[data-place] > *");
+      const place = turn?.parentElement;
       let seen = false;
       let leave = 0;
+      const gone = () => {
+        stop(api);
+        api.rewind();
+      };
       const look = () => {
         clearTimeout(leave);
-        if (turn && !turn.hasAttribute("data-on")) leave = setTimeout(stop, COVERED, api);
-        else if (seen) start(api);
+        if (turn && !turn.hasAttribute("data-on")) leave = setTimeout(gone, COVERED);
+        else if (seen && (!place || place.hasAttribute("data-play"))) start(api);
         else stop(api);
       };
       const watch = new IntersectionObserver(
@@ -489,7 +500,10 @@ export async function createStage(container, { view, still = false, signal, ligh
       );
       watch.observe(container);
       const turns = new MutationObserver(look);
-      if (turn) turns.observe(turn, { attributeFilter: ["data-on"] });
+      if (turn) {
+        turns.observe(turn, { attributeFilter: ["data-on"] });
+        turns.observe(place, { attributeFilter: ["data-play"] });
+      }
       ends.push(() => {
         clearTimeout(leave);
         watch.disconnect();

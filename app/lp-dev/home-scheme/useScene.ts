@@ -9,7 +9,8 @@ import type { Scene } from "./base/base";
  * the nearest first. base/stage.js does the rest (the pauses, the takeover, the pace).
  *
  * The still is the picture for who asked for less motion, and where WebGL is missing or too slow. The
- * memory goes back once the place is far, and the scene is set up again on the way back.
+ * memory goes back once the place is far, and the scene is set up again on the way back. If the browser
+ * takes the card back before that, the still is there at once and the scene is set up again, one time.
  */
 
 export type Options = { font: string; still: boolean; time?: number; signal: AbortSignal };
@@ -51,6 +52,7 @@ export function useScene(stage: RefObject<HTMLDivElement>, name: string, make: (
     let far: IntersectionObserver | undefined;
     let job: Job | undefined;
     let boot = new AbortController();
+    let again = 1;
     const stop = () => {
       boot.abort();
       far?.disconnect();
@@ -78,6 +80,11 @@ export function useScene(stage: RefObject<HTMLDivElement>, name: string, make: (
           job = {
             el,
             async boot() {
+              const lost = () => {
+                stop();
+                if (again-- > 0) watch();
+              };
+              el.addEventListener("webglcontextlost", lost, { capture: true, signal });
               try {
                 const font = getComputedStyle(el.querySelector(".hs-face")!).fontFamily;
                 await document.fonts.load(`600 64px ${font}`, "CRM");

@@ -5,7 +5,7 @@ import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "rea
 
 import { ClaudeMark, CodexMark, GrokBotMark, MuseMark } from "@/components/sections/landing-v3/LpAgentMarks";
 
-import { SPOTS } from "./base/layout";
+import { CORNERS, SPOTS } from "./base/layout";
 import { MARKS, type MarkId } from "./data";
 import stills from "./stills.json";
 import { useScene } from "./useScene";
@@ -47,6 +47,15 @@ const TAGS: readonly { id: string; label?: string; things: ReactNode }[] = [
   { id: "apps", label: "Custom apps", things: null },
 ];
 
+/** the names of the layers are on their plates, in the scene. On a phone they are too small to read
+    there, and the page says them beside the layers, in the colours of the plates */
+const NAMES: readonly [string, string, string][] = [
+  ["crm", "CRM", "var(--lp-yellow-30)"],
+  ["product", "Product", "var(--lp-pink-30)"],
+  ["billing", "Billing", "var(--lp-purple-30)"],
+  ["market", "Market", "var(--lp-green-20)"],
+];
+
 export function Base({ time }: { time?: number }) {
   const stage = useRef<HTMLDivElement>(null);
   useScene(stage, "base", async (el, options) => (await import("./base/base")).createBase(el, { ...options, time: time ?? stills.base.at }), time);
@@ -60,6 +69,7 @@ export function Base({ time }: { time?: number }) {
     const outs = tags.filter((t) => t.dataset.out !== undefined).reverse(); // from the top down
     const place = () => {
       const box = el.parentElement!.getBoundingClientRect();
+      const room = el.clientWidth > 640 ? 3 : 2;
       for (const side of [ins, outs]) {
         let last: DOMRect | null = null;
         for (const tag of side) {
@@ -67,8 +77,8 @@ export function Base({ time }: { time?: number }) {
           const t = tag.getBoundingClientRect();
           const over = Math.max(0, t.right + 8 - box.right) - Math.max(0, box.left + 8 - t.left);
           tag.style.marginLeft = `${-over}px`;
-          const meets = last && t.left - over < last.right && t.right - over > last.left && t.top < last.bottom + 3;
-          if (last && meets) tag.style.marginTop = `${last.bottom + 3 - t.top}px`;
+          const meets = last && t.left - over < last.right && t.right - over > last.left && t.top < last.bottom + room;
+          if (last && meets) tag.style.marginTop = `${last.bottom + room - t.top}px`;
           last = tag.getBoundingClientRect();
         }
       }
@@ -79,10 +89,15 @@ export function Base({ time }: { time?: number }) {
     return () => watch.disconnect();
   }, []);
   return (
-    <section className="hs-base" aria-label="CRM, product, billing and market data in one warehouse, for your AI agents, your CRM and your own apps">
+    <section className="hs-base" id="how-it-works" aria-label="CRM, product, billing and market data in one warehouse, for your AI agents, your CRM and your own apps">
       <div className="hs-base__stage" ref={stage}>
         <span className="hs-face" aria-hidden="true" />
         <img className="hs-still" src="/lp-scheme/still/base.webp" srcSet="/lp-scheme/still/base-1280.webp 1280w, /lp-scheme/still/base.webp 2560w" sizes="min(100vw, 1280px)" alt="" />
+        {NAMES.map(([id, name, tone]) => (
+          <span key={id} className="hs-base__name" aria-hidden="true" style={{ "--x": `${CORNERS[id][0]}cqw`, "--y": `${CORNERS[id][1]}cqh`, background: tone } as CSSProperties}>
+            {name}
+          </span>
+        ))}
         {TAGS.map((t) => (
           <div key={t.id} className="hs-base__tag" data-out={t.label ? "" : undefined} style={{ "--x": `${SPOTS[t.id][0]}cqw`, "--y": `${SPOTS[t.id][1]}cqh` } as CSSProperties}>
             {t.label ? <strong>{t.label}</strong> : null}

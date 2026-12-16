@@ -17,7 +17,7 @@ const WIN = { x: 0.7, z: -0.3, w: 5.1, h: 3.15, d: 0.3 };
 const ROW = { w: 4.66, h: 0.68 };
 const SLOT = [2.06, 1.28, 0.5]; // the middle of each row
 const BOX = -ROW.w / 2 + 0.42; // the tick box, on x
-const LOOP = 13;
+const LOOP = 12.9;
 const LISTS = [
   [
     ["Linear", "Back on pricing", TONE.yellow],
@@ -31,9 +31,9 @@ const LISTS = [
   ],
 ];
 /** when the crane picks each row up, when it sets it, and when somebody ticks it */
-const PICK = [1.0, 3.3, 5.6];
+const PICK = [0.9, 2.8, 4.7];
 const SET = PICK.map((a) => a + 1.4);
-const DONE = [5.1, 7.1, 8.9];
+const DONE = [7.1, 8.2, 9.3];
 const [ASKS, LOOKS] = [Math.atan2(-0.95, -0.3), Math.atan2(-0.35, -0.94)]; // which way the team looks
 
 /** the team's pointer, with its white edge */
@@ -138,7 +138,7 @@ export async function createApps(container, options) {
       const a = PICK[k];
       const over = soft(u, a + 0.15, a + 0.85);
       const down = soft(u, a + 0.8, SET[k]);
-      const size = pop(span(u, a - 0.1, a + 0.22)) * (1 - soft(u, 11 + k * 0.14, 11.5 + k * 0.14));
+      const size = pop(span(u, a - 0.1, a + 0.22)) * (1 - soft(u, 12 + k * 0.14, 12.5 + k * 0.14));
       g.visible = size > 0.02;
       g.position.set(lerp(hang, WIN.x, over) - WIN.x, lerp(above, SLOT[k], down), face + 0.02 + 0.16 * (1 - soft(down, 0.75, 1)));
       g.scale.setScalar(Math.max(size, 0.01));
@@ -176,8 +176,8 @@ export async function createApps(container, options) {
       const asks = i ? 0 : soft(u, 0.2, 0.5) * (1 - soft(u, 2.0, 2.4));
       pose({ x, y: TOP, z, face: lerp(LOOKS, ASKS, asks), hop: glad + (i ? 0 : hops(0.3, 2.1)), blink: blinks(t, i) });
     });
-    stage.tag("apps-ask", team[0].x, TOP + 1.3, team[0].z, Math.min(span(u, 0.3, 0.55), 1 - span(u, 7.9, 8.2)));
-    const work = smooth(span(u, 0.8, 1.4)) * (1 - smooth(span(u, 6.8, 7.4)));
+    stage.tag("apps-ask", team[0].x, TOP + 1.3, team[0].z, Math.min(span(u, 0.3, 0.55), 1 - span(u, 6.3, 6.5)));
+    const work = smooth(span(u, 0.7, 1.3)) * (1 - smooth(span(u, 6.1, 6.7)));
     robot(t, { face: 40 * DEG, look: lerp(0.2 * Math.sin(t * 0.7), 0.5 * Math.sin(t * 1.3), work) + 0.1 });
   }
   return stage.play(draw, options);

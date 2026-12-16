@@ -15,7 +15,7 @@ import { TOP, agent, blinks, dye, lap, logoFace, openCase, pop, smooth, soft, sp
 
 const DEG = Math.PI / 180;
 const F = { s: 1.72, h: 0.82, r: 0.4 };
-const STEP = 3.6; // seconds between two floors
+const STEP = 6; // seconds between two floors
 const MORE = 3; // floors each one gets
 const GAP = 1.15; // how high the roof jumps
 const PLOTS = [
@@ -102,12 +102,12 @@ export async function createUpsell(container, options) {
     const from = [p.from[0] + k * 0.3, p.from[1] - k * 0.1];
     const spot = [p.x - 0.12 + k * 0.66, p.z + F.s / 2 + 0.46];
     const door = [p.x, p.z + F.s / 2 - 0.1];
-    const there = -0.2 + k * 0.16;
-    const off = 2.0 + k * 0.3;
-    const [c, d] = [span(u, there - 1.3, there), span(u, off, off + 0.6)];
+    const there = 0.95 + k * 0.16;
+    const off = 3.35 + k * 0.3;
+    const [c, d] = [span(u, there - 1.05, there), span(u, off, off + 0.6)];
     const [come, go] = [smooth(c), smooth(d)];
     const [a, b, w] = d > 0 ? [spot, door, go] : [from, spot, come];
-    const size = Math.min(pop(span(u, there - 1.4, there - 1.1)), 1 - soft(d, 0.45, 0.9));
+    const size = Math.min(pop(span(u, there - 1.1, there - 0.8)), 1 - soft(d, 0.45, 0.9));
     // while it waits it looks at the door, and hops
     const waits = soft(u, there - 0.1, there + 0.2) * (1 - soft(u, off - 0.35, off));
     const face = veer(veer(way(from, spot), WAIT, soft(u, there - 0.3, there + 0.15)), way(spot, door), soft(u, off - 0.35, off + 0.1));
@@ -133,15 +133,15 @@ export async function createUpsell(container, options) {
     const v = t - turn * LOOP; // from -LEAD on
     const [step, pull] = lap(v, STEP);
     const works = step >= 0 && step < WORK;
-    stick.rotation.x = lerp(-32, 34, works ? smooth(span(pull, 0.85, 1.1)) - smooth(span(pull, 1.7, 2.3)) : 0) * DEG;
+    stick.rotation.x = lerp(-32, 34, works ? smooth(span(pull, 2.35, 2.6)) - smooth(span(pull, 3.3, 3.9)) : 0) * DEG;
     for (const p of plots) {
       // the floors it got so far, and the seconds since it was full the last time
       const got = clamp(Math.floor((v - p.i * STEP) / (PLOTS.length * STEP)) + 1, 0, MORE);
       const u = got ? v - (p.i + (got - 1) * PLOTS.length) * STEP : -1;
       const base = Math.max(got, 1); // floors before the last one
       // full: the roof goes up, a floor opens under it, and both come down
-      const jump = soft(u, 1.0, 1.45) * (1 - soft(u, 1.6, 2.1));
-      const made = pop(span(u, 1.2, 1.5));
+      const jump = soft(u, 2.5, 2.95) * (1 - soft(u, 3.1, 3.6));
+      const made = pop(span(u, 2.7, 3));
       p.floors.forEach(({ g, lit, fresh, panes }, k) => {
         const last = got > 0 && k === base;
         const size = last ? Math.max(made, 0.01) : 1;
@@ -151,7 +151,7 @@ export async function createUpsell(container, options) {
         // a new floor fills up, window by window
         lit.visible = !last;
         fresh.visible = last;
-        if (last) panes.forEach((glow, n) => glow(DARK, LIT, soft(u, 2.35 + n * 0.14, 2.6 + n * 0.14)));
+        if (last) panes.forEach((glow, n) => glow(DARK, LIT, soft(u, 3.85 + n * 0.14, 4.1 + n * 0.14)));
       });
       p.high = (base + made) * F.h + jump * GAP;
       p.roof.position.set(p.x, TOP + p.high - 0.02, p.z);
@@ -161,8 +161,8 @@ export async function createUpsell(container, options) {
     const by = plots[works ? step % PLOTS.length : 1];
     const now = works
       ? [
-          [`up-full-${mod(turn, 2)}-${step}`, Math.min(span(pull, 0.1, 0.35), 1 - span(pull, 1.8, 2.0))],
-          [`up-more-${step}`, Math.min(span(pull, 2.1, 2.35), 1 - span(pull, STEP - 0.2, STEP))],
+          [`up-full-${mod(turn, 2)}-${step}`, Math.min(span(pull, 0.75, 1), 1 - span(pull, 2.75, 2.95))],
+          [`up-more-${step}`, Math.min(span(pull, 3.6, 3.85), 1 - span(pull, STEP - 0.2, STEP))],
         ]
       : [];
     for (const [id] of shown) if (!now.some(([n]) => n === id)) stage.tag(id, 0, 0, 0, 0);

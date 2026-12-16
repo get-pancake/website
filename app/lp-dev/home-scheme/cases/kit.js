@@ -17,6 +17,7 @@ import { EL, windowOn } from "../base/view.js";
 
 export { blinks, lap, smooth, soft };
 
+const CALM = 0.45; // the energy runs slower here than in the base: the story is elsewhere
 const PAD = { s: 8.6, h: 0.42, r: 1.3 };
 /** where things stand */
 export const TOP = PAD.h + 0.03;
@@ -69,8 +70,8 @@ export async function openCase(container, { logos, marks, tone, still, signal })
     art: (names) => loadLogos(names, (id) => (id.startsWith("mark-") ? marks[+id.slice(5)] : logos[id] || `/integrations/${id}.svg`), breath),
     /** what moves in every case; call it first */
     tick(t) {
-      clock.value = t;
-      run(t);
+      clock.value = t * CALM;
+      run(t * CALM);
     },
   };
 }
@@ -165,12 +166,12 @@ export function agent(root, tex, at, knob = C.pink30, scale = 1.12) {
   return (t, { x = at[0], y = TOP, z = at[1], face = Math.PI / 4, look = Math.sin(t * 0.7) * 0.3 } = {}) => r.pose({ x, y, z, face, look, hover: 0.02 + 0.025 * Math.sin(t * 1.7), blink: blinks(t, 2) });
 }
 
-/** an envelope, its flap to the front, centred */
+/** an envelope in the colour of your agents, its flap to the front, centred */
 const FLAP = new THREE.Shape([new THREE.Vector2(-0.33, 0.2), new THREE.Vector2(0.33, 0.2), new THREE.Vector2(0, -0.07)]);
 export function makeLetter(parent, seal = C.pink30) {
   const root = group(parent);
-  mesh(panel(0.78, 0.5, 0.08, 0.08, 0.03), M.soft(C.ink0, 0.6), root, 0, 0, -0.04);
-  const flap = mesh(new THREE.ExtrudeGeometry(FLAP, { depth: 0.015, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.02, bevelSegments: 2 }), M.soft(C.ink40, 0.7), root, 0, 0, 0.042, false);
+  mesh(panel(0.78, 0.5, 0.08, 0.08, 0.03), M.soft(TONE.blue.c30, 0.55), root, 0, 0, -0.04);
+  const flap = mesh(new THREE.ExtrudeGeometry(FLAP, { depth: 0.015, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.02, bevelSegments: 2 }), M.soft(C.ink0, 0.6), root, 0, 0, 0.042, false);
   flap.receiveShadow = false;
   const dot = mesh(G.sphere(0.075, 16, 12), M.soft(seal, 0.5), root, 0, -0.05, 0.065, false);
   dot.scale.z = 0.4;

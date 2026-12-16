@@ -13,7 +13,7 @@
   display: grid;
   grid-template-columns: var(--hs-names) minmax(0, 1fr);
   margin-inline: auto;
-  width: min(1280px, calc(100% - 48px));
+  width: min(1296px, calc(100% - 64px)); /* as the bar of the menu */
 }
 .hs-uc__text {
   align-self: center;
@@ -66,6 +66,11 @@
   color: var(--lp-text);
   font-weight: 600;
 }
+@media (hover: hover) {
+  .hs-names > button:hover :is(.hs-names__name, .hs-names__short) {
+    color: var(--lp-text);
+  }
+}
 /* the sentence folds with its name, as in the list of the homepage (dive.css). Each one keeps the room
    of `--lines` lines, so one opens by as much as the other closes and the list never changes height */
 .hs-names__fold {
@@ -114,7 +119,8 @@
 .hs-names__bar[data-run] {
   animation: hs-names-bar var(--stay) linear both;
 }
-.hs-names__bar[data-run="held"] {
+.hs-names__bar[data-run="held"],
+.hs-names:focus-within .hs-names__bar[data-run] {
   animation-play-state: paused;
 }
 @keyframes hs-names-bar {
@@ -159,11 +165,12 @@
   isolation: isolate;
   margin: 0 0 -8%;
   min-width: 0;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 /* what a scene draws is 2.6% to 92.3% of its width: that part is as wide as the stage.
-   The scenes lie on the same spot. The new one comes over the old one, which goes once it is covered:
-   their pads are the same, so the pad never fades. It stops by itself then (base/stage.js) */
+   The scenes lie on the same spot. The new one comes over the old one, which goes a little later and
+   is gone when the new one is there: their pads are the same, so the pad never fades. It stops by
+   itself then (base/stage.js) */
 .hs-uc__scene {
   grid-area: 1 / 1;
   margin-left: -2.9%;
@@ -171,14 +178,20 @@
   opacity: 0;
   position: relative;
   transition:
-    opacity 0.16s linear 0.2s,
-    visibility 0s linear 0.36s;
+    opacity 0.25s linear 0.15s,
+    visibility 0s linear 0.4s;
   visibility: hidden;
   width: 111.48%;
 }
+/* its tags go first: two scenes never talk at once */
+.hs-uc__scene:not([data-on]) .hs-note {
+  opacity: 0;
+  transition: opacity 0.12s linear;
+}
+/* as long as the fold of the list: the picture and its sentence change together */
 .hs-uc__scene[data-on] {
   opacity: 1;
-  transition: opacity 0.28s ease;
+  transition: opacity 0.4s ease;
   visibility: visible;
 }
 /* a scene is wider than the stage: its tags stay on the stage, so none is cut by a phone's edge */
@@ -196,7 +209,7 @@
   /* no fade: the new one is there at once, and the old one goes when it is covered */
   .hs-uc__scene {
     transition-duration: 0s;
-    transition-delay: 0.36s;
+    transition-delay: 0.4s;
   }
   .hs-uc__scene[data-on] {
     transition: none;
@@ -314,7 +327,7 @@
   [aria-selected="true"] > :is(.hs-names__name, .hs-names__fold) {
     min-height: 0;
     opacity: 1;
-    transition: opacity 0.28s ease 0.08s;
+    transition: opacity 0.32s ease 0.08s;
     visibility: visible;
   }
 }
@@ -322,9 +335,20 @@
   .hs-names {
     --lines: 3;
   }
+  .hs-names__name {
+    font-size: 18px; /* the longest name stays on one line, over its sentence */
+  }
 }
 @media (min-width: 661px) and (max-width: 900px) {
   .hs-names {
     --lines: 1;
+  }
+}
+/* a tablet: on the line of the hero's text */
+@media (min-width: 768px) and (max-width: 900px) {
+  .lp :is(.hs-uc__text, .hs-why) > h2,
+  .hs-names,
+  .lp .hs-uc__all {
+    margin-inline: 48px;
   }
 }

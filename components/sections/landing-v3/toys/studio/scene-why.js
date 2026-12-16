@@ -42,17 +42,41 @@ function office(position, s = 1, lit = true) {
   return group(position, parts);
 }
 
-/** a part of a ring that lies on the ground, from `a0` to `a1` (degrees: 0 at the right, 90 at the back) */
+/** a part of a ring that lies on the ground, from `a0` to `a1` (degrees: 0 at the right, 90 at the back):
+    a bar with round edges, bent. Its section goes in at both ends, so they are round too */
 function sector(color, inner, outer, a0, a1, h, position) {
   const b = Math.min(0.05, h / 2 - 0.01);
-  const line = new THREE.Shape();
-  line.absarc(0, 0, outer, a0 * DEG, a1 * DEG, false);
-  line.absarc(0, 0, inner, a1 * DEG, a0 * DEG, true);
-  line.closePath();
-  const g = new THREE.ExtrudeGeometry(line, { depth: h - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 4, curveSegments: 48, steps: 1 });
-  g.rotateX(-Math.PI / 2);
-  g.translate(0, b, 0);
-  return mesh(smooth(g), ceramic(color, 0.42, 0.4), position);
+  const mid = (inner + outer) / 2;
+  const half = (outer - inner) / 2;
+  const turns = Array.from({ length: 5 }, (_, i) => (i / 4) * 90 * DEG);
+  // along it: the round of the first end, the bar, the round of the other end. [degrees, how far in]
+  const end = (b / mid) / DEG;
+  const rows = [
+    ...turns.map((q) => [a0 + end * (1 - Math.cos(q)), b * (1 - Math.sin(q))]),
+    ...Array.from({ length: 39 }, (_, i) => [a0 + end + ((a1 - a0 - 2 * end) * (i + 1)) / 40, 0]),
+    ...turns.map((q) => [a1 - end * (1 - Math.cos(q)), b * (1 - Math.sin(q))]).reverse(),
+  ];
+  // across it: out on the floor, up, over the top and down inside
+  const section = [[half, 0], ...turns.map((q) => [half - b * (1 - Math.cos(q)), h - b + b * Math.sin(q)]), [0, h], ...turns.map((q) => [-half + b * (1 - Math.cos(q)), h - b + b * Math.sin(q)]).reverse(), [-half, 0]];
+  const pos = [];
+  const put = (a, r, y) => pos.push(Math.cos(a * DEG) * r, y, -Math.sin(a * DEG) * r) / 3 - 1;
+  const index = [];
+  const n = section.length;
+  for (const [a, less] of rows) for (const [r, y] of section) put(a, mid + Math.sign(r) * Math.max(0, Math.abs(r) - less), Math.min(y, h - less));
+  for (let i = 0; i < rows.length - 1; i++)
+    for (let j = 0; j < n - 1; j++) {
+      const k = i * n + j;
+      index.push(k, k + n, k + 1, k + 1, k + n, k + n + 1);
+    }
+  for (const [i, flip] of [[0, false], [rows.length - 1, true]]) {
+    const c = put(rows[i][0], mid, 0);
+    for (let j = 0; j < n - 1; j++) index.push(c, i * n + j + (flip ? 1 : 0), i * n + j + (flip ? 0 : 1));
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(index);
+  g.computeVertexNormals();
+  return mesh(g, ceramic(color, 0.42, 0.4), position);
 }
 /** the five kinds of data as one ring. Each is on the side it comes from in the first picture */
 const SIDES = [36, 108, 180, 252, 324];
@@ -157,17 +181,15 @@ function robot(position, { knob, s = 1, nod = 0.14 }) {
 
 /** a line on the ground, through `points` (x, z) */
 const lineOf = (points, r, y, seg = 160) => tube(points.map(([x, z]) => [x, y, z]), r, seg);
-/** the points of an S: flat out of `from`, flat into `to`. `start` and `end`: how far it goes straight */
+/** the points of an S: flat out of `from`, flat into `to`. `start` and `end`: how far it goes straight.
+    They are as far from each other all the way, or the tube folds where it starts to turn */
 function bend([x0, z0], [x1, z1], start, end) {
-  const a = x0 + start;
-  const b = x1 - end;
-  const points = [[x0, z0]];
-  for (let i = 0; i <= 12; i++) {
-    const u = i / 12;
-    points.push([a + (b - a) * u, z0 + (z1 - z0) * u * u * (3 - 2 * u)]);
-  }
-  points.push([x1, z1]);
-  return points;
+  const n = Math.round((x1 - x0) / 0.2);
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const x = x0 + ((x1 - x0) * i) / n;
+    const u = Math.min(1, Math.max(0, (x - x0 - start) / (x1 - x0 - start - end)));
+    return [x, z0 + (z1 - z0) * u * u * (3 - 2 * u)];
+  });
 }
 
 /* ── 1. one source of truth ── */

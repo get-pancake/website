@@ -184,7 +184,7 @@ const PICTURES: Record<string, () => ReactNode> = { truth: Truth, builds: Builds
 export const Picture = forwardRef<HTMLDivElement, { id: string; label: string }>(function Picture({ id, label }, ref) {
   const Set = PICTURES[id];
   return (
-    <div ref={ref} className="hs-pic" role="img" aria-label={label}>
+    <div ref={ref} className="hs-pic" data-set={id} role="img" aria-label={label}>
       <div>
         <Set />
       </div>

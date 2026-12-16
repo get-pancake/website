@@ -17,7 +17,8 @@ import { useScene } from "./useScene";
 const STILLS: Record<string, { at: number; tags?: Record<string, number[]> }> = stills;
 const SHOWN: Record<string, number[]> = Object.assign({}, ...Object.values(STILLS).map(({ tags }) => tags));
 
-/** marks of companies that do not exist, for the news that would be a fact about a real one */
+/** marks of companies that do not exist: for the news that would be a fact about a real one, and for
+    the customers who go quiet or say no */
 const mark = (body: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">${body}</svg>`)}`;
 const MADE_UP = [
   mark('<path d="M24 5a19 19 0 1 0 19 19H24z" fill="#037d48"/>'),
@@ -44,34 +45,34 @@ export function Tag({ id, co, icon, small, children }: { id: string; co?: Compan
     mailboxes (cases/sequences.js) */
 const SIGNALS: readonly [Company, string][] = [
   ["Framer", "New signup"],
-  ["Figma", "Back on your pricing page"],
+  ["Figma", "Asked about pricing"],
+  ["Webflow", "Came to your webinar"],
   ["Supabase", "3 people on your docs"],
-  ["Webflow", "Opened your proposal"],
-  ["Notion", "Came to your webinar"],
   ["Miro", "Liked your post"],
-  ["Linear", "Asked about pricing"],
+  ["Notion", "Opened your proposal"],
+  ["Linear", "Back on your pricing page"],
 ];
-const REPLIES = ["Yes, tell me more", "Good timing. Tuesday?", "Happy to talk", "Sure, this week?", "Yes, send me a time", "Good timing, yes", "Let's do it"];
+const REPLIES = ["Yes, tell me more", "Happy to talk", "Yes, send me a time", "Good timing, yes", "Let’s do it", "Sure, this week?", "Good timing. Tuesday?"];
 
 /** who is ready for more: three customers, then the next three; why, and what it becomes */
 const GROW: readonly (readonly Company[])[] = [["Notion", "Linear", "Figma"], ["Loom", "Miro", "Framer"]];
 const WHY = [
-  ["Invited 8 people", "Upgraded"],
   ["New team joined", "Bigger contract"],
+  ["Tried a paid feature", "Upgraded"],
   ["Usage doubled", "Bigger plan"],
 ];
 /** nine floors, three each: a customer never grows twice for the same reason */
 const FLOORS = Array.from({ length: 9 }, (_, n) => ({ who: n % 3, why: WHY[((n % 3) + Math.floor(n / 3)) % 3] }));
 /** who goes quiet, then comes back */
-const QUIET: readonly [Company, string][] = [
-  ["Airtable", "Logins down by half"],
-  ["Webflow", "Skipped two calls"],
-  ["Supabase", "Stopped using the API"],
+const QUIET: readonly [icon: string, line: string][] = [
+  [MADE_UP[0], "Logins down by half"],
+  [MADE_UP[2], "Skipped two calls"],
+  [MADE_UP[4], "Stopped using the API"],
 ];
 
 /** what is new, and where */
 const NEWS: readonly { co?: Company; icon?: string; line: string }[] = [
-  { icon: MADE_UP[1], line: "New VP Sales" },
+  { icon: MADE_UP[1], line: "New VP of Sales" },
   { icon: "/integrations/canva.svg", line: "On your pricing page" },
   { co: "Webflow", line: "Liked your post" },
   { icon: MADE_UP[3], line: "Hiring 4 reps" },
@@ -125,8 +126,8 @@ const TAGS: Record<string, ReactNode> = {
   ),
   churn: (
     <>
-      {QUIET.map(([co, line], i) => (
-        <Tag key={co} id={`churn-${i}`} co={co}>
+      {QUIET.map(([icon, line], i) => (
+        <Tag key={line} id={`churn-${i}`} icon={icon}>
           {line}
         </Tag>
       ))}

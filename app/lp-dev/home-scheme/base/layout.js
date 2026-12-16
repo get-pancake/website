@@ -45,8 +45,11 @@ export const VIEW = windowOn(
   { axis: [0, 0, 0] },
 );
 const spot = (...p) => inWindow(p, VIEW).map((k) => k * 100);
+/** the layers, from the top: the name of each stands at its right corner on a small picture (Base.tsx) */
+export const LAYERS = ["crm", "product", "billing", "market"];
+export const CORNERS = Object.fromEntries(LAYERS.map((id, i) => [id, spot(STRATA.half, level(i) + STRATA.h / 2, -STRATA.half)]));
 /** where each tag stands, in % of the picture */
 export const SPOTS = {
-  ...Object.fromEntries(["crm", "product", "billing", "market"].map((id, i) => [id, spot(LANE_X[i], 0.1, FIELD.front + 0.1)])),
+  ...Object.fromEntries(LAYERS.map((id, i) => [id, spot(LANE_X[i], 0.1, FIELD.front + 0.1)])),
   ...Object.fromEntries(OUT.ids.map((id, i) => [id, spot(OUT.x + OUT.s / 2 + 0.1, 0.1, OUT.z[i])])),
 };

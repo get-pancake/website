@@ -24,9 +24,9 @@ const SEAT = 1.0;
 // the three that go quiet first, then the ones that are fine
 const GUESTS = [
   // the first three take turns at the edge
-  { co: "Airtable", x: 0.1, z: 0.35, tone: TONE.yellow },
-  { co: "Webflow", x: 1.9, z: 0.75, tone: TONE.pink },
-  { co: "Supabase", x: 2.7, z: 2.45, tone: TONE.purple },
+  { co: "mark-0", x: 0.1, z: 0.35, tone: TONE.yellow },
+  { co: "mark-2", x: 1.9, z: 0.75, tone: TONE.pink },
+  { co: "mark-4", x: 2.7, z: 2.45, tone: TONE.purple },
   { co: "Notion", x: 0.95, z: -1.6, tone: TONE.green },
   { co: "Figma", x: 2.65, z: -1.2, tone: TONE.yellow },
   { co: "Linear", x: -1.78, z: 0.02, tone: TONE.pink },
@@ -222,7 +222,7 @@ export async function createChurn(container, options) {
     const pull = Math.sin((u - 3.3) * 9) * soft(u, 3.3, 3.6) * (1 - soft(u, 4.5, 4.9));
     robot(t, { y: TOP + SEAT + 0.08 + 0.06 * pull * pull, face: AZ + 0.06 * pull, look: lerp(aim(guests[mod(n - 1, 3)]), aim(guests[n]), soft(u, 0, 0.6)) });
     [0, 1, 2].forEach((i) => stage.tag(`churn-${i}`, gone.x, gone.y + 0.55, gone.z, i === n ? Math.min(span(u, 0.45, 0.7), 1 - span(u, 3.3, 3.5)) : 0));
-    stage.tag("churn-back", gone.x, gone.y + 0.55, gone.z, Math.min(span(u, 3.65, 3.9), 1 - span(u, 5.9, 6.2)));
+    stage.tag("churn-back", gone.x, gone.y + 0.55, gone.z, Math.min(span(u, 3.65, 3.9), 1 - span(u, 6.15, 6.35)));
   }
   return stage.play(draw, options);
 }
