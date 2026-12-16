@@ -38,13 +38,13 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 
 export const metadata: Metadata = {
   metadataBase: new URL(BRAIN_ORIGIN),
-  title: "Get started — Put your GTM on autopilot with Claude & ChatGPT | Pancake",
-  description: "Pancake lets your Claude or ChatGPT run your go-to-market: it finds the people ready to buy and runs your outreach. Start free.",
+  title: "Put your GTM on autopilot with Claude & ChatGPT | Pancake",
+  description: "Pancake lets your Claude or ChatGPT run your go-to-market: it finds the people ready to buy and runs your outreach. Book a demo.",
   alternates: { canonical: `${BRAIN_ORIGIN}/` },
   icons: { icon: "/icon.png" },
   openGraph: {
     title: "Put your GTM on autopilot with Claude & ChatGPT | Pancake",
-    description: "Your Claude or ChatGPT finds the people ready to buy and runs your outreach. Start free in 5 minutes.",
+    description: "Your Claude or ChatGPT finds the people ready to buy and runs your outreach. Book a demo.",
     url: `${BRAIN_ORIGIN}/`, type: "website", images: ["/og-image.png"],
   },
   twitter: { card: "summary_large_image" },

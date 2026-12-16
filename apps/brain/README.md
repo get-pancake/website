@@ -11,6 +11,24 @@ UTM cookie handoff have been verified. See the
 [production cutover record](docs/production-cutover.md) for the exact deployment,
 DNS change, infrastructure merge status and remaining provider conversion checks.
 
+## Offer and conversion
+
+Since December 16, 2026 the page sells the main website's offer: a monthly
+quote, no public price and no trial. The words live in `lib/offer.ts`, a short
+copy of the main website's `lib/offer.ts`: change both together. Every button
+goes to the main website's demo form (`/demo`).
+
+New customers start with a demo, so the sign-up form is off the page. Its code
+(`components/SignupForm.tsx`, `lib/auth.ts` and their tests) stays, for the day
+sign-up opens again: the hero's card in `app/page.tsx` is where it was.
+
+`app/pricing.css` is the main website's pricing block. This branch's shared copy
+still draws the old price and checklist; drop the app's file when the branch
+takes the main website's.
+
+White Glove (`/white-glove`) is a separate paid service with its own price and
+term in `lib/white-glove/copy.ts`.
+
 ## Local development and validation
 
 From the repository root, install the existing root dependencies with `npm ci`.
@@ -67,7 +85,7 @@ pancake-brain Vercel project and defaults to today's getpancake.ai host;
 | --- | --- | --- |
 | `NEXT_PUBLIC_BRAIN_ORIGIN` | `https://brain.getpancake.ai` | canonical and Open Graph URLs, the origin where production signup, GTM and vendor tags run |
 | `NEXT_PUBLIC_APP_ORIGIN` | `https://app.getpancake.ai` | the auth API called with credentials, and where signup lands |
-| `NEXT_PUBLIC_SITE_ORIGIN` | `https://getpancake.ai` | the footer's Privacy and Terms links |
+| `NEXT_PUBLIC_SITE_ORIGIN` | `https://getpancake.ai` | the demo form, the pricing page, and the footer's Privacy and Terms links |
 
 Move the Brain and the app together (`https://brain.pancake.ai` with
 `https://app.pancake.ai`): signup relies on cookies shared inside one
@@ -76,6 +94,9 @@ CORS list, Google OAuth authorized JavaScript origins and the reCAPTCHA key's
 domains must allow the new Brain origin first.
 
 ## Authentication and attribution
+
+The sign-up form is off the page (see Offer and conversion): the auth part below
+applies when it returns. Attribution and the tags run as described.
 
 Auth requests go directly to the app origin (`https://app.getpancake.ai`) with credentials. Email
 uses the existing captcha and magic-link endpoints. Google uses the existing

@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
+import { CLOSING, DEMO_LABEL, DEMO_URL } from "../lib/offer";
 
 /**
- * Phone-only sticky "Start free" bar. It appears once the signup card has
- * scrolled out of view above the fold and sends the reader back to it, so
- * the long tail of the page (benefits, steps, pricing) always has a CTA one
- * thumb away. Solid cream, no backdrop blur: a standing blur on phones is
- * the GPU load that has killed WebContent before (anim.css notes).
+ * Phone-only sticky "Book a demo" bar. It appears once the hero's card has
+ * scrolled out of view above the fold, so the long tail of the page
+ * (benefits, steps, pricing) always has the demo one thumb away. Solid
+ * cream, no backdrop blur: a standing blur on phones is the GPU load that has
+ * killed WebContent before (anim.css notes).
  */
 export function BrainMobileCta() {
   const [cardAbove, setCardAbove] = useState(false);
@@ -16,7 +17,7 @@ export function BrainMobileCta() {
   const shown = cardAbove && !pricingCtaInView;
 
   useEffect(() => {
-    const card = document.getElementById("email");
+    const card = document.getElementById("demo");
     if (!card || typeof IntersectionObserver === "undefined") return;
     // Only once the card is above the viewport: never before the reader reaches it.
     const cardObserver = new IntersectionObserver(([entry]) => {
@@ -32,8 +33,8 @@ export function BrainMobileCta() {
 
   return (
     <div className="brain-sticky-cta" data-shown={shown ? "true" : "false"} aria-hidden={!shown}>
-      <p className="brain-sticky-cta__note">Five minutes to set up.</p>
-      <LpFxLink href="#email" tabIndex={shown ? 0 : -1}>Start free</LpFxLink>
+      <p className="brain-sticky-cta__note">{CLOSING.title}</p>
+      <LpFxLink href={DEMO_URL} className="lp-btn--demo" tabIndex={shown ? 0 : -1}>{DEMO_LABEL}</LpFxLink>
     </div>
   );
 }

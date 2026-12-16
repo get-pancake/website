@@ -63,6 +63,19 @@ img { max-width: 100%; }
 .brain-signup { position: relative; z-index: 1; width: var(--brain-signup-width); display: flex; flex-direction: column; justify-content: center; }
 .brain-signup-title { font-size: var(--lp-text-3xlg); line-height: 1.2; letter-spacing: var(--brain-title-tracking); }
 .brain-signup-intro { margin-top: var(--brain-space-sm) !important; color: var(--lp-ink-tr-70); font-size: var(--lp-text-sm); text-wrap: pretty; }
+/* The card without the form: the words and one button carry it, so the type
+   steps up from the form's sizes. At 5xlg the title fills the 400px column on
+   one line. */
+.brain-demo .brain-signup-title { text-wrap: balance; }
+.brain-demo .brain-signup-intro { margin-top: var(--brain-space-md) !important; font-size: var(--lp-text-md); line-height: 1.5; }
+.brain-demo__cta { align-self: flex-start; margin-top: var(--brain-space-xl); }
+@media (min-width: 768px) {
+  .brain-demo .brain-signup-title { font-size: var(--lp-text-5xlg); line-height: 1.1; }
+}
+/* Tablets: the card is a band here; clear its 48px corners. */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .brain-demo { padding: var(--brain-space-lg); }
+}
 .brain-form { margin-top: var(--brain-form-top-gap); }
 .brain-form__google { min-height: var(--brain-google-height); display: flex; align-items: center; justify-content: center; }
 .brain-form__google-host { display: flex; justify-content: center; width: 100%; }
@@ -120,10 +133,14 @@ img { max-width: 100%; }
 }
 /* Phone conversion details: the submit spans the card like the Google
    button (the kit's fixed squircle only applies from 768px up), and a sticky
-   Start free bar takes over once the card has scrolled away. */
+   Book a demo bar takes over once the card has scrolled away. */
 @media (max-width: 767px) {
   .brain .brain-form__submit { width: 100%; justify-self: stretch; }
-  .brain .lp-price-cta.lp-btn { width: 100%; }
+  /* The demo button spans its block the same way, in the card and in the
+     pricing, both at the pricing block's phone size (pricing.css). */
+  .brain-demo__cta { align-self: stretch; margin-top: var(--brain-space-lg); }
+  .brain .brain-demo__cta.lp-btn { padding: 14px 26px; border-radius: 14px; font-size: 20px; }
+  .brain .brain-demo__cta.lp-btn, .brain .lp-price-cta.lp-btn { width: 100%; }
   .brain .lp-foot-frame { padding-bottom: calc(var(--brain-space-2xl) + var(--brain-sticky-height) + env(safe-area-inset-bottom)); }
   /* The card is on screen, so the nav pill only duplicates it; the sticky bar owns the return path. */
   .brain .lp-nav-ctas { display: none; }
