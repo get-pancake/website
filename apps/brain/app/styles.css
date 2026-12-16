@@ -1,7 +1,7 @@
 @import "../../../app/_styles/landing-v3/foundation.css";
 @import "../../../app/_styles/landing-v3/nav.css";
 @import "../../../app/_styles/landing-v3/steps.css";
-@import "../../../app/_styles/landing-v3/pricing.css";
+@import "./pricing.css";
 @import "../../../app/_styles/landing-v3/footer.css";
 @import "../../../app/_styles/landing-v3/anim.css";
 @import "./tokens.css";
@@ -100,8 +100,6 @@ img { max-width: 100%; }
 .brain-form__success-actions { display: flex; flex-wrap: wrap; gap: var(--brain-space-md) var(--brain-space-lg); margin-top: var(--brain-space-md); }
 .brain-form__success-actions .brain-form__retry { margin-top: 0; }
 .brain .lp-btn:disabled { cursor: not-allowed; opacity: 0.6; }
-.brain-price-currency { font-size: var(--lp-text-3xlg); font-weight: var(--brain-weight-regular); letter-spacing: normal; }
-.brain .lp-price-amount { white-space: nowrap; }
 .brain .lp-foot { height: auto; min-height: 0; }
 .brain .lp-foot-frame { min-height: 0; height: auto; max-width: var(--brain-grid); padding: var(--brain-space-2xl) 0 var(--brain-space-3xl); }
 .brain .lp-foot-brand { position: relative; left: auto; top: auto; width: 100%; height: auto; display: flex; justify-content: space-between; align-items: center; gap: var(--brain-space-xl); }
@@ -125,6 +123,7 @@ img { max-width: 100%; }
    Start free bar takes over once the card has scrolled away. */
 @media (max-width: 767px) {
   .brain .brain-form__submit { width: 100%; justify-self: stretch; }
+  .brain .lp-price-cta.lp-btn { width: 100%; }
   .brain .lp-foot-frame { padding-bottom: calc(var(--brain-space-2xl) + var(--brain-sticky-height) + env(safe-area-inset-bottom)); }
   /* The card is on screen, so the nav pill only duplicates it; the sticky bar owns the return path. */
   .brain .lp-nav-ctas { display: none; }
@@ -137,7 +136,8 @@ img { max-width: 100%; }
   .brain .lp-steps { padding-top: 0; }
   .brain .lp-steps__head { text-align: left; width: 100%; }
   .brain .lp-steps__body { line-height: 1.5; text-wrap: pretty; }
-  .brain .lp-price-frame { padding-inline: var(--brain-space-xl); }
+  .brain .lp-price-frame { align-items: stretch; padding-inline: var(--brain-space-xl); padding-bottom: var(--brain-space-3xl); text-align: left; }
+  .brain .lp-price .lp-price-lede { text-wrap: pretty; }
   /* Price before the three steps on phones: reachable at ~2 screens instead of ~6. */
   main.brain { display: flex; flex-direction: column; }
   main.brain > .lp-steps { order: 1; }

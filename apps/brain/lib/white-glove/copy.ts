@@ -11,7 +11,6 @@ import { WG_CALL_MINUTES } from "./calendly";
 
 export const WG_MONTHLY = "$3,000";
 export const WG_MONTHS = 3;
-const SELF_SERVE_FROM = "$99";
 
 export const WG_META = {
   title: "Pancake White Glove: we build your outbound machine",
@@ -76,12 +75,11 @@ export const WG_BOOK = {
     title: "Thanks. We'll be in touch.",
     body: "Our team reads every request and emails you a booking link if White Glove fits.",
   },
-  selfServe: {
-    title: "White Glove is built for teams.",
-    body: `You can use Pancake without it, from ${SELF_SERVE_FROM} a month. Start with a demo.`,
-    /** the budget does not stretch to White Glove */
-    budgetTitle: "Pancake without White Glove.",
-    budgetBody: `From ${SELF_SERVE_FROM} a month. You build and run your Plays. Start with a demo.`,
+  /** the answer of a team of 1 or 2, or with no budget for it (the `self_serve`
+      route): the general offer, never a price. The website's words, 2026-12-15. */
+  explore: {
+    title: "Explore Pancake for your team.",
+    body: "Talk to us about your data and the workflows you want to run.",
     cta: "Book a demo",
   },
 } as const;

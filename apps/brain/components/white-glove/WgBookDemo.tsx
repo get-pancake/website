@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 
 import { LpFxLink, LpFxPill } from "@/components/sections/landing-v3/LpFxButton";
-import { SITE_ORIGIN } from "../../lib/origins.mjs";
+import { DEMO_URL } from "../../lib/offer";
 import {
   CALENDLY_MIN_PAGE_HEIGHT,
   CALENDLY_ORIGIN,
@@ -38,7 +38,7 @@ import { WgCountryField } from "./WgCountryField";
  * website's routes decide:
  *   form ──book──▶ calendar ──calendly.event_scheduled──▶ booked
  *        ──review──▶ review (François's queue emails a booking link)
- *        ──self_serve──▶ self-serve (Book a demo on the website's /demo since 2026-12-02; Start free before): a team of 1–2, or no budget
+ *        ──self_serve──▶ explore (the general demo, on the website's /demo): a team of 1–2, or no budget
  * The JSON goes as text/plain: a CORS simple request, no preflight, so the
  * form posts in one round trip in every browser. Calendly's booking message
  * only turns the card to "booked": the Attio deal is opened outside this app.
@@ -52,7 +52,7 @@ type View =
   | { kind: "calendar"; answers: WgAnswers }
   | { kind: "booked" }
   | { kind: "review" }
-  | { kind: "self_serve"; noBudget: boolean };
+  | { kind: "explore" };
 type FormError = { field?: WgField; message: string };
 
 const EMPTY: Draft = { email: "", size: "", country: "", gtmTeam: "", budget: "" };
@@ -143,7 +143,7 @@ export function WgBookDemo() {
       if (result.route === "book") {
         setView({ kind: "calendar", answers: { ...(draft as WgAnswers), email: draft.email.trim().toLowerCase() } });
       } else if (result.route === "self_serve") {
-        setView({ kind: "self_serve", noBudget: draft.size !== "1–2" && draft.budget === "no" });
+        setView({ kind: "explore" });
       } else {
         setView({ kind: "review" });
       }
@@ -319,23 +319,18 @@ export function WgBookDemo() {
               ? c.booked.title
               : view.kind === "review"
                 ? c.review.title
-                : view.noBudget
-                  ? c.selfServe.budgetTitle
-                  : c.selfServe.title}
+                : c.explore.title}
           </h2>
           <p className="wg-book__lede">
             {view.kind === "booked"
               ? c.booked.body
               : view.kind === "review"
                 ? c.review.body
-                : view.noBudget
-                  ? c.selfServe.budgetBody
-                  : c.selfServe.body}
+                : c.explore.body}
           </p>
-          {view.kind === "self_serve" ? (
+          {view.kind === "explore" ? (
             <div className="wg-book__actions">
-              {/* the website's demo form, as on its own card: the site offers no sign-up since 2026-12-01 */}
-              <LpFxLink href={`${SITE_ORIGIN}/demo`} className="lp-btn--demo">{c.selfServe.cta}</LpFxLink>
+              <LpFxLink href={DEMO_URL} className="lp-btn--demo">{c.explore.cta}</LpFxLink>
             </div>
           ) : null}
         </div>
