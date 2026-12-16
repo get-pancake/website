@@ -115,13 +115,14 @@ const stop = (scene) => {
   }
 };
 
-const pacer = { time: 0, frames: 0, was: 0, slow: 0, good: 0, wait: 6, settled: false, rest: 0, blame: 0 };
+const pacer = { time: 0, frames: 0, was: 0, slow: 0, good: 0, wait: 6, calm: 0, quiet: 1, settled: false, rest: 0, blame: 0 };
 /** when the page cannot keep up, the pictures get fewer pixels, if that helps: a pace the device
-    chose (a phone that saves its battery) stays the same, and then they get theirs back. They also
-    get them back when all goes well again, after a longer wait each time: the device was busy with
-    something else. Under 12 frames a second all the same, the stills come back: a still is better than a slide show.
-    But the scenes have to be the cause, and not a browser that holds back a page nobody looks at. So
-    they rest for a moment first: the page must go well without them and badly with them, three times */
+    chose (a phone that saves its battery) stays the same, and then they get theirs back. So they do
+    when a set-up comes in the middle of that test, or when all goes well again, after a longer wait
+    each time: the device was busy with something else. Under 12 frames a second all the same, the
+    stills come back: a still is better than a slide show. But the scenes have to be the cause, and
+    not a browser that holds back a page nobody looks at. So they rest for a moment first: the page
+    must go well without them and badly with them, three times */
 function pace(gap) {
   const p = pacer;
   if (!gap || gap > 1000) {
@@ -150,16 +151,23 @@ function pace(gap) {
   }
   p.slow = fps < 12 ? p.slow + 1 : 0;
   p.good = fps > 57 ? p.good + 1 : 0;
+  p.calm = busy ? 0 : p.calm + 1;
   if (!p.slow) p.blame = 0;
   if (p.slow > 2) {
     p.rest = 1;
   } else if (busy) {
-    p.was = 0; // a set-up weighs on the page a little: no verdict on the pixels
+    // a set-up weighs on the page a little: no verdict on the pixels. The test is for later, once it
+    // has been quiet for longer
+    if (p.was) {
+      ratio /= STEP;
+      p.quiet++;
+    }
+    p.was = 0;
   } else if (p.was && fps < p.was * 1.12) {
     ratio /= STEP;
     p.was = 0;
     p.settled = true;
-  } else if (!p.settled && fps < 50 && ratio > 0.6) {
+  } else if (!p.settled && p.calm >= p.quiet && fps < 50 && ratio > 0.6) {
     ratio *= STEP;
     p.was = fps;
   } else {
@@ -336,6 +344,18 @@ export async function createStage(container, { view, still = false, signal, ligh
     set("--on", `${+on.toFixed(3)}`);
   }
 
+  /** the words of a tag that go with the scene (`data-words`) */
+  const said = new Map();
+  ends.push(() => said.forEach(({ el, first }) => (el.textContent = first)));
+  function say(name, words) {
+    if (!said.has(name)) {
+      const el = container.querySelector(`[data-tag="${name}"] [data-words]`);
+      said.set(name, { el, first: el.textContent, now: el.textContent });
+    }
+    const q = said.get(name);
+    if (q.now !== words) q.el.textContent = q.now = words;
+  }
+
   /** the scene starts: `draw(t)` sets it at a moment, `time` is the first one. `round(t)` is the round
       of its loop: when it changes, the last picture melts into the next one */
   async function play(draw, { time = 0, round = () => 0 } = {}) {
@@ -484,5 +504,5 @@ export async function createStage(container, { view, still = false, signal, ligh
     await drawn(renderer); // the next scene finds the card free
     return api;
   }
-  return { root, tex: shades, breath: pause, fixed, tag, play };
+  return { root, tex: shades, breath: pause, fixed, tag, say, play };
 }

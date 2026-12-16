@@ -1,8 +1,9 @@
-// Continuous ICP fine-tuning. The ICP is a target, and the deals keep redrawing it: a company
-// that answers moves in, one that signs gets its flag in the middle and stays there until the next
-// one lands on it, one that never answers turns grey and slides off. Your agent turns the dial each
-// time.
+// Continuous ICP fine-tuning. The target is the ICP, and the companies on it are the ones to write
+// to. One thing at a time: a deal is lost, a deal is won, and your agent makes the target smaller,
+// the line of the ICP with it. Who is left outside turns grey. It does that twice, then it wins
+// again. No company moves: only the target does, so what changes is who is in.
 
+import * as THREE from "three";
 import { C } from "@/components/sections/landing-v3/kitchen/palette.js";
 import * as G from "@/components/sections/landing-v3/kitchen/geo.js";
 import * as M from "@/components/sections/landing-v3/kitchen/mats.js";
@@ -10,40 +11,78 @@ import { mesh, group } from "@/components/sections/landing-v3/kitchen/world.js";
 import { lerp, mod } from "@/components/sections/landing-v3/kitchen/util.js";
 import { bake } from "../base/bake.js";
 import { TONE } from "../base/cast.js";
-import { TOP, agent, dye, lap, makeFlag, makeToken, openCase, pop, smooth, soft, span } from "./kit.js";
+import { TOP, agent, dye, makeFlag, makeToken, openCase, pop, smooth, soft, span } from "./kit.js";
 
-const WIN = ["Linear", "Figma", "Supabase", "Notion", "Framer", "Vercel", "Webflow", "Airtable", "Mixpanel"];
-const LOSE = ["Loom", "Brex", "Miro"];
-const STEP = 3; // seconds between two deals
-const LIFE = STEP * WIN.length;
-// the target, from its edge to its middle
-const RING = [
-  { r: 3.42, y: 0.0, h: 0.3, color: C.pink30 },
-  { r: 2.36, y: 0.28, h: 0.24, color: C.ink10 },
-  { r: 1.36, y: 0.5, h: 0.24, color: C.pink30 },
-];
-const TIGHT = [1, 0.95, 0.9]; // how wide the two inner rings are, with each line of the ICP
 const DEG = Math.PI / 180;
+const LOOP = 10.6; // seconds
+/** how wide the target is: at first, and after each turn of the dial */
+const WIDE = [3.45, 2.48, 1.42];
+/** how many people work there, from and to: the line of the tag, which goes with the target */
+const PEOPLE = [
+  [50, 1000],
+  [80, 600],
+  [100, 400],
+];
+const TURNS = [3.5, 7.2]; // when the dial turns: there is time to read what came before
+const TURN = 1.1; // how long it takes
+/** who: how far from the middle, in which direction, and when the deal is won or lost. Those nobody
+    heard of yet have no date */
+const DEALS = [
+  { co: "Notion", r: 0.9, a: 45, won: 1.4 },
+  { co: "Linear", r: 0.9, a: 165, won: 5.9 },
+  { co: "Vercel", r: 0.9, a: 285, won: 8.8 },
+  { co: "Webflow", r: 1.99, a: 60 },
+  { co: "Mixpanel", r: 1.99, a: 350, lost: 5.1 },
+  { co: "Framer", r: 1.99, a: 140 },
+  { co: "Airtable", r: 2.97, a: 110 },
+  { co: "Miro", r: 2.97, a: 35 },
+  { co: "Loom", r: 2.97, a: 170 },
+  { co: "Figma", r: 2.97, a: 262 },
+  { co: "Brex", r: 2.97, a: 344, lost: 0.6 },
+];
+// the target, from its edge to its middle: each step is as wide as that part of it
+const STEPS = [
+  { k: 1, y: 0, h: 0.2, color: C.pink30 },
+  { k: 0.69, y: 0.18, h: 0.08, color: C.ink10 },
+  { k: 0.4, y: 0.24, h: 0.08, color: C.pink30 },
+];
+const RIM = 0.13;
 
 export async function createIcp(container, options) {
   const stage = await openCase(container, { ...options, tone: TONE.yellow });
   const { root, tex, kit, breath } = stage;
-  const art = await stage.art([...WIN, ...LOSE]);
+  const art = await stage.art(DEALS.map(({ co }) => co));
 
-  const disc = ({ r, y, h, color }, parent) => mesh(G.puck(r, h, 0.07, 96), M.soft(color, 0.6), parent, 0, TOP + y, 0);
   const desk = (parent) => {
     const g = group(parent, 3.62, TOP + 0.6, -2.5);
     g.rotation.x = 34 * DEG;
     return g;
   };
   await stage.fixed((g) => {
-    disc(RING[0], g);
     mesh(G.puck(0.18, 0.5, 0.06, 24), M.soft(C.ink50, 0.55), g, 3.62, TOP, -2.5);
     mesh(G.puck(0.5, 0.15, 0.06, 44), M.soft(C.ink0, 0.5), desk(g), 0, -0.06, 0);
   });
-  const rings = [disc(RING[1], root), disc(RING[2], root)];
-  kit.ring(group(root, 0, TOP + 0.13, 0), RING[0].r + 0.02, 0.1);
-  const level = RING.map((q) => TOP + q.y + q.h);
+  const target = group(root, 0, TOP, 0);
+  STEPS.forEach(({ k, y, h, color }) => mesh(G.puck(WIDE[0] * k, h, 0.04, 96), M.soft(color, 0.6), target, 0, y, 0));
+  bake(target);
+
+  // its edge keeps its thickness at any width: each point of it only goes in or out
+  const rim = kit.ring(group(root, 0, TOP + RIM, 0), WIDE[0], RIM);
+  const line = rim.geometry.getAttribute("position");
+  line.setUsage(THREE.DynamicDrawUsage);
+  const start = line.array.slice();
+  let drawn = WIDE[0];
+  function open(wide) {
+    if (wide === drawn) return;
+    drawn = wide;
+    const by = wide - WIDE[0];
+    for (let i = 0; i < start.length; i += 3) {
+      const far = Math.hypot(start[i], start[i + 2]);
+      line.array[i] = start[i] * (1 + by / far);
+      line.array[i + 2] = start[i + 2] * (1 + by / far);
+    }
+    line.needsUpdate = true;
+  }
 
   // the dial, and your agent behind it
   const dial = group(desk(root), 0, 0.09, 0);
@@ -53,74 +92,64 @@ export async function createIcp(container, options) {
   const robot = agent(root, tex, [3.36, -3.5], C.pink30);
   await breath();
 
-  const deals = WIN.map((name, i) => {
-    const k = makeToken(root, art[name]);
-    const flag = makeFlag(k.root, TONE.green.c30, { h: 0.78 });
-    flag.root.position.set(-0.26, k.h, -0.26);
-    flag.root.rotation.y = 45 * DEG;
-    return { ...k, skin: dye(k.base), flag, i, a: ((i % 3) * 120 + 45) * DEG };
+  const deals = DEALS.map((d) => {
+    const k = makeToken(root, art[d.co], { s: 0.83 });
+    k.root.position.set(Math.cos(d.a * DEG) * d.r, 0, Math.sin(d.a * DEG) * d.r);
+    const flag = d.won && makeFlag(k.root, TONE.green.c30, { h: 0.7 });
+    if (flag) {
+      flag.root.position.set(-0.24, k.h, -0.24);
+      flag.root.rotation.y = 45 * DEG;
+    }
+    return { ...d, ...k, skin: dye(k.base), flag };
   });
-  const lost = LOSE.map((name, i) => ({ ...makeToken(root, art[name]), i, a: [42, 50, 46][i] * DEG }));
   await breath();
-  const put = (m, r, a, y) => m.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
-  /** from one ring to the next, over the edge */
-  const jump = (k, a, b, h = 0.55) => lerp(a, b, k) + h * 4 * k * (1 - k);
 
   function draw(t) {
     stage.tick(t);
-    // the ICP gets tighter twice, then opens again for the next round
-    const [n, since] = lap(t, 3 * STEP);
-    const line = mod(n, 3);
-    const tight = lerp(TIGHT[(line + 2) % 3], TIGHT[line], soft(since, 0, 0.9));
-    rings.forEach((m) => m.scale.set(tight, 1, tight));
-    let news = null;
-    let cold = null;
+    const u = mod(t, LOOP);
+    const turned = TURNS.map((at) => smooth(span(u, at, at + TURN)));
+    const now = ([a, b, c]) => lerp(lerp(a, b, turned[0]), c, turned[1]);
+    const wide = now(WIDE);
+    target.scale.set(wide / WIDE[0], 1, wide / WIDE[0]);
+    open(wide);
+    dial.rotation.y = -(turned[0] + turned[1]) * 75 * DEG;
+
+    let yes = null;
+    let no = null;
     for (const d of deals) {
-      // its life: on the edge, then it answers, then it signs, and the next one there presses it
-      // into the target
-      const u = mod(t - d.i * STEP, LIFE);
-      const inn = pop(span(u, 0, 0.75));
-      const one = smooth(span(u, 2 * STEP - 1.0, 2 * STEP - 0.45));
-      const two = smooth(span(u, 4 * STEP - 1.0, 4 * STEP - 0.45));
-      const sits = smooth(span(u, 4 * STEP - 0.45, 4 * STEP - 0.12));
-      const under = smooth(span(u, 7 * STEP - 0.45, 7 * STEP - 0.12));
-      d.root.visible = under < 1;
-      const r = two > 0 ? lerp(1.86 * tight, 0.76, two) : lerp(2.9, 1.86 * tight, one);
-      const tall = d.h + 0.02;
-      const y = two > 0 ? jump(two, level[1], level[2] + tall) - tall * (sits + under) : jump(one, level[0], level[1]);
-      // and it comes in on a curve
-      put(d.root, r, d.a + (two > 0 ? lerp(20, 0, two) : lerp(46, 20, one)) * DEG, y + (1 - inn) * 2.6);
-      const wide = Math.max(0.01, inn) * (1 - 0.4 * under); // pressed, it stays under the one above
-      d.root.scale.set(wide, Math.max(0.01, inn), wide);
-      if (two > 0) d.skin(TONE.yellow.c30, TONE.green.c30, soft(two, 0.4, 1));
-      else d.skin(C.ink50, TONE.yellow.c30, soft(one, 0.4, 1));
-      const up = pop(span(u, 4 * STEP - 0.4, 4 * STEP)) - smooth(span(u, 7 * STEP - 0.95, 7 * STEP - 0.6));
-      d.flag.root.visible = up > 0;
-      d.flag.root.scale.setScalar(Math.max(0.01, up));
-      d.flag.cloth.rotation.y = 0.16 * Math.sin(t * 3.1 + d.i);
-      const say = Math.min(span(u, 4 * STEP - 0.4, 4 * STEP - 0.15), 1 - span(u, 5 * STEP - 1.2, 5 * STEP - 0.9));
-      if (say > 0) news = { p: d.root.position, say };
+      // on the step under it, and then on the ground once the edge has passed
+      const on = (k) => smooth(span(wide * k - d.r, -0.3, 0.2));
+      const high = STEPS.reduce((sum, { k, y, h }, i) => sum + on(k) * (y + h - (i ? STEPS[i - 1].y + STEPS[i - 1].h : 0)), 0);
+      const out = 1 - on(1);
+      d.root.position.y = TOP + high;
+      d.root.scale.setScalar(1 - 0.14 * out);
+      const won = d.won ? soft(u, d.won, d.won + 0.4) : 0;
+      const lost = d.lost ? soft(u, d.lost, d.lost + 0.35) : 0;
+      if (d.won) d.skin(C.ink50, TONE.green.c30, won);
+      else d.skin(C.ink50, C.ink40, Math.max(out, lost));
+      d.logo.rest.value = Math.max(out, lost);
+      // what came of it, until the dial turns
+      const end = TURNS.find((at) => at > (d.won ?? d.lost)) ?? LOOP - 0.3;
+      if (d.flag) {
+        const up = pop(span(u, d.won, d.won + 0.5));
+        d.flag.root.visible = up > 0;
+        d.flag.root.scale.setScalar(Math.max(0.01, up));
+        d.flag.cloth.rotation.y = 0.16 * Math.sin(t * 3.1 + d.a);
+        const say = Math.min(span(u, d.won + 0.1, d.won + 0.35), 1 - span(u, end, end + 0.25));
+        if (say > 0) yes = { p: d.root.position, say };
+      } else if (d.lost) {
+        const say = Math.min(span(u, d.lost + 0.1, d.lost + 0.35), 1 - span(u, end, end + 0.25));
+        if (say > 0) no = { p: d.root.position, say };
+      }
     }
-    for (const d of lost) {
-      const u = mod(t - d.i * 3 * STEP - 1.4, LIFE);
-      const inn = pop(span(u, 0, 0.75));
-      const off = smooth(span(u, 2.4 * STEP, 2.4 * STEP + 1.1));
-      const gone = smooth(span(u, 4.6 * STEP, 4.6 * STEP + 0.5));
-      d.root.visible = u < 4.6 * STEP + 0.5;
-      put(d.root, lerp(2.9, 4.5, off), d.a, lerp(level[0], TOP, smooth(span(off, 0.35, 0.8))) + (1 - inn) * 2.6);
-      d.root.scale.setScalar(Math.max(0.01, inn * (1 - gone)));
-      d.logo.rest.value = soft(u, 2.1 * STEP - 0.15, 2.1 * STEP + 0.25);
-      const say = Math.min(span(u, 2.1 * STEP, 2.1 * STEP + 0.25), 1 - span(u, 4.2 * STEP, 4.2 * STEP + 0.3));
-      if (say > 0) cold = { p: d.root.position, say };
-    }
-    // a step of the dial for each deal
-    const [clicks, u] = lap(t, STEP);
-    dial.rotation.y = -(clicks + soft(u, STEP - 0.75, STEP - 0.2)) * 40 * DEG;
     robot(t, { face: 6 * DEG, look: -0.25 + 0.2 * Math.sin(t * 0.8) });
-    const told = Math.min(span(since, 0.2, 0.6), 1 - span(since, 3 * STEP - 0.2, 3 * STEP));
-    [0, 1, 2].forEach((i) => stage.tag(`icp-${i}`, -2.75, TOP + 0.62, -2.75, i === line ? told : 0));
-    stage.tag("icp-yes", news ? news.p.x : 0, news ? news.p.y + 1.2 : 0, news ? news.p.z : 0, news ? news.say : 0);
-    stage.tag("icp-no", cold ? cold.p.x : 0, cold ? cold.p.y + 0.5 : 0, cold ? cold.p.z : 0, cold ? cold.say : 0);
+
+    const [few, many] = [0, 1].map((end) => now(PEOPLE.map((line) => line[end])));
+    stage.say("icp", `${Math.round(few / 5) * 5} to ${(Math.round(many / 20) * 20).toLocaleString("en-US")}`);
+    stage.tag("icp", -2.75, TOP + 1, -2.75);
+    stage.tag("icp-yes", yes ? yes.p.x : 0, yes ? yes.p.y + 1.12 : 0, yes ? yes.p.z : 0, yes ? yes.say : 0);
+    stage.tag("icp-no", no ? no.p.x : 0, no ? no.p.y + 0.46 : 0, no ? no.p.z : 0, no ? no.say : 0);
   }
-  return stage.play(draw, options);
+  // the next round starts over with a wide target: one picture melts into the other
+  return stage.play(draw, { ...options, round: (t) => Math.floor(t / LOOP) });
 }

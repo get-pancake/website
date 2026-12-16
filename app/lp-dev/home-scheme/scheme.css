@@ -6,6 +6,15 @@
   padding: 8px 0 60px;
   position: relative;
 }
+/* the customers close the picture above them: more room under their logos than over them */
+.hs-base + .lp-marquee {
+  margin-bottom: 80px;
+}
+@media (max-width: 900px) {
+  .hs-base + .lp-marquee {
+    margin-bottom: 32px;
+  }
+}
 .hs-base__stage {
   aspect-ratio: 8 / 5; /* ASPECT, in base/layout.js */
   margin-inline: auto;
@@ -120,6 +129,9 @@
   font-weight: 650;
   margin-right: 2px;
 }
+.hs-note [data-words] {
+  font-variant-numeric: tabular-nums;
+}
 .lp .hs-note img {
   display: block;
   flex: none;
@@ -155,9 +167,6 @@
     font-size: 11.5px;
     height: 24px;
     padding: 0 8px;
-  }
-  .hs-note[data-tag^="icp-"]:not([data-small]) {
-    --up: 15px; /* over the one that says who signed */
   }
   .lp .hs-note img {
     height: 15px;

@@ -1,0 +1,245 @@
+/* ── the clouds: why a data warehouse matters for GTM ──
+   The sky of the homepage (dive.css, sky.css). On a wide screen, the names on the left as in the use
+   cases (Turns.tsx) and one stage for the four pictures. On a tablet or a phone, the four reasons one
+   under the other: a title, its sentence and its picture, together on the screen. */
+.hs-why {
+  background:
+    url("/lp/lp-sky-banner-top.svg") 0 0 / 100% 290px no-repeat,
+    linear-gradient(transparent 8px, var(--lp-sky) 0); /* none of the blue shows over the cream */
+  padding: 248px 0 60px; /* the kitchen follows in the same sky: 120 to its title, 96 on a phone */
+  position: relative;
+}
+/* over the clouds */
+.hs-why > :is(h2, .hs-why__in, .hs-why__list) {
+  position: relative;
+}
+.hs-why > h2 {
+  text-align: center;
+  text-wrap: balance;
+}
+.hs-why__in {
+  align-items: center;
+  column-gap: clamp(40px, 5.8vw, 84px);
+  display: grid;
+  grid-template-columns: clamp(296px, 25.5vw, 348px) minmax(0, 1fr);
+  margin: 56px auto 0;
+  width: min(1280px, calc(100% - 48px));
+}
+.hs-why .hs-names {
+  margin-top: 0;
+}
+.hs-why .hs-names__fold {
+  --lines: 4;
+}
+/* one step darker than on the cream, to read as well on the blue */
+.hs-why [aria-selected="false"] > .hs-names__name {
+  color: var(--lp-ink-90);
+}
+.hs-why__stage,
+.hs-why__list .hs-pic {
+  aspect-ratio: 752 / 489;
+  background: var(--lp-dive-stage-bg);
+  border-radius: var(--lp-r-m);
+  box-shadow: 0 3px 41px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  position: relative;
+}
+.hs-why__stage {
+  isolation: isolate;
+  min-width: 0;
+  touch-action: pan-y;
+}
+/* the new one comes over the old one, which goes once it is covered */
+.hs-why__panel {
+  background: var(--lp-dive-stage-bg);
+  inset: 0;
+  opacity: 0;
+  position: absolute;
+  transition:
+    opacity 0s linear 0.3s,
+    visibility 0s linear 0.3s;
+  visibility: hidden;
+}
+.hs-why__panel[data-on] {
+  opacity: 1;
+  transition: opacity 0.28s ease;
+  visibility: visible;
+}
+/* both clouds float in the blue, under the edge of the cream (197px down, at its lowest) */
+.hs-why > .lp-sky-cloud--a {
+  --lp-sky-kx: -0.11;
+  --lp-sky-left: -60px;
+  right: -60px;
+  top: 226px;
+}
+.hs-why > .lp-sky-cloud--b {
+  --lp-sky-kx: -0.06;
+  left: 3%;
+  top: 214px;
+}
+
+/* ── the pictures: everything is in their own px, `--u`, so they keep their shape at any width ── */
+.hs-pic {
+  color: var(--lp-text);
+  container-type: inline-size;
+  height: 100%;
+}
+.hs-pic > div {
+  --u: calc(100cqw / 752);
+  font: 600 max(12px, calc(16 * var(--u))) / 1.25 var(--lp-font-sans);
+  inset: 0;
+  letter-spacing: -0.01em;
+  position: absolute;
+}
+.lp .hs-pic img {
+  display: block;
+  height: 100%;
+  max-width: none;
+  width: 100%;
+}
+.lp .hs-pic .hs-art {
+  position: absolute;
+}
+.hs-window {
+  overflow: hidden;
+}
+/* a line is drawn from its top */
+.hs-art[data-m^="line"] {
+  transform-origin: 50% 0;
+}
+.hs-word {
+  height: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 0;
+}
+.hs-word > span {
+  align-items: center;
+  display: flex;
+  gap: calc(8 * var(--u));
+  left: 0;
+  position: absolute;
+  top: 0;
+  transform: translate(0, -50%);
+  width: max-content;
+}
+.hs-word[data-side="right"] > span {
+  text-align: right;
+  transform: translate(-100%, -50%);
+}
+.hs-word[data-side="top"] > span {
+  transform: translate(-50%, 0);
+}
+.hs-word--result > span {
+  background: var(--lp-inverted-surface);
+  border-radius: max(8px, calc(11 * var(--u)));
+  color: var(--lp-text-on-inverted);
+  padding: max(4px, calc(7 * var(--u))) max(9px, calc(14 * var(--u))) max(5px, calc(8 * var(--u)));
+}
+.hs-word__mark,
+.lp .hs-word__mark svg {
+  display: block;
+  flex: none;
+  height: max(14px, calc(18 * var(--u)));
+  width: max(14px, calc(18 * var(--u)));
+}
+
+/* on the narrowest phones */
+.hs-word--result br {
+  display: none;
+}
+@container (max-width: 330px) {
+  .hs-word--result br {
+    display: inline;
+  }
+  .hs-word__mark {
+    display: none;
+  }
+  .hs-pic > div {
+    font-size: 10.5px;
+  }
+}
+
+.hs-why__list {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-why__panel,
+  .hs-why__panel[data-on] {
+    transition: none;
+  }
+}
+@media (max-width: 1100px) {
+  .hs-why > .lp-sky-cloud--a {
+    --lp-sky-left: 0px;
+    height: 48px;
+    right: -64px;
+    width: 140px;
+  }
+  .hs-why > .lp-sky-cloud--b {
+    --lp-sky-right: 0px;
+    height: 34px;
+    left: -30px;
+    width: 100px;
+  }
+}
+@media (max-width: 900px) {
+  .hs-why {
+    background-size:
+      100% 150px,
+      auto;
+    padding: 190px 0 36px;
+  }
+  .hs-why__in {
+    display: none;
+  }
+  .lp .hs-why__list {
+    display: grid;
+    gap: 48px;
+    list-style: none;
+    margin: 36px auto 0;
+    max-width: 640px;
+    padding: 0 16px;
+  }
+  .lp .hs-why__list h3 {
+    color: var(--lp-text);
+    font: 600 20px / 28px var(--lp-font-sans);
+    letter-spacing: -0.015em;
+    margin: 0;
+  }
+  .lp .hs-why__list p {
+    color: var(--lp-ink-90);
+    font: 400 16px / 22px var(--lp-font-sans);
+    margin: 4px 0 0;
+    text-wrap: pretty;
+  }
+  .hs-why__list .hs-pic {
+    height: auto;
+    margin-top: 16px;
+  }
+  /* in the blue, one over the title and one beside its second line. The cream ends 102px down */
+  .hs-why > .lp-sky-cloud--a {
+    --lp-sky-kx: -0.05;
+    height: 55px;
+    right: -66px;
+    top: 116px;
+    width: 161px;
+  }
+  .hs-why > .lp-sky-cloud--b {
+    --lp-sky-kx: -0.04;
+    --lp-sky-right: 0px;
+    height: 37px;
+    left: -50px;
+    top: 227px;
+    width: 108px;
+  }
+}
+@media (max-width: 767px) {
+  .hs-why {
+    padding-bottom: 16px;
+  }
+}
+/* the last part of the page: the sky goes on under the pictures */
+.hs-why:last-child {
+  padding-bottom: 96px;
+}

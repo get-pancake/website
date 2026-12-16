@@ -23,8 +23,8 @@ export const USE_CASES: readonly UseCase[] = [
     tab: "ICP",
     title: "Continuous ICP fine-tuning",
     line: "Your agent learns from every deal you win or lose and narrows down who to target.",
-    stay: 9,
-    label: "A target that gets tighter with each deal: the companies that sign go to the middle, the ones that never reply go out.",
+    stay: 10.6,
+    label: "A target with companies on it. A deal is lost, a deal is won, and the target gets smaller around the ones you win. The others are left outside.",
   },
   {
     id: "sequences",

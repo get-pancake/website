@@ -82,16 +82,14 @@ const NEWS: readonly { co?: Company; icon?: string; line: string }[] = [
 const TAGS: Record<string, ReactNode> = {
   icp: (
     <>
-      {["SaaS, 50 to 1,000 people", "SaaS, 80 to 600 people", "SaaS, 100 to 400 people"].map((line, i) => (
-        <Tag key={line} id={`icp-${i}`}>
-          <b>Your ICP</b> {line}
-        </Tag>
-      ))}
+      <Tag id="icp">
+        <b>Your ICP</b> SaaS, <span data-words>50 to 1,000</span> people
+      </Tag>
       <Tag id="icp-yes" small="yes">
-        Signed
+        Won
       </Tag>
       <Tag id="icp-no" small="no">
-        No reply
+        Lost
       </Tag>
     </>
   ),

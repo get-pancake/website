@@ -1,4 +1,4 @@
-/* ── the use cases: their names, and one stage for the six scenes; then what each role gets ──
+/* ── the use cases: their names, and one stage for the six scenes ──
    The sizes are the steps of foundation.css nearest to what the best software homepages use for such a
    block (12 measured, 2026-12-15): heading 32 to 64 on a desktop (middle 46) and 32 on a phone, names
    16 to 30 and 14 to 24, sentences 14 to 16 on both */
@@ -21,7 +21,7 @@
   position: relative;
   z-index: 2;
 }
-.lp :is(.hs-uc__text, .hs-roles, .hs-why) > h2 {
+.lp :is(.hs-uc__text, .hs-why) > h2 {
   color: var(--lp-text);
   font-size: clamp(38px, 3.74vw, var(--lp-text-5xlg));
   letter-spacing: -0.03em;
@@ -207,7 +207,7 @@
    tabs right under it, then the title and the sentence of the one in front */
 @media (max-width: 900px) {
   .hs-uc {
-    padding: 40px 0 56px;
+    padding: 40px 0 16px; /* the sky's curve is a space of its own */
   }
   .hs-uc__in {
     display: flex;
@@ -217,7 +217,7 @@
   .hs-uc__text {
     display: contents;
   }
-  .lp :is(.hs-uc__text, .hs-roles, .hs-why) > h2 {
+  .lp :is(.hs-uc__text, .hs-why) > h2 {
     font-size: clamp(27px, 8.5vw, 42px);
     margin-inline: 16px;
   }
@@ -326,54 +326,5 @@
 @media (min-width: 661px) and (max-width: 900px) {
   .hs-names {
     --lines: 1;
-  }
-}
-
-/* ── what each role gets: three columns under a hairline, one under the other on a phone ── */
-.hs-roles {
-  margin-inline: auto;
-  padding: 120px 0 24px;
-  width: min(1280px, calc(100% - 48px));
-}
-.lp .hs-roles > h2 {
-  text-wrap: balance; /* on phones it takes two lines: never one word alone on the second */
-}
-.lp .hs-roles > ul {
-  column-gap: 40px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  list-style: none;
-  margin: 40px 0 0;
-  padding: 0;
-}
-.lp .hs-roles li {
-  border-top: 1px solid var(--lp-ink-tr-10);
-  padding: 20px 0 0;
-}
-.lp .hs-roles h3 {
-  color: var(--lp-text);
-  font: 600 var(--lp-text-lg) / 1.4 var(--lp-font-sans);
-  letter-spacing: -0.015em;
-  margin: 0;
-}
-.lp .hs-roles p {
-  color: var(--lp-ink-90);
-  font: 400 var(--lp-text-md) / 1.4 var(--lp-font-sans);
-  margin: 6px 0 0;
-  max-width: 38ch;
-  text-wrap: pretty;
-}
-@media (max-width: 900px) {
-  .hs-roles {
-    padding: 64px 0 0;
-    width: auto;
-  }
-  .lp .hs-roles > ul {
-    grid-template-columns: minmax(0, 1fr);
-    margin: 28px 16px 0;
-    row-gap: 20px;
-  }
-  .lp .hs-roles p {
-    max-width: none;
   }
 }

@@ -9,13 +9,15 @@ import { LpNav } from "@/components/sections/landing-v3/LpNav";
 import "@/app/_styles/landing-v3.css";
 import "./scheme.css";
 import "./use-cases.css";
+import "./why.css";
 
 import { Base } from "./Base";
 import { CaseScene } from "./Case";
 import { UseCases } from "./UseCases";
+import { Why } from "./Why";
 
-/** Homepage scheme: the hero, the warehouse, the use cases. For review, never in production (as
- *  app/lp-dev/stages). */
+/** Homepage scheme: the hero, the warehouse, the customers, the use cases, why a warehouse. For review,
+ *  never in production (as app/lp-dev/stages). */
 export const metadata: Metadata = { title: "Homepage scheme", robots: { index: false, follow: false } };
 
 const DEV_OR_PREVIEW = process.env.NODE_ENV === "development" || process.env.VERCEL_ENV === "preview";
@@ -37,8 +39,10 @@ export default function HomeScheme({ searchParams }: { searchParams: Record<stri
       <LpNav />
       <LpHero />
       <Base time={time} />
-      <UseCases />
+      {/* right under the first picture, as on the page in production */}
       <LpMarquee labelled />
+      <UseCases />
+      <Why />
     </LpAudience>
   );
 }
