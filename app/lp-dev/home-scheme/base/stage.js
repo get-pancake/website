@@ -25,11 +25,14 @@ const afterFrame = () => new Promise((done) => requestAnimationFrame(() => setTi
 let turn = Promise.resolve();
 let since = 0;
 let busy = 0; // how many scenes are being set up
-/** a pause, once the set-up has had its slice: the page draws its next frame. The scenes take turns */
+/** a pause, once the set-up has had its slice: the page draws its next frame. The scenes take turns,
+    and they all rest when the loop does */
 export async function breath() {
-  if (performance.now() - since < SLICE) return;
-  turn = turn.then(afterFrame);
-  await turn;
+  if (performance.now() - since < SLICE && !pacer.rest) return;
+  do {
+    turn = turn.then(afterFrame);
+    await turn;
+  } while (pacer.rest);
   since = performance.now();
 }
 
@@ -84,7 +87,8 @@ const FULL = 2; // device pixels for one of the page, at most
 const STEP = 0.75;
 let ratio = 1; // how much of that the scenes are drawn at
 let gaveUp = false;
-const running = new Set();
+const alive = new Set();
+const running = new Set(); // those on the screen
 let raf = 0;
 let last = 0;
 function tick(ms) {
@@ -109,16 +113,16 @@ const stop = (scene) => {
   }
 };
 
-const pacer = { time: 0, frames: 0, was: 0, slow: 0, good: 0, back: false, settled: false, rest: 0, blame: 0 };
+const pacer = { time: 0, frames: 0, was: 0, slow: 0, good: 0, wait: 6, settled: false, rest: 0, blame: 0 };
 /** when the page cannot keep up, the pictures get fewer pixels, if that helps: a pace the device
-    chose (a phone that saves its battery) stays the same, and then they get theirs back. They get
-    them back, once, when all goes well again: the device was busy with something else.
-    Under 12 frames a second all the same, the stills come back: a still is better than a slide show.
+    chose (a phone that saves its battery) stays the same, and then they get theirs back. They also
+    get them back when all goes well again, after a longer wait each time: the device was busy with
+    something else. Under 12 frames a second all the same, the stills come back: a still is better than a slide show.
     But the scenes have to be the cause, and not a browser that holds back a page nobody looks at. So
     they rest for a moment first: the page must go well without them and badly with them, three times */
 function pace(gap) {
   const p = pacer;
-  if (busy || !gap || gap > 1000) {
+  if (!gap || gap > 1000) {
     p.time = p.frames = 0;
     p.rest = 0;
     return;
@@ -132,9 +136,14 @@ function pace(gap) {
   if (p.rest) {
     p.rest = 0;
     p.blame = fps > 24 ? p.blame + 1 : 0;
+    if (!p.blame) {
+      ratio = 1;
+      p.was = 0;
+      p.settled = true;
+    }
     if (p.blame < 3) return;
     gaveUp = true;
-    for (const scene of [...running]) scene.dispose();
+    for (const scene of [...alive]) scene.dispose();
     return;
   }
   p.slow = fps < 12 ? p.slow + 1 : 0;
@@ -142,6 +151,8 @@ function pace(gap) {
   if (!p.slow) p.blame = 0;
   if (p.slow > 2) {
     p.rest = 1;
+  } else if (busy) {
+    p.was = 0; // a set-up weighs on the page a little: no verdict on the pixels
   } else if (p.was && fps < p.was * 1.12) {
     ratio /= STEP;
     p.was = 0;
@@ -151,11 +162,12 @@ function pace(gap) {
     p.was = fps;
   } else {
     p.was = 0;
-    if (p.good < 6) return;
+    if (p.good < p.wait) return;
     p.settled = false;
-    if (ratio === 1 || p.back) return;
+    if (ratio === 1) return;
     ratio = 1;
-    p.back = true;
+    p.good = 0;
+    p.wait *= 2;
   }
 }
 
@@ -236,7 +248,7 @@ export async function createStage(container, { view, still = false, signal, ligh
   /** a pause of the set-up, which stops there if the scene was let go */
   const pause = async () => {
     await breath();
-    if (over) throw new Error("the scene was let go");
+    if (over || gaveUp) throw new Error("the scene was let go");
   };
   renderer.debug.checkShaderErrors = still; // reading them waits for each program
   renderer.setClearColor(0x000000, 0);
@@ -433,6 +445,7 @@ export async function createStage(container, { view, still = false, signal, ligh
     canvas.style.visibility = "";
     container.dataset.live = "";
     ready();
+    alive.add(api);
     if (!still) {
       // off the screen it stops, and it goes on from the same moment
       const watch = new IntersectionObserver(([e]) => (e.isIntersecting ? start(api) : stop(api)), { rootMargin: "120px" });
@@ -441,6 +454,7 @@ export async function createStage(container, { view, still = false, signal, ligh
     }
     ends.push(() => {
       stop(api);
+      alive.delete(api);
       delete container.dataset.live;
     });
     await drawn(renderer); // the next scene finds the card free
