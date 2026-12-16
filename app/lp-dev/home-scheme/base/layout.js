@@ -45,6 +45,9 @@ export const VIEW = windowOn(
   { axis: [0, 0, 0] },
 );
 const spot = (...p) => inWindow(p, VIEW).map((k) => k * 100);
+/** up to this many pixels wide the picture is a small one, a phone's (scheme.css has the same): the
+    names on the plates could not be read, so the page says them beside the layers, and the plates go */
+export const SMALL = 640;
 /** the layers, from the top: the name of each stands at its right corner on a small picture (Base.tsx) */
 export const LAYERS = ["crm", "product", "billing", "market"];
 export const CORNERS = Object.fromEntries(LAYERS.map((id, i) => [id, spot(STRATA.half, level(i) + STRATA.h / 2, -STRATA.half)]));

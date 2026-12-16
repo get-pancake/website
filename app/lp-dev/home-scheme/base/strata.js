@@ -145,27 +145,19 @@ function stored(i) {
 
 const PLATE = { h: 0.68, w: 2.3, z: 2.62 }; // a name plate, and its left end on the side of a layer
 
-/** builds the layers; `mouth` is the height of the hub's. Returns their `draw(t)` */
-export async function buildStrata({ root, fixed }, kit, kinds, { font, mouth }) {
+/** builds the layers; `mouth` is the height of the hub's, and `named()` says whether the picture is big
+    enough for the name plates. Returns their `draw(t)` */
+export async function buildStrata({ root, fixed }, kit, kinds, { font, mouth, named }) {
   const s = half * 2;
   const frame = ringGeo(s, w, h, r, 0.07);
   const sheet = new THREE.ShapeGeometry(G.roundedRectShape(s - 2 * w + 0.04, s - 2 * w + 0.04, Math.max(0.12, r - w), 12)).rotateX(-Math.PI / 2);
-  const size = PLATE.h * 0.86;
-  for (const [i, { label, tone }] of kinds.entries()) {
+  for (const [i, { tone }] of kinds.entries()) {
     await fixed((g) => {
       g.position.y = level(i);
       mesh(frame, M.soft(tone.c30, 0.5), g);
       // the ring on the rod, and what holds it
       mesh(new THREE.TorusGeometry(0.64, 0.12, 18, 56).rotateX(Math.PI / 2), M.soft(tone.c30, 0.5), g, ROD_X, h / 2, 0);
       mesh(G.block(0.5, 0.2, 0.4, 0.06, 0.05, 4), M.soft(tone.c30, 0.5), g, half + 0.14, h / 2 - 0.1, 0);
-      // its name, on a plate that hangs beside the rod
-      const board = group(g, half - 0.02, h - PLATE.h / 2 + 0.07, PLATE.z - PLATE.w / 2);
-      board.rotation.y = Math.PI / 2;
-      mesh(panel(PLATE.w, PLATE.h, 0.15, 0.14, 0.04), M.soft(tone.c30, 0.5), board);
-      const word = new THREE.Mesh(G.plane(4.2 * size, size), new THREE.MeshBasicMaterial({ map: wordFace(label, font, 4.2), transparent: true, depthWrite: false, toneMapped: false }));
-      word.position.set(4.2 * size * 0.5 - PLATE.w / 2 + 0.2, 0, 0.146);
-      word.renderOrder = 3;
-      board.add(word);
       const glassy = new THREE.Mesh(sheet, new THREE.MeshStandardMaterial({ color: tone.c20, roughness: 0.35, transparent: true, opacity: 0.45, depthWrite: false }));
       glassy.position.y = h * 0.5;
       glassy.receiveShadow = true;
@@ -173,6 +165,21 @@ export async function buildStrata({ root, fixed }, kit, kinds, { font, mouth }) 
       g.add(glassy);
     });
   }
+  // their names, each on a plate that hangs beside the rod
+  const size = PLATE.h * 0.86;
+  let plates;
+  await fixed((g) => {
+    plates = g;
+    kinds.forEach(({ label, tone }, i) => {
+      const board = group(g, half - 0.02, level(i) + h - PLATE.h / 2 + 0.07, PLATE.z - PLATE.w / 2);
+      board.rotation.y = Math.PI / 2;
+      mesh(panel(PLATE.w, PLATE.h, 0.15, 0.14, 0.04), M.soft(tone.c30, 0.5), board);
+      const word = new THREE.Mesh(G.plane(4.2 * size, size), new THREE.MeshBasicMaterial({ map: wordFace(label, font, 4.2), transparent: true, depthWrite: false, toneMapped: false }));
+      word.position.set(4.2 * size * 0.5 - PLATE.w / 2 + 0.2, 0, 0.146);
+      word.renderOrder = 3;
+      board.add(word);
+    });
+  });
 
   // the rails, and the slabs at rest
   const m4 = new THREE.Matrix4();
@@ -212,6 +219,7 @@ export async function buildStrata({ root, fixed }, kit, kinds, { font, mouth }) 
   for (let k = 0; k < slabs.count; k++) slabs.setColorAt(k, dark);
 
   return (t) => {
+    plates.visible = named();
     let at = 0;
     kinds.forEach((_, i) => {
       const last = Math.floor((t - starts(i, 0) + GROW) / BEAT); // the one that comes out of the ore now

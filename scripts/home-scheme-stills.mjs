@@ -29,8 +29,9 @@ const OUT = join(ROOT, "public/lp-scheme/still");
 const NOTES = join(ROOT, "app/lp-dev/home-scheme/stills.json");
 const ORIGIN = process.env.ORIGIN || "http://localhost:3000";
 const QUALITY = 0.82;
-/** the main scene for a sharp screen and for a plain one; the use cases for a computer and for a phone */
-const SIZES = (id) => (id === "base" ? [["base", 1280, 2], ["base-1280", 1280, 1]] : [[id, 960, 2], [`${id}-1280`, 640, 2]]);
+/** the main scene for a sharp screen, for a plain one and for a phone (where it has no name plates:
+    SMALL, in base/layout.js); the use cases for a computer and for a phone */
+const SIZES = (id) => (id === "base" ? [["base", 1280, 2], ["base-1280", 1280, 1], ["base-small", 640, 2]] : [[id, 960, 2], [`${id}-1280`, 640, 2]]);
 
 const fail = (message) => {
   console.error(`home-scheme-stills: ${message}`);

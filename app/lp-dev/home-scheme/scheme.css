@@ -79,7 +79,7 @@
   inset: 0;
   position: absolute;
 }
-.lp .hs-still {
+.lp :is(.hs-still, .hs-still > img) {
   display: block;
   height: 100%;
   width: 100%;
@@ -132,7 +132,7 @@
   display: none;
 }
 /* on a phone: the tags lower, to stay by the ore they name, and the names of the layers */
-@container (max-width: 640px) {
+@container (max-width: 640px) { /* SMALL, in base/layout.js */
   .hs-base__tag {
     border-radius: 6px;
     gap: calc(var(--size) * 9);

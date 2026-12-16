@@ -10,7 +10,7 @@ import * as G from "@/components/sections/landing-v3/kitchen/geo.js";
 import * as M from "@/components/sections/landing-v3/kitchen/mats.js";
 import { mesh, group, softShadow } from "@/components/sections/landing-v3/kitchen/world.js";
 import { clamp, lerp, mod } from "@/components/sections/landing-v3/kitchen/util.js";
-import { BASE, EDGE, FIELD, LANE, LANE_X, LEVEL, OUT, ROAD, ROD_X, VIEW, road, slope } from "./layout.js";
+import { BASE, EDGE, FIELD, LANE, LANE_X, LEVEL, OUT, ROAD, ROD_X, SMALL, VIEW, road, slope } from "./layout.js";
 import { PIPE, Route, pipeKit } from "./pipes.js";
 import { AZ, createStage } from "./stage.js";
 import { DARK, buildStrata } from "./strata.js";
@@ -153,7 +153,7 @@ export async function createBase(container, { font, still = false, time, signal 
       });
     });
 
-  const layers = await buildStrata(stage, kit, KINDS, { font, mouth: MOUTH });
+  const layers = await buildStrata(stage, kit, KINDS, { font, mouth: MOUTH, named: () => container.clientWidth > SMALL });
 
   // the hub at the foot of the rod, and the three pipes out of it
   const drop = EDGE + 0.95;
