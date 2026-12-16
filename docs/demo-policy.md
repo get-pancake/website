@@ -1,5 +1,13 @@
 # Sales consultation policy — PAN-2365
 
+## Update, December 16, 2026: White Glove left the site
+
+The website sells one offer, the GTM warehouse (`lib/offer.ts`). The White Glove page, its form and
+the form's API route are gone, with the old `/demo` form that asked about it and had been off the page
+since December 2. `/white-glove` lands on `/demo` (301, `next.config.mjs`), whose routing below does
+not change. brain.pancake.ai, the campaign site with the second copy of the form, retired the same day.
+Where a section below mentions White Glove, it describes the site before that date.
+
 ## Update, December 7, 2026: the review happens in Slack
 
 The routing does not change. A request that waits is now a card in the team's Slack, with a
@@ -45,8 +53,8 @@ the same short call with François, the one the team already sends by hand.
   last button with it. A bot that fills the hidden field is told "we'll be in touch" and stores nothing.
 - **One call.** `DEMO_CALL` in `lib/booking.ts` is used by the page, by the invitations sent from
   Slack and by Juicy. Calendly owns the length of the event. `DEMO_CALL.minutes` repeats it for the
-  page's copy and Juicy: change it whenever the event changes. The White Glove pages keep their own form
-  and open the same call (`docs/white-glove-demo.md`).
+  page's copy and Juicy: change it whenever the event changes. The White Glove pages kept their own form
+  and opened the same call until December 16.
 - **After the booking** the card offers four optional questions (CRM, outbound tool, prospects a
   month, timing), so François comes prepared. Skipping them changes nothing.
 - **The steps are measured** (`demo_step`, `docs/analytics-v2.md`). The answers never are, and the

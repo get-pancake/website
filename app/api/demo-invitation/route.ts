@@ -3,9 +3,8 @@ import { NextResponse } from "next/server";
 
 import { writeAttioNote } from "@/lib/attio-demo-request";
 import { sendDemoInvitation, type InvitationResult } from "@/lib/demo-invitation";
-import { isEmailAddress } from "@/lib/personal-email";
+import { isEmailAddress, isTeamEmail } from "@/lib/personal-email";
 import { rateLimit } from "@/lib/rate-limit";
-import { isTeamEmail } from "@/lib/white-glove-demo";
 
 /**
  * POST /api/demo-invitation: the "Send calendar link" button on a demo

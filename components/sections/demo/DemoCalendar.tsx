@@ -18,7 +18,7 @@ import { BOOKING, REQUEST } from "./demo-copy";
  * and the answers line (lib/booking.ts demoCallEmbedUrl). Nothing from Calendly
  * loads before that answer. `onBooked` fires once, on Calendly's own
  * event_scheduled message; messages are trusted only from Calendly's origin AND
- * this frame. Height and blocked-frame handling are WgBookDemo's.
+ * this frame.
  */
 
 /** Calendly's first page_height report comes once its app has started: long enough for a slow phone. */

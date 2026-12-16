@@ -64,7 +64,6 @@ export const DEMO_REQUEST_FIELDS = [
   "email",
   "website",
   "teamSize",
-  "whiteGlove",
   "hasAccount",
   "goal",
   "submissionId",
@@ -77,7 +76,6 @@ export type DemoRequest = {
   email: string;
   website: string;
   teamSize: TeamSize;
-  whiteGlove: HasAccount;
   hasAccount: HasAccount;
   goal?: Goal;
   submissionId?: string;
@@ -167,8 +165,6 @@ export function parseDemoRequest(input: unknown): DemoRequestParse {
 
   const teamSize = body.teamSize;
   if (!isOneOf(TEAM_SIZES, teamSize)) return { ok: false, field: "teamSize" };
-  const whiteGlove = body.whiteGlove;
-  if (!isOneOf(HAS_ACCOUNT, whiteGlove)) return { ok: false, field: "whiteGlove" };
   const hasAccount = body.hasAccount;
   if (!isOneOf(HAS_ACCOUNT, hasAccount)) return { ok: false, field: "hasAccount" };
 
@@ -193,7 +189,6 @@ export function parseDemoRequest(input: unknown): DemoRequestParse {
       email,
       website,
       teamSize,
-      whiteGlove,
       hasAccount,
       ...(goal ? { goal } : {}),
       ...(submissionId ? { submissionId } : {}),
@@ -222,7 +217,6 @@ export function parsePartialDemoRequest(input: unknown): DemoRequestPartial {
     typeof body.website === "string" && body.website.length <= WEBSITE_MAX ? normalizeWebsite(body.website) : null;
   if (website) partial.website = website;
   if (isOneOf(TEAM_SIZES, body.teamSize)) partial.teamSize = body.teamSize;
-  if (isOneOf(HAS_ACCOUNT, body.whiteGlove)) partial.whiteGlove = body.whiteGlove;
   if (isOneOf(HAS_ACCOUNT, body.hasAccount)) partial.hasAccount = body.hasAccount;
   if (isOneOf(ACCEPTED_GOALS, body.goal)) partial.goal = body.goal;
   return partial;
@@ -234,7 +228,7 @@ export function isDemoRequestOk(value: unknown): value is { ok: true; delivered:
   const body = value as { ok?: unknown; delivered?: unknown; destination?: unknown };
   return (
     body.ok === true &&
-    (body.destination === "enterprise" || body.destination === "whiteGlove") &&
+    body.destination === "enterprise" &&
     Array.isArray(body.delivered) &&
     body.delivered.every((item) => item === "slack" || item === "airtable" || item === "attio")
   );

@@ -18,8 +18,4 @@ Tell us how many accounts you track and which market signals you need. We'll giv
 
 Self-serve workspaces that use credits for prospect research and contact lookups keep their plan. The GTM warehouse is quoted separately. Their billing details are at https://pancake.ai/pricing#self-serve, and each workspace finds its own plan in Settings → Billing.
 
-## Looking for managed outbound?
-
-White Glove is a separate service: our team builds your outbound and runs it with you. Its price and terms are on its own page: https://pancake.ai/white-glove
-
 See Pancake next to the tools you compare it with: https://pancake.ai/compare

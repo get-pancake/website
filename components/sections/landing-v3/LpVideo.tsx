@@ -20,8 +20,8 @@
 // A direct <section> child of main.lp: the agents view hides it with every human section
 // (audience.css). Class block `lp-video` (video.css).
 //
-// /white-glove reuses the film as its hero video (WgHero, 2026-11-05): `grow={false}` skips the
-// scroll effect and `className` adds the page's own sizing (white-glove.css .wg-video). The
+// The comparison and search pages reuse the film: `grow={false}` skips the
+// scroll effect and `className` adds the page's own sizing (.sl-video). The
 // homepage call takes neither, so nothing changes there.
 
 import Image from "next/image";

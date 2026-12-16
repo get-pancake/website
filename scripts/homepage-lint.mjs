@@ -319,7 +319,7 @@ for (const f of FREQUENCY_FILES) {
 }
 /* 2026-12-15: the offer is a monthly quote. The comparison pages quote other products' prices, so
  * only Pancake's side is read: the strings under a `pancake:` key and the sentences that name it.
- * The agent-facing text files are read line by line; White Glove's own lines state its price. */
+ * The agent-facing text files are read line by line. */
 const COMPARISON_PAGES = readdirSync(join(ROOT, "app")).filter((d) => d.endsWith("-vs-pancake")).map((d) => `app/${d}/page.tsx`);
 if (!named.length) {
   for (const f of COMPARISON_PAGES) {

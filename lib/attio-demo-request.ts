@@ -5,8 +5,7 @@ import { PANCAKE_DOMAINS } from "@/lib/site-config.mjs";
  * Demo requests into Attio, the CRM (François, 2026-09-16: "the answer to the
  * form merges with the answer to the Calendly form, so that we don't have data
  * living in silos"). Server only (the token is a secret): used by
- * app/api/demo-request (and its details route) and, for the White Glove pages,
- * by lib/attio-white-glove.ts.
+ * app/api/demo-request (and its details route).
  *
  * Every request lands on the Person in Attio, matched by email, the same key
  * the Calendly app (Neon Deer) uses for bookings. So a visitor who never books

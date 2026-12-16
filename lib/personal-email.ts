@@ -1,3 +1,5 @@
+import { PANCAKE_DOMAINS } from "@/lib/site-config.mjs";
+
 /**
  * Personal email providers, refused on /demo (François, 2026-09-21: "Make it
  * so that it's impossible to book a meeting with a personal email address,
@@ -123,7 +125,7 @@ const PERSONAL_EMAIL_DOMAINS: ReadonlySet<string> = new Set([
 const PERSONAL_EMAIL_FAMILIES = /^(?:yahoo|hotmail|outlook|gmx|yandex)\.(?:[a-z]{2,3})(?:\.[a-z]{2})?$/;
 
 /**
- * What /demo and the White Glove pages take as an address: a plain mailbox at a
+ * What /demo takes as an address: a plain mailbox at a
  * host name. The team reads it in an alert (lib/demo-alert.ts), so none of the
  * characters a link needs may stand in it: "https://host/page?@acme.com" is
  * refused. A RegExp object: tsc reads a /…/u literal as ES5.
@@ -145,4 +147,13 @@ export function isPersonalEmail(email: string): boolean {
     .toLowerCase()
     .replace(/\.$/, "");
   return PERSONAL_EMAIL_DOMAINS.has(domain) || PERSONAL_EMAIL_FAMILIES.test(domain);
+}
+
+/**
+ * True for a team address (pancake.ai, getpancake.ai): a test. /demo's routes
+ * answer it as usual but write nothing to the review queue or the CRM. Pure.
+ */
+export function isTeamEmail(email: string): boolean {
+  const domain = email.slice(email.lastIndexOf("@") + 1).toLowerCase();
+  return PANCAKE_DOMAINS.some((own) => domain === own || domain.endsWith(`.${own}`));
 }

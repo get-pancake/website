@@ -5,7 +5,6 @@ import { useEffect, useRef } from "react";
 import { SUPPORT_PATH } from "@/lib/contact";
 import { SELF_SERVE } from "@/lib/offer";
 import { CREDIT_LEVELS, EXTRA_SENDER_DOLLARS, PHONE_CREDITS, WORK_EMAIL_CREDITS, formatCredits, formatDollars } from "@/lib/pricing";
-import { WHITE_GLOVE_PAGE_HREF } from "@/lib/white-glove";
 
 /**
  * /pricing, after the offer: the billing details of the credit plan, for the workspaces already on
@@ -14,22 +13,16 @@ import { WHITE_GLOVE_PAGE_HREF } from "@/lib/white-glove";
  * The Terms (§4) send customers here for their prices, so the block stays on the page.
  * Figures: lib/pricing.ts. Words: SELF_SERVE, lib/offer.ts.
  *
- * Two old addresses keep working, on arrival and on a change of hash (a fragment never reaches the
- * server, so no redirect can do it): #self-serve opens the block and puts the focus on it,
- * #white-glove goes to the managed service's own page.
+ * #self-serve opens the block and puts the focus on it, on arrival and on a change of hash (a
+ * fragment never reaches the server).
  */
 export function SelfServeBilling() {
   const block = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
     const follow = () => {
-      const { hash, search } = window.location;
-      if (hash === "#white-glove") {
-        window.location.replace(`${WHITE_GLOVE_PAGE_HREF}${search}`);
-        return;
-      }
       const details = block.current;
-      if (hash !== `#${SELF_SERVE.anchor}` || !details) return;
+      if (window.location.hash !== `#${SELF_SERVE.anchor}` || !details) return;
       details.open = true;
       details.querySelector("summary")?.focus({ preventScroll: true });
       details.scrollIntoView({ block: "start" });

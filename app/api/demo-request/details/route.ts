@@ -11,7 +11,7 @@ import {
 import { isDemoDetailsToken } from "@/lib/demo-details-token";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { hasApprovedOrigin } from "@/lib/request-origin";
-import { isTeamEmail } from "@/lib/white-glove-demo";
+import { isTeamEmail } from "@/lib/personal-email";
 
 /**
  * POST /api/demo-request/details: the optional questions /demo asks once the
