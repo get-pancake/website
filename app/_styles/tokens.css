@@ -159,6 +159,14 @@
     --font-size-body-small: var(--font-scale-min-1);
     --font-size-eyebrow: var(--font-scale-min-1);
 
+    /* Pricing cards and the pancake artwork beside each plan name. */
+    --lp-plan-gutter: clamp(22px, 2.25vw, 32px);
+    --lp-plan-gutter-compact: calc(var(--spacing-xl) + var(--spacing-sm));
+    --lp-plan-stack-width: clamp(56px, 5vw, 70px);
+    --lp-plan-stack-edge-adjustment: 5px;
+    --lp-plan-stack-start-y: -9px;
+    --lp-plan-stack-rebound-y: -5px;
+
     /*
      * Home `/`: wider horizontal gutter + coordinated nav/hero shifts (lg).
      * Logo nudges right, Product/Resources/Pricing nudge left; hero copy follows logo; mascot follows links.
