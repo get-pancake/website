@@ -32,8 +32,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .lp-pricing-page .pr-plan {
-  --pr-stack-width: clamp(56px, 5vw, 70px);
-  --pr-gutter: clamp(22px, 2.25vw, 32px);
+  --pr-gutter: var(--lp-plan-gutter);
   --pr-surface: var(--lp-surface);
   --pr-secondary: var(--lp-ink-90);
   --pr-line: var(--lp-ink-tr-10);
@@ -159,15 +158,15 @@
 
 /* Reserve room beside the plan name, including when the text wraps. */
 .lp-pricing-page .pr-plan h2 {
-  padding-inline-end: var(--pr-stack-width);
+  padding-inline-end: var(--lp-plan-stack-width);
 }
 .lp-pricing-page .pr-stack {
-  inset-inline-end: calc(var(--pr-gutter) - 5px);
+  inset-inline-end: calc(var(--pr-gutter) - var(--lp-plan-stack-edge-adjustment));
   overflow: visible;
   pointer-events: none;
   position: absolute;
   top: var(--lp-space-2);
-  width: var(--pr-stack-width);
+  width: var(--lp-plan-stack-width);
 }
 @media (prefers-reduced-motion: no-preference) {
   .lp-pricing-page .pr-stack:not([data-waiting]) .pr-layer {
@@ -189,7 +188,7 @@
 @keyframes pr-land {
   0% {
     opacity: 0;
-    transform: translateY(-9px) rotate(6deg);
+    transform: translateY(var(--lp-plan-stack-start-y)) rotate(6deg);
     animation-timing-function: cubic-bezier(.38, 0, .75, .45);
   }
   50% {
@@ -198,7 +197,7 @@
     animation-timing-function: ease-out;
   }
   71% {
-    transform: translateY(-5px) rotate(-3deg) scale(.97, 1.06);
+    transform: translateY(var(--lp-plan-stack-rebound-y)) rotate(-3deg) scale(.97, 1.06);
     animation-timing-function: ease-in;
   }
   89% { transform: scale(1.02, .96); }
@@ -236,7 +235,7 @@
     gap: 12px;
   }
   .lp-pricing-page .pr-plan {
-    --pr-gutter: 20px;
+    --pr-gutter: var(--lp-plan-gutter-compact);
   }
 }
 @media (max-width: 879px) {
@@ -258,10 +257,10 @@
     font-size: var(--lp-text-md);
   }
   .lp-pricing-page .pr-plan {
-    --pr-gutter: 24px;
+    --pr-gutter: var(--spacing-xxl);
   }
   .lp-pricing-page .pr-engineer {
-    padding: 24px;
+    padding: var(--spacing-xxl);
     align-items: stretch;
     flex-direction: column;
     gap: 20px;
