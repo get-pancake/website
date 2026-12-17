@@ -195,7 +195,9 @@
   height: auto;
   width: 140px;
 }
-/* the phone sheet's rows (nav.css .lp-nav-menu-row), cream on black */
+/* the phone sheet's rows (nav.css .lp-nav-menu-row), cream on black. Two quick
+   taps on two rows open both: without the last two lines Safari takes them for
+   a double tap, and selects a word. */
 .lp-foot-rows {
   border-top: 1px solid rgba(255, 247, 236, 0.2);
   margin-top: 40px;
@@ -211,6 +213,8 @@
   height: 56px;
   justify-content: space-between;
   list-style: none;
+  touch-action: manipulation;
+  user-select: none;
 }
 .lp-foot-rows summary::-webkit-details-marker {
   display: none;
