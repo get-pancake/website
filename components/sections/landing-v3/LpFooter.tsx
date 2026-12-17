@@ -1,4 +1,9 @@
+import type { IconType } from "react-icons";
+import { FaDiscord, FaInstagram, FaLinkedin, FaTiktok } from "react-icons/fa6";
+import { SiX, SiYoutube } from "react-icons/si";
+
 import { COMPARE_PATH } from "@/components/sections/compare/compare-data";
+import { LpFootGroup } from "./LpFootGroup";
 import { LpNewsletter } from "./LpNewsletter";
 import { CONNECT_PATHS } from "@/components/sections/guide-claude/connect-copy";
 import { GUIDE_PATH } from "@/components/sections/guide-claude/guide-copy";
@@ -9,6 +14,16 @@ import { SUPPORT_PATH } from "@/lib/contact";
 import { PRICING_PATH } from "@/lib/offer";
 
 type FootLink = { label: string; href: string; external?: boolean; analyticsId?: string };
+
+/** A column of names on a computer, a row of marks at the foot of a phone's footer. */
+const SOCIAL: (FootLink & { Mark: IconType })[] = [
+  { label: "X", href: "https://x.com/pancakegtm", external: true, Mark: SiX },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/pancake", external: true, Mark: FaLinkedin },
+  { label: "Discord", href: "https://discord.gg/brJ99Up6ym", external: true, Mark: FaDiscord },
+  { label: "YouTube", href: "https://www.youtube.com/@pancakegtm", external: true, Mark: SiYoutube },
+  { label: "TikTok", href: "https://www.tiktok.com/@pancakegtm", external: true, Mark: FaTiktok },
+  { label: "Instagram", href: "https://www.instagram.com/get.pancake", external: true, Mark: FaInstagram },
+];
 
 /** Since 2026-12-16 the use cases have their column, as they have their menu. The example Plays, the
  *  signal pages and the industries are online and out of the footer. */
@@ -49,18 +64,7 @@ const COLUMNS: { id: string; title: string; links: FootLink[] }[] = [
       { label: "Contact", href: SUPPORT_PATH },
     ],
   },
-  {
-    id: "social",
-    title: "Social",
-    links: [
-      { label: "X", href: "https://x.com/pancakegtm", external: true },
-      { label: "LinkedIn", href: "https://www.linkedin.com/company/pancake", external: true },
-      { label: "Discord", href: "https://discord.gg/brJ99Up6ym", external: true },
-      { label: "YouTube", href: "https://www.youtube.com/@pancakegtm", external: true },
-      { label: "TikTok", href: "https://www.tiktok.com/@pancakegtm", external: true },
-      { label: "Instagram", href: "https://www.instagram.com/get.pancake", external: true },
-    ],
-  },
+  { id: "social", title: "Social", links: SOCIAL },
 ];
 
 export function LpFooter() {
@@ -88,32 +92,19 @@ export function LpFooter() {
         </div>
         <nav className="lp-foot-cols" aria-label="Footer">
           {COLUMNS.map((col) => (
-            /* labelled groups (2026-10-07), like the phone sheet's: a screen
-               reader hears which column a link belongs to */
-            <div
-              key={col.id}
-              className="lp-foot-col"
-              data-col={col.id}
-              role="group"
-              aria-labelledby={`lp-foot-h-${col.id}`}
-            >
-              <p className="lp-foot-head" id={`lp-foot-h-${col.id}`}>
-                {col.title}
-              </p>
-              <div className="lp-foot-links">
-                {col.links.map((link) =>
-                  link.external ? (
-                    <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer">
-                      {link.label}
-                    </a>
-                  ) : (
-                    <a key={link.label} href={link.href} data-analytics-id={link.analyticsId}>
-                      {link.label}
-                    </a>
-                  ),
-                )}
-              </div>
-            </div>
+            <LpFootGroup key={col.id} id={col.id} title={col.title}>
+              {col.links.map((link) =>
+                link.external ? (
+                  <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer">
+                    {link.label}
+                  </a>
+                ) : (
+                  <a key={link.label} href={link.href} data-analytics-id={link.analyticsId}>
+                    {link.label}
+                  </a>
+                ),
+              )}
+            </LpFootGroup>
           ))}
         </nav>
         {/* ≤767 only (CSS-gated): compact meta line replacing lines + legal. */}
@@ -123,6 +114,14 @@ export function LpFooter() {
           {" · "}
           <a href="/terms">Terms</a>
         </p>
+        {/* ≤767 only as well: the Social column's six links, as marks. */}
+        <div className="lp-foot-social" role="group" aria-label="Social">
+          {SOCIAL.map(({ label, href, Mark }) => (
+            <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+              <Mark aria-hidden="true" />
+            </a>
+          ))}
+        </div>
       </div>
     </footer>
   );
