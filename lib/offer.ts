@@ -54,7 +54,7 @@ export const WAREHOUSE_PLANS = [
 export const ENGINEERING_SERVICE = {
   label: "Optional service",
   name: "Forward deployed GTM engineer",
-  description: "We set up custom agents on top of your GTM warehouse. For example, an agent can alert your sales team when a prospect raises funding after a deal stalls.",
+  description: "We set up custom agents on top of your GTM warehouse that drive revenue",
   action: "Request a custom quote",
 } as const;
 
