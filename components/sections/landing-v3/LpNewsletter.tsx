@@ -5,10 +5,11 @@ import "@/app/_styles/landing-v3/newsletter.css";
 
 /**
  * The footer's email field (2026-12-16): a short label and one bar, the button set inside its
- * right end. On a phone it sits under the folding rows (footer.css), on a computer at the top of
- * the footer. A subscriber becomes a Loops contact whose source is "Pancake footer";
- * NEXT_PUBLIC_LOOPS_NEWS_LIST_ID, optional, also puts them on that mailing list. Development and
- * previews show the same field and send nothing: they say so once someone subscribes.
+ * right end. It opens the footer on a computer and sits under the folding rows on a phone
+ * (LpFooter.tsx has one for each). A subscriber becomes a Loops contact whose source is
+ * "Pancake footer"; NEXT_PUBLIC_LOOPS_NEWS_LIST_ID, optional, also puts them on that mailing
+ * list. Development and previews show the same field and send nothing: they say so once someone
+ * subscribes.
  */
 const FORM_URL = "https://app.loops.so/api/newsletter-form/cmo1z83gc0c0n0iyg9elkt0yc";
 const LIST_ID = process.env.NEXT_PUBLIC_LOOPS_NEWS_LIST_ID?.trim();

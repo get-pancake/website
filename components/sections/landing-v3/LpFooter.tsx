@@ -3,7 +3,6 @@ import { FaDiscord, FaInstagram, FaLinkedin, FaTiktok } from "react-icons/fa6";
 import { SiX, SiYoutube } from "react-icons/si";
 
 import { COMPARE_PATH } from "@/components/sections/compare/compare-data";
-import { LpFootGroup } from "./LpFootGroup";
 import { LpNewsletter } from "./LpNewsletter";
 import { CONNECT_PATHS } from "@/components/sections/guide-claude/connect-copy";
 import { GUIDE_PATH } from "@/components/sections/guide-claude/guide-copy";
@@ -67,6 +66,25 @@ const COLUMNS: { id: string; title: string; links: FootLink[] }[] = [
   { id: "social", title: "Social", links: SOCIAL },
 ];
 
+function FootLinks({ links }: { links: FootLink[] }) {
+  return links.map((link) =>
+    link.external ? (
+      <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer">
+        {link.label}
+      </a>
+    ) : (
+      <a key={link.label} href={link.href} data-analytics-id={link.analyticsId}>
+        {link.label}
+      </a>
+    ),
+  );
+}
+
+/**
+ * Two layouts, and footer.css shows one: the columns from 768 up, the folding rows on a phone
+ * (2026-12-16). Each is written in the order it is seen, so Tab and a screen reader follow the eye;
+ * the hidden one is out of their reach.
+ */
 export function LpFooter() {
   return (
     <footer className="lp-foot">
@@ -92,29 +110,55 @@ export function LpFooter() {
         </div>
         <nav className="lp-foot-cols" aria-label="Footer">
           {COLUMNS.map((col) => (
-            <LpFootGroup key={col.id} id={col.id} title={col.title}>
-              {col.links.map((link) =>
-                link.external ? (
-                  <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer">
-                    {link.label}
-                  </a>
-                ) : (
-                  <a key={link.label} href={link.href} data-analytics-id={link.analyticsId}>
-                    {link.label}
-                  </a>
-                ),
-              )}
-            </LpFootGroup>
+            /* labelled groups (2026-10-07), like the phone sheet's: a screen
+               reader hears which column a link belongs to */
+            <div
+              key={col.id}
+              className="lp-foot-col"
+              data-col={col.id}
+              role="group"
+              aria-labelledby={`lp-foot-h-${col.id}`}
+            >
+              <p className="lp-foot-head" id={`lp-foot-h-${col.id}`}>
+                {col.title}
+              </p>
+              <div className="lp-foot-links">
+                <FootLinks links={col.links} />
+              </div>
+            </div>
           ))}
         </nav>
-        {/* ≤767 only (CSS-gated): compact meta line replacing lines + legal. */}
+      </div>
+
+      <div className="lp-foot-phone">
+        <img
+          className="lp-foot-logo"
+          src="/lp/lp-footer-logo.svg"
+          alt=""
+          width={239.672}
+          height={116.755}
+        />
+        <nav className="lp-foot-rows" aria-label="Footer">
+          {COLUMNS.filter((col) => col.id !== "social").map((col) => (
+            <details key={col.id}>
+              <summary>
+                {col.title}
+                <span className="lp-foot-plus" aria-hidden="true" />
+              </summary>
+              <div className="lp-foot-fold">
+                <FootLinks links={col.links} />
+              </div>
+            </details>
+          ))}
+        </nav>
+        <LpNewsletter />
+        <LpYcBadge placement="footer" />
         <p className="lp-foot-line">
           {"© 2026 Pancake · San Francisco, CA · "}
           <a href="/privacy">Privacy</a>
           {" · "}
           <a href="/terms">Terms</a>
         </p>
-        {/* ≤767 only as well: the Social column's six links, as marks. */}
         <div className="lp-foot-social" role="group" aria-label="Social">
           {SOCIAL.map(({ label, href, Mark }) => (
             <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>

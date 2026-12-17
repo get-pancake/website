@@ -106,18 +106,10 @@
   }
 }
 /* The phone sheet's ring (nav.css .lp-nav-menu nav a), cream on black. */
-.lp-foot :is(a, .lp-foot-row):focus-visible {
+.lp-foot :is(a, summary):focus-visible {
   border-radius: 2px;
   outline: 2px solid var(--lp-text-on-inverted);
   outline-offset: 3px;
-}
-/* Phone only: the meta line ("© 2026 Pancake · San Francisco, CA · Privacy ·
-   Terms"; from 768 up the brand block carries lines + legal), the columns'
-   folding rows and the social marks. */
-.lp-foot-line,
-.lp-foot-row,
-.lp-foot-social {
-  display: none;
 }
 
 /* ≤1199: stack — brand block, then the columns on a grid that holds five
@@ -162,7 +154,7 @@
 /* Touch screens from 768 up (tablets): the 24px links grow to 44px tap
    targets (10px above and below, the 13px spacing folded in), and the
    Privacy / Terms links pad to 44px without moving the line, as the phone
-   meta line does. ≤767 has its own recompose below. */
+   meta line does. ≤767 has its own layout below. */
 @media (pointer: coarse) and (min-width: 768px) {
   .lp-foot-links {
     margin-top: 7.43px; /* the head-to-first-label gap stays 17.43 */
@@ -178,161 +170,134 @@
   }
 }
 
-/* ≤767 (2026-12-16): the footer holds in one screen. The logo, one row per
-   column that folds open on a tap (LpFootGroup.tsx; several can be open), the
-   email field, then the small print: the Y Combinator line, the meta line and
-   the six social marks. It was two columns of open links, 952px at 390.
-   Every part lies in .lp-foot's own column, so the frame and the brand block
-   step aside (display: contents, on two plain divs) and the Y Combinator line
-   can sit under the rows. The links keep their order in the page. */
+/* ── A phone's footer (≤767, 2026-12-16; .lp-foot-phone in LpFooter.tsx) ──
+   One screen: the logo, one row per column that folds open on a tap (several
+   can be open), the email field, then the small print: the Y Combinator line,
+   the meta line and the six social marks. It was two columns of open links,
+   952px at 390. The rows are native <details>, as the phone menu's: they work
+   before the scripts do, and without them. */
+.lp-foot-phone {
+  display: none;
+}
 @media (max-width: 767px) {
-  .lp-foot {
+  .lp-foot > .lp-news,
+  .lp-foot-frame {
+    display: none;
+  }
+  .lp-foot-phone {
     display: flex;
     flex-direction: column;
     padding: 48px 16px 24px; /* the page's one phone margin since 2026-11-12 */
   }
-  .lp-foot-frame,
-  .lp-foot-brand {
-    display: contents;
-  }
-  .lp-foot-logo {
-    align-self: flex-start;
-    height: auto;
-    order: 1;
-    width: 140px;
-  }
-  .lp-foot-lines,
-  .lp-foot-legal,
-  .lp-foot-head,
-  .lp-foot-col[data-col="social"] {
-    display: none;
-  }
-
-  /* the rows: the phone sheet's (nav.css .lp-nav-menu-row), cream on black */
-  .lp-foot-cols {
-    border-top: 1px solid rgba(255, 247, 236, 0.2);
-    display: block;
-    margin-top: 40px;
-    order: 2;
-  }
-  .lp-foot-col {
-    border-bottom: 1px solid rgba(255, 247, 236, 0.2);
-  }
-  .lp-foot-row {
-    align-items: center;
-    background: none;
-    border: 0;
-    color: inherit;
-    cursor: pointer;
-    display: flex;
-    font: inherit;
-    font-weight: 500;
-    height: 56px;
-    justify-content: space-between;
-    padding: 0;
-    text-align: left;
-    width: 100%;
-  }
-  /* a plus that loses its upright when the row opens (/pricing's) */
-  .lp-foot-plus {
-    color: var(--lp-ink-60);
-    flex: none;
-    height: 14px;
-    position: relative;
-    width: 14px;
-  }
-  .lp-foot-plus::before,
-  .lp-foot-plus::after {
-    background: currentColor;
-    content: "";
-    inset: 6px 0;
-    position: absolute;
-  }
-  .lp-foot-plus::after {
-    transform: rotate(90deg);
-    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .lp-foot-row[aria-expanded="true"] .lp-foot-plus::after {
-    transform: rotate(0deg);
-  }
-  /* closed: no height, and out of the tab order once it has folded */
-  .lp-foot-fold {
+}
+.lp-foot-phone .lp-foot-logo {
+  align-self: flex-start;
+  height: auto;
+  width: 140px;
+}
+/* the phone sheet's rows (nav.css .lp-nav-menu-row), cream on black */
+.lp-foot-rows {
+  border-top: 1px solid rgba(255, 247, 236, 0.2);
+  margin-top: 40px;
+}
+.lp-foot-rows details {
+  border-bottom: 1px solid rgba(255, 247, 236, 0.2);
+}
+.lp-foot-rows summary {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  font-weight: 500;
+  height: 56px;
+  justify-content: space-between;
+  list-style: none;
+}
+.lp-foot-rows summary::-webkit-details-marker {
+  display: none;
+}
+/* a plus that loses its upright when the row opens (/pricing's) */
+.lp-foot-plus {
+  color: var(--lp-ink-60);
+  flex: none;
+  height: 14px;
+  position: relative;
+  width: 14px;
+}
+.lp-foot-plus::before,
+.lp-foot-plus::after {
+  background: currentColor;
+  content: "";
+  inset: 6px 0;
+  position: absolute;
+}
+.lp-foot-plus::after {
+  transform: rotate(90deg);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lp-foot-rows details[open] .lp-foot-plus::after {
+  transform: none;
+}
+.lp-foot-fold {
+  padding-bottom: 16px;
+}
+.lp-foot-fold a {
+  color: var(--lp-ink-50);
+  display: block;
+  padding-block: 8px; /* a 40px row */
+}
+/* The fold slides where the browser lets a <details> do it; elsewhere it opens
+   at once. Clipped from top to bottom only: the links' focus ring shows. */
+@supports selector(::details-content) {
+  .lp-foot-rows details {
     display: grid;
-    grid-template-rows: 0fr;
-    transition:
-      grid-template-rows 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-      visibility 0s 0.25s;
-    visibility: hidden;
+    grid-template-rows: 56px 0fr;
+    transition: grid-template-rows 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .lp-foot-row[aria-expanded="true"] + .lp-foot-fold {
-    grid-template-rows: 1fr;
-    transition-delay: 0s;
-    visibility: visible;
+  .lp-foot-rows details[open] {
+    grid-template-rows: 56px 1fr;
   }
-  /* 6px each side: room for the links' focus ring inside the clip */
-  .lp-foot-links {
-    margin: 0 -6px;
+  .lp-foot-rows details::details-content {
     min-height: 0;
-    overflow: hidden;
-    padding-inline: 6px;
+    overflow-y: clip;
+    transition: content-visibility 0.25s allow-discrete;
   }
-  .lp-foot-links a {
-    color: var(--lp-ink-50);
-    margin-bottom: 0;
-    padding-block: 8px; /* a 40px row */
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-foot-plus::after,
+  .lp-foot-rows details,
+  .lp-foot-rows details::details-content {
+    transition: none;
   }
-  .lp-foot-links a:last-child {
-    margin-bottom: 16px;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .lp-foot-fold,
-    .lp-foot-plus::after {
-      transition: none;
-    }
-  }
-  /* no script, no fold: every list stays open */
-  @media (scripting: none) {
-    .lp-foot-fold {
-      grid-template-rows: 1fr;
-      visibility: visible;
-    }
-    .lp-foot-plus {
-      display: none;
-    }
-  }
-
-  /* order 3: the email field (newsletter.css) */
-  .lp-foot .lp-foot-line {
-    color: var(--lp-ink-60);
-    display: block;
-    font-size: var(--lp-text-sm);
-    line-height: 1.5;
-    margin-top: 20px;
-    order: 5;
-  }
-  .lp-foot-line a {
-    display: inline-block;
-    margin: -12px -6px;
-    padding: 12px 6px;
-  }
-  /* 20px marks in 44px targets, the first one on the page's margin */
-  .lp-foot-social {
-    display: flex;
-    margin: 8px 0 0 -12px;
-    order: 6;
-  }
-  .lp-foot-social a {
-    align-items: center;
-    color: var(--lp-ink-60);
-    display: flex;
-    height: 44px;
-    justify-content: center;
-    width: 44px;
-  }
-  .lp-foot-social svg {
-    height: 20px;
-    width: 20px;
-  }
+}
+/* Privacy and Terms: 44px targets that leave the line where it is
+   ((0,2,0): beats `.lp p { margin: 0 }`) */
+.lp-foot-phone .lp-foot-line {
+  color: var(--lp-ink-60);
+  font-size: var(--lp-text-sm);
+  line-height: 1.5;
+  margin-top: 20px;
+}
+.lp-foot-line a {
+  display: inline-block;
+  margin: -12px -6px;
+  padding: 12px 6px;
+}
+/* 20px marks in 44px targets, the first one on the page's margin */
+.lp-foot-social {
+  display: flex;
+  margin: 8px 0 0 -12px;
+}
+.lp-foot-social a {
+  align-items: center;
+  color: var(--lp-ink-60);
+  display: flex;
+  height: 44px;
+  justify-content: center;
+  width: 44px;
+}
+.lp-foot-social svg {
+  height: 20px;
+  width: 20px;
 }
 
 /* ── the columns of 2026-12-16 ── the edges are the bar's (nav.css: 648 from the middle), as for
@@ -372,6 +337,5 @@
 @media (max-width: 767px) {
   .lp-yc.lp-foot-yc {
     margin: 40px 0 0;
-    order: 4; /* under the folding rows */
   }
 }

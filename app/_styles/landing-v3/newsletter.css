@@ -1,7 +1,7 @@
 /* ── The footer's email field (LpNewsletter.tsx) ──
    One bar with the button set inside its right end (2026-12-16). From 768 up it
    opens the footer, the label on the brand's edge and the bar on the last link
-   column's; on a phone footer.css places it under the folding rows. */
+   column's; on a phone it sits under the folding rows. */
 .lp-news {
   align-items: center;
   border-bottom: 1px solid var(--lp-ink-90);
@@ -70,27 +70,24 @@
     width: calc(100% - 96px);
   }
 }
-/* A phone: the label over the bar, as the rows above it. Two classes: this file
-   loads with its component, so its place among the sheets is not guaranteed. */
-@media (max-width: 767px) {
-  .lp-foot .lp-news {
-    border: 0;
-    grid-template-columns: minmax(0, 1fr);
-    margin: 40px 0 0;
-    order: 3;
-    padding: 0;
-    width: 100%;
-  }
-  .lp-foot .lp-news-label {
-    font-size: inherit;
-    font-weight: 500;
-    margin-bottom: 12px;
-  }
-  .lp-foot .lp-news-bar button {
-    padding-inline: 18px;
-    width: auto; /* not the phone pills' 135px: the address gets the room */
-  }
-  .lp-foot .lp-news-status {
-    grid-column: 1;
-  }
+/* A phone (.lp-foot-phone, LpFooter.tsx): the label over the bar, as the rows
+   above it. */
+.lp-foot-phone .lp-news {
+  border: 0;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 40px 0 0;
+  padding: 0;
+  width: 100%;
+}
+.lp-foot-phone .lp-news-label {
+  font-size: inherit;
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+.lp-foot-phone .lp-news-bar button {
+  padding-inline: 18px;
+  width: auto; /* not the phone pills' 135px: the address gets the room */
+}
+.lp-foot-phone .lp-news-status {
+  grid-column: 1;
 }
