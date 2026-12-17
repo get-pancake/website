@@ -1,26 +1,26 @@
-import { LpMarquee } from "@/components/sections/landing-v3/LpMarquee";
+import { LpCustomerLogo } from "@/components/sections/landing-v3/LpMarquee";
 import { TRUST } from "./demo-copy";
 
 /**
- * "Trusted by dozens of YC companies" + the customer wordmarks, in the copy
- * column like brain's BrainTrustBand. Brain's recipe (plum alpha masks,
- * optical bounds, leftward loop) already lives in LpMarquee (PR #297) with
- * the repo's public/logos/customers/* set, so the band is that component
- * under a label; demo.css removes its strip padding, adds hover-pause and
- * hides the per-logo YC superscripts (brain's optics: the mark once, in the
- * label). Brain's /logos/yc.svg does not exist here: the mark is
- * /logos/customers/yc.svg. PromptLayer (brain's set) is not a customer
- * asset and is not re-added.
+ * "Trusted by world-class revenue teams" and eight customer names, under the pitch.
+ *
+ * They stand still (2026-12-16). Until then the band was the homepage's moving strip, and a 584px
+ * column showed four names out of twelve at a time. Two rows of four keep every name in view next to
+ * the form. No YC mark here: "Backed by Y Combinator" over the headline is the only one.
  */
 export function DemoTrustBand() {
   return (
-    <div className="demo-trust">
-      <p className="demo-trust__label">
-        {TRUST.before}
-        <img className="demo-trust__yc" src="/logos/customers/yc.svg" alt={TRUST.ycAlt} width={16} height={16} />
-        {TRUST.after}
+    <section className="demo-trust" aria-labelledby="demo-trust-label">
+      <p id="demo-trust-label" className="demo-trust__label">
+        {TRUST.label}
       </p>
-      <LpMarquee />
-    </div>
+      <ul className="demo-trust__logos">
+        {TRUST.logos.map((name) => (
+          <li key={name}>
+            <LpCustomerLogo name={name} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

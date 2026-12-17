@@ -97,7 +97,7 @@ export function mountWindowGrow(section: HTMLElement, card: HTMLElement): Window
     clear();
   };
 
-  /** g from the card's place on screen; null while the section is not rendered (agents view). */
+  /** g from the card's place on screen; null while the section is not rendered. */
   const measure = (): number | null => {
     if (card.getClientRects().length === 0) return null;
     const top = card.getBoundingClientRect().top;

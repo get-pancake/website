@@ -107,7 +107,7 @@ Scope: original human landing plus a selector above the headline’s right edge.
 Preview: https://pancake-pozge9pl4-getpancake.vercel.app
 Draft PR: https://github.com/get-pancake/website/pull/275
 
-Implementation and validation: [human-agent-design.md](docs/human-agent-design.md).
+Removed on December 16, 2026: the homepage has one view.
 
 ## Agent terminal playground — September 4, 2026
 

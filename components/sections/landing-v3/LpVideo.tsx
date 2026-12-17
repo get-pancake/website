@@ -17,8 +17,7 @@
 // and its top edge peeks at the bottom of the first screen (hero.css "Homepage first screen").
 // `?still` (captures) draws it at 1.
 //
-// A direct <section> child of main.lp: the agents view hides it with every human section
-// (audience.css). Class block `lp-video` (video.css).
+// A direct <section> child of main.lp. Class block `lp-video` (video.css).
 //
 // The comparison and search pages reuse the film: `grow={false}` skips the
 // scroll effect and `className` adds the page's own sizing (.sl-video). The

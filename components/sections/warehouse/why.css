@@ -15,22 +15,18 @@
   position: relative;
 }
 .hs-why > h2 {
-  text-align: center;
   text-wrap: balance;
 }
 .hs-why__in {
   align-items: center;
-  column-gap: clamp(40px, 5.8vw, 84px);
+  column-gap: clamp(36px, 3.9vw, 56px);
   display: grid;
-  grid-template-columns: clamp(296px, 25.5vw, 348px) minmax(0, 1fr);
+  grid-template-columns: var(--hs-names) minmax(0, 1fr); /* use-cases.css */
   margin: 56px auto 0;
   width: min(1296px, calc(100% - 64px)); /* as the bar of the menu */
 }
-.hs-why .hs-names {
-  margin-top: 0;
-}
 .hs-why .hs-names__fold {
-  --lines: 4;
+  --lines: 3;
 }
 /* one step darker than on the cream, to read as well on the blue */
 .hs-why [aria-selected="false"] > .hs-names__name {

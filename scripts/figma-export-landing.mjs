@@ -22,7 +22,6 @@ const FORMAT = "png";
 /** Figma node ids (use hyphen form in query). Org diagram `428:14926` is HTML (`HomeOrgDiagram`); not exported here. */
 const ASSETS = [
   { id: "428-15020", out: "home-landing-integrations-art.png" },
-  { id: "428-15124", out: "home-landing-slack-screenshot.png" },
   { id: "428-15129", out: "home-landing-control-ui.png" },
 ];
 

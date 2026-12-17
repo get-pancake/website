@@ -33,8 +33,7 @@
 // It replaces LpDemoTour (the /for demo's four tabs). The /for pages keep VxDemo untouched.
 //
 // Layout (demo.css): everything in a view is placed against the window (--ck-* coordinates). A
-// direct <section> child of main.lp: the agents view hides it with every human section
-// (audience.css). Class block `lp-demowin` (`lp-demo` is /demo's <main>).
+// direct <section> child of main.lp. Class block `lp-demowin` (`lp-demo` is /demo's <main>).
 //
 // Phones (≤767): the SAME markup in the mobile artboard's portrait card (5024:9506), a fixed
 // design box scaled as pixels, every view under the pills as on desktop (PHONE_SOLO false).

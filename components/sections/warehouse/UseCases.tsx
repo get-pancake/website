@@ -62,12 +62,10 @@ export function UseCases({ all }: { all?: string }) {
     <section className="hs-uc" id="use-cases" aria-labelledby="hs-uc-title">
       {/* #examples: where links to the old homepage's window arrive */}
       <div className="hs-uc__in" id="examples">
+        <h2 id="hs-uc-title" className="lp-title-section">
+          The last GTM subscription <span>you’ll ever need</span>
+        </h2>
         <div className="hs-uc__text">
-          <h2 id="hs-uc-title" className="lp-title-section">
-            The last GTM subscription
-            <br />
-            you’ll ever need
-          </h2>
           <TurnNames turns={turns} run={watched && runs} labelledBy="hs-uc-title" panel={placeOf} />
           {all ? (
             <a className="hs-uc__all" href={all}>

@@ -12,13 +12,16 @@
  * (snippet lengths, claims about Pancake that break the copy rules). Three
  * claims are ERRORS: AI SEO as something Pancake does (retired 2026-09-30),
  * "AI GTM team" as what Pancake is (retired 2026-10-07), and the credit plan
- * as Pancake's price (2026-12-15: it is a monthly quote, lib/offer.ts).
+ * as Pancake's price (2026-12-15: it is a monthly quote, lib/offer.ts). The
+ * words of the stories the site left on 2026-12-16 (the AI cofounder, the AI
+ * employee, the autonomous company, the AI SDR) are an ERROR anywhere in a post.
  */
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 
 import { OLD_OFFER } from "../lib/old-offer.mjs";
+import { RETIRED_STORY } from "../lib/retired-pages.mjs";
 
 const ROOT = process.cwd();
 const DIR = path.join(ROOT, "content/blog");
@@ -54,10 +57,9 @@ const AI_SEO = new RegExp(
  * run on pancakeUnits() so a topical sentence can't trip them.
  */
 const PANCAKE_CLAIMS = [
-  [/\bAI[ -]?co-?founders?\b/i, "Pancake called an AI co-founder"],
   [/\bsuper-?agents?\b|\bAI workforce\b|\bco-?pilots?\b|\bvirtual assistants?\b/i, "banned identity term"],
   // Founder 2026-09-24: "on est plus un AI coworker, on est vraiment sur le AI GTM".
-  [/\bAI (co-?worker|employee|teammate)s?\b|\bco-?workers?\b/i, "Pancake is not an AI coworker/employee (fine in a contrast)"],
+  [/\bco-?workers?\b/i, "Pancake is not a coworker (fine in a contrast)"],
   [/\bspend caps?\b|\bcan[’']?t overspend\b|\btokens?\b|\btoken (packs?|costs?|billing)\b/i, "spend cap / token billing"],
   [/\bsquads?\b|\biMessage\b|\bOpenClaw runtime\b/i, "V1 product feature"],
   [/\b(engineering|finance|legal|HR|DevOps|bookkeeping|invoicing)\b/i, "V1 function (check it's a negation)"],
@@ -151,9 +153,14 @@ const warn = (f, m) => { warnings++; console.log(`warn   ${f}: ${m}`); };
 for (const file of files) {
   const rel = path.relative(ROOT, file);
   const slug = path.basename(file, ".mdx");
+  const raw = fs.readFileSync(file, "utf8");
+  for (const [i, line] of raw.split("\n").entries()) {
+    const hit = line.match(RETIRED_STORY);
+    if (hit) err(`${rel}:${i + 1}`, `"${hit[0]}": the site left that story (lib/retired-pages.mjs)`);
+  }
   let parsed;
   try {
-    parsed = matter(fs.readFileSync(file, "utf8"));
+    parsed = matter(raw);
   } catch (e) {
     err(rel, `frontmatter does not parse (${e.message.split("\n")[0]})`);
     continue;

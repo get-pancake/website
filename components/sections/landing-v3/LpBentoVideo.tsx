@@ -15,7 +15,7 @@ import { flushSync } from "react-dom";
  *      created over it; nothing is fetched until play(). At ≥ 60 % of the tile on screen (or 60 %
  *      of the viewport filled by it), tab visible, not paused by the visitor: it plays, fades in
  *      over the poster once it really plays, and loops. Below that, tab hidden, section hidden
- *      (agents view) or a film open (this tile's or the other one's: nothing moves behind the
+ *      or a film open (this tile's or the other one's: nothing moves behind the
  *      scrim while a testimonial speaks): it pauses and keeps its frame. It can never make a
  *      sound: the file has no audio, and the element is muted in markup and again before every
  *      play(). It has NO pause control since 2026-10-13 (founder: "retire le bouton pause"): a

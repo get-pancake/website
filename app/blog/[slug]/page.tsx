@@ -151,13 +151,11 @@ type AnchorProps = ComponentPropsWithoutRef<"a"> & { node?: unknown };
 const BLOG_LINK = /^\/blog\/([a-z0-9-]+)\/?(?:[?#].*)?$/;
 
 /* The intrinsic size of each image the posts embed (`![alt](/file)`), so the browser keeps
-   its box before the file arrives: with no dimensions, the photo that opens "The next
-   unicorns…" pushed the whole post down when it loaded. blog.css keeps the images fluid
-   (max-width 100%, height auto). Add a line with each new image; one missing here renders as
-   before, without a reserved box. */
-const MARKDOWN_IMAGE_SIZES = new Map<string, { width: number; height: number }>([
-  ["/blog-founders.webp", { width: 1200, height: 671 }],
-]);
+   its box before the file arrives: with no dimensions, a photo at the top of a post pushed the
+   whole post down when it loaded. blog.css keeps the images fluid (max-width 100%, height auto).
+   No post embeds one today. Add a line with each new image (["/file.webp", { width, height }]);
+   one missing here renders without a reserved box. */
+const MARKDOWN_IMAGE_SIZES = new Map<string, { width: number; height: number }>();
 
 const markdownComponents: Components = {
   table: ({ node: _node, ...props }: TableProps) => (
@@ -203,7 +201,7 @@ export default async function BlogPost({ params }: Props) {
     "@id": ORG_ID,
     name: "Pancake",
     url: SITE,
-    logo: { "@type": "ImageObject", url: `${SITE}/pancake-mark.png` },
+    logo: { "@type": "ImageObject", url: `${SITE}/pancake-avatar-512.png` },
   };
 
   // Build Article JSON-LD

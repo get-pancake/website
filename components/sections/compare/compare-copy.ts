@@ -29,7 +29,6 @@ export const COMPARE_LINKS = {
 export const COMPARE_SWITCH = {
   eyebrow: "Your stack",
   h2: "Where each tool fits",
-  h2Agent: "Why GTM teams run on Pancake",
   stepsEyebrow: "How it works",
 };
 

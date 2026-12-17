@@ -407,7 +407,7 @@ export function LpDemoPlayer({
       const steps = mods?.steps[kinds[v]];
       if (!mods || !builder || !steps || !el || disposed) return false;
       if (el.getClientRects().length === 0) {
-        x.dirty[v] = true; // not rendered (the agents view, the Claude view on phones): at the next arm
+        x.dirty[v] = true; // not rendered (the Claude view on phones): at the next arm
         return false;
       }
       let run = runs[v];

@@ -71,6 +71,7 @@ const ACCOUNT_STEPS = [
 //   table rows where Pancake has no answer. The competitor facts are unchanged, word for word.
 //   2026-12-15: Pancake's price is a monthly quote (lib/offer.ts). The price row says so and links
 //   /pricing, and the seats, credits and free trial rows left with the credit plan.
+//   2026-12-16: the four AI agent pages left the site (lib/retired-pages.mjs).
 const PAGE_MODIFIED = "2026-12-15";
 const FACTS_REVIEWED = "October 7, 2026";
 
@@ -168,9 +169,6 @@ export function GtmComparisonPage({ config }: { config: GtmComparisonConfig }) {
   const entry = hubEntry(config);
   const canonicalUrl = `${SITE_ORIGIN}/${config.slug}`;
   const pageName = compareName(entry);
-  const isAssistant = entry.group === "AI agents";
-  // The four earlier assistant guides contain additional cards for a retired layout.
-  const switchReasons = config.differences.filter((d) => !d.title.startsWith(`${config.competitor} wins`));
   // the rows where Pancake has an answer; the competitor's column is read as plain text
   const tableRows = config.rows.filter((row) => row.pancake.mark !== "no");
   // the questions that list what the other tool does better ("What does Clay do that Pancake
@@ -270,11 +268,11 @@ export function GtmComparisonPage({ config }: { config: GtmComparisonConfig }) {
           <VxHead
             id="cmp-switch-title"
             eyebrow={COMPARE_SWITCH.eyebrow}
-            title={isAssistant ? COMPARE_SWITCH.h2Agent : COMPARE_SWITCH.h2}
+            title={COMPARE_SWITCH.h2}
             lede={config.differencesLede}
           />
           <ol className="sl-steps__list cmp-switch">
-            {switchReasons.map((reason, i) => (
+            {config.differences.map((reason, i) => (
               <li key={reason.title} className="gd-card sl-step cmp-switch__card">
                 <p className="sl-step__num" aria-hidden="true">
                   {String(i + 1).padStart(2, "0")}

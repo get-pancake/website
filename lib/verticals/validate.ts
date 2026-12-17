@@ -4,6 +4,7 @@
 // parity, DOM size) in scripts/verticals-audit.mjs. Warnings print; errors throw.
 
 import { OLD_OFFER } from "@/lib/old-offer.mjs";
+import { RETIRED_STORY } from "@/lib/retired-pages.mjs";
 import type { DemoSource, SignalKind, VerticalConfig } from "@/lib/verticals/types";
 import * as FIXED from "@/components/sections/verticals/vx-copy";
 
@@ -15,10 +16,9 @@ const CATEGORIES = [
 
 /** Positive claims the product cannot back (critic §3.1, product-truth §4.2, founder bans). */
 export const BANNED: [RegExp, string][] = [
-  [/\bAI[ -]?SDRs?\b/i, "AI SDR"],
+  [RETIRED_STORY, "retired story (AI cofounder, AI employee, autonomous company, AI SDR)"],
   [/\bco-?pilots?\b/i, "copilot"],
   [/\bvirtual assistants?\b/i, "virtual assistant"],
-  [/\bAI (workforce|co-?founders?|employees?)\b/i, "banned identity term"],
   [/\bsuper-?agents?\b/i, "superagent"],
   [/\bagents?\b/i, "agents wording"],
   [/\b(e-?mails?|inbox(es)?|cold e-?mail)\b/i, "email"],

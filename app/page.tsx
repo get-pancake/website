@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 
-import { LpAgentLab } from "@/components/sections/landing-v3/LpAgentLab";
 import { LpAnimFreeze } from "@/components/sections/landing-v3/LpAnimFreeze";
-import { LpAudience } from "@/components/sections/landing-v3/LpAudience";
 import { LpBento } from "@/components/sections/landing-v3/LpBento";
 import { LpFitVars } from "@/components/sections/landing-v3/LpFitVars";
 import { LpFooter } from "@/components/sections/landing-v3/LpFooter";
@@ -11,6 +9,7 @@ import { LpKitchen } from "@/components/sections/landing-v3/LpKitchen";
 import { LpMarquee } from "@/components/sections/landing-v3/LpMarquee";
 import { LpNav } from "@/components/sections/landing-v3/LpNav";
 import { LpPricing } from "@/components/sections/landing-v3/LpPricing";
+import { LpTabTitle } from "@/components/sections/landing-v3/LpTabTitle";
 import { Base } from "@/components/sections/warehouse/Base";
 import { USE_CASES_PATH } from "@/components/sections/warehouse/use-cases/data";
 import { UseCases } from "@/components/sections/warehouse/UseCases";
@@ -18,7 +17,7 @@ import { Why } from "@/components/sections/warehouse/Why";
 import { SITE_DESCRIPTION } from "@/lib/copy";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
-import { HOME_SOCIAL_TITLE, social } from "@/lib/social-meta";
+import { HOME_TITLE, social } from "@/lib/social-meta";
 import "@/app/_styles/landing-v3.css";
 import "@/components/sections/warehouse/scheme.css";
 import "@/components/sections/warehouse/use-cases.css";
@@ -40,32 +39,18 @@ import "@/components/sections/warehouse/why.css";
 export const viewport: Viewport = { themeColor: "#fbf6f1" };
 
 export const metadata: Metadata = {
-  /* Tab title is EXACTLY "Pancake" — founder decision, twice (2026-08-31
-     "just Pancake next to the favicon"; 2026-09-01 "arrête de remettre qqch
-     après Pancake"). NON-NEGOTIABLE — never append a descriptor here again.
-     Description = this landing's hero H2 (its SERP line from 2026-08-18 to
-     2026-08-31), restored 2026-09-02 on the founder's word ("on a eu des H2
-     différents avant sur cette landing page, il faut le remettre") after a
-     revert had swapped in the July v1 copy ("AI coworker in Slack, $49/
-     month" — wrong positioning, wrong price). Known trade-off: with a
-     one-word <title>, Google may build its own title from other signals
-     (it showed "Pancake's AI" once); the og/twitter titles carry the full
-     "Pancake — <the hero H1>" (HOME_SOCIAL_TITLE; the launch H1 since
-     2026-10-13) and the WebSite JSON-LD (root layout) carries the site
-     name + "Pancake AI".
-     2026-09-30: AI SEO retired from the product (pancake-cmo PR #1037), so
-     only the third clause changed: "grow your AI search visibility" became
-     "reach out in your voice". The sentence now lives once, as
-     SITE_DESCRIPTION in lib/copy.ts, shared by the hero lede, this metadata,
-     the JSON-LD below and the root layout. Change it only with the founder.
-     2026-10-07: the og/twitter blocks come from lib/social-meta.ts (adds
-     twitter:site, og:locale and the image alt on both cards, audit 8.1); the
-     og/twitter title is the same "Pancake — …" line, now HOME_SOCIAL_TITLE,
-     which the root layout's fallback uses too (audit 6.13). */
-  title: "Pancake",
+  /* <title> is for Google: the name, then what it is (2026-12-16). With "Pancake" alone, from
+     2026-09-01, Google wrote a title of its own, "Pancake AI".
+     The TAB still reads "Pancake" and nothing else, the founder's decision of 2026-08-31 and
+     2026-09-01 ("just Pancake next to the favicon"): LpTabTitle shortens it at the visitor's
+     first move. Keep both.
+     Description = the hero's H2 (founder, 2026-09-02), one sentence in one place: SITE_DESCRIPTION
+     in lib/copy.ts, shared by the hero lede, this metadata, the JSON-LD below and the root layout.
+     Change it only with the founder. The og/twitter blocks come from lib/social-meta.ts. */
+  title: HOME_TITLE,
   description: SITE_DESCRIPTION,
   alternates: { canonical: SITE_ORIGIN },
-  ...social({ path: "", title: HOME_SOCIAL_TITLE, description: SITE_DESCRIPTION }),
+  ...social({ path: "", title: HOME_TITLE, description: SITE_DESCRIPTION }),
 };
 
 // SoftwareApplication JSON-LD — homepage only (Organization is in root layout).
@@ -78,7 +63,6 @@ const softwareApplicationJsonLd = {
   "@type": "SoftwareApplication",
   "@id": `${SITE_ORIGIN}/#software`,
   name: "Pancake",
-  alternateName: "Pancake AI",
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web",
   url: SITE_ORIGIN,
@@ -105,32 +89,29 @@ const softwareApplicationJsonLd = {
 // The warehouse homepage (2026-12-16): one picture of what Pancake does (the data comes in, is put
 // together in layers, and feeds your agents, your CRM and your apps), six use cases shown one at a
 // time, the four reasons to have a warehouse, then the kitchen, what customers say and the offer.
-// Static: no searchParams prop; LpAudience reads ?audience=agents on the client once the page has
-// loaded. Off this page, their files kept: the window under the hero (LpVisionCurtain), the 1-2-3
-// (LpVisionSteps), the bottle (LpBanner) and the four features (LpVision).
+// Static: no searchParams prop. Off this page, their files kept: the window under the hero
+// (LpVisionCurtain), the 1-2-3 (LpVisionSteps), the bottle (LpBanner) and the four features (LpVision).
 export default function Home() {
   return (
-    <LpAudience>
+    <main className="lp lp-home">
       {/* SoftwareApplication JSON-LD — homepage only */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(softwareApplicationJsonLd) }}
       />
+      {/* The tab reads "Pancake" (LpTabTitle.tsx) */}
+      <LpTabTitle name="Pancake" />
       {/* Serves every section's art canvas — the --lp-fit scale var (LpFitVars.tsx) */}
       <LpFitVars />
       {/* Frees off-screen sections' animation GPU surfaces (LpAnimFreeze.tsx) */}
       <LpAnimFreeze />
-      {/* Every section is a DIRECT <section> child of main.lp: the agents view hides all of them
-          but the hero and the lab (audience.css). */}
       <LpNav />
-      {/* the designer's hero: the rainbow, the headline left, the lede and the buttons right */}
+      {/* the hero: the headline, the line under it, the button and the agents Pancake works with */}
       <LpHero />
       {/* the warehouse as a small base that runs by itself, and right under it, on the same screen,
           the customers (scheme.css counts on the two being next to each other) */}
       <Base />
       <LpMarquee labelled />
-      {/* the agents view's code wall (agents view only) */}
-      <LpAgentLab />
       <UseCases all={USE_CASES_PATH} />
       {/* the sky: why a warehouse, a kitchen that runs by itself against one without it, what
           customers say, and the offer on the sky's cream hill */}
@@ -139,6 +120,6 @@ export default function Home() {
       <LpBento sky />
       <LpPricing sky />
       <LpFooter />
-    </LpAudience>
+    </main>
   );
 }

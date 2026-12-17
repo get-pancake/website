@@ -5,8 +5,7 @@ import { INSTALL_COMMAND } from "./ag-copy";
 
 /**
  * The install terminal — `$ curl -fsSL https://getpancake.ai/install.md` with
- * a copy button (hero + final CTA). Same clipboard contract as the homepage's
- * LpAgentStart: clipboard first, a text selection as the manual fallback, a
+ * a copy button (hero + final CTA). Clipboard first, a text selection as the manual fallback, a
  * polite status line for screen readers. Styling: `.ag-term` (foundation.css)
  * — Fono for the command only (the reading face stays Geist), pink prompt,
  * yellow command, the draft's 28px outlined copy glyph inside a 44px hit box.

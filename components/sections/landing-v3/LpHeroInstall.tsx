@@ -14,8 +14,7 @@ import { SETUP_LINE } from "./LpSetupLine";
  * install in" and the Claude and Codex marks. Pointing at it (or pressing it) lays a card over
  * the buttons: "Paste in Claude Code or Codex", the copy button the final CTA's setup pill uses
  * (its own Copied state), and the line itself, the guide's install.md line (SETUP_LINE), so the
- * visitor sees what they paste. The For agents view keeps the designer's install box
- * (LpAgentStart); this is the shortcut in the human view.
+ * visitor sees what they paste.
  *
  * From 1280 wide only (setup.css): the row takes the slot under the buttons that Product Hunt's
  * badge leaves for the nav there, out of flow, so the first screen's measured layout does not
@@ -42,8 +41,8 @@ import { SETUP_LINE } from "./LpSetupLine";
  * hermes hein on est plutot a une aire grokbot muse quoi"): Claude, Codex, Grok Bot and Muse.
  * Muse (Meta) has no "add MCP server" setting: it builds a custom connector from the server's
  * address when asked in chat, and Muse Code reads MCP servers from its settings; Pancake's
- * sign-in had not been tried there on that day. Cursor stays out until it can connect
- * (LpAgentStart). The card says "your agent" since it is more than two.
+ * sign-in had not been tried there on that day. Cursor stays out until it can connect:
+ * the guide, install.md and llms.txt all say it can't yet. The card says "your agent" since it is more than two.
  */
 export function LpHeroInstall({ place = "hero" }: { place?: "hero" | "cta" } = {}) {
   const [open, setOpen] = useState(false);

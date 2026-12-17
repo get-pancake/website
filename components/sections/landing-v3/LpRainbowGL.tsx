@@ -1196,21 +1196,6 @@ export function LpRainbowGL({ variant }: { variant: Variant }) {
       }, delay);
     };
 
-    // Recolor the existing meshes without restarting the shared motion clock.
-    const audienceRoot = variant === "hero" ? art.closest("[data-audience]") : null;
-    const paletteWatch = new MutationObserver(() => {
-      for (const ring of rings) ring.color = rgba(getComputedStyle(ring.path).fill) || ring.color;
-      // Repaint before the new View Transition snapshot, without waiting for
-      // a display frame. Replace the pending RAF so there is still one loop.
-      if (raf && live && !reduced.matches) {
-        cancelAnimationFrame(raf);
-        raf = 0;
-        lastDraw = 0;
-        frame();
-      }
-    });
-    if (audienceRoot) paletteWatch.observe(audienceRoot, { attributes: true, attributeFilter: ["data-audience"] });
-
     const onOff = () => goOff();
     offHandlers.add(onOff);
 
@@ -1235,7 +1220,6 @@ export function LpRainbowGL({ variant }: { variant: Variant }) {
     return () => {
       disposed = true;
       offHandlers.delete(onOff);
-      paletteWatch.disconnect();
       restoreDom();
       art.removeAttribute("data-lp-gl-off"); // a remount decides afresh
       clearTimeout(resizeTimer);

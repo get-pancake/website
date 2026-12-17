@@ -47,6 +47,14 @@ function markStyle(logo: CustomerLogo): CSSProperties {
   };
 }
 
+/** One customer's mark on its own, at the strip's optical size, for a page that shows a still set
+    (/demo's DemoTrustBand). A name that is not in LOGOS stops the build. */
+export function LpCustomerLogo({ name }: { name: string }) {
+  const logo = LOGOS.find((l) => l.name === name);
+  if (!logo) throw new Error(`LpCustomerLogo: no customer logo named "${name}"`);
+  return <span role="img" aria-label={name} className="lp-marquee__logo" style={markStyle(logo)} />;
+}
+
 // Four copies keep the full-width band filled on 4K monitors throughout a loop.
 // Each copy translates by its own width, including its leading gap.
 const COPY_COUNT = 4;
@@ -59,10 +67,11 @@ const LABEL = "Trusted by 390+ companies";
 /**
  * `labelled` (homepage only, Figma V2 4911:371): the strip moves under the demo window and
  * gains the "Trusted by many" line, in a vertical frame (pad 8, gap 8, label 16 + slot 90 =
- * 130). Opt-in: /demo (DemoTrustBand), /pricing (PricingLogos) and /for (VxPage) keep the
- * bare strip. The `.lp-marquee__slot` wrapper is rendered for every consumer: it is the pause
- * button's containing block (its top: 50% stays the logo row's centre whether or not a label
- * sits above) and an unlabelled slot is a plain relative block, so their layout is unchanged.
+ * 130). Opt-in: /for (VxPage) keeps the bare strip, and /demo shows a still set of its own
+ * (DemoTrustBand, 2026-12-16). The `.lp-marquee__slot` wrapper is rendered for every consumer:
+ * it is the pause button's containing block (its top: 50% stays the logo row's centre whether
+ * or not a label sits above) and an unlabelled slot is a plain relative block, so their layout
+ * is unchanged.
  */
 export function LpMarquee({ labelled = false }: { labelled?: boolean } = {}) {
   return (

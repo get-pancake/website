@@ -4,7 +4,7 @@
  *
  * Founder rule (2026-09-24): if a page is removed or its URL changes, it
  * ships with a 301 to the closest live page. Several of the blog's best
- * pages rank on their exact URL (e.g. /blog/viktor-alternatives), and a 404
+ * pages rank on their exact URL (e.g. /blog/clay-alternatives), and a 404
  * throws that ranking away.
  *
  * Every path in scripts/known-urls.txt must still resolve to something this
