@@ -32,6 +32,8 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .lp-pricing-page .pr-plan {
+  --pr-stack-width: clamp(56px, 5vw, 70px);
+  --pr-gutter: clamp(22px, 2.25vw, 32px);
   --pr-surface: var(--lp-surface);
   --pr-secondary: var(--lp-ink-90);
   --pr-line: var(--lp-ink-tr-10);
@@ -41,7 +43,8 @@
   border-radius: var(--lp-r-sm);
   display: grid;
   grid-template-rows: auto 1fr auto auto auto auto;
-  padding: clamp(22px, 2.25vw, 32px);
+  padding: var(--pr-gutter);
+  position: relative;
 }
 /* Share row heights across the three columns, including when the copy wraps. */
 @supports (grid-template-rows: subgrid) {
@@ -53,8 +56,10 @@
 }
 .lp-pricing-page [data-plan="growth"] {
   border-color: var(--lp-text);
+  --pr-delay: 96ms;
 }
 .lp-pricing-page [data-plan="enterprise"] {
+  --pr-delay: 192ms;
   --pr-surface: var(--lp-inverted-surface);
   --pr-secondary: var(--lp-purple-10);
   --pr-line: var(--lp-ink-90);
@@ -146,10 +151,58 @@
 .lp-pricing-page .pr-action + ul {
   font-weight: 600;
 }
-.lp-pricing-page .pr-plan svg {
+.lp-pricing-page .pr-plan li svg {
   color: var(--pr-check);
   flex: none;
   margin-top: 3px;
+}
+
+/* Reserve room beside the plan name, including when the text wraps. */
+.lp-pricing-page .pr-plan h2 {
+  padding-inline-end: var(--pr-stack-width);
+}
+.lp-pricing-page .pr-stack {
+  inset-inline-end: calc(var(--pr-gutter) - 5px);
+  overflow: visible;
+  pointer-events: none;
+  position: absolute;
+  top: var(--lp-space-2);
+  width: var(--pr-stack-width);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-pricing-page .pr-stack:not([data-waiting]) .pr-layer {
+    animation: pr-land 505ms backwards;
+    animation-delay: calc(var(--pr-delay, 0ms) + var(--pr-layer-delay, 0ms));
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+  .lp-pricing-page .pr-stack[data-waiting] .pr-layer {
+    opacity: 0;
+  }
+  .lp-pricing-page .pr-layer:nth-of-type(2) {
+    --pr-layer-delay: 208ms;
+  }
+  .lp-pricing-page .pr-layer:nth-of-type(3) {
+    --pr-layer-delay: 416ms;
+  }
+}
+@keyframes pr-land {
+  0% {
+    opacity: 0;
+    transform: translateY(-9px) rotate(6deg);
+    animation-timing-function: cubic-bezier(.38, 0, .75, .45);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08, .82);
+    animation-timing-function: ease-out;
+  }
+  71% {
+    transform: translateY(-5px) rotate(-3deg) scale(.97, 1.06);
+    animation-timing-function: ease-in;
+  }
+  89% { transform: scale(1.02, .96); }
+  100% { transform: none; }
 }
 
 /* A quoted service sits outside the plan comparison. */
@@ -183,7 +236,7 @@
     gap: 12px;
   }
   .lp-pricing-page .pr-plan {
-    padding: 20px;
+    --pr-gutter: 20px;
   }
 }
 @media (max-width: 879px) {
@@ -204,10 +257,11 @@
   .lp-pricing-page .pr-header p {
     font-size: var(--lp-text-md);
   }
-  .lp-pricing-page :is(.pr-plan, .pr-engineer) {
-    padding: 24px;
+  .lp-pricing-page .pr-plan {
+    --pr-gutter: 24px;
   }
   .lp-pricing-page .pr-engineer {
+    padding: 24px;
     align-items: stretch;
     flex-direction: column;
     gap: 20px;

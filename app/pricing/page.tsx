@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { LpFitVars } from "@/components/sections/landing-v3/LpFitVars";
 import { LpFooter } from "@/components/sections/landing-v3/LpFooter";
 import { LpNav } from "@/components/sections/landing-v3/LpNav";
+import { PlanStack } from "@/components/sections/pricing/PlanStack";
 import { SelfServeBilling } from "@/components/sections/pricing/SelfServeBilling";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { ENGINEERING_SERVICE, OFFER, OFFER_META, PRICING_PATH, WAREHOUSE_FEATURES, WAREHOUSE_PLANS } from "@/lib/offer";
@@ -96,6 +97,7 @@ export default function PricingPage() {
               data-plan={plan.style}
               aria-labelledby={`pr-${plan.style}`}
             >
+              <PlanStack plan={plan.style} />
               <h2 id={`pr-${plan.style}`}>{plan.name}</h2>
               <p className="pr-description">{plan.description}</p>
               <p className="pr-rate">
