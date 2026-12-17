@@ -23,7 +23,7 @@ export const WAREHOUSE_FEATURES = [
 export const WAREHOUSE_PLANS = [
   {
     name: "Pay as you go",
-    description: "Buy credits as you need them, with no monthly subscription.",
+    description: "Perfect to get started",
     price: usage,
     unit: "per credit",
     action: "Book a demo",
@@ -32,7 +32,7 @@ export const WAREHOUSE_PLANS = [
   },
   {
     name: "Growth",
-    description: "Connect more sources or save when you use over 995,000 credits a month.",
+    description: "Scale your GTM infrastructure",
     price: growth,
     unit: "per month",
     action: "Book a demo",
@@ -41,7 +41,7 @@ export const WAREHOUSE_PLANS = [
   },
   {
     name: "Enterprise",
-    description: "Set credit volumes and support terms across multiple teams.",
+    description: "Create a self-driving GTM factory",
     price: "Custom",
     unit: "",
     action: "Talk to sales",
