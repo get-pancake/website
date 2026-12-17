@@ -21,7 +21,7 @@ function safeDate(value: string | undefined): Date {
   return Number.isNaN(parsed.getTime()) ? new Date() : parsed;
 }
 
-/** 2026-12-17: the four GTM warehouse plans (lib/offer.ts). Every page that shows the
+/** 2026-12-17: the GTM warehouse plans (lib/offer.ts). Every page that shows the
  *  pricing section, the closing words or a price answer changed with it: the 40 industries, their
  *  hub, /plays and its three examples. */
 const OFFER_CHANGED = "2026-12-17";

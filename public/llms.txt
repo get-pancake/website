@@ -45,18 +45,19 @@ Claude (web, desktop and mobile), Claude Code, ChatGPT and Codex connect with a 
 
 ## Who it is for
 
-Pancake gives B2B teams one history per account without having to build a warehouse or connect data providers and sending tools themselves. Teams with a GTM engineer can build their own agents and apps. Teams that want Pancake to build them can choose Whiteglove.
+Pancake gives B2B teams one history per account without having to build a warehouse or connect data providers and sending tools themselves. Teams can build their own agents and apps on any plan.
 
 ## Pricing
 
-All four plans include the GTM warehouse, Brain, connectors, API and MCP access. There are no seat fees or limits on identity resolution or automated Plays. Usage consumes credits. Prices are in USD.
+All three plans include the GTM warehouse and Brain, unlimited seats, access to market data, and API and MCP access. There are no limits on identity resolution or automated Plays. Usage consumes credits. Prices are in USD.
 
-- Pay as you go for teams testing their first Play costs $0.001 per credit without a subscription. Credits last 12 months.
-- Growth for teams running daily Plays costs $995 per month for 1,250,000 credits, then $0.0008 per additional credit.
-- Whiteglove for teams without a GTM engineer costs $3,000 per month. Pancake builds all your GTM agents and apps for you on top of the warehouse. Growth is included with 1,250,000 credits per month and $0.0008 per additional credit.
-- Enterprise for companies with multiple teams has custom pricing.
+- Pay as you go supports up to 3 data sources with standard connectors. It costs $0.001 per credit without a subscription. Credits last 12 months.
+- Growth supports up to 10 data sources and includes custom connectors. It costs $995 per month for 1,250,000 credits, then $0.0008 per additional credit.
+- Enterprise has custom pricing. Contact sales to agree on source limits, connectors, credit volume, rates and support.
 
-Bring a typical Play to the demo to estimate credits per run and monthly usage. Growth costs less than Pay as you go above 995,000 credits a month. Unused monthly credits on Growth and Whiteglove expire at renewal. [Book a demo](https://pancake.ai/demo) to get access. Existing workspaces on legacy research plans have [separate billing details](https://pancake.ai/pricing#self-serve).
+Optional service — Forward deployed GTM engineer. A Pancake engineer sets up custom agents on top of the GTM warehouse. Pancake quotes this work separately. [Request a custom quote](https://pancake.ai/demo).
+
+Bring a typical Play to the demo to estimate credits per run and monthly usage. Unused monthly credits on Growth expire at renewal. [Book a demo](https://pancake.ai/demo) to get access. Existing workspaces on legacy research plans have [separate billing details](https://pancake.ai/pricing#self-serve).
 
 ## Facts
 
@@ -82,7 +83,7 @@ Pancake maintains a company's GTM data, finds its buyers and starts the conversa
 - [Account story](https://pancake.ai/use-cases/account-story) — the customer's agent pulls every call, email and visit on an account into one story, and writes down what to do next
 - [Hot accounts](https://pancake.ai/use-cases/hot-accounts) — the customer's agent compares each target account with its usual week, and tells the team in Slack when one gets busy
 - [Missing roles](https://pancake.ai/use-cases/missing-roles) — the customer's agent checks who the team knows in each top account, finds the missing person and adds them to their CRM
-- [Pricing](https://pancake.ai/pricing) — compare Pay as you go, Growth, Whiteglove and Enterprise ([Markdown](https://pancake.ai/pricing.md))
+- [Pricing](https://pancake.ai/pricing) — compare Pay as you go, Growth and Enterprise ([Markdown](https://pancake.ai/pricing.md))
 - [Example Plays](https://pancake.ai/plays) — 120 example Plays for 40 kinds of B2B business, grouped by how each Play finds people, plus funding, lookalikes, role match, web evidence and reactions to one post
 - [Recently funded startups](https://pancake.ai/plays/recently-funded-startups) — Plays that find startups with a dated funding round, then the people to sell to there
 - [Companies hiring](https://pancake.ai/plays/companies-hiring) — Plays that find companies with recent job posts for a role, staffing agencies left out

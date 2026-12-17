@@ -6,91 +6,93 @@ export const PRICING_PATH = "/pricing";
 
 const usage = "$0.001";
 const growth = "$995";
-const whiteglove = "$3,000";
 const included = "1,250,000 credits";
 const extra = "$0.0008";
-const allowance = `${included} each month`;
-const overage = `${extra} per additional credit`;
+
+const paygSources = "Up to 3 data sources";
+const growthSources = "Up to 10 data sources";
+
+export const WAREHOUSE_FEATURES = [
+  "Unlimited seats",
+  "Access to market data",
+  "Unlimited identity resolution",
+  "No limit on automated Plays",
+  "API and MCP access",
+] as const;
 
 export const WAREHOUSE_PLANS = [
   {
     name: "Pay as you go",
-    audience: "For teams testing their first Play",
+    description: "Buy credits as you need them, with no monthly subscription.",
     price: usage,
     unit: "per credit",
-    description: "Buy credits whenever you need them. No monthly subscription.",
-    details: ["$1 per 1,000 credits", "Credits last 12 months"],
     action: "Book a demo",
+    details: [paygSources, "Standard connectors", "$1 per 1,000 credits", "Credits valid for 12 months"],
+    style: "standard",
   },
   {
     name: "Growth",
-    audience: "For teams running daily Plays",
+    description: "Connect more sources or save when you use over 995,000 credits a month.",
     price: growth,
     unit: "per month",
-    description: "Save on credits when you use more than 995,000 a month.",
-    details: [allowance, overage],
     action: "Book a demo",
-  },
-  {
-    name: "Whiteglove",
-    audience: "For teams without a GTM engineer",
-    featured: true,
-    price: whiteglove,
-    unit: "per month",
-    description: "We build all your GTM agents and apps for you on top of your warehouse.",
-    details: ["Growth included", allowance, overage],
-    action: "Talk to sales",
+    details: [growthSources, "Custom connectors", `${included} per month`, `${extra} per extra credit`],
+    style: "growth",
   },
   {
     name: "Enterprise",
-    audience: "For companies with multiple teams",
+    description: "Set credit volumes and support terms across multiple teams.",
     price: "Custom",
     unit: "",
-    description: "We tailor the plan to your data sources and usage across teams.",
-    details: ["Custom credit volume and rates", "Setup and support scoped with you"],
     action: "Talk to sales",
+    details: ["Custom source limit", "Connectors by agreement", "Volume-based credit rates", "Custom support terms"],
+    style: "enterprise",
   },
 ] as const;
 
+/** A separately quoted service, independent of the software plan. */
+export const ENGINEERING_SERVICE = {
+  label: "Optional service",
+  name: "Forward deployed GTM engineer",
+  description: "We set up custom agents on top of your GTM warehouse. For example, an agent can alert your sales team when a prospect raises funding after a deal stalls.",
+  action: "Request a custom quote",
+} as const;
+
 export const OFFER = {
+  /** The two-line heading fits the homepage artwork. /pricing uses the shorter title. */
   titleLines: ["Pricing for your", "GTM warehouse"],
-  title: "Pricing for your GTM warehouse",
-  lede: "Pay as you go, save on credits with Growth, or let us build your GTM agents and apps with Whiteglove.",
+  title: "GTM warehouse pricing",
+  lede: "Pay as you go, save on credits with Growth, or choose custom terms for your organization.",
   cta: { label: "Book a demo", href: DEMO_PAGE_PATH },
-  details: { label: "Compare all four plans", href: PRICING_PATH },
-  access: "Every plan includes the warehouse, GTM Brain, connectors, API and MCP access. No seat fees.",
-  parity: "No limits on identity resolution or automated Plays. Usage consumes credits.",
+  details: { label: "Compare plans", href: PRICING_PATH },
+  access: "Every plan includes the GTM warehouse and Brain.",
   /** The three cards on the search landing page. */
   rows: [
     {
       label: "Pay as you go",
-      body: `Pay ${usage} per credit. Get the full GTM warehouse and Brain without a monthly subscription.`,
+      body: `${paygSources} with standard connectors. Pay ${usage} per credit with no monthly subscription.`,
     },
     {
       label: "Growth",
-      body: `Get ${included} for ${growth} a month. Each additional credit costs ${extra}.`,
+      body: `${growthSources} with custom connectors. Get ${included} for ${growth} a month, then pay ${extra} per extra credit.`,
     },
     {
-      label: "Whiteglove and Enterprise",
-      body: `For ${whiteglove} a month, we include Growth and build your GTM agents and apps. Enterprise pricing is custom.`,
+      label: "Enterprise",
+      body: "Agree on source limits, connectors, credit rates and support with our sales team.",
     },
   ],
   questions: [
     {
       label: "What uses credits?",
-      body: "Agents use credits to research accounts, enrich contacts and check for signals. Bring a typical Play to your demo. We’ll estimate credits per run and multiply by how often you run it.",
-    },
-    {
-      label: "When does Growth save me money?",
-      body: `Above 995,000 credits a month. For example, if you run a Play 20 times a month, Growth costs less when you average more than 49,750 credits per run. At ${included}, you’d pay $1,250 on Pay as you go or ${growth} on Growth. You save $255 that month.`,
+      body: "Agents use credits to research accounts, enrich contacts and check for signals. You can run as many automated Plays as you need. We can estimate monthly usage in a demo using one of your Plays.",
     },
     {
       label: "Do credits roll over?",
-      body: "Pay as you go credits last 12 months from purchase. Growth and Whiteglove start each month with a fresh allowance. Unused monthly credits expire at renewal.",
+      body: "Pay as you go credits last 12 months from purchase. On Growth, the balance resets each month and unused credits expire at renewal.",
     },
     {
-      label: "What will you build with Whiteglove?",
-      body: `For example, we can build an agent that flags a new funding round at a stalled account and an app that shows your reps the account history and who to contact. The ${whiteglove} monthly price includes Growth. Extra usage costs ${extra} per credit.`,
+      label: "Can Pancake set up agents for us?",
+      body: "You can set up agents yourself on any plan. If you want a Pancake engineer to set them up for you, we’ll quote that work separately based on the agents and data sources you need.",
     },
   ],
 } as const;
@@ -98,12 +100,12 @@ export const OFFER = {
 export const OFFER_META = {
   title: "GTM warehouse pricing | Pancake",
   description:
-    `Pay ${usage} per credit or choose Growth at ${growth} a month. With Whiteglove at ${whiteglove} a month, we build your GTM agents and apps. Enterprise pricing is custom.`,
+    `Pay ${usage} per credit, choose Growth at ${growth} a month or request Enterprise pricing. Optional setup for custom agents is quoted separately.`,
 } as const;
 
 export const OFFER_LINES = {
-  tableCell: `${usage} per credit, Growth at ${growth}/month, Whiteglove at ${whiteglove}/month or custom Enterprise pricing.`,
-  sentence: `Pancake offers Pay as you go at ${usage} per credit, Growth at ${growth} a month, Whiteglove at ${whiteglove} a month and custom Enterprise pricing.`,
+  tableCell: `${usage} per credit, Growth at ${growth}/month or custom Enterprise pricing.`,
+  sentence: `Pancake offers Pay as you go at ${usage} per credit, Growth at ${growth} a month and custom Enterprise pricing.`,
   start: "Book a demo to find the right plan.",
   customer: "Already using Pancake? Check Settings → Billing for your plan.",
 } as const;

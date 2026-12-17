@@ -91,7 +91,7 @@ export type ComparisonRow = {
   pancake: ComparisonCellData;
 };
 
-/** Shared pricing and a link to compare the four plans. */
+/** Shared pricing and a link to compare the plans. */
 export const PANCAKE_PRICE: ComparisonCellData = {
   text: OFFER_LINES.tableCell,
   link: { href: PRICING_PATH, label: "See pricing" },
