@@ -24,12 +24,13 @@ import { LpBottleneck } from "@/components/sections/landing-v3/LpBottleneck";
  * Without them, the homepage's own lines as before.
  */
 export function LpBanner({
+  id = "why",
   sky = true,
   left,
   right,
-}: { sky?: boolean; left?: readonly [string, string]; right?: readonly [string, string] } = {}) {
+}: { id?: string; sky?: boolean; left?: readonly [string, string]; right?: readonly [string, string] } = {}) {
   return (
-    <section id="why" className={sky ? "lp-banner lp-banner--sky" : "lp-banner"}>
+    <section id={id} className={sky ? "lp-banner lp-banner--sky" : "lp-banner"}>
       <div className="lp-banner__card">
         <LpBottleneck />
         <h2 className="lp-title-section lp-banner__title lp-banner__title--left">

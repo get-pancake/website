@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { Lato } from "next/font/google";
 import "./globals.css";
 // components.css (the design kit, 98 KB) and home-ugc.css left this file on
 // 2026-10-13: a CSS-coverage pass over every route found the kit used only by
@@ -26,21 +25,7 @@ import { SUPPORT_EMAIL, SUPPORT_PATH } from "@/lib/contact";
 import { SITE_DESCRIPTION } from "@/lib/copy";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { PRODUCTION_SITE_HOSTS, SITE_HOST, SITE_ORIGIN } from "@/lib/site-config.mjs";
-import { HOME_SOCIAL_TITLE, social } from "@/lib/social-meta";
-
-/**
- * Lato — Slack's UI typeface (SIL Open Font License, served via next/font/google).
- * Exposed as `--font-lato` and used inline by `<SlackUI />` to keep the fake
- * Slack panel visually faithful without leaking Lato into the rest of the page.
- */
-const lato = Lato({
-  subsets: ["latin"],
-  weight: ["400", "700", "900"],
-  variable: "--font-lato",
-  display: "swap",
-  // The legacy Slack panels request these faces only when they render.
-  preload: false,
-});
+import { HOME_TITLE, social } from "@/lib/social-meta";
 
 /* Font diet (iPhone OOM round 2, 2026-09-01): only the cuts CSS actually
    references ship — a weight census across app/_styles found 400/500/600/
@@ -136,17 +121,13 @@ const geistSans = localFont({
 // https://pancake.ai since the PAN-1318 cutover). The www host 308-redirects
 // to it, and so do getpancake.ai and www.getpancake.ai (Vercel domain settings).
 // Every absolute URL below (canonical, og:url, JSON-LD) uses the apex host.
-// Default title/OG for routes that set none: the homepage H1, since "AI GTM team"
-// retired with the launch positioning (2026-10-07). The homepage sets its own
-// <title>: "Pancake".
-// 2026-10-07 (audit 6.13): the fallback uses the homepage's og:title punctuation
-// ("Pancake — …", HOME_SOCIAL_TITLE) so a share reads the same from any URL; it
-// said "Pancake: …" here until then.
+// Default title/OG for routes that set none: the homepage's own (HOME_TITLE), so a
+// share reads the same from any URL (2026-10-07, audit 6.13).
 // Description = SITE_DESCRIPTION (lib/copy.ts), the homepage hero lede; its
 // "grow your AI search visibility" clause went on 2026-09-30 (AI SEO retired).
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
-  title: HOME_SOCIAL_TITLE,
+  title: HOME_TITLE,
   description: SITE_DESCRIPTION,
   // No `alternates.canonical` and no `openGraph.url` here (social() gets no
   // path): both would be inherited by every route that doesn't set its own,
@@ -154,7 +135,7 @@ export const metadata: Metadata = {
   // duplicate of `/` (it hid /pricing until 2026-09-24). Each indexable page
   // sets its own canonical. twitter:site/creator, og:locale and the image alt
   // come from lib/social-meta.ts (2026-10-07, audit 8.1).
-  ...social({ title: HOME_SOCIAL_TITLE, description: SITE_DESCRIPTION }),
+  ...social({ title: HOME_TITLE, description: SITE_DESCRIPTION }),
 };
 
 // Organization JSON-LD — injected on every page via root layout.
@@ -165,7 +146,9 @@ export const metadata: Metadata = {
 // domain; LinkedIn slug matches what the Footer actually links to (get-pancake).
 // 2026-10-07 (audit 7.6): legalName, founders and the support contact tell
 // crawlers which "Pancake" this is (PancakeSwap, Pancake POS and another MCP
-// server share the name); alternateName adds the domain, like the WebSite node.
+// server share the name); alternateName is the domain, like the WebSite node.
+// logo = the mascot on plum, the picture of our LinkedIn, X and YouTube pages;
+// app/icon.png and app/apple-icon.png are the same art (2026-12-16).
 // description = SITE_DESCRIPTION. foundingDate is the company's (Basalt AI Inc.,
 // 2024); /careers prints the same year since 2026-10-13 (it said 2026).
 const organizationJsonLd = {
@@ -174,9 +157,9 @@ const organizationJsonLd = {
   "@id": `${SITE_ORIGIN}/#organization`,
   name: "Pancake",
   legalName: "Basalt AI Inc.",
-  alternateName: ["Pancake AI", SITE_HOST],
+  alternateName: SITE_HOST,
   url: SITE_ORIGIN,
-  logo: `${SITE_ORIGIN}/pancake-mark.png`,
+  logo: `${SITE_ORIGIN}/pancake-avatar-512.png`,
   description: SITE_DESCRIPTION,
   foundingDate: "2024",
   // Titles as /careers lists them (TEAM in app/careers/page.tsx).
@@ -211,15 +194,16 @@ const organizationJsonLd = {
 
 // WebSite JSON-LD — no SearchAction: the site has no /search route, and a
 // SearchAction pointing at a 404 hurts more than it helps. Google reads the
-// SERP site name from this node (name first, then alternateName), not from
-// page titles — so "Pancake AI" lives here and the homepage <title> stays
-// exactly "Pancake".
+// site name over our results from this node: name first, then alternateName.
+// "Pancake AI" was listed here as a second name until 2026-12-16, and Google
+// showed that one. The domain is the only other name now. Never add one we
+// don't want to read on Google.
 const webSiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   "@id": `${SITE_ORIGIN}/#website`,
   name: "Pancake",
-  alternateName: ["Pancake AI", SITE_HOST],
+  alternateName: SITE_HOST,
   url: SITE_ORIGIN,
   publisher: { "@id": `${SITE_ORIGIN}/#organization` },
 };
@@ -250,7 +234,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${aeonik.variable} ${aeonikFono.variable} ${aeonikCondensed.variable} ${aeonikCondensedDisplay.variable} ${geistSans.variable} ${lato.variable}`}
+      className={`${aeonik.variable} ${aeonikFono.variable} ${aeonikCondensed.variable} ${aeonikCondensedDisplay.variable} ${geistSans.variable}`}
     >
       <head>
         <meta

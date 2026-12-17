@@ -1,13 +1,5 @@
-"use client";
-
-import { useEffect, useId, useState } from "react";
-import { getImageProps } from "next/image";
-
-// Monochrome brand marks for the agents view's "friends with" row (LpAgentStart). V2 (Figma
-// 4940:4756, 2026-10-09): Claude, OpenAI (Codex) and Cursor are the Figma paths (cleaned to
-// currentColor; Claude and OpenClaw in a 24×24 cell at 20 px, the OpenAI glyph in its own 24 box,
-// Cursor bare 17.48×20); Hermes and OpenClaw are production's own marks (V2 draws its three marks
-// twice as filler — production's set of five stays, founder #289).
+// Monochrome brand marks of the agents Pancake works with, in currentColor (Figma V2 4940:4756,
+// 2026-10-09: the Figma paths, cleaned; a 20 px glyph each, the OpenAI one in its own 24 box).
 
 /** Claude — Figma 4940:4765, 20×20 glyph (centred in a 24 cell by the row's CSS). */
 export function ClaudeMark() {
@@ -23,89 +15,11 @@ export function CodexMark() {
   </svg>;
 }
 
-/** Cursor — Figma 4940:4793, bare 17.48×20 (no cell). */
-export function CursorMark() {
-  return <svg viewBox="0 0 17.48 20" fill="currentColor" role="img" aria-label="Cursor" focusable="false" data-mark="cursor">
-    <path d="M8.47384 0H8.99909C11.5485 1.48355 14.1077 2.95034 16.6585 4.4311C16.9365 4.6113 17.2578 4.77474 17.4226 5.07648C17.5093 5.47182 17.4701 5.88112 17.4771 6.28344C17.4715 8.88873 17.4729 11.494 17.4771 14.0993C17.4715 14.3661 17.4813 14.6385 17.424 14.9026C17.2564 15.1624 16.9728 15.3133 16.7186 15.4739C14.5324 16.7242 12.3559 17.9926 10.1767 19.254C9.71293 19.5125 9.2701 19.824 8.76441 20C8.45289 19.9553 8.18188 19.7765 7.90948 19.6326C5.70091 18.3307 3.46721 17.0734 1.25725 15.7743C0.81721 15.5284 0.389746 15.2588 0 14.9375V5.04296C0.535028 4.51491 1.2307 4.20759 1.86352 3.81784C4.0651 2.54103 6.26109 1.25445 8.47384 0ZM0.785081 5.31396C1.15667 5.67717 1.65957 5.8434 2.08982 6.1186C4.27464 7.41217 6.49577 8.64567 8.66802 9.96019C8.78117 10.5916 8.73088 11.2356 8.73786 11.874C8.74066 14.0588 8.73228 16.245 8.73647 18.4298C8.73647 18.6757 8.76161 18.9202 8.80212 19.1618C8.96556 18.9425 9.12063 18.7162 9.25333 18.4773C11.6044 14.3997 13.9596 10.3262 16.2953 6.24013C16.4685 5.95376 16.6012 5.64643 16.7032 5.32793C15.8427 5.25948 14.9794 5.2958 14.1175 5.29021C10.2968 5.28742 6.47482 5.28742 2.65279 5.29021C2.03115 5.31117 1.40672 5.24272 0.785081 5.31396Z" />
-  </svg>;
-}
-
-// Preserve the official portrait's detail, remove its source-image frame, and
-// let the surrounding page show through the paper instead of blending a box.
-const hermesPortrait = getImageProps({
-  src: "/lp/agent-marks/hermes.png",
-  alt: "",
-  width: 256,
-  height: 260,
-  quality: 90,
-}).props.src;
-
-/** Hermes — production mark (24 cell, 20 px).
- *  The portrait is the first screen's only bitmap (36 KB): an SVG <image> inside a <mask> is
- *  fetched with the page even while the agents view is hidden, and Lighthouse counted it
- *  against the homepage's LCP (2026-10-13). Its href is set once the page is idle — at once
- *  when the agents view is on, or the moment it switches on — so the first paint no longer
- *  waits behind it. */
-export function HermesMark() {
-  const id = useId();
-  const maskId = `${id}-hermes-mask`;
-  const filterId = `${id}-hermes-ink`;
-  const [href, setHref] = useState<string | undefined>(undefined);
-
-  useEffect(() => {
-    const load = () => setHref(hermesPortrait);
-    const root = document.querySelector("[data-audience]");
-    if (root?.getAttribute("data-audience") === "agents") {
-      load();
-      return;
-    }
-    const watch = root
-      ? new MutationObserver(() => {
-          if (root.getAttribute("data-audience") === "agents") load();
-        })
-      : null;
-    if (root) watch?.observe(root, { attributes: true, attributeFilter: ["data-audience"] });
-    const idle = "requestIdleCallback" in window;
-    const handle = idle ? window.requestIdleCallback(load, { timeout: 2500 }) : window.setTimeout(load, 1500);
-    return () => {
-      watch?.disconnect();
-      if (idle) window.cancelIdleCallback(handle);
-      else window.clearTimeout(handle);
-    };
-  }, []);
-
-  return <svg viewBox="0 0 1772 1799" role="img" aria-label="Hermes" focusable="false" data-mark="hermes">
-    <defs>
-      <filter id={filterId} colorInterpolationFilters="sRGB">
-        <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.2126 -0.7152 -0.0722 0 1" />
-        <feComponentTransfer><feFuncA type="linear" slope="1.02" intercept="-0.02" /></feComponentTransfer>
-      </filter>
-      {/* Inset beyond the frame's resampled edge, which otherwise leaves a
-          white hairline when the optimized portrait is reduced to icon size. */}
-      <mask id={maskId} maskUnits="userSpaceOnUse" x="32" y="35" width="1708" height="1729" style={{ maskType: "alpha" }}>
-        <image href={href} width="1772" height="1799" filter={`url(#${filterId})`} />
-      </mask>
-    </defs>
-    <rect width="1772" height="1799" fill="currentColor" mask={`url(#${maskId})`} />
-  </svg>;
-}
-
 /** Grok Bot — the /agents page's own vector (sections/agents/AgAgentMarks.tsx), in currentColor.
  *  It is the agent that writes first in the "ping" pictures (lp-story-ping-data.ts). */
 export function GrokBotMark() {
   return <svg viewBox="0 0 512 509.641" fill="currentColor" fillRule="evenodd" clipRule="evenodd" role="img" aria-label="Grok Bot" focusable="false" data-mark="grokbot">
     <path d="M213.235 306.019l178.976-180.002v.169l51.695-51.763c-.924 1.32-1.86 2.605-2.785 3.89-39.281 54.164-58.46 80.649-43.07 146.922l-.09-.101c10.61 45.11-.744 95.137-37.398 131.836-46.216 46.306-120.167 56.611-181.063 14.928l42.462-19.675c38.863 15.278 81.392 8.57 111.947-22.03 30.566-30.6 37.432-75.159 22.065-112.252-2.92-7.025-11.67-8.795-17.792-4.263l-124.947 92.341zm-25.786 22.437l-.033.034L68.094 435.217c7.565-10.429 16.957-20.294 26.327-30.149 26.428-27.803 52.653-55.359 36.654-94.302-21.422-52.112-8.952-113.177 30.724-152.898 41.243-41.254 101.98-51.661 152.706-30.758 11.23 4.172 21.016 10.114 28.638 15.639l-42.359 19.584c-39.44-16.563-84.629-5.299-112.207 22.313-37.298 37.308-44.84 102.003-1.128 143.81z" />
-  </svg>;
-}
-
-/** OpenClaw — production mark (24 cell, 20 px); its eyes are the page blue so they read on it. */
-export function OpenClawMark() {
-  return <svg viewBox="0 -2.5 120 120" fill="currentColor" role="img" aria-label="OpenClaw" focusable="false" data-mark="openclaw">
-    <path d="M60 10C30 10 15 35 15 55C15 75 30 95 45 100L45 110H55V100C55 100 60 102 65 100V110H75V100C90 95 105 75 105 55C105 35 90 10 60 10Z" />
-    <path d="M20 45C5 40 0 50 5 60C10 70 20 65 25 55C28 48 25 45 20 45ZM100 45C115 40 120 50 115 60C110 70 100 65 95 55C92 48 95 45 100 45Z" />
-    <path d="M45 15Q35 5 30 8M75 15Q85 5 90 8" stroke="currentColor" strokeWidth="4" strokeLinecap="round" fill="none" />
-    <circle cx="45" cy="35" r="6" fill="var(--lp-blue-40)" />
-    <circle cx="75" cy="35" r="6" fill="var(--lp-blue-40)" />
   </svg>;
 }
 

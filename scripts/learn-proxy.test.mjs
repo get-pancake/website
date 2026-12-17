@@ -16,6 +16,11 @@ test("next.config.mjs runs exactly learnRewrites() before pages and files, and k
   );
 });
 
+test("Google leaves out the index of /learn, and only that page", async () => {
+  const tagged = (await nextConfig.headers()).filter((rule) => rule.headers.some((h) => h.key === "X-Robots-Tag"));
+  assert.deepEqual(tagged, [{ source: LEARN_PATH, headers: [{ key: "X-Robots-Tag", value: "googlebot: noindex" }] }]);
+});
+
 test("TPC's setup maps /learn, its markdown version and every page under it, path kept", () => {
   assert.deepEqual(learnRewrites("https://pancake.shadowdocument.com/learn"), [
     { source: "/learn", destination: "https://pancake.shadowdocument.com/learn" },

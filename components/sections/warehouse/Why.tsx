@@ -9,58 +9,60 @@ import { Picture } from "./why/Pictures";
 import { play, type Reel } from "./why/play";
 
 /**
- * In the clouds: why a data warehouse matters for GTM, in four reasons. The title and the texts are the
- * founder's: do not rewrite them.
+ * In the clouds: what a team gets from one warehouse, in four reasons. They were first named for what a
+ * warehouse is (one source of truth, context that compounds, connect the dots, reliable agents); since
+ * 2026-12-16 each is said as what the reader receives, and every sentence still says what its picture
+ * shows: change one with the other.
  *
  * On a wide screen the names are on the left and one stage shows the picture of the one in front
  * (Turns.tsx); each stays for the time its sentence takes to read, and the picture holds its last moment
  * for half of that. On a tablet or a phone there is nothing to pick: each reason is its title, its sentence
  * and its picture right under, so that the three are on the screen together.
  */
-const TITLE = "Why a data warehouse matters for GTM";
+const TITLE = "What you get from one GTM warehouse";
 const REASONS: readonly (Turn & { label: string })[] = [
   {
     id: "truth",
-    tab: "One source",
-    title: "One source of truth",
-    line: "Bring CRM data, product usage, conversations, enrichment and buying signals into one unified view of every account.",
+    tab: "Accounts",
+    title: "See every account in full",
+    line: "CRM data, product usage, conversations, enrichment and buying signals land in one live view. You stop digging through five tools.",
     stay: 9.5,
     label: "Five kinds of data come in from five sources and make one complete ring around an account.",
   },
   {
     id: "builds",
-    tab: "Context",
-    title: "Context that compounds",
-    line: "Every research task, enrichment and interaction builds on previous work. Stop paying for the same data twice.",
+    tab: "Costs",
+    title: "Stop paying for the same data twice",
+    line: "Every research task, enrichment and interaction stays on the account. The next one starts where the last one stopped.",
     stay: 9,
     label: "A research task, an enrichment and an interaction are steps, one on the other. Each one lifts the account, and is paid once.",
   },
   {
     id: "dots",
-    tab: "Dots",
-    title: "Connect the dots across sources",
-    line: "Answer questions no single tool can handle. Which lost opportunities just hired a new VP of Sales and visited our pricing page?",
+    tab: "Answers",
+    title: "Get answers no single tool can give",
+    line: "Which lost opportunities just hired a new VP of Sales and visited our pricing page? Ask your agent, and get the names.",
     stay: 10.5,
     label: "Three lists of accounts, one over the other: lost opportunities, new VPs of Sales, visits to the pricing page. A line goes through the one account that is in the three.",
   },
   {
     id: "agents",
     tab: "Agents",
-    title: "Make AI agents more reliable",
-    line: "Give every agent the same complete, up-to-date context to make better decisions, reduce mistakes and automate workflows at scale.",
+    title: "Run agents you can trust",
+    line: "Every agent works from the same complete, up-to-date context. They make fewer mistakes, so you can hand them more work.",
     stay: 9,
     label: "The complete ring of an account goes out to three agents, and each of them has the same ring.",
   },
 ];
 const placeOf = (id: string) => `why-${id}`;
 
-export function Why() {
+export function Why({ sky = false }: { /** the section above ends in the sky: no cream at the top */ sky?: boolean } = {}) {
   const turns = useTurns(REASONS);
   const { at, order } = turns;
   const stage = useRef<HTMLDivElement>(null);
   const watched = useWatched(stage);
   return (
-    <section className="hs-why" id="why" aria-labelledby="hs-why-title">
+    <section className={sky ? "hs-why hs-why--sky" : "hs-why"} id="why" aria-labelledby="hs-why-title">
       <span aria-hidden="true" className="lp-sky-cloud lp-sky-cloud--a" />
       <span aria-hidden="true" className="lp-sky-cloud lp-sky-cloud--b" />
       <h2 id="hs-why-title" className="lp-title-section">

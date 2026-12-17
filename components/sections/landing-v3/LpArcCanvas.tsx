@@ -162,8 +162,7 @@ interface ArcWorker {
 const workers = new WeakMap<HTMLCanvasElement, ArcWorker>();
 
 /** `window.__lpArcPhase` (the rainbow's test hook) pins the cycle. LpRainbowGL
-    and LpHeroAgentArt read it on their own frames; a worker cannot, so its
-    value is forwarded on every write (the getter keeps the plain reads). */
+    reads it on its own frames; a worker cannot, so its value is forwarded on every write (the getter keeps the plain reads). */
 const phaseListeners = new Set<(v: number | null) => void>();
 let phaseHooked = false;
 function watchPhase(fn: (v: number | null) => void): () => void {
@@ -534,28 +533,6 @@ export function LpArcCanvas() {
       if (document.hidden) pause();
       else start();
     };
-    // The bitmap fallback uses the same palette as the static SVG and GL.
-    // Rebuilding the fills retains t0, so toggling never resets the rotation.
-    const paletteWatch = new MutationObserver(() => {
-      const showing = art.hasAttribute("data-lp-arc-canvas") && phone.matches && !reduced.matches;
-      if (threaded) {
-        // the worker draws the new fills as soon as it has them
-        releaseBitmaps();
-        if (showing && running) sendGeometry();
-        else start();
-        return;
-      }
-      releaseBitmaps();
-      // An active fallback must also paint the new snapshot immediately.
-      // Keep the same clock and replace, rather than duplicate, its RAF.
-      if (raf && showing) {
-        cancelAnimationFrame(raf);
-        raf = 0;
-        frame();
-      } else start();
-    });
-    const audienceRoot = art.closest("[data-audience]");
-    if (audienceRoot) paletteWatch.observe(audienceRoot, { attributes: true, attributeFilter: ["data-audience"] });
 
     // orientation / fold changes: geometry + backing sizes are stale
     const ro = new ResizeObserver(() => {
@@ -584,7 +561,6 @@ export function LpArcCanvas() {
         }
       }
       glWatch.disconnect();
-      paletteWatch.disconnect();
       io.disconnect();
       ro.disconnect();
       phone.removeEventListener("change", onMedia);

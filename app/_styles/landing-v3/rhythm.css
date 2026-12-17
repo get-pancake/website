@@ -7,7 +7,7 @@
    (288 between the 1-2-3 and the kitchen), 120–224 on a tablet, 112–128 on a phone. The target
    here is 120 from 768 up and 96 on phones; gaps already under it are left as they are.
 
-   Homepage only (.lp-audience-page is its <main>): the same sections on the other pages keep
+   Homepage only (.lp-home is its <main>): the same sections on the other pages keep
    their spacing. Imported last, so its 0,2,0+ rules win over each section's own.
 
    Off-screen size estimates: contain-intrinsic-size measures a section without its own padding
@@ -22,9 +22,9 @@
    1 px over the one above it, whose last pixel is sky too: sky covers sky. Phones keep their own
    overlaps (sky.css). */
 @media (min-width: 768px) {
-  .lp-audience-page .lp-dive,
-  .lp-audience-page .lp-bento--sky,
-  .lp-audience-page .lp-cta--sky {
+  .lp-home .lp-dive,
+  .lp-home .lp-bento--sky,
+  .lp-home .lp-cta--sky {
     margin-top: -1px;
   }
 }
@@ -32,57 +32,57 @@
 /* ── desktop, from 1025 ── */
 @media (min-width: 1025px) {
   /* logos → 1-2-3: 152 → 120. 1-2-3 → kitchen: 288 → 120 (44 + 16 + 16 + 44) */
-  .lp-audience-page .lp-vsteps .lp-steps__org {
+  .lp-home .lp-vsteps .lp-steps__org {
     padding-bottom: 44px;
     padding-top: 96px;
   }
   /* kitchen → bottle: 169 → 121 (the drawing keeps air of its own under the board) */
-  .lp-audience-page .lp-kitchen__org {
+  .lp-home .lp-kitchen__org {
     padding-bottom: 0;
     padding-top: 44px;
   }
   /* bottle → features: 168 → 120. Features → testimonials: 173 → 120 with the testimonials'
      29 below; the bottom keeps 56, room for the keyboard pause under the stage (52) */
-  .lp-audience-page .lp-dive {
+  .lp-home .lp-dive {
     padding-bottom: 56px;
     padding-top: 32px;
   }
-  .lp-audience-page .lp-dive > .lp-sky-cloud--a {
+  .lp-home .lp-dive > .lp-sky-cloud--a {
     top: 50.534px; /* 98.534 − 48 */
   }
-  .lp-audience-page .lp-dive > .lp-sky-cloud--b {
+  .lp-home .lp-dive > .lp-sky-cloud--b {
     top: 42.977px; /* 90.977 − 48 */
   }
   /* testimonials: 29 off the top, 20 off the bottom (testimonials → closing card: 160 → 120 with
      the closing card's 20 below) */
-  .lp-audience-page .lp-bento--sky > .lp-bento__inner {
+  .lp-home .lp-bento--sky > .lp-bento__inner {
     padding-bottom: 44.42px;
     padding-top: 64.34px;
   }
-  .lp-audience-page .lp-bento > .lp-sky-cloud--b {
+  .lp-home .lp-bento > .lp-sky-cloud--b {
     top: 43px; /* 72 − 29 */
   }
-  .lp-audience-page .lp-bento > .lp-sky-cloud--a {
+  .lp-home .lp-bento > .lp-sky-cloud--a {
     top: 519px; /* 548 − 29 */
   }
-  .lp-audience-page .lp-bento > .lp-sky-cloud--c {
+  .lp-home .lp-bento > .lp-sky-cloud--c {
     top: 977px; /* 1006 − 29 */
   }
   /* closing card: 20 off the top; closing card → pricing: 200 → 120 (its 16 + the pricing
      title's 104). Its cream hill is drawn to the section's box, so it follows */
-  .lp-audience-page .lp-cta--sky {
+  .lp-home .lp-cta--sky {
     padding-bottom: 16px;
     padding-top: 76px;
   }
 }
 /* the testimonials' estimate: 307 − 49 (bento.css) */
 @media (min-width: 1200px) {
-  main.lp-audience-page > .lp-bento {
+  main.lp-home > .lp-bento {
     contain-intrinsic-size: auto calc(258px + var(--lp-bento-grid-u, 1141) * 1px);
   }
 }
 @media (min-width: 1025px) and (max-width: 1199px) {
-  main.lp-audience-page > .lp-bento {
+  main.lp-home > .lp-bento {
     contain-intrinsic-size: auto calc(258px + var(--lp-bento-grid-u, 1141) * (100vw - 64px) / 1136);
   }
 }
@@ -90,27 +90,27 @@
 /* ── tablet, 768–1024 ── */
 @media (min-width: 768px) and (max-width: 1024px) {
   /* 1-2-3 → kitchen: 224 → 120 */
-  .lp-audience-page .lp-vsteps .lp-steps__org {
+  .lp-home .lp-vsteps .lp-steps__org {
     padding-bottom: 44px;
   }
-  .lp-audience-page .lp-kitchen__org {
+  .lp-home .lp-kitchen__org {
     padding-top: 44px;
   }
   /* features → testimonials: 144 → 120; testimonials → closing card: 144 → 120; closing card →
      pricing: 144 → 120 */
-  .lp-audience-page .lp-dive {
+  .lp-home .lp-dive {
     padding-bottom: 60px;
   }
-  .lp-audience-page .lp-bento--sky > .lp-bento__inner {
+  .lp-home .lp-bento--sky > .lp-bento__inner {
     padding-bottom: 60px;
     padding-top: 60px;
   }
-  .lp-audience-page .lp-cta--sky {
+  .lp-home .lp-cta--sky {
     padding-bottom: 48px;
     padding-top: 60px;
   }
   /* the testimonials' estimate: 268.8 − 24 (bento.css) */
-  main.lp-audience-page > .lp-bento {
+  main.lp-home > .lp-bento {
     contain-intrinsic-size: auto
       calc(244.8px + var(--lp-bento-tablet-px, 0) * 1px + var(--lp-bento-tablet-u, 1141) * (100vw - 48px) / 1136);
   }
@@ -119,16 +119,16 @@
 /* ── phones, up to 767 ── */
 @media (max-width: 767px) {
   /* logos → 1-2-3: 116 → 96 */
-  .lp-audience-page .lp-vsteps {
+  .lp-home .lp-vsteps {
     padding-top: 76px;
   }
   /* 1-2-3 → kitchen: 128 → 96 */
-  .lp-audience-page .lp-kitchen {
+  .lp-home .lp-kitchen {
     padding-top: 64px;
   }
   /* testimonials → closing card: 112 → 96; closing card → pricing: 120 → 96. The phone hill
      is placed from the section's top padding (sky.css: 56 + 264.411): 40 + the same */
-  .lp-audience-page .lp-cta--sky {
+  .lp-home .lp-cta--sky {
     background:
       url("/lp/lp-sky-cta-hill-phone.svg") 0 calc(40px + 264.411px) / 100% 44px no-repeat,
       linear-gradient(to bottom, var(--lp-sky) calc(40px + 265px), transparent 0);
@@ -143,31 +143,31 @@
    on the in-flow layouts, and the old estimates (foundation.css, dive.css) were up to 16 %
    short there. Measured at 1440, 1340, 1100, 1025, 1024, 834, 768, 600, 390 and 320. */
 @media (min-width: 1341px) {
-  main.lp-audience-page > .lp-dive {
+  main.lp-home > .lp-dive {
     contain-intrinsic-size: auto 742px;
   }
 }
 @media (min-width: 1025px) and (max-width: 1340px) {
   /* head 220.8 + 32 + the list's 540: the same at every width of the range */
-  main.lp-audience-page > .lp-dive {
+  main.lp-home > .lp-dive {
     contain-intrinsic-size: auto 792.8px;
   }
 }
 @media (min-width: 920px) and (max-width: 1024px) {
   /* stacked: head 196.8 (title on one line) + 32 + list 384 + 32 + the stage */
-  main.lp-audience-page > .lp-dive {
+  main.lp-home > .lp-dive {
     contain-intrinsic-size: auto calc(644.8px + min(100vw - 64px, 752px) * 0.65027);
   }
 }
 @media (min-width: 768px) and (max-width: 919px) {
   /* the title takes two lines up to 919: head 265.6 */
-  main.lp-audience-page > .lp-dive {
+  main.lp-home > .lp-dive {
     contain-intrinsic-size: auto calc(713.6px + min(100vw - 64px, 752px) * 0.65027);
   }
 }
 @media (max-width: 767px) {
   /* the phone stack (dive.css's estimate + its new lines): 2147 from 320 to 430, 2502 at 600 */
-  main.lp-audience-page > .lp-dive[data-lp-phone="stack"] {
+  main.lp-home > .lp-dive[data-lp-phone="stack"] {
     contain-intrinsic-size: auto max(2147px, calc(1484.4px + 169.67vw), calc(942px + 260.1vw));
   }
 }

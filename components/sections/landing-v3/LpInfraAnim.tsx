@@ -83,9 +83,8 @@ const loadPart = (): Promise<PlayOnceRuntime> =>
 
 type Parts = { section: HTMLElement; pin: HTMLElement; stage: HTMLElement; head: HTMLElement; card: HTMLElement };
 
-/** The window top the desktop floating bar takes (nav.css --lp-nav-reserve; 0 under it, and in
-    the agents view, which has no floating bar): the pinned stage fits and centres in the room
-    under it. Read off the section, which inherits the view's value. */
+/** The window top the desktop floating bar takes (nav.css --lp-nav-reserve; 0 on a
+    tablet or a phone): the pinned stage fits and centres in the room under it. */
 const navReserve = (section: HTMLElement) =>
   parseFloat(getComputedStyle(section).getPropertyValue("--lp-nav-reserve")) || 0;
 

@@ -13,7 +13,7 @@ import { SITE_ORIGIN } from "@/lib/site-config.mjs";
  * blocks by hand.
  *
  * No `%s · Pancake` title template on purpose: page titles already carry their
- * own brand suffix (or none, like the homepage's exact "Pancake").
+ * own brand, before or after their words.
  */
 
 /** The brand X account: the footers' x.com/pancakegtm link and the Organization sameAs.
@@ -24,7 +24,8 @@ export const X_HANDLE = "@pancakegtm";
 /** Date the card URL so social clients fetch the new artwork when the headline changes. */
 export const OG_IMAGE = "/og-image-2026-12-14c.png";
 export const OG_IMAGE_ALT = "The revenue data warehouse for agents";
-export const HOME_SOCIAL_TITLE = `Pancake · ${OG_IMAGE_ALT}`;
+/** The homepage's <title> and its share title: the name, then what it is (app/page.tsx says why). */
+export const HOME_TITLE = `Pancake | ${OG_IMAGE_ALT}`;
 
 export type SocialImage = {
   url: string;

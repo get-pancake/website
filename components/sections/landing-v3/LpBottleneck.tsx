@@ -50,7 +50,9 @@ import type { AnimationItem } from "lottie-web";
  * CANVAS renderer only, lottie-web's canvas-only build dynamically imported
  * the first time the banner comes within a viewport of the screen. Players
  * pause off-stage and on tab hide; reduced-motion never boots the player at
- * all — the poster is the render.
+ * all: its render is a STILL of the loop where the drop hangs
+ * (public/lp/lp-bottleneck-still-*.png), since the poster is the empty bottle
+ * and the titles speak of what is in it and of what comes out.
  */
 
 type Orientation = "h" | "v";
@@ -471,6 +473,12 @@ export function LpBottleneck() {
       {/* frame-0 poster, in the SSR markup: the bottle is there the instant
           the card is — the player replaces it only once it has painted */}
       <picture className="lp-banner__poster">
+        {/* animations off: the full bottle and its drop */}
+        <source
+          media="(prefers-reduced-motion: reduce) and (max-width: 767px)"
+          srcSet="/lp/lp-bottleneck-still-v.png"
+        />
+        <source media="(prefers-reduced-motion: reduce)" srcSet="/lp/lp-bottleneck-still-h.png" />
         <source media="(max-width: 767px)" srcSet="/lp/lp-bottleneck-poster-v.png" />
         <img src="/lp/lp-bottleneck-poster-h.png" alt="" loading="lazy" decoding="async" />
       </picture>

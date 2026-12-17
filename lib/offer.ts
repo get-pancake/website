@@ -22,7 +22,8 @@ export const OFFER = {
   titleLines: ["Pricing for your", "GTM warehouse"],
   title: "Pricing for your GTM warehouse",
   lede: "Tell us how many accounts you track and which market signals you need. We’ll give you a monthly quote.",
-  cta: { label: "Book a demo", href: DEMO_PAGE_PATH },
+  /** it answers the sentence over it. Without "now": the price comes after the call */
+  cta: { label: "Get a quote", href: DEMO_PAGE_PATH },
   details: { label: "See pricing details", href: PRICING_PATH },
   /** what the quote covers, in /pricing's order */
   rows: [

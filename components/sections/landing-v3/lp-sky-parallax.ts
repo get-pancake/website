@@ -95,7 +95,7 @@ export function mountSkyParallax(scope: ParentNode = document): () => void {
     const writes: [HTMLElement, number][] = [];
     onScreen.forEach((section) => {
       const r = section.getBoundingClientRect();
-      if (!r.height) return; // display:none (the agents view hides the band)
+      if (!r.height) return; // display:none
       for (const cloud of groups.get(section) ?? []) {
         const offset = ownOffset(cloud, section);
         if (offset === null) continue;

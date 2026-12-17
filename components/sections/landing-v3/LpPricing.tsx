@@ -43,7 +43,7 @@ export function LpPricing({ sky = false }: { sky?: boolean } = {}) {
             {OFFER.cta.label}
           </LpFxLink>
         </div>
-        {/* a text link, not a pill: Book a demo stays the block's one button */}
+        {/* a text link, not a pill: the quote stays the block's one button */}
         <p className="lp-price-more">
           <a className="lp-textlink" href={OFFER.details.href}>
             {OFFER.details.label}

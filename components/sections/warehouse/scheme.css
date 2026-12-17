@@ -47,29 +47,6 @@
   }
 }
 
-/* ── the hero, on this page: on a phone and a tablet the rainbow and the text stand closer to the menu,
-      so that the first screen ends on the top of the warehouse (or, on a low tablet, holds the button) ── */
-@media (max-width: 1024px) {
-  .lp-hero--home {
-    --hs-lift: 44px; /* the top of the rainbow, at the highest of its turn, stays under the menu */
-  }
-  .lp-hero--home .lp-hero-art {
-    margin-top: calc(var(--hs-lift) * -1);
-  }
-  .lp-audience-page .lp-hero--home .lp-hero-inner {
-    padding-top: calc(34vw - var(--hs-lift));
-  }
-}
-@media (max-width: 767px) {
-  .lp-hero.lp-hero--home {
-    --hs-lift: 12.6vw;
-    /* on a short phone the button still clears the fold by 16px: it ends 48.84vw + 363px down */
-    --lp-hero-tuck: clamp(0px, calc(48.84vw + 379px - var(--lp-svh, 100svh)), 45px);
-  }
-  .lp-audience-page .lp-hero--home .lp-hero-inner {
-    padding-top: calc(61.44vw - var(--lp-switch-height) - 23px - var(--hs-lift) - var(--lp-hero-tuck) * 24 / 45);
-  }
-}
 /* a scene and its still, one over the other. The tags go by the size of the picture */
 :is(.hs-base__stage, .hs-scene) {
   container-type: size;
@@ -283,24 +260,24 @@
 }
 /* the testimonials after the kitchen: the same air over their title as over the others (the kitchen's
    picture has some of its own under the board), and their height for when they are skipped (bento.css) */
-.lp-audience-page .lp-bento--sky .lp-bento__title {
+.lp-home .lp-bento--sky .lp-bento__title {
   margin-bottom: 56px;
 }
-.lp-audience-page .lp-kitchen--sky + .lp-bento--sky > .lp-bento__inner {
+.lp-home .lp-kitchen--sky + .lp-bento--sky > .lp-bento__inner {
   padding-top: 16px;
 }
 @media (min-width: 1025px) {
-  main.lp-audience-page > .lp-kitchen--sky + .lp-bento--sky {
+  main.lp-home > .lp-kitchen--sky + .lp-bento--sky {
     contain-intrinsic-size: auto calc(169px + var(--lp-bento-grid-u, 1141) * min(1px, (100vw - 64px) / 1136));
   }
 }
 @media (max-width: 900px) {
-  .lp-audience-page .lp-bento--sky .lp-bento__title {
+  .lp-home .lp-bento--sky .lp-bento__title {
     margin-bottom: 40px;
   }
 }
 @media (max-width: 767px) {
-  .lp-audience-page .lp-kitchen--sky + .lp-bento--sky > .lp-bento__inner {
+  .lp-home .lp-kitchen--sky + .lp-bento--sky > .lp-bento__inner {
     padding-top: 64px;
   }
 }

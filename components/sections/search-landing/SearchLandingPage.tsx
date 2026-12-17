@@ -33,8 +33,8 @@ export function searchLandingMetadata(c: SearchLandingCopy): Metadata {
 }
 
 /**
- * A paid search landing page (2026-11-13): /claude-for-sales, /ai-sales-agents,
- * /lead-generation-software, one per Google Search ad group, and /chatgpt-for-sales (2026-11-16)
+ * A paid search landing page (2026-11-13): /claude-for-sales and /lead-generation-software, one
+ * per Google Search ad group, and /chatgpt-for-sales (2026-11-16)
  * (search-landing-copy.ts). Built to
  * answer the ad, light and fast: the /for kit and the Claude guide's sheet (.lp-vx, .lp-guide)
  * plus search-landing.css, none of the homepage's canvases or scroll scenes.
@@ -49,7 +49,7 @@ export function searchLandingMetadata(c: SearchLandingCopy): Metadata {
  * a plain in-page link, not tracked.
  *
  * noindex (each page.tsx): these pages answer the ads. The blog's guides cover the same
- * searches for organic traffic (claude-for-sales-prospecting, mcp-for-sales, ai-sdr,
+ * searches for organic traffic (claude-for-sales-prospecting, mcp-for-sales,
  * ai-lead-generation-tools), so indexing a short ad page on the same words would compete with
  * them. Google Ads does not need the page in the index: its own crawler (AdsBot) rates the
  * landing page, and robots.txt lets every crawler in. Out of the sitemap and llms.txt, linked

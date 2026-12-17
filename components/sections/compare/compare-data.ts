@@ -15,10 +15,9 @@
 
 export const COMPARE_PATH = "/compare";
 
-/** Job order on /compare. Earlier general-purpose assistant guides remain accessible by URL. */
-export const COMPARE_GROUPS = ["Data and platforms", "Research and signals", "Outreach and agents", "AI agents"] as const;
+/** Job order on /compare. */
+export const COMPARE_GROUPS = ["Data and platforms", "Research and signals", "Outreach and agents"] as const;
 export type CompareGroup = (typeof COMPARE_GROUPS)[number];
-export const COMPARE_HUB_GROUPS = COMPARE_GROUPS.filter((group) => group !== "AI agents");
 
 export type CompareEntry = {
   slug: string;
@@ -41,11 +40,6 @@ export const COMPARISONS: readonly CompareEntry[] = [
   { slug: "smartlead-vs-pancake", competitor: "Smartlead", group: "Outreach and agents", line: "Check your audience before scaling email volume." },
   { slug: "11x-vs-pancake", competitor: "11x", group: "Outreach and agents", line: "Give your team one account history across channels." },
   { slug: "alta-vs-pancake", competitor: "Alta", group: "Outreach and agents", line: "Put an inbound request in context before responding." },
-  // general agents and agent runtimes: live pages, off the hub (COMPARE_HUB_GROUPS)
-  { slug: "claude-tag-vs-pancake", competitor: "Claude Tag", group: "AI agents", line: "A shared AI teammate versus a GTM platform that finds your buyers." },
-  { slug: "viktor-vs-pancake", competitor: "Viktor", group: "AI agents", line: "A general AI employee versus a GTM platform built to bring you customers." },
-  { slug: "openclaw-vs-pancake", competitor: "OpenClaw", group: "AI agents", line: "An agent runtime you assemble versus Plays that run for you." },
-  { slug: "pancake-vs-paperclips", competitor: "Paperclip", group: "AI agents", line: "An AI company control plane versus a managed GTM platform." },
 ];
 
 /** Practical guides to using account data. */
@@ -56,12 +50,12 @@ export const GTM_ALTERNATIVES_POSTS = [
 ] as const;
 
 export const comparePath = (c: CompareEntry) => `/${c.slug}`;
-export const compareName = (c: CompareEntry) => c.group === "AI agents" ? c.competitor + " vs Pancake" : c.competitor + " and Pancake";
+export const compareName = (c: CompareEntry) => c.competitor + " and Pancake";
 export const compareEntry = (slug: string) => COMPARISONS.find((c) => c.slug === slug);
 
-/** The hub's groups, in COMPARE_HUB_GROUPS order; an empty group is dropped. */
+/** The hub's groups, in COMPARE_GROUPS order; an empty group is dropped. */
 export function compareGroups(): { group: CompareGroup; items: CompareEntry[] }[] {
-  return COMPARE_HUB_GROUPS.map((group) => ({ group, items: COMPARISONS.filter((c) => c.group === group) })).filter(
+  return COMPARE_GROUPS.map((group) => ({ group, items: COMPARISONS.filter((c) => c.group === group) })).filter(
     (g) => g.items.length > 0,
   );
 }

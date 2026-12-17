@@ -18,8 +18,7 @@ import { DIVE_STAGES } from "./lp-dive-stages";
 /**
  * Deep dive — "How Pancake finds customers" as an autoplaying, clickable vertical carousel
  * (V2 Figma 4939:3388; red note 4964:1644). Replaces the four stacked feature rows
- * (LpFeatures) on the homepage. Owner: blue-band package. A DIRECT <section> child of main.lp
- * (the agents view hides it with every other homepage section).
+ * (LpFeatures) on the homepage. Owner: blue-band package. A DIRECT <section> child of main.lp.
  *
  * On the blue sky (--lp-sky, = blue-10) that starts under the banner (lp-banner--sky) and ends
  * on the CTA's cream hill (LpCta sky): heading, a 1296×489 row = tab list (left, 272) + the

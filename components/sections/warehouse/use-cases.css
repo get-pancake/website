@@ -1,15 +1,21 @@
 /* ── the use cases: their names, and one stage for the six scenes ──
    The sizes are the steps of foundation.css nearest to what the best software homepages use for such a
-   block (12 measured, 2026-12-15): heading 32 to 64 on a desktop (middle 46) and 32 on a phone, names
-   16 to 30 and 14 to 24, sentences 14 to 16 on both */
-.hs-uc {
-  padding: 0 0 90px;
+   block (12 measured, 2026-12-15): names 16 to 30 on a desktop and 14 to 24 on a phone, sentences 14
+   to 16 on both, headings 32 to 64 (middle 46) and 32.
+   The same pages give the text about a third of the width and the picture two thirds (32% and 64% on
+   the nearest one). `--hs-names` is that third, for this block and for the clouds (why.css) */
+:is(.hs-uc__in, .hs-why__in) {
+  --hs-names: clamp(336px, 29vw, 416px);
 }
-/* the text on the left, the stage on the right. The heading runs over the stage's top left corner,
-   which every scene leaves empty */
+.hs-uc {
+  padding: 40px 0 90px;
+}
+/* the heading over both, then the names on the left and the stage on the right */
 .hs-uc__in {
-  --hs-names: clamp(336px, 28vw, 380px);
-  column-gap: 40px;
+  --say: min(5vw, 72px);
+  --under: 24px;
+  --row: calc(1.1 * var(--say) + var(--under)); /* the heading and the air under it */
+  column-gap: 32px;
   display: grid;
   grid-template-columns: var(--hs-names) minmax(0, 1fr);
   margin-inline: auto;
@@ -17,24 +23,33 @@
 }
 .hs-uc__text {
   align-self: center;
-  grid-area: 1 / 1;
-  position: relative;
-  z-index: 2;
+  grid-area: 2 / 1;
 }
-.lp :is(.hs-uc__text, .hs-why) > h2 {
+.lp :is(.hs-uc__in, .hs-why) > h2 {
   color: var(--lp-text);
   font-size: clamp(38px, 3.74vw, var(--lp-text-5xlg));
   letter-spacing: -0.03em;
   line-height: 1.1;
   margin: 0;
+  text-align: center;
 }
-.hs-uc__text > h2 {
+/* This one is the claim of the page: a step of its own between the H1 and the headings (96, 72 and 48 on
+   a 1440 window), and a row to itself, on one line over the whole block (80% of the window). The best
+   software homepages set the line over a list and its picture that way, and say the rest of a sentence
+   in a lighter ink where one part has to lead (2026-12-16) */
+.lp .hs-uc__in > h2 {
+  font-size: var(--say);
+  grid-area: 1 / 1 / auto / -1;
+  margin-bottom: var(--under);
   white-space: nowrap;
+}
+.lp .hs-uc__in > h2 > span {
+  color: var(--lp-muted-text); /* 3.3:1 on the cream: large text needs 3 */
+  font-family: inherit;
 }
 .hs-names {
   display: flex;
   flex-direction: column;
-  margin-top: 24px;
 }
 .lp .hs-names > button {
   appearance: none;
@@ -58,8 +73,8 @@
 .hs-names__name {
   color: var(--lp-ink-80);
   display: block;
-  font: 500 var(--lp-text-lg) / 1.4 var(--lp-font-sans);
-  letter-spacing: -0.015em;
+  font: 500 clamp(var(--lp-text-lg), 1.6vw, var(--lp-text-xlg)) / 1.35 var(--lp-font-sans);
+  letter-spacing: -0.018em;
   transition: color 0.2s ease;
 }
 [aria-selected="true"] > .hs-names__name {
@@ -161,7 +176,7 @@
 .hs-uc__stage {
   align-self: start;
   display: grid;
-  grid-area: 1 / 2;
+  grid-area: 2 / 2;
   isolation: isolate;
   margin: 0 0 -8%;
   min-width: 0;
@@ -187,6 +202,10 @@
 .hs-uc__scene:not([data-on]) .hs-note {
   opacity: 0;
   transition: opacity 0.12s linear;
+}
+/* a link to a use case lands with the heading in view */
+.lp .hs-uc__scene {
+  scroll-margin-top: calc(var(--lp-nav-reserve, 0px) + 32px + var(--row));
 }
 /* as long as the fold of the list: the picture and its sentence change together */
 .hs-uc__scene[data-on] {
@@ -216,6 +235,13 @@
   }
 }
 
+/* a low laptop: the heading and the stage stay on one screen */
+@media (min-width: 901px) and (max-height: 760px) {
+  .hs-uc__in {
+    --under: 12px;
+  }
+}
+
 /* tablets and phones: the heading, the stage out to both edges of the screen, the names as a row of
    tabs right under it, then the title and the sentence of the one in front */
 @media (max-width: 900px) {
@@ -223,6 +249,8 @@
     padding: 40px 0 16px; /* the sky's curve is a space of its own */
   }
   .hs-uc__in {
+    --say: calc((100vw - 64px) / 16.3); /* a tablet: the line is 16.06em, 32px of air on each side */
+    --under: 8px; /* every scene starts with some air */
     display: flex;
     flex-direction: column;
     width: auto;
@@ -230,13 +258,12 @@
   .hs-uc__text {
     display: contents;
   }
-  .lp :is(.hs-uc__text, .hs-why) > h2 {
+  .lp .hs-why > h2 {
     font-size: clamp(27px, 8.5vw, 42px);
     margin-inline: 16px;
   }
-  /* a link to a use case lands with the heading in view */
   .lp .hs-uc__scene {
-    scroll-margin-top: calc(var(--lp-nav-compact-height, 64px) + 110px);
+    scroll-margin-top: calc(var(--lp-nav-compact-height, 64px) + 24px + var(--row));
   }
   .hs-uc__stage {
     align-self: stretch;
@@ -331,6 +358,20 @@
     visibility: visible;
   }
 }
+/* a phone: the lighter end of the sentence is a line of its own, under a first line as wide as the text
+   (9.92em, and 2% more where Safari draws it wider) */
+@media (max-width: 767px) {
+  .hs-uc__in {
+    --say: min(calc((100vw - 32px) / 10.15), var(--lp-text-5xlg));
+    --row: calc(2.1 * var(--say) + var(--under));
+  }
+  .lp .hs-uc__in > h2 {
+    line-height: 1.05;
+  }
+  .lp .hs-uc__in > h2 > span {
+    display: block;
+  }
+}
 @media (max-width: 339px) {
   .hs-names {
     --lines: 3;
@@ -346,7 +387,7 @@
 }
 /* a tablet: on the line of the hero's text */
 @media (min-width: 768px) and (max-width: 900px) {
-  .lp :is(.hs-uc__text, .hs-why) > h2,
+  .lp .hs-why > h2,
   .hs-names,
   .lp .hs-uc__all {
     margin-inline: 48px;

@@ -43,6 +43,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { OLD_OFFER } from "../lib/old-offer.mjs";
+import { RETIRED_STORY } from "../lib/retired-pages.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const req = createRequire(join(ROOT, "package.json"));
@@ -62,6 +63,7 @@ const FILES = [
   "components/sections/landing-v3/LpInfra.tsx",
   // the infra-first page (2026-10-21)
   "components/sections/landing-v3/LpSetupLine.tsx",
+  "components/sections/landing-v3/LpHero.tsx",
   "components/sections/landing-v3/LpHeroInstall.tsx",
   "components/sections/landing-v3/LpCta.tsx",
   "components/sections/landing-v3/LpPricing.tsx",
@@ -70,8 +72,8 @@ const FILES = [
   "components/sections/guide-claude/connect-copy.ts",
   "components/sections/plays/plays-signals.ts",
   // site chrome (2026-10-07): the nav menus and the /compare hub. Not yet
-  // LpFooter.tsx or compare-data.ts: both fail today until D23 (the platform label) and the
-  // Viktor lede are decided.
+  // LpFooter.tsx (the platform label, D23) or compare-data.ts ("email campaign", in Instantly's
+  // line); both are read line by line for the retired stories, below.
   "components/sections/landing-v3/LpNav.tsx",
   "components/sections/compare/compare-copy.ts",
   // V2 Figma replication (2026-10-09): every new homepage copy file (the list must never point
@@ -140,11 +142,6 @@ const FILES = [
   "components/sections/search-landing/SlProof.tsx",
   // the comparison pages' template, on the search pages' layout since 2026-11-16
   "components/sections/comparison/GtmComparisonPage.tsx",
-  // agents view (agents-view)
-  "components/sections/landing-v3/LpAudienceHeadline.tsx",
-  "components/sections/landing-v3/LpAgentStart.tsx",
-  "components/sections/landing-v3/LpAgentPrompt.tsx",
-  "components/sections/landing-v3/lp-agents-wall-data.ts",
 ];
 
 /* ── rules ─────────────────────────────────────────────────────────────────── */
@@ -315,6 +312,20 @@ for (const f of FREQUENCY_FILES) {
   readFileSync(join(ROOT, f), "utf8").split("\n").forEach((text, i) => {
     if (FREQUENCY.test(text)) hits.push(`${f}:${i + 1}  fixed frequency ("${text.match(FREQUENCY)[0]}"): "${text.trim().slice(0, 160)}"`);
     if (TAGLINE.test(text)) hits.push(`${f}:${i + 1}  retired tagline ("${text.match(TAGLINE)[0]}"): "${text.trim().slice(0, 160)}"`);
+  });
+}
+/* 2026-12-16: the stories the site left (lib/retired-pages.mjs: the AI cofounder, the AI employee, the
+ * autonomous company, the AI SDR). BANNED carries the rule for the copy above; these are the other
+ * files a visitor, Google or an assistant reads. */
+const STORY_FILES = named.length ? [] : [
+  ...FREQUENCY_FILES,
+  "app/agents/page.tsx", "app/careers/page.tsx", "app/demo/page.tsx", "app/layout.tsx", "components/sections/compare/compare-data.ts",
+  "components/sections/demo/demo-copy.ts", "components/sections/landing-v3/LpFooter.tsx", "lib/blog-meta.ts", "lib/social-meta.ts",
+  "public/install.md", "public/onboarding.md",
+];
+for (const f of STORY_FILES) {
+  readFileSync(join(ROOT, f), "utf8").split("\n").forEach((text, i) => {
+    if (RETIRED_STORY.test(text)) hits.push(`${f}:${i + 1}  retired story ("${text.match(RETIRED_STORY)[0]}"): "${text.trim().slice(0, 160)}"`);
   });
 }
 /* 2026-12-15: the offer is a monthly quote. The comparison pages quote other products' prices, so

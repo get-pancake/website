@@ -21,7 +21,12 @@ export const META = {
   description: "See Pancake run your go-to-market. Tell us about your team and request a demo.",
 } as const;
 
-export const TRUST = { before: "Trusted by dozens of ", ycAlt: "YC", after: " companies" } as const;
+/** Under the pitch, in place of "Trusted by dozens of YC companies" (2026-12-16). Each name is one of
+    LpMarquee's LOGOS. */
+export const TRUST = {
+  label: "Trusted by world-class revenue teams",
+  logos: ["Kong", "Hyperspell", "AgentMail", "Fleet", "Alpic", "Vector Legal", "Praxis", "Kinro"],
+} as const;
 
 export const ERRORS = {
   firstName: "Enter your first name.",

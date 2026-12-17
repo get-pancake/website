@@ -89,7 +89,8 @@ function newestPostDate(): Date {
  * the Plays pages and the comparisons that quoted Pancake's old price. ZoomInfo's did not.
  *
  * 2026-12-16: the homepage was rebuilt around the GTM warehouse, and /use-cases with its nine pages
- * are new (USE_CASES_CHANGED). /white-glove left the site (a 301 to /demo, next.config.mjs).
+ * are new (USE_CASES_CHANGED). /white-glove left the site (a 301 to /demo, next.config.mjs), and so
+ * did the pages and posts of the older stories (lib/retired-pages.mjs).
  */
 const STATIC_PAGES: { path: string; updated: string; priority: number }[] = [
   { path: "", updated: "2026-12-16", priority: 1.0 },
@@ -117,7 +118,7 @@ const STATIC_PAGES: { path: string; updated: string; priority: number }[] = [
   { path: SIGNAL_PATHS.funding, updated: OFFER_CHANGED, priority: 0.7 },
   { path: SIGNAL_PATHS.hiring, updated: newest(OFFER_CHANGED, maxUpdated()), priority: 0.7 },
   { path: SIGNAL_PATHS.stack, updated: newest(OFFER_CHANGED, maxUpdated()), priority: 0.7 },
-  // Only indexed tool guides appear here. The four archived assistant pages stay at their original URLs.
+  // the hub and the indexed tool guides
   { path: COMPARE_PATH, updated: "2026-12-14", priority: 0.7 },
   { path: "/lemlist-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
   { path: "/origami-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },

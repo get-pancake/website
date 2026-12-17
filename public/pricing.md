@@ -6,7 +6,7 @@ This file carries the facts of https://pancake.ai/pricing for AI agents. The pag
 
 Tell us how many accounts you track and which market signals you need. We'll give you a monthly quote. Pancake has no public list price for the GTM warehouse.
 
-- Book a demo: https://pancake.ai/demo
+- Get a quote: https://pancake.ai/demo
 
 ## What the quote covers
 

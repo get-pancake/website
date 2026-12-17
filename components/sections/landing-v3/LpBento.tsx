@@ -22,8 +22,7 @@ import { SHOW_PLACEHOLDERS } from "@/lib/placeholders";
  * Testimonials / KPI bento (V2 Figma 4911:762 "Frame 168", 1654 × 1448; mobile artboard
  * 5024:10543). Owner: bento package. Between the deep dive and the CTA since 2026-10-28 (founder,
  * on the CTA: "Should be below testimonials"; it was between the CTA and pricing), a DIRECT
- * <section class="lp-bento"> child of main.lp, so the agents view hides it with every other
- * section. `sky` paints it the blue band's sky (lp-bento--sky, sky.css): the homepage sets it, so
+ * <section class="lp-bento"> child of main.lp. `sky` paints it the blue band's sky (lp-bento--sky, sky.css): the homepage sets it, so
  * the band runs from the banner through the dive and the testimonials to the CTA's hill.
  *
  * Content: the designer's seven cards, shared by four customers (Kinro, Praxis, Vector Legal,

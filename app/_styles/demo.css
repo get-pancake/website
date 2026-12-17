@@ -1,5 +1,5 @@
 /* /demo — imported by app/demo/page.tsx AFTER landing-v3.css (the token
-   layer + nav/cta/anim/marquee/audience recipes it reuses). Every rule is
+   layer + nav/cta/anim/marquee recipes it reuses). Every rule is
    scoped under .lp-demo (page root main.lp.lp-demo, so --lp-* tokens
    inherit). Geometry ported from brain's app_tokens.css / app_styles.css
    (the founder's cartouche, 2026-09-14) with two changes: the rainbow art is
@@ -14,7 +14,7 @@
    `.lp-demo .x`; the `.lp-btn` geometry overrides are (0,3,0). */
 
 .lp-demo {
-  /* audience.css has --lp-space 1/2/3/4/8/12 only */
+  /* foundation.css has --lp-space 1/2/3/4/8/12 only */
   --demo-space-6: 24px;
   --demo-space-16: 64px;
   --demo-space-24: 96px;
@@ -48,7 +48,7 @@
   --demo-field-gap: var(--lp-space-4);
   --demo-control-height: 48px; /* = brain */
   --demo-pill-width: 136px; /* = the kit's md pill (foundation.css) */
-  --demo-focus-width: calc(2 * var(--lp-line)); /* audience.css writes its rings this way */
+  --demo-focus-width: calc(2 * var(--lp-line));
   --demo-chevron-stroke: calc(2 * var(--lp-line));
   --demo-ease: 200ms ease;
   --demo-title-size: var(--lp-text-6xlg);
@@ -224,48 +224,44 @@
 .demo-trust {
   grid-area: proof;
   min-width: 0;
+  container-type: inline-size;
 }
 .demo-trust__label {
-  display: flex;
-  align-items: center;
-  gap: 0.35em;
   color: var(--lp-subtle-text);
   font-size: var(--lp-text-sm);
   font-weight: 500;
 }
-.lp-demo .demo-trust__yc {
-  width: 1.15em;
-  height: 1.15em;
-  border-radius: 2px;
+/* Eight names, two rows of four (DemoTrustBand), at the homepage strip's optical size. Each column
+   is as wide as its wider name and the room left over goes between the columns, so both rows end
+   with the pitch's column. */
+.demo-trust__logos {
+  --lp-marquee-scale: 1;
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--lp-space-2) var(--lp-space-4);
+  margin: var(--lp-space-2) 0 0;
+  padding: 0;
+  color: var(--lp-ink-100);
+  list-style: none;
 }
-/* marquee.css pads 32px for the homepage strip; the 44px kit row
-   (--lp-customer-logo-row-height) around a ~25px logo body plus this 8px
-   gives brain's ~16px label→logo optical gap. QA: tune this margin, or
-   override --lp-customer-logo-row-height in the column, not the kit. */
-.lp-demo .demo-trust .lp-marquee {
-  padding-block: 0;
-  margin-top: var(--lp-space-2);
+.demo-trust__logos li {
+  display: grid;
+  align-items: center;
+  min-height: var(--lp-customer-logo-row-height);
 }
-/* the YC mark once, in the label (brain's optics) */
-.lp-demo .demo-trust .lp-marquee__yc {
-  display: none;
-}
-/* brief: pause on hover; marquee.css has none */
-@media (hover: hover) {
-  .lp-demo .demo-trust .lp-marquee__band:hover .lp-marquee__seq {
-    animation-play-state: paused;
+/* Four across need 539px (491 of names, three gaps of 16). Under that, on a small laptop beside the
+   card and on a phone, four rows of two, on the column's left edge. */
+@container (max-width: 539px) {
+  .demo-trust__logos {
+    --lp-marquee-scale: var(--lp-customer-logo-mobile-scale);
+    grid-template-columns: repeat(2, max-content);
+    justify-content: start;
+    column-gap: var(--lp-space-12);
   }
-}
-/* marquee.css centres the wrapped marks and insets them 32px for the
-   full-width strip; in a left-aligned copy column that reads as centred rows
-   offset from the pitch. Brain's fallback is a static left-aligned row. The
-   kit's own reduced-motion rules (animation off, mask off, second copy
-   hidden) still apply. */
-@media (prefers-reduced-motion: reduce) {
-  .lp-demo .demo-trust .lp-marquee__seq {
-    justify-content: flex-start;
-    padding-inline: 0;
-    row-gap: var(--lp-space-2);
+  .demo-trust__logos li {
+    min-height: 37px;
   }
 }
 
@@ -424,7 +420,7 @@
   padding-block: var(--lp-space-3);
   margin-block: calc(-1 * var(--lp-space-3));
 }
-/* 20px, audience.css's icon-size calc */
+/* 20px */
 .demo-form__radio input {
   width: calc(var(--lp-space-4) + var(--lp-space-1));
   height: calc(var(--lp-space-4) + var(--lp-space-1));

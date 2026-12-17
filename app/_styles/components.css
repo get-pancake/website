@@ -1104,35 +1104,6 @@
     justify-content: center;
   }
 
-  /**
-   * `app/_styles/style.css` sets `* { font-family: var(--font-body) }` which
-   * slams the project body face onto *every* element — defeating font
-   * inheritance from the inline `font-family` we put on the Slack window.
-   * Re-scope the Slack figure so the fake-Slack panel renders in Lato
-   * (Slack's UI face) without leaking into the rest of the page.
-   */
-  .home-landing-section__figure--slack,
-  .home-landing-section__figure--slack * {
-    font-family: var(--font-lato), "Lato", -apple-system, BlinkMacSystemFont,
-      "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  }
-
-  /**
-   * The base `.home-landing-section__figure` is a centred flex container,
-   * so its single child (here `SlackUI`) is a flex item — `flex: 0 1 auto`,
-   * shrink-to-fit. With longer messages or button rows, the SlackUI section
-   * grew wider; with shorter content, narrower — so the panel width
-   * changed channel-to-channel (briefing 979, content 863, outbound 1024).
-   * Switch this figure to a block so SlackUI fills 100 % of the available
-   * width and its inner `max-w-5xl` is the only width gate.
-   */
-  .home-landing-section__figure--slack {
-    display: block;
-  }
-  .home-landing-section__figure--slack > section {
-    width: 100%;
-  }
-
   .home-landing-section__img {
     display: block;
     width: 100%;
@@ -3777,8 +3748,8 @@
     border-radius: 12px;
     padding: 8px 14px;
     text-align: left;
-    /* Wide enough to fit "Pancake / Your co-founder" without wrap so both
-       chips render at the same width. Equal chip widths → equal mascot
+    /* Wide enough for the longest chip without a wrap, so both chips render at
+       the same width. Equal chip widths → equal mascot
        column widths → icons sit symmetric → the connector arc centers
        perfectly between the two icons instead of biasing left. */
     min-width: 124px;

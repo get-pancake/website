@@ -14,7 +14,7 @@ on every page lives in `vx-copy.ts`. Full spec: the session's
 
 | Decision | Where |
 |---|---|
-| Descriptive `<title>` on /for pages (`meta.seoTitle`); the homepage, /agents and /demo keep exactly "Pancake" | `VX_TITLE_MODE = "descriptive"` (vx-copy.ts) |
+| Descriptive `<title>` on /for pages (`meta.seoTitle`); the homepage's tab and /agents keep exactly "Pancake" | `VX_TITLE_MODE = "descriptive"` (vx-copy.ts) |
 | All 40 pages indexed and in the sitemap (`status: "approved"`); the draft/noindex machinery stays, unused | configs, `app/sitemap.ts`, `lib/verticals` `isApproved` |
 | "Do like Origami": the `/for` hub + an **Industries** entry in the global nav, until 2026-12-16: **Use cases** took its place in the menu and in the footer. The hub and the 40 pages stay online and in the sitemap | `app/for/page.tsx`, `LpNav.tsx` |
 | Solar = commercial & industrial solar installers (`/for/solar-companies`) | its config |
@@ -102,6 +102,7 @@ workspace), and Plays became the core of Pancake v2. On /for pages:
 | Three shared Q/As, not four: "How many leads will I get?" was an estimate worked out from the credit plan. "What does it cost?" reads `OFFER_LINES` | `VX_FAQ.shared` |
 | Eight configs answered a question with the old price: each now gives its own point, without a figure | configs |
 | `OLD_OFFER` (an error, no allowance): the old levels, credit allowances, free trial, "per workspace", "unlimited credits" | `validate.ts`, `verticals-audit.mjs` |
+| 2026-12-16: `RETIRED_STORY` (an error, about any product): the AI cofounder, the AI employee, the autonomous company, the AI SDR | `lib/retired-pages.mjs`, read by `validate.ts`, `homepage-lint.mjs` and `blog-lint.mjs` |
 
 ## Files
 

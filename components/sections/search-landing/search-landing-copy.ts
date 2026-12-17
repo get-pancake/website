@@ -10,13 +10,13 @@ import { OFFER, OFFER_LINES } from "@/lib/offer";
  * ChatGPT page, which leads with ChatGPT the same way.
  *
  *   /claude-for-sales          Claude and MCP for sales, prospecting and lead generation
- *   /ai-sales-agents           AI sales agents, outbound sales automation, AI prospecting
  *   /lead-generation-software  lead generation software, B2B and AI lead generation
  *   /chatgpt-for-sales         ChatGPT for sales, prospecting and lead generation (2026-11-16:
  *                              the Claude page's twin for people who work in ChatGPT, with
  *                              ChatGPT's own setup from connect-copy.ts)
  *
- * Competitor searches keep their /<tool>-vs-pancake pages and /compare.
+ * Competitor searches keep their /<tool>-vs-pancake pages and /compare. The page for AI sales
+ * agent searches left on 2026-12-16 (lib/retired-pages.mjs): its address opens /claude-for-sales.
  *
  * 2026-11-17: the Claude and ChatGPT pages say the words their searches use, each where it
  * reads naturally: "prospecting" in the lede, "outbound" over the steps, the MCP server in the
@@ -30,7 +30,7 @@ import { OFFER, OFFER_LINES } from "@/lib/offer";
  * are the Claude guide's (guide-copy.ts). Linted with the homepage copy (scripts/homepage-lint.mjs).
  */
 
-export type SearchLandingId = "claude-for-sales" | "ai-sales-agents" | "lead-generation-software" | "chatgpt-for-sales";
+export type SearchLandingId = "claude-for-sales" | "lead-generation-software" | "chatgpt-for-sales";
 
 type Card = { title: string; body: string };
 type Step = { title: string; body: string; /** an example request, shown as a chat message */ ask?: string };
@@ -165,78 +165,6 @@ export const SEARCH_LANDINGS: Record<SearchLandingId, SearchLandingCopy> = {
       WHO,
     ],
     final: { title: "Run your GTM from Claude", body: FINAL.body },
-  },
-
-  "ai-sales-agents": {
-    id: "ai-sales-agents",
-    path: "/ai-sales-agents",
-    meta: {
-      title: "AI Sales Agents for Outbound: Find Buyers and Reach Out | Pancake",
-      description:
-        "An AI sales agent for outbound. Tell Pancake who to reach, from Claude or the app: it finds the people, checks each one fits and writes from your own account.",
-      ogTitle: "AI sales agents",
-    },
-    hero: {
-      badge: "AI sales agents",
-      title: "Find buyers. Start the conversation.",
-      lede: "Tell Pancake who to reach, from Claude or in the app. It finds the people, checks each one fits and writes to them from your own account.",
-    },
-    steps: {
-      eyebrow: "How it works",
-      h2: "Outbound from one sentence",
-      items: [
-        {
-          title: "Say who to reach",
-          body: "From Claude, ChatGPT, Codex or the Pancake Agent in the app. Pancake builds the Play: who to find and how to find them.",
-          ask: "Find heads of sales at Series A startups hiring SDRs.",
-        },
-        {
-          title: "Every lead checked for fit",
-          body: "Pancake checks each lead against the ideal customer in your Brain. Every lead comes with why it fits: an open role, a funding round, a post they engaged with.",
-        },
-        {
-          title: "A personal message per lead",
-          body: "Written from why they fit, in your voice, and sent from your own account. A reply stops the sequence and comes back to you.",
-        },
-      ],
-    },
-    plays: {
-      eyebrow: "Plays",
-      h2: "Warm leads from buying signals",
-      lede: "Each Play watches for one kind of signal and keeps searching on its own.",
-    },
-    cards: {
-      eyebrow: CONTROL.eyebrow,
-      h2: CONTROL.h2,
-      items: [
-        { title: "Your account.", body: "Messages go out under your name, from your own account." },
-        { title: "Your voice.", body: "Read and edit any message before it goes out." },
-        { title: "Your replies.", body: "Pancake labels each reply and hands it to you. It never answers for you." },
-      ],
-    },
-    faq: [
-      {
-        q: "Who sends the messages?",
-        a: "You do. Pancake writes each message from why the lead fits, and it goes out under your name, from your own account.",
-      },
-      {
-        q: "What happens when someone replies?",
-        a: "The sequence stops for that person. Pancake labels the reply and hands it to you to answer.",
-      },
-      {
-        q: "Can it find emails and phone numbers?",
-        a: "Yes. Pancake finds a lead's work email or phone number when you ask.",
-      },
-      {
-        q: "Does it work from Claude?",
-        a: "Yes. Claude, Claude Code, ChatGPT and Codex connect with a browser sign-in. In the app, the same work happens in a chat with the Pancake Agent.",
-      },
-      COST,
-    ],
-    final: {
-      title: FIRST_SEARCH,
-      body: "Book a demo, say who you want to reach, and your first Play starts searching.",
-    },
   },
 
   "lead-generation-software": {

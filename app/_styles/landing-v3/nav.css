@@ -59,16 +59,13 @@
    runs on the bar's own box (width, height, top, radius). 904 wide holds the
    logo, the centred links and the two pills with 30px to spare on each side.
    Tablets keep the bar that scrolls away; phones their compact bar (above).
-   The agents view keeps the bar that scrolls away (founder, same day: "pas
-   besoin de la sticky bar dans la partie agents"): every rule here skips a
-   nav whose page is in that view. --lp-nav-reserve is the window top the pill
-   takes, for pinned sections (LpInfraAnim) and in-page jumps (foundation.css);
-   0 in the agents view (audience-agents.css). */
+   --lp-nav-reserve is the window top the pill takes, for pinned sections
+   (LpInfraAnim) and in-page jumps (foundation.css). */
 @media (min-width: 1025px) {
   :root {
     --lp-nav-reserve: 80px;
   }
-  :not([data-audience="agents"]) > .lp-nav {
+  .lp > .lp-nav {
     margin-inline: auto;
     position: sticky;
     top: 0;
@@ -83,7 +80,7 @@
     width: 100%;
     z-index: 30;
   }
-  :not([data-audience="agents"]) > .lp-nav.is-scrolled {
+  .lp > .lp-nav.is-scrolled {
     -webkit-backdrop-filter: blur(16px) saturate(1.5);
     backdrop-filter: blur(16px) saturate(1.5);
     background-color: color-mix(in srgb, var(--lp-page-bg) 78%, transparent);
@@ -103,15 +100,15 @@
       right 0.4s cubic-bezier(0.22, 1, 0.36, 1),
       transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  :not([data-audience="agents"]) > .lp-nav.is-scrolled .lp-nav-logo {
+  .lp > .lp-nav.is-scrolled .lp-nav-logo {
     left: 22px;
     transform: translateY(-50%) scale(0.79);
     transform-origin: left center;
   }
-  :not([data-audience="agents"]) > .lp-nav.is-scrolled .lp-nav-ctas {
+  .lp > .lp-nav.is-scrolled .lp-nav-ctas {
     right: 13px;
   }
-  :not([data-audience="agents"]) > .lp-nav.is-scrolled .lp-nav-ph {
+  .lp > .lp-nav.is-scrolled .lp-nav-ph {
     display: none;
   }
 }
@@ -188,8 +185,7 @@
    nav node exactly). ≥768 the exact squircle (node scripts/squircle-path.mjs
    73 38 9 0.75), like every sm pill; ≤767 it leaves the bar (block below)
    and the phone sheet keeps its "Sign in" link. (0,3,0): beats
-   foundation's .lp-btn[data-size="sm"] 110×38 and loses to the agents
-   look's [data-audience="agents"] .lp-nav a.lp-nav-signin (0,3,1). */
+   foundation's .lp-btn[data-size="sm"] 110×38. */
 @media (min-width: 768px) {
   @supports (clip-path: path("M 0 0 Z")) {
     .lp-nav-ctas .lp-nav-signin[data-size="sm"] {
@@ -233,11 +229,8 @@
 
 /* Focus ring on the tinted pills (2026-10-07, WCAG 1.4.11): foundation's
    purple-30 ring is about 2.1:1 on the --lp-tinted-surface fill (#f8e5d4).
-   --lp-text is plum there (15:1) and turns cream in the agents view, where
-   the pill is dark — so the ring stays visible in both. Every tinted pill
-   (nav Sign in, hero, CTA, /for hero, /agents) loads this sheet via
-   landing-v3.css. The
-   phone sheet's two pills (cream sheet since 2026-11-03) get the same plum
+   --lp-text is plum there (15:1). Every tinted pill (nav Sign in, hero, CTA,
+   /for hero, /agents) loads this sheet via landing-v3.css. The phone sheet's two pills (cream sheet since 2026-11-03) get the same plum
    ring. /demo's outline pills have their own ring (demo.css). */
 .lp .lp-btn--tinted:focus-visible,
 .lp .lp-nav-menu .lp-btn:not(.lp-btn--outline):focus-visible {
@@ -342,8 +335,7 @@
 }
 
 /* The sheet: the bar's own paddings, so its head lands on the bar. Plum ink
-   on the page cream in both audiences (the agents view resets --lp-text in
-   audience-agents.css). 2026-11-12 (phone pass): the bar's 16px margins and
+   on the page cream. 2026-11-12 (phone pass): the bar's 16px margins and
    its one 64px height, so the head still lands exactly on the bar. */
 .lp-nav-menu {
   background: var(--lp-page-bg);
@@ -675,7 +667,7 @@ body.menu-open:has(main.lp) {
 }
 /* A real 1px border, not an inset shadow: the scroller clips its content
    inside the border, so a sticky footer never paints over the stroke.
-   --lp-text is pinned: the agents audience turns the bar's text cream. */
+   --lp-text is pinned to the ink. */
 .lp-nav-dd__card {
   --lp-text: var(--lp-ink-100);
   background: var(--lp-card-cream);

@@ -4,14 +4,9 @@
    artboard. Values that differ from app/_styles/tokens.css are page-scoped
    here on purpose (AGENTS.md: Figma is the only source of truth). */
 
-/* Shared with the browser chrome of the inverse hero. */
-:root { --lp-brand-plum: #2c002a; }
-/* V2 agents view (Figma 4911:1461, 2026-10-09): its page is brand blue-40,
-   and html/body (iOS status-bar band, overscroll) are outside .lp — so the
-   one literal lives here and both names alias it (never two literals). */
 :root {
+  --lp-brand-plum: #2c002a;
   --lp-brand-blue: #4660e7;
-  --lp-agents-bg: var(--lp-brand-blue); /* = --lp-blue-40: agents view html/body chrome */
 }
 
 .lp {
@@ -105,17 +100,14 @@
   --lp-r-xlg: 32px;
   --lp-r-2xlg: 48px;
 
-  /* Audience switch, Figma V2 4939:3523 (State=Off, 2026-10-09): track
-     64×28 r14 (Figma r100 clamps to h/2), knob 39×24 r12, inset 2; the track
-     paints --lp-blue-30 (#6a8fff) in V2. Was the Signals switch 4389:781
-     (40×24, 20×20 thumb). Only consumer: audience.css. */
-  --lp-switch-width: 64px;
-  --lp-switch-height: 28px;
-  --lp-switch-thumb-width: 39px;
-  --lp-switch-thumb-height: 24px;
-  --lp-switch-inset: 2px;
-  --lp-switch-radius: 14px;
-  --lp-switch-thumb-radius: 12px;
+  /* spacing, and the one-pixel line */
+  --lp-space-1: 4px;
+  --lp-space-2: 8px;
+  --lp-space-3: 12px;
+  --lp-space-4: 16px;
+  --lp-space-8: 32px;
+  --lp-space-12: 48px;
+  --lp-line: 1px;
 
   /* fonts. Display face = Aeonik Condensed Pro TRIAL (CoType trial,
      downloaded 2026-08-28 at Tristan's direction — license to settle before
@@ -123,7 +115,7 @@
   --lp-font-fono: var(--font-aeonik-fono), ui-monospace, "SF Mono", monospace;
   /* Reading face since 2026-09-09 (founder: everything that isn't Aeonik reads
      in Geist Sans — Fono was hard to read at body sizes). Fono stays on code
-     and the agent terminal only (audience.css, agent-lab.css, blog code). */
+     and /agents' terminal only. */
   --lp-font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   --lp-font-aeonik: var(--font-aeonik), system-ui, -apple-system, sans-serif;
   --lp-font-cond: var(--font-aeonik-condensed), var(--font-aeonik), system-ui, -apple-system, sans-serif;
@@ -131,10 +123,9 @@
      they are not preloaded with the first screen's 400 / 500 / 600 (2026-10-13).
      Use it on every rule that sets one of those weights in the condensed face. */
   --lp-font-cond-x: var(--font-aeonik-condensed-x), var(--font-aeonik-condensed), var(--font-aeonik), system-ui, -apple-system, sans-serif;
-  /* V2 agents view face (Geist Mono). No site-wide font in app/layout.tsx
-     (2026-10-09 decision): the face is the literal @font-face "Geist Mono"
-     of audience-agents.css (app/fonts/geist/), fetched only when the agents
-     view renders or the toggle is hovered — never by a humans visitor. */
+  /* Code (Geist Mono). No site-wide font in app/layout.tsx (2026-10-09
+     decision): the face is the @font-face "Geist Mono" under this block,
+     fetched only where text set in it renders. */
   --lp-font-mono: "Geist Mono", ui-monospace, "SF Mono", monospace;
 
   /* ── V2 Figma replication tokens (2026-10-09, phase 0) ── */
@@ -174,6 +165,23 @@
   --lp-claude-card: var(--lp-ink-0); /* composer card, Cowork pill, plan card */
   --lp-claude-plug: rgba(0, 0, 0, 0.32); /* connector / tool glyph */
   --lp-claude-codex: #26241e; /* Codex mark ink (Figma cube fill, kept as the mark's ink) */
+}
+
+/* The site's Geist Sans has a sibling for code (app/fonts/geist/, SIL OFL 1.1) */
+@font-face {
+  font-display: swap;
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  src: url("../../fonts/geist/GeistMono-Variable-latin.woff2") format("woff2");
+}
+.lp-sr-only {
+  clip-path: inset(50%);
+  height: var(--lp-line);
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: var(--lp-line);
 }
 
 /* ── base ── */
@@ -412,8 +420,7 @@ body:has(main.lp) {
   outline-offset: -4px;
 }
 /* Touch screens: a pill presses in while the finger is on it (iOS's tap flash is off on .lp).
-   The site's own press recipe (the agents view's copy button, audience-agents.css, and the old
-   nav toggle): a quick press-down (70 ms), a softer release (180 ms). Mouse and trackpad keep
+   The site's own press recipe: a quick press-down (70 ms), a softer release (180 ms). Mouse and trackpad keep
    the hover flood (.is-fx) and no press state. Reduced motion: the press dims instead. */
 @media (hover: none) and (pointer: coarse) {
   .lp .lp-btn,
