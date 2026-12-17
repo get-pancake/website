@@ -72,7 +72,8 @@ const ACCOUNT_STEPS = [
 //   2026-12-15: Pancake's price is a monthly quote (lib/offer.ts). The price row says so and links
 //   /pricing, and the seats, credits and free trial rows left with the credit plan.
 //   2026-12-16: the four AI agent pages left the site (lib/retired-pages.mjs).
-const PAGE_MODIFIED = "2026-12-15";
+//   2026-12-17: public warehouse rates. The vendor review dates are unchanged.
+const PAGE_MODIFIED = "2026-12-17";
 const FACTS_REVIEWED = "October 7, 2026";
 
 /** Status-bar zone matches the landing cream (the Dynamic Island fix every main.lp page carries). */
@@ -90,8 +91,7 @@ export type ComparisonRow = {
   pancake: ComparisonCellData;
 };
 
-/** Pancake's answer in every price row: a quote, and where to read what it covers. No tick: the
- *  tick says Pancake has what the row names, and a quote is not a win on price. */
+/** Shared pricing and a link to compare the four plans. */
 export const PANCAKE_PRICE: ComparisonCellData = {
   text: OFFER_LINES.tableCell,
   link: { href: PRICING_PATH, label: "See pricing" },

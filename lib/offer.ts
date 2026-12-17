@@ -1,63 +1,110 @@
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 
-/**
- * The public offer, in words (2026-12-15): a GTM warehouse that Pancake maintains, with a GTM
- * Brain on top, on a monthly quote. Every surface that sells Pancake reads them from here: the
- * pricing section (LpPricing), /pricing, the closing card (LpCta), the comparison tables, the
- * FAQs and the metadata. public/pricing.md, public/llms.txt and the articles are written by
- * hand: change them in the same commit.
- *
- * - No public price. Never print a number, a range or "from" for this offer, in the copy or in
- *   structured data: a quote has no Offer price, and zero is not a stand-in.
- * - "How many accounts" and "which market signals" open the conversation. Neither is a billing
- *   unit.
- * - The credit plan (lib/pricing.ts, lib/trial.ts) is the billing of the workspaces already on
- *   it. It shows in one place, the closed details at the end of /pricing (SELF_SERVE below).
- * - One offer on the site: White Glove, the managed outbound service, left it on 2026-12-16.
- */
+/** Public GTM warehouse plans. Keep public/pricing.md, public/llms.txt and
+ * article references in sync. Existing research plans live in lib/pricing.ts. */
 export const PRICING_PATH = "/pricing";
 
+const usage = "$0.001";
+const growth = "$995";
+const whiteglove = "$3,000";
+const included = "1,250,000 credits";
+const extra = "$0.0008";
+const allowance = `${included} each month`;
+const overage = `${extra} per additional credit`;
+
+export const WAREHOUSE_PLANS = [
+  {
+    name: "Pay as you go",
+    audience: "For teams testing their first Play",
+    price: usage,
+    unit: "per credit",
+    description: "Buy credits whenever you need them. No monthly subscription.",
+    details: ["$1 per 1,000 credits", "Credits last 12 months"],
+    action: "Book a demo",
+  },
+  {
+    name: "Growth",
+    audience: "For teams running daily Plays",
+    price: growth,
+    unit: "per month",
+    description: "Save on credits when you use more than 995,000 a month.",
+    details: [allowance, overage],
+    action: "Book a demo",
+  },
+  {
+    name: "Whiteglove",
+    audience: "For teams without a GTM engineer",
+    featured: true,
+    price: whiteglove,
+    unit: "per month",
+    description: "We build all your GTM agents and apps for you on top of your warehouse.",
+    details: ["Growth included", allowance, overage],
+    action: "Talk to sales",
+  },
+  {
+    name: "Enterprise",
+    audience: "For companies with multiple teams",
+    price: "Custom",
+    unit: "",
+    description: "We tailor the plan to your data sources and usage across teams.",
+    details: ["Custom credit volume and rates", "Setup and support scoped with you"],
+    action: "Talk to sales",
+  },
+] as const;
+
 export const OFFER = {
-  /** the heading, in two lines */
   titleLines: ["Pricing for your", "GTM warehouse"],
   title: "Pricing for your GTM warehouse",
-  lede: "Tell us how many accounts you track and which market signals you need. We’ll give you a monthly quote.",
-  /** it answers the sentence over it. Without "now": the price comes after the call */
-  cta: { label: "Get a quote", href: DEMO_PAGE_PATH },
-  details: { label: "See pricing details", href: PRICING_PATH },
-  /** what the quote covers, in /pricing's order */
+  lede: "Pay as you go, save on credits with Growth, or let us build your GTM agents and apps with Whiteglove.",
+  cta: { label: "Book a demo", href: DEMO_PAGE_PATH },
+  details: { label: "Compare all four plans", href: PRICING_PATH },
+  access: "Every plan includes the warehouse, GTM Brain, connectors, API and MCP access. No seat fees.",
+  parity: "No limits on identity resolution or automated Plays. Usage consumes credits.",
+  /** The three cards on the search landing page. */
   rows: [
     {
-      label: "GTM warehouse",
-      body: "Pancake combines your CRM, product and billing data with market signals. We keep one up-to-date history for each account.",
+      label: "Pay as you go",
+      body: `Pay ${usage} per credit. Get the full GTM warehouse and Brain without a monthly subscription.`,
     },
     {
-      label: "GTM Brain",
-      body: "You define who fits and who to skip. When a prospect raises funding, your agent can tell you whether to reopen the deal and why.",
+      label: "Growth",
+      body: `Get ${included} for ${growth} a month. Each additional credit costs ${extra}.`,
     },
     {
-      label: "Setup and support",
-      body: "Your quote spells out how much market data is included, what extra usage costs and where our team will help.",
+      label: "Whiteglove and Enterprise",
+      body: `For ${whiteglove} a month, we include Growth and build your GTM agents and apps. Enterprise pricing is custom.`,
+    },
+  ],
+  questions: [
+    {
+      label: "What uses credits?",
+      body: "Agents use credits to research accounts, enrich contacts and check for signals. Bring a typical Play to your demo. We’ll estimate credits per run and multiply by how often you run it.",
+    },
+    {
+      label: "When does Growth save me money?",
+      body: `Above 995,000 credits a month. For example, if you run a Play 20 times a month, Growth costs less when you average more than 49,750 credits per run. At ${included}, you’d pay $1,250 on Pay as you go or ${growth} on Growth. You save $255 that month.`,
+    },
+    {
+      label: "Do credits roll over?",
+      body: "Pay as you go credits last 12 months from purchase. Growth and Whiteglove start each month with a fresh allowance. Unused monthly credits expire at renewal.",
+    },
+    {
+      label: "What will you build with Whiteglove?",
+      body: `For example, we can build an agent that flags a new funding round at a stalled account and an app that shows your reps the account history and who to contact. The ${whiteglove} monthly price includes Growth. Extra usage costs ${extra} per credit.`,
     },
   ],
 } as const;
 
-/** The search result, the shared card and the answer an assistant can quote. */
 export const OFFER_META = {
   title: "GTM warehouse pricing | Pancake",
   description:
-    "Pancake maintains your GTM warehouse and Brain. Get a monthly quote based on your data volume, market data needs and setup requirements.",
+    `Pay ${usage} per credit or choose Growth at ${growth} a month. With Whiteglove at ${whiteglove} a month, we build your GTM agents and apps. Enterprise pricing is custom.`,
 } as const;
 
-/** The offer in one line, by where the line sits. */
 export const OFFER_LINES = {
-  /** the price row of a comparison table */
-  tableCell: "Monthly quote based on data volume and market data needs.",
-  /** one sentence in an article or a page */
-  sentence: "Pancake quotes a monthly price based on the data you need to maintain and the market data you use.",
-  /** "How do I start?", "What does it cost?" */
-  start: "Book a demo to discuss your data sources and get a quote.",
-  /** the line after it, for a reader who may already be a customer */
+  tableCell: `${usage} per credit, Growth at ${growth}/month, Whiteglove at ${whiteglove}/month or custom Enterprise pricing.`,
+  sentence: `Pancake offers Pay as you go at ${usage} per credit, Growth at ${growth} a month, Whiteglove at ${whiteglove} a month and custom Enterprise pricing.`,
+  start: "Book a demo to find the right plan.",
   customer: "Already using Pancake? Check Settings → Billing for your plan.",
 } as const;
 
@@ -77,8 +124,8 @@ export const CLOSING = {
 export const SELF_SERVE = {
   /** /pricing#self-serve opens the block */
   anchor: "self-serve",
-  summary: "Already on a self-serve plan? View billing details",
+  summary: "Already on a legacy research plan? View billing details",
   intro:
-    "These prices apply to self-serve workspaces that use credits for prospect research and contact lookups. The GTM warehouse is quoted separately.",
+    "These rates apply only to existing workspaces on legacy prospect research and contact lookup plans. The GTM warehouse plans above have separate rates.",
   columns: { credits: "Monthly credits", price: "Per workspace / month" },
 } as const;
