@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 
 import { LpAnimFreeze } from "@/components/sections/landing-v3/LpAnimFreeze";
+import { LpBanner } from "@/components/sections/landing-v3/LpBanner";
 import { LpBento } from "@/components/sections/landing-v3/LpBento";
 import { LpFitVars } from "@/components/sections/landing-v3/LpFitVars";
 import { LpFooter } from "@/components/sections/landing-v3/LpFooter";
@@ -10,6 +11,7 @@ import { LpMarquee } from "@/components/sections/landing-v3/LpMarquee";
 import { LpNav } from "@/components/sections/landing-v3/LpNav";
 import { LpPricing } from "@/components/sections/landing-v3/LpPricing";
 import { LpTabTitle } from "@/components/sections/landing-v3/LpTabTitle";
+import { VISION_BOTTLE } from "@/components/sections/landing-v3/lp-vision-data";
 import { Base } from "@/components/sections/warehouse/Base";
 import { USE_CASES_PATH } from "@/components/sections/warehouse/use-cases/data";
 import { UseCases } from "@/components/sections/warehouse/UseCases";
@@ -88,9 +90,10 @@ const softwareApplicationJsonLd = {
 
 // The warehouse homepage (2026-12-16): one picture of what Pancake does (the data comes in, is put
 // together in layers, and feeds your agents, your CRM and your apps), six use cases shown one at a
-// time, the four reasons to have a warehouse, then the kitchen, what customers say and the offer.
+// time, the bottle (what we believe), the four reasons to have a warehouse, then the kitchen, what
+// customers say and the offer.
 // Static: no searchParams prop. Off this page, their files kept: the window under the hero
-// (LpVisionCurtain), the 1-2-3 (LpVisionSteps), the bottle (LpBanner) and the four features (LpVision).
+// (LpVisionCurtain), the 1-2-3 (LpVisionSteps) and the four features (LpVision).
 export default function Home() {
   return (
     <main className="lp lp-home">
@@ -113,9 +116,12 @@ export default function Home() {
       <Base />
       <LpMarquee labelled />
       <UseCases all={USE_CASES_PATH} />
+      {/* what we believe, on either side of a bottle's neck: a lot goes in, a drop comes out. The
+          clouds answer it. It opens the sky */}
+      <LpBanner id="manifesto" left={VISION_BOTTLE.left} right={VISION_BOTTLE.right} />
       {/* the sky: why a warehouse, a kitchen that runs by itself against one without it, what
           customers say, and the offer on the sky's cream hill */}
-      <Why />
+      <Why sky />
       <LpKitchen sky />
       <LpBento sky />
       <LpPricing sky />

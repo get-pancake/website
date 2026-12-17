@@ -56,13 +56,13 @@ const REASONS: readonly (Turn & { label: string })[] = [
 ];
 const placeOf = (id: string) => `why-${id}`;
 
-export function Why() {
+export function Why({ sky = false }: { /** the section above ends in the sky: no cream at the top */ sky?: boolean } = {}) {
   const turns = useTurns(REASONS);
   const { at, order } = turns;
   const stage = useRef<HTMLDivElement>(null);
   const watched = useWatched(stage);
   return (
-    <section className="hs-why" id="why" aria-labelledby="hs-why-title">
+    <section className={sky ? "hs-why hs-why--sky" : "hs-why"} id="why" aria-labelledby="hs-why-title">
       <span aria-hidden="true" className="lp-sky-cloud lp-sky-cloud--a" />
       <span aria-hidden="true" className="lp-sky-cloud lp-sky-cloud--b" />
       <h2 id="hs-why-title" className="lp-title-section">

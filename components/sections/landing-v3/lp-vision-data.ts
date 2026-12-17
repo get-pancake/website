@@ -9,7 +9,7 @@
  * headline, the lede and every section line.
  * Since the landing page meeting of 2026-11-11 the page is: the window (Claude beside Pancake's
  * table), the statement and the 1-2-3 (connect your sources, connect the dots with market
- * signals, find who to contact and when), the bottle ("tons of data, a fraction used"), the
+ * signals, find who to contact and when), the bottle ("tons of data", and the drop your agent gets), the
  * clouds ("What your agent can do with Pancake", four features), what customers got, the close,
  * the pricing. (The three cards "Pancake is the revenue data warehouse." came off the page the
  * same day, on the founder's word.)
@@ -309,8 +309,7 @@ export const VSTEP_BRAIN = {
  *  two halves (the break). */
 export const VISION_BOTTLE = {
   left: ["You have", "tons of data."],
-  // founder, 2026-11-12: "comment rendre 'You use a fraction.' un poil plus revenue oriented"
-  right: ["A fraction", "drives revenue."],
+  right: ["Your agent", "gets a drop."],
 } as const;
 
 /** The clouds: "What your agent can do with Pancake" (the meeting: keep the clouds section,
