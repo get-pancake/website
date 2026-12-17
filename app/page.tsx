@@ -58,8 +58,7 @@ export const metadata: Metadata = {
 // SoftwareApplication JSON-LD — homepage only (Organization is in root layout).
 // featureList (2026-10-07, audit 6.3): what Pancake does, in facts an assistant
 // can quote.
-// No offers (2026-12-15): the GTM warehouse is on a monthly quote (lib/offer.ts),
-// and a quote has no price to state. Never a number here, never zero.
+// Pricing mixes per-credit, monthly and custom rates. See the plan terms on /pricing.
 const softwareApplicationJsonLd = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",

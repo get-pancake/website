@@ -9,7 +9,7 @@ import { CREDIT_LEVELS, EXTRA_SENDER_DOLLARS, PHONE_CREDITS, WORK_EMAIL_CREDITS,
 /**
  * /pricing, after the offer: the billing details of the credit plan, for the workspaces already on
  * it (2026-12-15). Closed, and left out of search snippets (data-nosnippet, which search engines
- * read on a section, not on <details>): the public offer is a quote, and these figures are not it.
+ * read on a section, not on <details>): these rates belong only to legacy research plans.
  * The Terms (§4) send customers here for their prices, so the block stays on the page.
  * Figures: lib/pricing.ts. Words: SELF_SERVE, lib/offer.ts.
  *
@@ -33,7 +33,7 @@ export function SelfServeBilling() {
   }, []);
 
   return (
-    <section className="pr-billing" aria-label="Billing details for self-serve plans" data-nosnippet="">
+    <section className="pr-billing" aria-label="Billing details for legacy research plans" data-nosnippet="">
       <details ref={block} id={SELF_SERVE.anchor}>
         <summary>
           <span>{SELF_SERVE.summary}</span>

@@ -1,21 +1,21 @@
-# GTM warehouse pricing
+# Pancake GTM warehouse pricing
 
-> Pancake maintains your GTM warehouse and Brain. Get a monthly quote based on your data volume, market data needs and setup requirements.
+[Compare plans](https://pancake.ai/pricing) or [book a demo](https://pancake.ai/demo) to get access. Prices are in USD.
 
-This file carries the facts of https://pancake.ai/pricing for AI agents. The page is the source of truth.
+Every plan includes the GTM warehouse and Brain, unlimited seats, access to market data, and API and MCP access. There are no limits on identity resolution or automated Plays. Usage consumes credits, for example when agents research accounts, enrich contacts or check for signals.
 
-Tell us how many accounts you track and which market signals you need. We'll give you a monthly quote. Pancake has no public list price for the GTM warehouse.
+| Plan | Best for | Price | What you get |
+| --- | --- | --- | --- |
+| Pay as you go | Occasional or variable usage | $0.001 per credit | Up to 3 data sources with standard connectors. No subscription. Pay $1 per 1,000 credits. Credits last 12 months from purchase. |
+| Growth | Teams that need more sources, custom connectors or lower credit rates | $995 per month | Up to 10 data sources with custom connectors. 1,250,000 credits each month. Additional credits cost $0.0008 each. |
+| Enterprise | Companies with multiple teams | Custom | Contact sales to agree on source limits, connectors, credit volume, rates and support. |
 
-- Get a quote: https://pancake.ai/demo
+To estimate monthly usage, bring a typical Play to the demo. We’ll estimate credits per run and multiply by the number of runs per month. Unused monthly credits on Growth expire at renewal.
 
-## What the quote covers
+## Forward deployed GTM engineer
 
-- GTM warehouse: Pancake combines your CRM, product and billing data with market signals. We keep one up-to-date history for each account.
-- GTM Brain: You define who fits and who to skip. When a prospect raises funding, your agent can tell you whether to reopen the deal and why.
-- Setup and support: Your quote spells out how much market data is included, what extra usage costs and where our team will help.
+This service is optional. A Pancake engineer sets up custom agents on top of your GTM warehouse. We quote this work separately based on your agents and data sources. [Request a custom quote](https://pancake.ai/demo).
 
-## Already on a self-serve plan?
+## Existing research plans
 
-Self-serve workspaces that use credits for prospect research and contact lookups keep their plan. The GTM warehouse is quoted separately. Their billing details are at https://pancake.ai/pricing#self-serve, and each workspace finds its own plan in Settings → Billing.
-
-See Pancake next to the tools you compare it with: https://pancake.ai/compare
+Existing workspaces on legacy prospect research and contact lookup plans have [separate billing details](https://pancake.ai/pricing#self-serve). Check Settings → Billing for your current plan.

@@ -9,9 +9,7 @@ import { OFFER } from "@/lib/offer";
  * cream top area + wave over the black section; its spill below the section is black-on-black
  * against the footer, so the section clips it safely.
  *
- * 2026-12-15: the GTM warehouse on a monthly quote. One heading, one sentence, one button and the
- * way to /pricing, centred over the wave (it was a price, a checklist and a second plan). The
- * words are lib/offer.ts's, the same as /pricing's.
+ * The plan summary and the link to the full comparison come from lib/offer.ts.
  *
  * `sky` (the homepage): the section above ends in the blue sky, so this one opens on the sky's
  * cream hill. The closing card that carried the hill said the same thing one block earlier.
@@ -43,7 +41,6 @@ export function LpPricing({ sky = false }: { sky?: boolean } = {}) {
             {OFFER.cta.label}
           </LpFxLink>
         </div>
-        {/* a text link, not a pill: the quote stays the block's one button */}
         <p className="lp-price-more">
           <a className="lp-textlink" href={OFFER.details.href}>
             {OFFER.details.label}

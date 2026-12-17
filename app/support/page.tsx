@@ -58,13 +58,12 @@ export default function SupportPage() {
             . You do not need a Pancake account to contact us.
           </p>
 
-          {/* OFFER_LINES.start and .customer (lib/offer.ts), with their links */}
           <h2>Where to start</h2>
           <p>
-            <Link href={DEMO_PAGE_PATH}>Book a demo</Link> to discuss your data sources and get a
-            quote. Already using Pancake? Check Settings&nbsp;→&nbsp;Billing for your plan. The prices of
-            self-serve plans are in the{" "}
-            <Link href={`${PRICING_PATH}#${SELF_SERVE.anchor}`}>billing details</Link>.
+            <Link href={PRICING_PATH}>Compare warehouse plans</Link> or{" "}
+            <Link href={DEMO_PAGE_PATH}>book a demo</Link>. Already using Pancake? Check
+            Settings&nbsp;→&nbsp;Billing for your plan or see the{" "}
+            <Link href={`${PRICING_PATH}#${SELF_SERVE.anchor}`}>legacy research plan rates</Link>.
           </p>
 
           <h2>Billing, cancellations, and refunds</h2>

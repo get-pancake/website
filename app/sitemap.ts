@@ -21,10 +21,10 @@ function safeDate(value: string | undefined): Date {
   return Number.isNaN(parsed.getTime()) ? new Date() : parsed;
 }
 
-/** 2026-12-15: the public offer became a monthly quote (lib/offer.ts). Every page that shows the
+/** 2026-12-17: the GTM warehouse plans (lib/offer.ts). Every page that shows the
  *  pricing section, the closing words or a price answer changed with it: the 40 industries, their
  *  hub, /plays and its three examples. */
-const OFFER_CHANGED = "2026-12-15";
+const OFFER_CHANGED = "2026-12-17";
 
 /** The use cases (warehouse/use-cases/data.ts): move it when their words change. */
 const USE_CASES_CHANGED = "2026-12-16";
@@ -93,7 +93,7 @@ function newestPostDate(): Date {
  * did the pages and posts of the older stories (lib/retired-pages.mjs).
  */
 const STATIC_PAGES: { path: string; updated: string; priority: number }[] = [
-  { path: "", updated: "2026-12-16", priority: 1.0 },
+  { path: "", updated: OFFER_CHANGED, priority: 1.0 },
   { path: USE_CASES_PATH, updated: USE_CASES_CHANGED, priority: 0.8 },
   ...USE_CASE_PAGES.map((page) => ({ path: hrefOf(page), updated: USE_CASES_CHANGED, priority: 0.8 })),
   { path: "/pricing", updated: OFFER_CHANGED, priority: 0.8 },

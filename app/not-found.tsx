@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 
 const WAYS_BACK = [
   { name: "Home", href: "/", line: "The revenue data warehouse for agents." },
-  { name: "Pricing", href: "/pricing", line: "A monthly quote for your GTM warehouse." },
+  { name: "Pricing", href: "/pricing", line: "Compare the GTM warehouse plans." },
   { name: "Use cases", href: USE_CASES_PATH, line: "Nine jobs to hand to your agent." },
   { name: "Example Plays", href: PLAYS_PATH, line: "Start from an example, or write your own." },
   { name: "Blog", href: "/blog", line: "Guides and comparisons for GTM teams." },

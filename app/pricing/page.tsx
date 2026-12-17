@@ -1,24 +1,16 @@
 import type { Metadata, Viewport } from "next";
 
-import { LpCta } from "@/components/sections/landing-v3/LpCta";
 import { LpFitVars } from "@/components/sections/landing-v3/LpFitVars";
 import { LpFooter } from "@/components/sections/landing-v3/LpFooter";
-import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
 import { LpNav } from "@/components/sections/landing-v3/LpNav";
 import { SelfServeBilling } from "@/components/sections/pricing/SelfServeBilling";
 import { serializeJsonLd } from "@/lib/json-ld";
-import { OFFER, OFFER_META, PRICING_PATH } from "@/lib/offer";
+import { ENGINEERING_SERVICE, OFFER, OFFER_META, PRICING_PATH, WAREHOUSE_FEATURES, WAREHOUSE_PLANS } from "@/lib/offer";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 import { social } from "@/lib/social-meta";
 import "@/app/_styles/landing-v3.css";
 import "./pricing.css";
 
-/**
- * /pricing — one offer, the GTM warehouse on a monthly quote (2026-12-15): the homepage's pricing
- * block as the page's opening, then what the quote covers, in three rows. The credit plan's figures
- * are for the workspaces already on it, in the closed block at the end (SelfServeBilling). Words:
- * lib/offer.ts. public/pricing.md says the same for agents.
- */
 const URL = `${SITE_ORIGIN}${PRICING_PATH}`;
 
 /* Status-bar zone matches the lp cream behind LpNav (as on every lp page). */
@@ -38,8 +30,6 @@ export const metadata: Metadata = {
   ...social({ path: PRICING_PATH, title: OFFER_META.title, description: OFFER_META.description }),
 };
 
-/* The page, about the homepage's #software entity (same @id, not a second
-   product). No offers: a quote has no price to state, and zero would be one. */
 const pageJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebPage",
@@ -57,49 +47,80 @@ const pageJsonLd = {
   },
 };
 
-/** "up-to-date" never breaks at its hyphens. */
-const whole = (text: string) =>
-  text.split(/(\w+-to-\w+)/).map((part, i) =>
-    i % 2 ? (
-      <span key={part} className="pr-whole">
-        {part}
-      </span>
-    ) : (
-      part
-    ),
+/** Pricing links use the same demo route and analytics as the rest of the site. */
+function PricingLink({ label, subject }: { label: string; subject: string }) {
+  return (
+    <a
+      href={OFFER.cta.href}
+      className="pr-action"
+      data-analytics-id="call_pricing_page"
+      aria-label={`${label} for ${subject}`}
+    >
+      {label}
+    </a>
   );
+}
+
+function PlanFeatures({ items, label }: { items: readonly string[]; label: string }) {
+  return (
+    <ul role="list" aria-label={label}>
+      {items.map((item) => (
+        <li key={item}>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="8" cy="8" r="8" fill="currentColor" />
+            <path d="M4.8 8.1 7 10.3l4.3-4.6" fill="none" stroke="var(--pr-surface)" strokeWidth="1.6" />
+          </svg>
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function PricingPage() {
   return (
-    // No id here: the skip link's #main-content target is the first section past the nav, so
-    // the next Tab reaches the page's content instead of the logo.
     <main className="lp lp-pricing-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(pageJsonLd) }} />
       <LpFitVars />
       <LpNav />
-      <LpCta
-        id="main-content"
-        level="h1"
-        title={
-          <>
-            {OFFER.titleLines[0]}{" "}
-            <br />
-            {OFFER.titleLines[1]}
-          </>
-        }
-        body={OFFER.lede}
-        note={null}
-        buttons={
-          <LpFxLink href={OFFER.cta.href} className="lp-btn--demo" data-analytics-id="call_pricing_page">
-            {OFFER.cta.label}
-          </LpFxLink>
-        }
-      />
-      <section className="pr-rows" aria-label="What your quote covers">
-        {OFFER.rows.map((row) => (
-          <div key={row.label} className="pr-row">
-            <h2>{row.label}</h2>
-            <p>{whole(row.body)}</p>
+      <section className="pr-plans" id="main-content" tabIndex={-1} aria-labelledby="pr-title">
+        <header className="pr-header">
+          <h1 id="pr-title">{OFFER.title}</h1>
+          <p>{OFFER.access}</p>
+        </header>
+        <div className="pr-grid">
+          {WAREHOUSE_PLANS.map((plan) => (
+            <article
+              key={plan.name}
+              className="pr-plan"
+              data-plan={plan.style}
+              aria-labelledby={`pr-${plan.style}`}
+            >
+              <h2 id={`pr-${plan.style}`}>{plan.name}</h2>
+              <p className="pr-description">{plan.description}</p>
+              <p className="pr-rate">
+                <strong>{plan.price}</strong> {plan.unit}
+              </p>
+              <PricingLink label={plan.action} subject={plan.name} />
+              <PlanFeatures items={plan.details} label={`${plan.name} terms`} />
+              <PlanFeatures items={WAREHOUSE_FEATURES} label="Included in every plan" />
+            </article>
+          ))}
+        </div>
+      </section>
+      <section className="pr-engineer" aria-labelledby="pr-engineer-title">
+        <div>
+          <p className="pr-label">{ENGINEERING_SERVICE.label}</p>
+          <h2 id="pr-engineer-title">{ENGINEERING_SERVICE.name}</h2>
+          <p className="pr-description">{ENGINEERING_SERVICE.description}</p>
+        </div>
+        <PricingLink label={ENGINEERING_SERVICE.action} subject={ENGINEERING_SERVICE.name} />
+      </section>
+      <section className="pr-rows" aria-label="Pricing questions">
+        {OFFER.questions.map((question) => (
+          <div key={question.label} className="pr-row">
+            <h2>{question.label}</h2>
+            <p>{question.body}</p>
           </div>
         ))}
       </section>

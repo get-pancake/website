@@ -1,63 +1,112 @@
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 
-/**
- * The public offer, in words (2026-12-15): a GTM warehouse that Pancake maintains, with a GTM
- * Brain on top, on a monthly quote. Every surface that sells Pancake reads them from here: the
- * pricing section (LpPricing), /pricing, the closing card (LpCta), the comparison tables, the
- * FAQs and the metadata. public/pricing.md, public/llms.txt and the articles are written by
- * hand: change them in the same commit.
- *
- * - No public price. Never print a number, a range or "from" for this offer, in the copy or in
- *   structured data: a quote has no Offer price, and zero is not a stand-in.
- * - "How many accounts" and "which market signals" open the conversation. Neither is a billing
- *   unit.
- * - The credit plan (lib/pricing.ts, lib/trial.ts) is the billing of the workspaces already on
- *   it. It shows in one place, the closed details at the end of /pricing (SELF_SERVE below).
- * - One offer on the site: White Glove, the managed outbound service, left it on 2026-12-16.
- */
+/** Public GTM warehouse plans. Keep public/pricing.md, public/llms.txt and
+ * article references in sync. Existing research plans live in lib/pricing.ts. */
 export const PRICING_PATH = "/pricing";
 
+const usage = "$0.001";
+const growth = "$995";
+const included = "1,250,000 credits";
+const extra = "$0.0008";
+
+const paygSources = "Up to 3 data sources";
+const growthSources = "Up to 10 data sources";
+
+export const WAREHOUSE_FEATURES = [
+  "Unlimited seats",
+  "Access to market data",
+  "Unlimited identity resolution",
+  "No limit on automated Plays",
+  "API and MCP access",
+] as const;
+
+export const WAREHOUSE_PLANS = [
+  {
+    name: "Pay as you go",
+    description: "Buy credits as you need them, with no monthly subscription.",
+    price: usage,
+    unit: "per credit",
+    action: "Book a demo",
+    details: [paygSources, "Standard connectors", "$1 per 1,000 credits", "Credits valid for 12 months"],
+    style: "standard",
+  },
+  {
+    name: "Growth",
+    description: "Connect more sources or save when you use over 995,000 credits a month.",
+    price: growth,
+    unit: "per month",
+    action: "Book a demo",
+    details: [growthSources, "Custom connectors", `${included} per month`, `${extra} per extra credit`],
+    style: "growth",
+  },
+  {
+    name: "Enterprise",
+    description: "Set credit volumes and support terms across multiple teams.",
+    price: "Custom",
+    unit: "",
+    action: "Talk to sales",
+    details: ["Custom source limit", "Connectors by agreement", "Volume-based credit rates", "Custom support terms"],
+    style: "enterprise",
+  },
+] as const;
+
+/** A separately quoted service, independent of the software plan. */
+export const ENGINEERING_SERVICE = {
+  label: "Optional service",
+  name: "Forward deployed GTM engineer",
+  description: "We set up custom agents on top of your GTM warehouse. For example, an agent can alert your sales team when a prospect raises funding after a deal stalls.",
+  action: "Request a custom quote",
+} as const;
+
 export const OFFER = {
-  /** the heading, in two lines */
+  /** The two-line heading fits the homepage artwork. /pricing uses the shorter title. */
   titleLines: ["Pricing for your", "GTM warehouse"],
-  title: "Pricing for your GTM warehouse",
-  lede: "Tell us how many accounts you track and which market signals you need. We’ll give you a monthly quote.",
-  /** it answers the sentence over it. Without "now": the price comes after the call */
-  cta: { label: "Get a quote", href: DEMO_PAGE_PATH },
-  details: { label: "See pricing details", href: PRICING_PATH },
-  /** what the quote covers, in /pricing's order */
+  title: "GTM warehouse pricing",
+  lede: "Pay as you go, save on credits with Growth, or choose custom terms for your organization.",
+  cta: { label: "Book a demo", href: DEMO_PAGE_PATH },
+  details: { label: "Compare plans", href: PRICING_PATH },
+  access: "Every plan includes the GTM warehouse and Brain.",
+  /** The three cards on the search landing page. */
   rows: [
     {
-      label: "GTM warehouse",
-      body: "Pancake combines your CRM, product and billing data with market signals. We keep one up-to-date history for each account.",
+      label: "Pay as you go",
+      body: `${paygSources} with standard connectors. Pay ${usage} per credit with no monthly subscription.`,
     },
     {
-      label: "GTM Brain",
-      body: "You define who fits and who to skip. When a prospect raises funding, your agent can tell you whether to reopen the deal and why.",
+      label: "Growth",
+      body: `${growthSources} with custom connectors. Get ${included} for ${growth} a month, then pay ${extra} per extra credit.`,
     },
     {
-      label: "Setup and support",
-      body: "Your quote spells out how much market data is included, what extra usage costs and where our team will help.",
+      label: "Enterprise",
+      body: "Agree on source limits, connectors, credit rates and support with our sales team.",
+    },
+  ],
+  questions: [
+    {
+      label: "What uses credits?",
+      body: "Agents use credits to research accounts, enrich contacts and check for signals. You can run as many automated Plays as you need. We can estimate monthly usage in a demo using one of your Plays.",
+    },
+    {
+      label: "Do credits roll over?",
+      body: "Pay as you go credits last 12 months from purchase. On Growth, the balance resets each month and unused credits expire at renewal.",
+    },
+    {
+      label: "Can Pancake set up agents for us?",
+      body: "You can set up agents yourself on any plan. If you want a Pancake engineer to set them up for you, we’ll quote that work separately based on the agents and data sources you need.",
     },
   ],
 } as const;
 
-/** The search result, the shared card and the answer an assistant can quote. */
 export const OFFER_META = {
   title: "GTM warehouse pricing | Pancake",
   description:
-    "Pancake maintains your GTM warehouse and Brain. Get a monthly quote based on your data volume, market data needs and setup requirements.",
+    `Pay ${usage} per credit, choose Growth at ${growth} a month or request Enterprise pricing. Optional setup for custom agents is quoted separately.`,
 } as const;
 
-/** The offer in one line, by where the line sits. */
 export const OFFER_LINES = {
-  /** the price row of a comparison table */
-  tableCell: "Monthly quote based on data volume and market data needs.",
-  /** one sentence in an article or a page */
-  sentence: "Pancake quotes a monthly price based on the data you need to maintain and the market data you use.",
-  /** "How do I start?", "What does it cost?" */
-  start: "Book a demo to discuss your data sources and get a quote.",
-  /** the line after it, for a reader who may already be a customer */
+  tableCell: `${usage} per credit, Growth at ${growth}/month or custom Enterprise pricing.`,
+  sentence: `Pancake offers Pay as you go at ${usage} per credit, Growth at ${growth} a month and custom Enterprise pricing.`,
+  start: "Book a demo to find the right plan.",
   customer: "Already using Pancake? Check Settings → Billing for your plan.",
 } as const;
 
@@ -77,8 +126,8 @@ export const CLOSING = {
 export const SELF_SERVE = {
   /** /pricing#self-serve opens the block */
   anchor: "self-serve",
-  summary: "Already on a self-serve plan? View billing details",
+  summary: "Already on a legacy research plan? View billing details",
   intro:
-    "These prices apply to self-serve workspaces that use credits for prospect research and contact lookups. The GTM warehouse is quoted separately.",
+    "These rates apply only to existing workspaces on legacy prospect research and contact lookup plans. The GTM warehouse plans above have separate rates.",
   columns: { credits: "Monthly credits", price: "Per workspace / month" },
 } as const;
