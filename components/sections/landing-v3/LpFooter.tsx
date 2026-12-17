@@ -1,3 +1,7 @@
+import type { IconType } from "react-icons";
+import { FaDiscord, FaInstagram, FaLinkedin, FaTiktok } from "react-icons/fa6";
+import { SiX, SiYoutube } from "react-icons/si";
+
 import { COMPARE_PATH } from "@/components/sections/compare/compare-data";
 import { LpNewsletter } from "./LpNewsletter";
 import { CONNECT_PATHS } from "@/components/sections/guide-claude/connect-copy";
@@ -9,6 +13,16 @@ import { SUPPORT_PATH } from "@/lib/contact";
 import { PRICING_PATH } from "@/lib/offer";
 
 type FootLink = { label: string; href: string; external?: boolean; analyticsId?: string };
+
+/** A column of names on a computer, a row of marks at the foot of a phone's footer. */
+const SOCIAL: (FootLink & { Mark: IconType })[] = [
+  { label: "X", href: "https://x.com/pancakegtm", external: true, Mark: SiX },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/pancake", external: true, Mark: FaLinkedin },
+  { label: "Discord", href: "https://discord.gg/brJ99Up6ym", external: true, Mark: FaDiscord },
+  { label: "YouTube", href: "https://www.youtube.com/@pancakegtm", external: true, Mark: SiYoutube },
+  { label: "TikTok", href: "https://www.tiktok.com/@pancakegtm", external: true, Mark: FaTiktok },
+  { label: "Instagram", href: "https://www.instagram.com/get.pancake", external: true, Mark: FaInstagram },
+];
 
 /** Since 2026-12-16 the use cases have their column, as they have their menu. The example Plays, the
  *  signal pages and the industries are online and out of the footer. */
@@ -49,20 +63,28 @@ const COLUMNS: { id: string; title: string; links: FootLink[] }[] = [
       { label: "Contact", href: SUPPORT_PATH },
     ],
   },
-  {
-    id: "social",
-    title: "Social",
-    links: [
-      { label: "X", href: "https://x.com/pancakegtm", external: true },
-      { label: "LinkedIn", href: "https://www.linkedin.com/company/pancake", external: true },
-      { label: "Discord", href: "https://discord.gg/brJ99Up6ym", external: true },
-      { label: "YouTube", href: "https://www.youtube.com/@pancakegtm", external: true },
-      { label: "TikTok", href: "https://www.tiktok.com/@pancakegtm", external: true },
-      { label: "Instagram", href: "https://www.instagram.com/get.pancake", external: true },
-    ],
-  },
+  { id: "social", title: "Social", links: SOCIAL },
 ];
 
+function FootLinks({ links }: { links: FootLink[] }) {
+  return links.map((link) =>
+    link.external ? (
+      <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer">
+        {link.label}
+      </a>
+    ) : (
+      <a key={link.label} href={link.href} data-analytics-id={link.analyticsId}>
+        {link.label}
+      </a>
+    ),
+  );
+}
+
+/**
+ * Two layouts, and footer.css shows one: the columns from 768 up, the folding rows on a phone
+ * (2026-12-16). Each is written in the order it is seen, so Tab and a screen reader follow the eye;
+ * the hidden one is out of their reach.
+ */
 export function LpFooter() {
   return (
     <footer className="lp-foot">
@@ -101,28 +123,49 @@ export function LpFooter() {
                 {col.title}
               </p>
               <div className="lp-foot-links">
-                {col.links.map((link) =>
-                  link.external ? (
-                    <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer">
-                      {link.label}
-                    </a>
-                  ) : (
-                    <a key={link.label} href={link.href} data-analytics-id={link.analyticsId}>
-                      {link.label}
-                    </a>
-                  ),
-                )}
+                <FootLinks links={col.links} />
               </div>
             </div>
           ))}
         </nav>
-        {/* ≤767 only (CSS-gated): compact meta line replacing lines + legal. */}
+      </div>
+
+      <div className="lp-foot-phone">
+        <img
+          className="lp-foot-logo"
+          src="/lp/lp-footer-logo.svg"
+          alt=""
+          width={239.672}
+          height={116.755}
+        />
+        <nav className="lp-foot-rows" aria-label="Footer">
+          {COLUMNS.filter((col) => col.id !== "social").map((col) => (
+            <details key={col.id}>
+              <summary>
+                {col.title}
+                <span className="lp-foot-plus" aria-hidden="true" />
+              </summary>
+              <div className="lp-foot-fold">
+                <FootLinks links={col.links} />
+              </div>
+            </details>
+          ))}
+        </nav>
+        <LpNewsletter />
+        <LpYcBadge placement="footer" />
         <p className="lp-foot-line">
           {"© 2026 Pancake · San Francisco, CA · "}
           <a href="/privacy">Privacy</a>
           {" · "}
           <a href="/terms">Terms</a>
         </p>
+        <div className="lp-foot-social" role="group" aria-label="Social">
+          {SOCIAL.map(({ label, href, Mark }) => (
+            <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+              <Mark aria-hidden="true" />
+            </a>
+          ))}
+        </div>
       </div>
     </footer>
   );

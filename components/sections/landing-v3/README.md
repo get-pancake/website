@@ -348,6 +348,14 @@ back during a fidelity pass:
   cols top 76.75; Figma: 104.43/124.75). Since 2026-10-07 the footer is in
   flow with padding and has no fixed height (it was 467; Figma 515), so the
   four link columns can grow without overflowing.
+- The phone footer folds since 2026-12-16 (≤767, `.lp-foot-phone`): the logo,
+  one 56px row per column that opens on a tap (native `<details>`), the email
+  field, then the Y Combinator line, the © line and the social marks. It holds
+  in one screen (952px before, at 390). From 768 up: the columns, always open.
+  `LpFooter.tsx` writes both layouts, each in the order it is seen.
+- The email field (`LpNewsletter.tsx`, `newsletter.css`) is on for everyone
+  since 2026-12-16, with or without a Loops list. Previews and development show
+  it and send nothing.
 - Demo: the /for product demo sat on the homepage as `LpDemoTour` from
   2026-09-23 to 2026-10-09 (four tabs, VxDemo). The V2 demo window replaced
   it (see "Demo window and hero scroll" above) and moved right under the

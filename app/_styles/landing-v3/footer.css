@@ -106,15 +106,10 @@
   }
 }
 /* The phone sheet's ring (nav.css .lp-nav-menu nav a), cream on black. */
-.lp-foot a:focus-visible {
+.lp-foot :is(a, summary):focus-visible {
   border-radius: 2px;
   outline: 2px solid var(--lp-text-on-inverted);
   outline-offset: 3px;
-}
-/* Mobile-only single meta line ("© 2026 Pancake · San Francisco, CA · Privacy ·
-   Terms") — hidden at ≥768 where the brand block carries lines + legal. */
-.lp-foot-line {
-  display: none;
 }
 
 /* ≤1199: stack — brand block, then the columns on a grid that holds five
@@ -159,7 +154,7 @@
 /* Touch screens from 768 up (tablets): the 24px links grow to 44px tap
    targets (10px above and below, the 13px spacing folded in), and the
    Privacy / Terms links pad to 44px without moving the line, as the phone
-   meta line does. ≤767 has its own recompose below. */
+   meta line does. ≤767 has its own layout below. */
 @media (pointer: coarse) and (min-width: 768px) {
   .lp-foot-links {
     margin-top: 7.43px; /* the head-to-first-label gap stays 17.43 */
@@ -175,85 +170,138 @@
   }
 }
 
-/* ≤767: compact recompose (2026-08-31, "très long à scroller") — logo row
-   (140px), the link columns two by two (Product + Features since 2026-10-17,
-   then Compare + Company), Social as a wrapped row, then one
-   muted meta line replacing the brand lines + legal. Every link keeps a 44px
-   effective tap target: col/social links 24px line + 2×10px padding-block;
-   meta links pad to 44px but cancel it with negative margins so the line
-   stays visually tight. */
+/* ── A phone's footer (≤767, 2026-12-16; .lp-foot-phone in LpFooter.tsx) ──
+   One screen: the logo, one row per column that folds open on a tap (several
+   can be open), the email field, then the small print: the Y Combinator line,
+   the meta line and the six social marks. It was two columns of open links,
+   952px at 390. The rows are native <details>, as the phone menu's: they work
+   before the scripts do, and without them. */
+.lp-foot-phone {
+  display: none;
+}
 @media (max-width: 767px) {
+  .lp-foot > .lp-news,
   .lp-foot-frame {
-    gap: 24px;
-    /* the page's one phone margin since 2026-11-12 (was 24) */
-    padding: 40px 16px 20px;
-  }
-  .lp-foot-logo {
-    height: auto;
-    width: 140px;
-  }
-  .lp-foot-lines,
-  .lp-foot-legal {
     display: none;
   }
-  .lp-foot-cols {
-    display: grid;
-    gap: 20px 16px;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .lp-foot-col {
-    min-width: 0; /* a long label wraps inside its cell rather than widen the page */
-  }
-  /* Narrow phones: less room between the two columns, and under 360 the
-     labels drop to 13.333, on the same 24px line so each keeps its 44px
-     tap height. */
-  @media (max-width: 374px) {
-    .lp-foot-cols {
-      column-gap: 12px;
-    }
-  }
-  @media (max-width: 359px) {
-    .lp-foot-col:not([data-col="social"]) .lp-foot-links a {
-      font-size: var(--lp-text-sm);
-      line-height: 24px;
-    }
-  }
-  .lp-foot-col[data-col="social"] {
-    grid-column: 1 / -1;
-  }
-  .lp-foot-head {
-    color: var(--lp-ink-60);
-    font-size: var(--lp-text-sm);
-  }
-  .lp-foot-links {
-    margin-top: 2px;
-  }
-  .lp-foot-links a {
-    margin-bottom: 0;
-    padding-block: 10px;
-  }
-  /* Social: compact wrapped row. Negative left margin re-aligns the first
-     item's text with the page's 16px margin; min-width keeps "X" tappable. */
-  .lp-foot-col[data-col="social"] .lp-foot-links {
+  .lp-foot-phone {
     display: flex;
-    flex-wrap: wrap;
-    margin-left: -12px;
+    flex-direction: column;
+    padding: 48px 16px 24px; /* the page's one phone margin since 2026-11-12 */
   }
-  .lp-foot-col[data-col="social"] .lp-foot-links a {
-    min-width: 44px;
-    padding-inline: 12px;
+}
+.lp-foot-phone .lp-foot-logo {
+  align-self: flex-start;
+  height: auto;
+  width: 140px;
+}
+/* the phone sheet's rows (nav.css .lp-nav-menu-row), cream on black. Two quick
+   taps on two rows open both: without the last two lines Safari takes them for
+   a double tap, and selects a word. */
+.lp-foot-rows {
+  border-top: 1px solid rgba(255, 247, 236, 0.2);
+  margin-top: 40px;
+}
+.lp-foot-rows details {
+  border-bottom: 1px solid rgba(255, 247, 236, 0.2);
+}
+.lp-foot-rows summary {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  font-weight: 500;
+  height: 56px;
+  justify-content: space-between;
+  list-style: none;
+  touch-action: manipulation;
+  user-select: none;
+}
+.lp-foot-rows summary::-webkit-details-marker {
+  display: none;
+}
+/* a plus that loses its upright when the row opens (/pricing's) */
+.lp-foot-plus {
+  color: var(--lp-ink-60);
+  flex: none;
+  height: 14px;
+  position: relative;
+  width: 14px;
+}
+.lp-foot-plus::before,
+.lp-foot-plus::after {
+  background: currentColor;
+  content: "";
+  inset: 6px 0;
+  position: absolute;
+}
+.lp-foot-plus::after {
+  transform: rotate(90deg);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lp-foot-rows details[open] .lp-foot-plus::after {
+  transform: none;
+}
+.lp-foot-fold {
+  padding-bottom: 16px;
+}
+.lp-foot-fold a {
+  color: var(--lp-ink-50);
+  display: block;
+  padding-block: 8px; /* a 40px row */
+}
+/* The fold slides where the browser lets a <details> do it; elsewhere it opens
+   at once. Clipped from top to bottom only: the links' focus ring shows. */
+@supports selector(::details-content) {
+  .lp-foot-rows details {
+    display: grid;
+    grid-template-rows: 56px 0fr;
+    transition: grid-template-rows 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .lp-foot-line {
-    color: var(--lp-ink-60);
-    display: block;
-    font-size: var(--lp-text-sm);
-    line-height: 1.5;
+  .lp-foot-rows details[open] {
+    grid-template-rows: 56px 1fr;
   }
-  .lp-foot-line a {
-    display: inline-block;
-    margin: -12px -6px;
-    padding: 12px 6px;
+  .lp-foot-rows details::details-content {
+    min-height: 0;
+    overflow-y: clip;
+    transition: content-visibility 0.25s allow-discrete;
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-foot-plus::after,
+  .lp-foot-rows details,
+  .lp-foot-rows details::details-content {
+    transition: none;
+  }
+}
+/* Privacy and Terms: 44px targets that leave the line where it is
+   ((0,2,0): beats `.lp p { margin: 0 }`) */
+.lp-foot-phone .lp-foot-line {
+  color: var(--lp-ink-60);
+  font-size: var(--lp-text-sm);
+  line-height: 1.5;
+  margin-top: 20px;
+}
+.lp-foot-line a {
+  display: inline-block;
+  margin: -12px -6px;
+  padding: 12px 6px;
+}
+/* 20px marks in 44px targets, the first one on the page's margin */
+.lp-foot-social {
+  display: flex;
+  margin: 8px 0 0 -12px;
+}
+.lp-foot-social a {
+  align-items: center;
+  color: var(--lp-ink-60);
+  display: flex;
+  height: 44px;
+  justify-content: center;
+  width: 44px;
+}
+.lp-foot-social svg {
+  height: 20px;
+  width: 20px;
 }
 
 /* ── the columns of 2026-12-16 ── the edges are the bar's (nav.css: 648 from the middle), as for
@@ -292,6 +340,6 @@
 }
 @media (max-width: 767px) {
   .lp-yc.lp-foot-yc {
-    margin: 16px 0 0;
+    margin: 40px 0 0;
   }
 }

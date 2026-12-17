@@ -40,7 +40,7 @@ export default function PrivacyPolicyPage() {
       <LpNav />
       <section id="main-content" tabIndex={-1} className="lp-legal" aria-labelledby="privacy-heading">
         <article className="lp-legal__body">
-          <p className="lp-legal__updated">Last updated: December 7, 2026</p>
+          <p className="lp-legal__updated">Last updated: December 16, 2026</p>
           <h1 id="privacy-heading">Privacy Policy</h1>
 
           <p>
@@ -90,6 +90,11 @@ export default function PrivacyPolicyPage() {
               <strong>Demo Request Data (if applicable):</strong> your answers to our demo form,
               recordings and transcripts of calls with our AI voice agent, and the meeting you
               book. See section 10.
+            </li>
+            <li>
+              <strong>Email Subscriptions (if applicable):</strong> the email address you give
+              us in the footer of our website. We use it to send you Pancake news through our
+              email provider, Loops. Each of these emails has an unsubscribe link.
             </li>
             <li>
               <strong>Warehouse Source Data (if applicable):</strong> records you choose to
