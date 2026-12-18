@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
 
 /**
  * A list of names, and a stage that shows one of them at a time: the use cases (UseCases.tsx) and the
@@ -85,47 +85,40 @@ export function useWatched(stage: RefObject<HTMLElement>) {
 }
 
 /** The names. `run` is whether the one in front plays: the strip that shows how far it is waits until
-    then, and while the keyboard is on the names. `panel` gives the id of its panel on the stage. Chromium
-    says that the strip is over, after no time at all, when it sets off: that one does not count */
-export function TurnNames({ turns, run, labelledBy, panel }: { turns: ReturnType<typeof useTurns>; run: boolean; labelledBy: string; panel: (id: string) => string }) {
+    then, while the pointer is on the text that is open, and while the keyboard is in the list. `panel`
+    gives the id of its panel on the stage, and `more` what goes under its sentence. Chromium says that
+    the strip is over, after no time at all, when it sets off: that one does not count */
+export function TurnNames({ turns, run, labelledBy, panel, more }: { turns: ReturnType<typeof useTurns>; run: boolean; labelledBy: string; panel: (id: string) => string; more?: (id: string) => ReactNode }) {
   const { items, at, byHand, step, pick, next } = turns;
-  const names = useRef<HTMLDivElement>(null);
+  const names = useRef<HTMLUListElement>(null);
   const onKeyDown = (e: KeyboardEvent) => {
     const to = { ArrowDown: step(1), ArrowRight: step(1), ArrowUp: step(-1), ArrowLeft: step(-1), Home: 0, End: items.length - 1 }[e.key];
-    if (to === undefined) return;
+    if (to === undefined || !(e.target as HTMLElement).hasAttribute("aria-expanded")) return;
     e.preventDefault();
     pick(to);
-    (names.current?.children[to] as HTMLElement | undefined)?.focus();
+    names.current?.querySelectorAll<HTMLElement>("[aria-expanded]")[to]?.focus();
   };
   return (
-    <div className="hs-names" ref={names} role="tablist" aria-orientation="vertical" aria-labelledby={labelledBy} onKeyDown={onKeyDown}>
+    <ul className="hs-names" ref={names} aria-labelledby={labelledBy} onKeyDown={onKeyDown}>
       {items.map(({ id, tab, title, line, stay }, i) => (
-        <button
-          key={id}
-          type="button"
-          role="tab"
-          id={`${panel(id)}-tab`}
-          aria-controls={panel(id)}
-          aria-describedby={`${panel(id)}-line`}
-          aria-labelledby={`${panel(id)}-name`}
-          aria-selected={i === at}
-          tabIndex={i === at ? 0 : -1}
-          onClick={() => pick(i)}
-        >
-          <span className="hs-names__tab" aria-hidden="true">
-            <span className="hs-names__short">{tab}</span>
-            {i === at && <span className="hs-names__bar" data-run={byHand ? undefined : run ? "on" : "held"} style={{ "--stay": `${stay}s` } as CSSProperties} onAnimationEnd={(e) => e.elapsedTime > 0 && next()} />}
-          </span>
-          <span className="hs-names__name" id={`${panel(id)}-name`}>
-            {title}
-          </span>
-          <span className="hs-names__fold">
-            <span className="hs-names__line" id={`${panel(id)}-line`}>
-              {line}
+        <li key={id} data-on={i === at ? "" : undefined}>
+          <button type="button" aria-expanded={i === at} aria-controls={`${panel(id)}-text`} aria-labelledby={`${panel(id)}-name`} onClick={() => pick(i)}>
+            <span className="hs-names__tab" aria-hidden="true">
+              <span className="hs-names__short">{tab}</span>
+              {i === at && <span className="hs-names__bar" data-run={byHand ? undefined : run ? "on" : "held"} style={{ "--stay": `${stay}s` } as CSSProperties} onAnimationEnd={(e) => e.elapsedTime > 0 && next()} />}
             </span>
-          </span>
-        </button>
+            <span className="hs-names__name" id={`${panel(id)}-name`}>
+              {title}
+            </span>
+          </button>
+          <div className="hs-names__fold" id={`${panel(id)}-text`}>
+            <div className="hs-names__in">
+              <p className="hs-names__line">{line}</p>
+              {more?.(id)}
+            </div>
+          </div>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

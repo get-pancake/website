@@ -57,6 +57,16 @@ const SIGNALS: readonly [Company, string][] = [
 ];
 const REPLIES = ["Yes, tell me more", "Happy to talk", "Yes, send me a time", "Good timing, yes", "Let’s do it", "Sure, this week?", "Good timing. Tuesday?"];
 
+/** how somebody comes to you, in the order they come (cases/leads.js) */
+const LEADS: readonly [Company, string][] = [
+  ["Webflow", "Liked your post"],
+  ["Miro", "On your pricing page"],
+  ["Framer", "Started a trial"],
+  ["Supabase", "Read your docs twice"],
+  ["Notion", "Commented on your post"],
+  ["Figma", "Invited 2 teammates"],
+];
+
 /** who is ready for more: three customers, then the next three; why, and what it becomes */
 const GROW: readonly (readonly Company[])[] = [["Notion", "Linear", "Figma"], ["Loom", "Miro", "Framer"]];
 const WHY = [
@@ -69,44 +79,51 @@ const FLOORS = Array.from({ length: 9 }, (_, n) => ({ who: n % 3, why: WHY[((n %
 /** who goes quiet, then comes back */
 const QUIET: readonly [icon: Mark, line: string][] = [
   [MADE_UP[0], "Logins down by half"],
-  [MADE_UP[2], "Skipped two calls"],
+  [MADE_UP[2], "Your champion left"],
   [MADE_UP[4], "Stopped using the API"],
 ];
-
+/** who goes up, and what it does for you then (cases/ambassadors.js) */
+const FANS = [
+  ["Your most active user", "Posted about you"],
+  ["Invited 3 teammates", "Brought 2 signups"],
+  ["Tried every feature", "Wrote a review"],
+];
 /** what is new, and where */
 const NEWS: readonly { co?: Company; icon?: string | Mark; line: string }[] = [
-  { icon: MADE_UP[1], line: "New VP of Sales" },
+  { icon: MADE_UP[1], line: "Raised a Series B" },
   { icon: "/integrations/canva.svg", line: "On your pricing page" },
-  { co: "Webflow", line: "Liked your post" },
+  { co: "Webflow", line: "Back on your docs" },
   { icon: MADE_UP[3], line: "Hiring 4 reps" },
-  { co: "Miro", line: "Signed up" },
+  { co: "Miro", line: "Opened your proposal" },
   { icon: MADE_UP[5], line: "New office in Paris" },
+];
+/** who is missing at each account, then found (cases/contacts.js) */
+const PLACES = [
+  [MADE_UP[3], ["No one in Finance yet", "CFO found"], ["No one in IT yet", "Head of IT found"]],
+  [MADE_UP[5], ["No one in Operations yet", "COO found"], ["No one in Security yet", "CISO found"]],
+] as const;
+/** who comes in, who goes, and why (cases/tam.js) */
+const MOVES: readonly [icon: Mark, line: string, joins: boolean][] = [
+  [MADE_UP[1], "Raised a Series A", true],
+  [MADE_UP[0], "Got acquired", false],
+  [MADE_UP[3], "Now 50 people", true],
+  [MADE_UP[4], "Left your market", false],
 ];
 
 const TAGS: Record<string, ReactNode> = {
-  icp: (
+  leads: (
     <>
-      <Tag id="icp">
-        <b>Your ICP</b> SaaS, <span data-words>50 to 1,000</span> people
+      <Tag id="leads-none" small="say">
+        0 leads missed
       </Tag>
-      <Tag id="icp-yes" small="yes">
-        Won
-      </Tag>
-      <Tag id="icp-no" small="no">
-        Lost
-      </Tag>
-    </>
-  ),
-  sequences: (
-    <>
-      {SIGNALS.map(([co, line], i) => (
-        <Tag key={co} id={`seq-signal-${i}`} co={co}>
+      {LEADS.map(([co, line], i) => (
+        <Tag key={line} id={`lead-${i}`} co={co}>
           {line}
         </Tag>
       ))}
-      {REPLIES.map((line, i) => (
-        <Tag key={line} id={`seq-reply-${i}`} small="yes">
-          {line}
+      {LEADS.map(([co], i) => (
+        <Tag key={co} id={`lead-new-${i}`} small="yes">
+          New lead
         </Tag>
       ))}
     </>
@@ -139,16 +156,63 @@ const TAGS: Record<string, ReactNode> = {
       </Tag>
     </>
   ),
+  ambassadors: FANS.flatMap(([why, does], i) => [
+    <Tag key={why} id={`fan-${i}`}>
+      {why}
+    </Tag>,
+    <Tag key={does} id={`fan-does-${i}`} small="yes">
+      {does}
+    </Tag>,
+  ]),
+  signals: NEWS.map(({ line, ...who }, i) => (
+    <Tag key={line} id={`signal-${i}`} {...who}>
+      {line}
+    </Tag>
+  )),
+  contacts: PLACES.flatMap(([icon, ...two], round) =>
+    two.flatMap(([none, found], k) => [
+      <Tag key={none} id={`contact-${round}-${k}`} icon={icon}>
+        {none}
+      </Tag>,
+      <Tag key={found} id={`contact-found-${round}-${k}`} small="yes">
+        {found}
+      </Tag>,
+    ]),
+  ),
+  tam: (
+    <>
+      <Tag id="tam">
+        <b>Your TAM</b> <span data-words>4,212</span> companies
+      </Tag>
+      {MOVES.map(([icon, line, joins], i) => [
+        <Tag key={line} id={`tam-${i}`} icon={icon}>
+          {line}
+        </Tag>,
+        <Tag key={i} id={`tam-done-${i}`} small={joins ? "yes" : "no"}>
+          {joins ? "Added to your TAM" : "Out of your TAM"}
+        </Tag>,
+      ])}
+    </>
+  ),
+  sequences: (
+    <>
+      {SIGNALS.map(([co, line], i) => (
+        <Tag key={co} id={`seq-signal-${i}`} co={co}>
+          {line}
+        </Tag>
+      ))}
+      {REPLIES.map((line, i) => (
+        <Tag key={line} id={`seq-reply-${i}`} small="yes">
+          {line}
+        </Tag>
+      ))}
+    </>
+  ),
   apps: (
     <Tag id="apps-ask" small="say">
       I need a call list
     </Tag>
   ),
-  tam: NEWS.map(({ line, ...who }, i) => (
-    <Tag key={line} id={`tam-${i}`} {...who}>
-      {line}
-    </Tag>
-  )),
 };
 
 export function CaseScene({ id, time, label, wanted }: { id: string; time?: number; label: string; wanted?: boolean }) {
@@ -158,7 +222,7 @@ export function CaseScene({ id, time, label, wanted }: { id: string; time?: numb
     <div className="hs-scene" data-scene={id} ref={stage} role="img" aria-label={label}>
       <span className="hs-face" aria-hidden="true" />
       {/* eslint-disable-next-line @next/next/no-img-element -- drawn at its own size from the scene */}
-      <img className="hs-still" src={`/lp-scheme/still/${id}.webp`} srcSet={`/lp-scheme/still/${id}-1280.webp 1280w, /lp-scheme/still/${id}.webp 1920w`} sizes="(max-width: 900px) 108vw, 960px" alt="" loading="lazy" decoding="async" />
+      <img className="hs-still" src={`/lp-scheme/still/${id}.webp`} srcSet={`/lp-scheme/still/${id}-1280.webp 1280w, /lp-scheme/still/${id}.webp 1920w`} sizes="(max-width: 900px) 108vw, 700px" alt="" loading="lazy" decoding="async" />
       {TAGS[id]}
     </div>
   );

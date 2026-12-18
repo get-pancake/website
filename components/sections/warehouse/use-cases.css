@@ -1,25 +1,31 @@
-/* ── the use cases: their names, and one stage for the six scenes ──
+/* ── the use cases: their names, and one stage for their scenes ──
    The sizes are the steps of foundation.css nearest to what the best software homepages use for such a
    block (12 measured, 2026-12-15): names 16 to 30 on a desktop and 14 to 24 on a phone, sentences 14
    to 16 on both, headings 32 to 64 (middle 46) and 32.
-   The same pages give the text about a third of the width and the picture two thirds (32% and 64% on
-   the nearest one). `--hs-names` is that third, for this block and for the clouds (why.css) */
+   Next to a text, the same pages give a picture 39 to 48% of the block (measured again on 2026-12-18; it
+   had two thirds here): the names lead and the picture shows what they say. This block and the clouds
+   (why.css) share that grid */
 :is(.hs-uc__in, .hs-why__in) {
-  --hs-names: clamp(336px, 29vw, 416px);
+  column-gap: clamp(36px, 6vw, 88px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48%;
+  margin-inline: auto;
+  width: min(1296px, calc(100% - 64px)); /* as the bar of the menu */
 }
 .hs-uc {
   padding: 40px 0 90px;
 }
+/* the homepage's air (rhythm.css): the logos hold 102 of it over the heading */
+@media (min-width: 1025px) {
+  .lp-home .hs-uc {
+    padding: calc(var(--lp-air) - 102px) 0 var(--lp-air);
+  }
+}
 /* the heading over both, then the names on the left and the stage on the right */
 .hs-uc__in {
   --say: min(5vw, 72px);
-  --under: 24px;
+  --under: 40px;
   --row: calc(1.1 * var(--say) + var(--under)); /* the heading and the air under it */
-  column-gap: 32px;
-  display: grid;
-  grid-template-columns: var(--hs-names) minmax(0, 1fr);
-  margin-inline: auto;
-  width: min(1296px, calc(100% - 64px)); /* as the bar of the menu */
 }
 .hs-uc__text {
   align-self: center;
@@ -48,24 +54,33 @@
   font-family: inherit;
 }
 .hs-names {
+  --lines: 2; /* a sentence keeps the room of that many */
+}
+.lp .hs-names {
   display: flex;
   flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
-.lp .hs-names > button {
+.hs-names > li {
+  border-bottom: 1px solid var(--lp-ink-tr-10);
+  position: relative;
+}
+.lp .hs-names button {
   appearance: none;
   background: none;
   border: 0;
-  border-bottom: 1px solid var(--lp-ink-tr-10);
   border-radius: 0;
   color: var(--lp-text);
   cursor: pointer;
   display: block;
   margin: 0;
-  padding: 16px 0;
-  position: relative;
+  padding: var(--pad, 14px) 0;
   text-align: left;
+  width: 100%;
 }
-.lp .hs-names > button:focus-visible {
+.lp :is(.hs-names button, .hs-names a, .hs-uc__all):focus-visible {
   border-radius: 4px;
   outline: 2px solid var(--lp-text);
   outline-offset: 2px;
@@ -77,42 +92,45 @@
   letter-spacing: -0.018em;
   transition: color 0.2s ease;
 }
-[aria-selected="true"] > .hs-names__name {
+[data-on] > button > .hs-names__name {
   color: var(--lp-text);
   font-weight: 600;
 }
 @media (hover: hover) {
-  .hs-names > button:hover :is(.hs-names__name, .hs-names__short) {
+  .hs-names button:hover :is(.hs-names__name, .hs-names__short) {
     color: var(--lp-text);
   }
 }
-/* the sentence folds with its name, as in the list of the homepage (dive.css). Each one keeps the room
-   of `--lines` lines, so one opens by as much as the other closes and the list never changes height */
+/* the text folds under its name. Every one has the same height, so one opens by as much as the other
+   closes and the list never moves */
 .hs-names__fold {
-  --lines: 2;
-  --over: 6px;
   color: var(--lp-ink-90);
   display: grid;
   font: 400 var(--lp-text-md) / 1.4 var(--lp-font-sans);
   grid-template-rows: 0fr;
-  min-height: 0;
-  transition-duration: 0.4s;
-  transition-property: grid-template-rows, min-height;
-  transition-timing-function: cubic-bezier(0.455, 0.03, 0.515, 0.955);
+  transition:
+    grid-template-rows 0.4s cubic-bezier(0.455, 0.03, 0.515, 0.955),
+    visibility 0s linear 0.4s;
+  visibility: hidden;
 }
-[aria-selected="true"] > .hs-names__fold {
+[data-on] > .hs-names__fold {
   grid-template-rows: 1fr;
-  min-height: calc(var(--over) + var(--lines) * 1.4em);
+  transition: grid-template-rows 0.4s cubic-bezier(0.455, 0.03, 0.515, 0.955);
+  visibility: visible;
 }
-.hs-names__line {
+.hs-names__in {
+  margin-inline: -4px; /* room for the ring of the link */
   min-height: 0;
   overflow: hidden;
-  text-wrap: pretty;
+  padding-inline: 4px;
+  position: relative;
+  top: -8px; /* nearer to its name than two names are to each other */
 }
-.hs-names__line::before {
-  content: "";
-  display: block;
-  height: var(--over);
+.lp .hs-names__line {
+  margin: 0 0 var(--pad, 14px);
+  max-width: 460px;
+  min-height: calc(var(--lines) * 1.4em);
+  text-wrap: pretty;
 }
 /* the short names are for the tabs of the small screens */
 .hs-names__tab {
@@ -138,23 +156,54 @@
 .hs-names:focus-within .hs-names__bar[data-run] {
   animation-play-state: paused;
 }
+/* who goes to a link finds it still there */
+@media (hover: hover) {
+  .hs-names > [data-on]:hover .hs-names__bar[data-run] {
+    animation-play-state: paused;
+  }
+}
 @keyframes hs-names-bar {
   from {
     transform: scaleX(0);
   }
 }
-/* the way to their pages */
-.lp .hs-uc__all {
+
+/* what a use case takes of the warehouse: the names of its layers, in the colours of its picture */
+.lp .hs-uc__from {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+.lp .hs-uc__from > b {
+  border-radius: 6px;
+  color: var(--lp-ink-100);
+  font: 600 0.94em / 23px var(--lp-font-cond);
+  height: 24px;
+  letter-spacing: -0.005em;
+  padding: 0 7px;
+}
+/* the two ways on: to the page of the one in front, and to all of them */
+.lp :is(.hs-uc__go, .hs-uc__all) {
   align-items: center;
   color: var(--lp-text);
   display: inline-flex;
   font: 600 var(--lp-text-md) / 24px var(--lp-font-sans);
-  gap: 8px;
+  gap: 7px;
   letter-spacing: -0.01em;
-  margin-top: 12px;
-  padding-block: 10px;
 }
-.hs-uc__all > svg {
+.lp .hs-uc__go {
+  margin: 10px 0 8px;
+}
+.lp .hs-uc__all {
+  color: var(--lp-ink-80);
+  font-weight: 500;
+  margin-top: 10px;
+  padding-block: 10px;
+  transition: color 0.2s ease;
+}
+:is(.hs-uc__go, .hs-uc__all) > svg {
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
@@ -163,22 +212,22 @@
   transition: transform 0.2s ease;
 }
 @media (hover: hover) {
-  .hs-uc__all:hover > svg {
+  .lp .hs-uc__all:hover {
+    color: var(--lp-text);
+  }
+  :is(.hs-uc__go, .hs-uc__all):hover > svg {
     transform: translateX(3px);
   }
 }
-.lp .hs-uc__all:focus-visible {
-  border-radius: 4px;
-  outline: 2px solid var(--lp-text);
-  outline-offset: 2px;
-}
-/* 10% of a scene is empty under its pad, which is 8% of the stage's width */
+
+/* a scene has some air over it and 10% of it is empty under its pad: the stage leaves both out, so that
+   the pad is on the middle of the list */
 .hs-uc__stage {
-  align-self: start;
+  align-self: center;
   display: grid;
   grid-area: 2 / 2;
   isolation: isolate;
-  margin: 0 0 -8%;
+  margin: -2% 0 -6%;
   min-width: 0;
   touch-action: pan-y pinch-zoom;
 }
@@ -222,6 +271,7 @@
     animation: none;
   }
   .hs-names__fold,
+  [data-on] > .hs-names__fold,
   .hs-names__name {
     transition: none;
   }
@@ -235,10 +285,11 @@
   }
 }
 
-/* a low laptop: the heading and the stage stay on one screen */
-@media (min-width: 901px) and (max-height: 760px) {
+/* a low laptop: the heading, the list and the stage stay on one screen */
+@media (min-width: 901px) and (max-height: 800px) {
   .hs-uc__in {
-    --under: 12px;
+    --pad: 10px;
+    --under: 20px;
   }
 }
 
@@ -270,18 +321,18 @@
     margin: 0 8px -5.4%;
     order: 1;
   }
-  /* the room under the tabs is for the title and the sentence, which lie there one over the other */
-  .hs-names {
-    --lines: 2;
+  /* the room under the tabs is for the title, the sentence, the layers and the link of the one in
+     front: the others lie there too, one over the other */
+  .lp .hs-names {
     --title: 28px;
     --text: 22px;
     --tabs: 44px;
-    border: 0;
+    --more: 82px; /* the layers (24) and the link (32), each with its air */
     flex-direction: row;
     justify-content: space-between;
     margin: 0 16px;
     order: 2;
-    padding-bottom: calc(16px + var(--title) + 4px + var(--lines) * var(--text));
+    padding-bottom: calc(16px + var(--title) + 4px + var(--lines) * var(--text) + var(--more));
     position: relative;
     z-index: 2;
   }
@@ -292,15 +343,13 @@
     inset: calc(var(--tabs) - 1px) 0 auto;
     position: absolute;
   }
-  .lp .hs-names > button {
+  .hs-names > li {
     border: 0;
-    padding: 0;
     position: static;
   }
-  .lp .hs-uc__all {
-    align-self: flex-start;
-    margin: 4px 16px -10px;
-    order: 3;
+  .lp .hs-names button {
+    padding: 0;
+    width: auto;
   }
   .hs-names__tab {
     align-items: center;
@@ -311,17 +360,17 @@
   /* a short name is as easy to hit as a long one */
   .hs-names__tab::after {
     content: "";
-    inset: 0 max(-8px, -2vw);
+    inset: 0 max(-7px, -1.8vw);
     position: absolute;
   }
   .hs-names__short {
     color: var(--lp-ink-80);
     display: block;
-    font: 500 clamp(12.5px, 3.85vw, 17px) / 1 var(--lp-font-sans);
-    letter-spacing: -0.01em;
+    font: 500 clamp(12.5px, 3.7vw, 17px) / 1 var(--lp-font-sans);
+    letter-spacing: -0.015em;
     transition: color 0.2s ease;
   }
-  [aria-selected="true"] .hs-names__short {
+  [data-on] > button .hs-names__short {
     color: var(--lp-text);
   }
   .hs-names__bar {
@@ -346,16 +395,45 @@
     font-size: 16px;
     line-height: var(--text);
     margin-top: calc(var(--title) + 4px);
-    min-height: 0;
   }
-  .hs-names__line::before {
-    content: none;
+  .hs-names__in {
+    top: 0;
   }
-  [aria-selected="true"] > :is(.hs-names__name, .hs-names__fold) {
-    min-height: 0;
+  .lp .hs-names__line {
+    margin: 0;
+    max-width: none;
+    min-height: calc(var(--lines) * var(--text));
+  }
+  /* on one line down to 360px */
+  .lp .hs-uc__from {
+    flex-wrap: nowrap;
+    font-size: clamp(13px, 3.75vw, 16px);
+    gap: 5px;
+    line-height: 24px;
+    margin-top: 14px;
+    white-space: nowrap;
+  }
+  .lp .hs-uc__from > b {
+    padding: 0 6px;
+  }
+  [data-on] > button > .hs-names__name,
+  [data-on] > .hs-names__fold {
     opacity: 1;
     transition: opacity 0.32s ease 0.08s;
     visibility: visible;
+  }
+  /* both links on one row, at the two ends of it */
+  .lp .hs-uc__go {
+    margin: 12px 0 0;
+    padding-block: 4px;
+  }
+  .lp .hs-uc__all {
+    align-self: flex-end;
+    margin: -32px 16px 0 0;
+    order: 3;
+    padding-block: 4px;
+    position: relative;
+    z-index: 3;
   }
 }
 /* a phone: the lighter end of the sentence is a line of its own, under a first line as wide as the text
@@ -372,24 +450,29 @@
     display: block;
   }
 }
-@media (max-width: 339px) {
-  .hs-names {
+@media (max-width: 359px) {
+  .lp .hs-names {
     --lines: 3;
   }
   .hs-names__name {
     font-size: 18px; /* the longest name stays on one line, over its sentence */
   }
+  .lp .hs-uc__from > span:last-child {
+    display: none;
+  }
 }
 @media (min-width: 661px) and (max-width: 900px) {
-  .hs-names {
+  .lp .hs-names {
     --lines: 1;
   }
 }
 /* a tablet: on the line of the hero's text */
 @media (min-width: 768px) and (max-width: 900px) {
   .lp .hs-why > h2,
-  .hs-names,
-  .lp .hs-uc__all {
+  .lp .hs-names {
     margin-inline: 48px;
+  }
+  .lp .hs-uc__all {
+    margin-right: 48px;
   }
 }

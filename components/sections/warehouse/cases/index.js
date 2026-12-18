@@ -1,11 +1,14 @@
 // The use cases, each loaded when the page needs it.
 
 const CASES = {
-  icp: () => import("./icp.js").then((m) => m.createIcp),
-  sequences: () => import("./sequences.js").then((m) => m.createSequences),
+  leads: () => import("./leads.js").then((m) => m.createLeads),
   upsell: () => import("./upsell.js").then((m) => m.createUpsell),
   churn: () => import("./churn.js").then((m) => m.createChurn),
+  ambassadors: () => import("./ambassadors.js").then((m) => m.createAmbassadors),
+  signals: () => import("./signals.js").then((m) => m.createSignals),
+  contacts: () => import("./contacts.js").then((m) => m.createContacts),
   tam: () => import("./tam.js").then((m) => m.createTam),
+  sequences: () => import("./sequences.js").then((m) => m.createSequences),
   apps: () => import("./apps.js").then((m) => m.createApps),
 };
 

@@ -32,7 +32,7 @@ export default function HomeScenes({ searchParams }: { searchParams: Record<stri
     const page = pageOf(searchParams.case);
     return (
       <main className="lp hs-alone">
-        {page ? <PageScene page={page} label="" time={time} /> : <CaseScene id={searchParams.case} time={time} label="" />}
+        {page && searchParams.case !== "ambassadors" ? <PageScene page={page} label="" time={time} /> : <CaseScene id={searchParams.case} time={time} label="" />}
       </main>
     );
   }

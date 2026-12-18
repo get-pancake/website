@@ -18,6 +18,7 @@
  *
  * It needs three (a dependency of the kitchen section) and Playwright, which this repository
  * does not depend on: npm install --no-save playwright && npx playwright install chromium
+ * PLAYWRIGHT_MODULE and CHROMIUM_PATH point at another copy of Playwright and of Chromium.
  */
 import { createRequire } from "node:module";
 import { createServer } from "node:http";
@@ -42,7 +43,7 @@ const fail = (message) => {
 if (!existsSync(THREE)) fail("three is not installed. Run: npm install");
 let chromium;
 try {
-  ({ chromium } = createRequire(import.meta.url)("playwright"));
+  ({ chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || "playwright"));
 } catch {
   fail("Playwright is not installed. Run: npm install --no-save playwright && npx playwright install chromium");
 }
@@ -69,7 +70,7 @@ if (existsSync(ART)) {
   for (const [, name, json] of readFileSync(ART, "utf8").matchAll(SET)) art[name.toLowerCase()] = JSON.parse(json);
 }
 
-const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const browser = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}), args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 let errors = 0;
 let written = 0;
 try {
