@@ -29,6 +29,17 @@
   }
 }
 
+/* 2026-12-18, more air on a desktop: 120 read as tight next to the best software homepages of the
+   day, which leave 175 to 285 there. `--lp-air` is that one figure, seen on the page from the last
+   ink of a block to the first of the next: 200 at 1440. Each block takes off what it already has of
+   its own (its line box, the room a drawing keeps under itself). Tablets and phones
+   keep 120 and 96: theirs were in the range. */
+@media (min-width: 1025px) {
+  .lp-home {
+    --lp-air: clamp(168px, 13.9vw, 216px);
+  }
+}
+
 /* ── desktop, from 1025 ── */
 @media (min-width: 1025px) {
   /* logos → 1-2-3: 152 → 120. 1-2-3 → kitchen: 288 → 120 (44 + 16 + 16 + 44) */
@@ -59,14 +70,16 @@
     padding-bottom: 44.42px;
     padding-top: 64.34px;
   }
+  /* from their places (72, 548, 1006) less the 29 above, and lower with the title under the kitchen
+     (warehouse/scheme.css: 142 is the air it had with them there) */
   .lp-home .lp-bento > .lp-sky-cloud--b {
-    top: 43px; /* 72 − 29 */
+    top: calc(43px + var(--lp-air) - 142px);
   }
   .lp-home .lp-bento > .lp-sky-cloud--a {
-    top: 519px; /* 548 − 29 */
+    top: calc(519px + var(--lp-air) - 142px);
   }
   .lp-home .lp-bento > .lp-sky-cloud--c {
-    top: 977px; /* 1006 − 29 */
+    top: calc(977px + var(--lp-air) - 142px);
   }
   /* closing card: 20 off the top; closing card → pricing: 200 → 120 (its 16 + the pricing
      title's 104). Its cream hill is drawn to the section's box, so it follows */

@@ -32,8 +32,8 @@ export function LpHero() {
         </div>
         <div className="lp-hero-col">
           {/* The H2 = the site's description (SITE_DESCRIPTION, lib/copy.ts): what Pancake is and
-              what it gets a team's AI agents to do. Two lines on desktop and tablets, broken after
-              "AI agents"; phones wrap it (hero.css). */}
+              what it gets a team's AI agents to do. Two lines on desktop, broken after "yours";
+              tablets and phones wrap it (hero.css). */}
           <p className="lp-hero-lede">
             {SITE_DESCRIPTION_LINES[0]} <br className="lp-hero-br-wide" />
             {SITE_DESCRIPTION_LINES[1]}
