@@ -6,6 +6,9 @@ import { LpViewportVar } from "@/components/sections/landing-v3/LpViewportVar";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { SITE_DESCRIPTION_LINES } from "@/lib/copy";
 
+// a figure stays on the line of its word ("50+ data"), where a phone wraps the line under the H1
+const whole = (line: string) => line.replace(/(\d\+) /g, "$1\u00a0");
+
 // The homepage's hero: the headline, the line under it, then one row, the button and the agents Pancake
 // works with. It has no picture of its own since 2026-12-16: the picture of the first screen is the
 // warehouse, right under it (warehouse/Base.tsx). Its "For agents" view (?audience=agents, one blue
@@ -32,10 +35,10 @@ export function LpHero() {
         </div>
         <div className="lp-hero-col">
           {/* The H2 = the site's description (SITE_DESCRIPTION, lib/copy.ts): what Pancake is and
-              what it gets a team's AI agents to do. Two lines on desktop, broken after "yours";
+              what it gets a team's AI agents to do. Two lines on desktop, broken after "built in";
               tablets and phones wrap it (hero.css). */}
           <p className="lp-hero-lede">
-            {SITE_DESCRIPTION_LINES[0]} <br className="lp-hero-br-wide" />
+            {whole(SITE_DESCRIPTION_LINES[0])} <br className="lp-hero-br-wide" />
             {SITE_DESCRIPTION_LINES[1]}
           </p>
           <div className="lp-hero-btns">
