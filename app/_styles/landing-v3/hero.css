@@ -307,54 +307,54 @@
   transform: none;
   width: auto;
 }
-/* "The revenue data warehouse for agents" (2026-12-14). Display type set tight: line height 0.95,
-   tracking -0.03em.
-   Desktop: ONE line (2026-12-17, "le h1 fait deux lignes v. 1 ligne pour Exa"; it was 96 px on two),
-   then bigger on that line ("le h1 il peut etre plus gros tout en etant une ligne non ?"; 64 px first,
-   as Attio's and Ramp's). 5 % of the window's width: the line is 15.12 em, so it takes three quarters
-   of the window and leaves an eighth on each side, Safari's wider drawing (2 %) included. 72 px at
-   1440, 64 at 1280, 80 from 1600 up, 56 at least.
-   Tablets: "The revenue data warehouse / for agents", the long line 11.06 em, the column over 11.3,
-   96 px at most. Phones: "The revenue / data warehouse / for agents", "data warehouse" (6.16 em)
-   filling the column, at most 56 px. */
+/* The founder's H1 (2026-12-17): "The simplest way to turn your data into revenue" (it was "The revenue
+   data warehouse for agents" from 2026-12-14). Display type set tight: line height 0.95, tracking -0.03em.
+   Desktop: ONE line ("le h1 fait deux lignes v. 1 ligne pour Exa", then "le h1 il peut etre plus gros
+   tout en etant une ligne non ?", 2026-12-17). The line is 17.98 em: at 4.2 % of the window's width it
+   takes three quarters of the window and leaves an eighth on each side, Safari's wider drawing (2 %)
+   included, as the shorter H1 did at 5 %. 60 px at 1440, 54 at 1280, 80 from 1905 up, 44 at least.
+   Tablets: "The simplest way to turn / your data into revenue", the long line 9.31 em, the column over
+   9.5, 96 px at most. Phones: "The simplest way / to turn your data / into revenue", "The simplest way"
+   (6.62 em) filling the column, at most 56 px. */
 .lp-hero--home #lp-hero-title {
   font: inherit;
-  font-size: clamp(56px, 5vw, 80px);
+  font-size: clamp(44px, 4.2vw, 80px);
   letter-spacing: -0.03em;
   line-height: 0.95;
   margin: 0;
 }
 @media (max-width: 1024px) {
   .lp-hero--home #lp-hero-title {
-    font-size: min(96px, calc((100vw - 96px) / 11.3));
+    font-size: min(96px, calc((100vw - 96px) / 9.5));
   }
 }
 @media (max-width: 767px) {
   .lp-hero--home #lp-hero-title {
-    font-size: min(56px, calc((100vw - 32px) / 6.3));
+    font-size: min(56px, calc((100vw - 32px) / 6.75));
   }
 }
-/* the H1 breaks after "data warehouse" on a tablet and a phone, and after "The revenue" on a phone.
-   The line under it breaks after "warehouse," on desktop; tablets and phones wrap it */
+/* the H1 breaks after "to turn" on a tablet, and after "The simplest way" and "your data" on a phone.
+   The line under it breaks after "AI agents" on desktop and on a tablet; phones wrap it */
 @media (min-width: 768px) {
   .lp-hero-br-phone {
     display: none;
   }
 }
-@media (min-width: 1025px) {
-  .lp-hero-br-narrow {
+@media (max-width: 767px), (min-width: 1025px) {
+  .lp-hero-br-tablet {
     display: none;
   }
 }
-@media (max-width: 1024px) {
-  .lp-hero-br-desk {
+@media (max-width: 767px) {
+  .lp-hero-br-wide {
     display: none;
   }
 }
 /* SITE_DESCRIPTION (lib/copy.ts). Desktop: two lines at 18 px (2026-12-17: it was 22 px; one line was
    tried and turned down, "le h2 s il est aussi long on peut le mettre sur 2 lignes"), the size of
-   Attio's and Notion's line under the H1; about 710 and 410 px. Tablets 20 px, phones 18 px, wrapped
-   without a lone word at the end */
+   Attio's and Notion's line under the H1; about 480 and 490 px with the founder's line of 2026-12-17.
+   Tablets: 20 px on the same two lines (about 530 and 545 px; wrapped, it left "and prevent churn."
+   alone under a 907 px line). Phones: 18 px, wrapped without a lone word at the end */
 .lp-hero--home .lp-hero-lede {
   font-size: 18px;
   line-height: 1.4;
@@ -427,8 +427,8 @@
    shrinking (they were scaled by svh / 900 before).
    The middle column is as wide as the H1's one line, but never wider than the window less 48 px a
    side: at normal zoom the line always fits, and when the text alone is enlarged (Firefox's "Zoom Text
-   Only"; 150 % made the line 1814 px wide on a 1680 window) the H1 breaks into two even lines instead
-   of running off the screen. */
+   Only"; at 150 % the H1 of 2026-12-14 was 1814 px wide on a 1680 window) the H1 breaks into two even
+   lines instead of running off the screen. */
 @media (min-width: 1025px) {
   .lp-hero.lp-hero--home {
     --lp-hero-room: clamp(48px, calc(var(--lp-svh, 100svh) * 0.16 - 59px), 128px);

@@ -30,8 +30,8 @@
  */
 
 
-/* The hero is the designer's (LpHero): its H1, "The revenue data warehouse for agents" since
-   2026-12-14, is in LpHero.tsx, and its lede is SITE_DESCRIPTION (lib/copy.ts: it is
+/* The hero is the designer's (LpHero): its H1, "The simplest way to turn your data into revenue" since
+   2026-12-17, is in LpHero.tsx, and its lede is SITE_DESCRIPTION (lib/copy.ts: it is
    also the page's description). The sections under the window are the 2026-11-12 ones: on
    2026-12-14 the founder kept them over a rewrite ("keep from the current landing page what's
    below", "I dont like the new copies like 'Which customers are running out of seats?'"). */

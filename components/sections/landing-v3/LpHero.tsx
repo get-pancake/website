@@ -22,17 +22,20 @@ export function LpHero() {
         <div className="lp-hero-title lp-display">
           {/* out of flow, above the H1: "Backed by Y Combinator" */}
           <LpYcBadge placement="hero" />
-          {/* one line on desktop (2026-12-17), two on a tablet, three on a phone */}
+          {/* the founder's words (2026-12-17). One line on desktop, two on a tablet ("The simplest way
+              to turn / your data into revenue"), three on a phone ("The simplest way / to turn your
+              data / into revenue") */}
           <h1 id="lp-hero-title">
-            The revenue <br className="lp-hero-br-phone" />data warehouse <br className="lp-hero-br-narrow" />for agents
+            The simplest way <br className="lp-hero-br-phone" />to turn <br className="lp-hero-br-tablet" />your data{" "}
+            <br className="lp-hero-br-phone" />into revenue
           </h1>
         </div>
         <div className="lp-hero-col">
-          {/* The H2 = the site's description (SITE_DESCRIPTION, lib/copy.ts): what Pancake
-              does with a team's data and what its agent becomes. Two lines on desktop,
-              broken after "warehouse,"; tablets and phones wrap it (hero.css). */}
+          {/* The H2 = the site's description (SITE_DESCRIPTION, lib/copy.ts): what Pancake is and
+              what it gets a team's AI agents to do. Two lines on desktop and tablets, broken after
+              "AI agents"; phones wrap it (hero.css). */}
           <p className="lp-hero-lede">
-            {SITE_DESCRIPTION_LINES[0]} <br className="lp-hero-br-desk" />
+            {SITE_DESCRIPTION_LINES[0]} <br className="lp-hero-br-wide" />
             {SITE_DESCRIPTION_LINES[1]}
           </p>
           <div className="lp-hero-btns">
