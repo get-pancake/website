@@ -21,10 +21,13 @@ import { SITE_ORIGIN } from "@/lib/site-config.mjs";
  *  @getpancake_ai, a separate account opened in Oct 2026. */
 export const X_HANDLE = "@pancakegtm";
 
-/** Date the card URL so social clients fetch the new artwork when the headline changes. */
-export const OG_IMAGE = "/og-image-2026-12-14c.png";
-export const OG_IMAGE_ALT = "The revenue data warehouse for agents";
-/** The homepage's <title> and its share title: the name, then what it is (app/page.tsx says why). */
+/** Date the card URL so social clients fetch the new artwork when the headline changes.
+ *  2026-12-17: the founder's H1 (LpHero.tsx), "Switch them too": the Dec 14 card with its headline erased
+ *  to the cream and the new one set in the H1's font and tracking, 82 px on two lines; logo and rainbow
+ *  untouched. */
+export const OG_IMAGE = "/og-image-2026-12-17.png";
+export const OG_IMAGE_ALT = "The simplest way to turn your data into revenue";
+/** The homepage's <title> and its share title: the name, then the H1 (app/page.tsx says why). */
 export const HOME_TITLE = `Pancake | ${OG_IMAGE_ALT}`;
 
 export type SocialImage = {

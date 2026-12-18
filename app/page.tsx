@@ -41,8 +41,9 @@ import "@/components/sections/warehouse/why.css";
 export const viewport: Viewport = { themeColor: "#fbf6f1" };
 
 export const metadata: Metadata = {
-  /* <title> is for Google: the name, then what it is (2026-12-16). With "Pancake" alone, from
-     2026-09-01, Google wrote a title of its own, "Pancake AI".
+  /* <title> is for Google: the name, then what it is (2026-12-16), then the name and the H1 (2026-12-17,
+     the founder's new H1 with "Switch them too"). With "Pancake" alone, from 2026-09-01, Google wrote a
+     title of its own, "Pancake AI".
      The TAB still reads "Pancake" and nothing else, the founder's decision of 2026-08-31 and
      2026-09-01 ("just Pancake next to the favicon"): LpTabTitle shortens it at the visitor's
      first move. Keep both.
