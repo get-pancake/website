@@ -8,8 +8,8 @@ const CASES = {
   signals: () => import("./signals.js").then((m) => m.createSignals),
   contacts: () => import("./contacts.js").then((m) => m.createContacts),
   tam: () => import("./tam.js").then((m) => m.createTam),
-  sequences: () => import("./sequences.js").then((m) => m.createSequences),
-  apps: () => import("./apps.js").then((m) => m.createApps),
+  market: () => import("./market.js").then((m) => m.createMarket),
+  account: () => import("./account.js").then((m) => m.createAccount),
 };
 
 export const createCase = async (id, container, options) => (await CASES[id]())(container, options);

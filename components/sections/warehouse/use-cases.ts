@@ -3,20 +3,22 @@ import type { Layer } from "./data";
 /**
  * The use cases of the homepage: the block under the warehouse (UseCases.tsx). Each one is a page of the
  * site too (`page`, use-cases/data.ts), under the same title: a visitor who follows it knows where they
- * are. The pages take their title from here.
+ * are. The pages take their title, their picture and their layers from here.
  *
  * A title is what the team gets, in one line and in plain words (2026-12-18: the former ones named a
  * feature). The order is the one of the line under the H1: new deals, upsell, churn, and what keeps the
  * three going.
  *
  * `tab` is the name on a phone's row of tabs, where the seven fit side by side down to 360px. `line` is
- * at most 82 characters: two lines on the same phone. `layers` are the parts of the warehouse the job
- * takes, in the colours of its picture: it works because they are together. `stay` is how long a scene is
+ * at most 82 characters: two lines on the same phone. `layers` are the three parts of the warehouse the
+ * job takes, in the colours of its picture: it works because they are together, and its page shows what
+ * each of them knows. `stay` is how long a scene is
  * in front, in seconds: it comes in on its still (stills.json), tells two short stories to the end, and
  * leaves while the last result is there to read. So it is the time from that moment of the scene to this
  * one, and half a second, as it sets off softly. `label` says for a screen reader what the picture shows.
  */
-export type UseCase = { id: string; page: string; tab: string; title: string; line: string; layers: readonly Layer[]; stay: number; label: string };
+export type Job = { id: string; page: string; title: string; layers: readonly Layer[]; label: string };
+export type UseCase = Job & { tab: string; line: string; stay: number };
 
 export const USE_CASES: readonly UseCase[] = [
   {
@@ -34,8 +36,8 @@ export const USE_CASES: readonly UseCase[] = [
     page: "bigger-plans",
     tab: "Upsell",
     title: "Find who is ready for a bigger plan",
-    line: "Usage grows or a new team joins: your agent sees it and makes the offer.",
-    layers: ["product", "billing", "crm"],
+    line: "Usage doubles or the company grows: your agent sees it and makes the offer.",
+    layers: ["product", "billing", "market"],
     stay: 10.8,
     label: "Your customers as buildings: one is ready for more, and your agent adds a floor.",
   },
@@ -55,7 +57,7 @@ export const USE_CASES: readonly UseCase[] = [
     tab: "Fans",
     title: "Turn power users into ambassadors",
     line: "Your agent spots your most active users and asks them to spread the word.",
-    layers: ["product", "market"],
+    layers: ["product", "billing", "market"],
     stay: 11.8,
     label: "Your agent finds a very active user in the crowd, who goes up on a podium with a megaphone and talks about you.",
   },
@@ -75,7 +77,7 @@ export const USE_CASES: readonly UseCase[] = [
     tab: "Contacts",
     title: "Always know who to contact",
     line: "Your agent sees who you know at an account and finds the person you are missing.",
-    layers: ["crm", "market"],
+    layers: ["crm", "market", "product"],
     stay: 11.5,
     label: "The people you know at an account stand round a table with an empty place. Your agent finds who is missing, and that person takes the place.",
   },
@@ -85,13 +87,35 @@ export const USE_CASES: readonly UseCase[] = [
     tab: "TAM",
     title: "Keep your TAM fresh",
     line: "New companies that fit come in, the others go out, and your CRM stays up to date.",
-    layers: ["market", "crm"],
+    layers: ["market", "product", "crm"],
     stay: 11.6,
     label: "A target with the companies you can sell to. One starts to fit and comes in, another one does not fit any more and leaves.",
   },
 ];
 
+/** the two that have a page and are not in the homepage's block */
+const OTHERS: readonly Job[] = [
+  {
+    id: "market",
+    page: "market-upsell",
+    title: "Upsell when the market says it is time",
+    layers: ["market", "billing", "crm"],
+    label: "Your customers as mailboxes: there is news at one of them, your agent writes to it, and its flag goes up.",
+  },
+  {
+    id: "account",
+    page: "account-story",
+    title: "The full account story, and the next step",
+    layers: ["crm", "product", "market"],
+    label: "Someone asks to catch up on an account. Your agent puts its story together block by block, then says what to do next.",
+  },
+];
+
 /** where one is on the page: a link to it opens it */
 export const placeOf = (id: string) => `use-case-${id}`;
-/** the use case a page tells in full, if it is one of these */
-export const useCaseOf = (page: string) => USE_CASES.find((u) => u.page === page);
+/** the use case a page tells in full */
+export const jobOf = (page: string): Job => {
+  const job = [...USE_CASES, ...OTHERS].find((u) => u.page === page);
+  if (!job) throw new Error(`no use case has the page "${page}"`);
+  return job;
+};

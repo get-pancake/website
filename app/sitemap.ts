@@ -27,7 +27,7 @@ function safeDate(value: string | undefined): Date {
 const OFFER_CHANGED = "2026-12-17";
 
 /** The use cases (warehouse/use-cases/data.ts): move it when their words change. */
-const USE_CASES_CHANGED = "2026-12-16";
+const USE_CASES_CHANGED = "2026-12-18";
 
 /** The hub changes when any listed page does: its lastmod = the newest approved config date. */
 function maxUpdated(): string {

@@ -13,12 +13,12 @@
   width: min(1296px, calc(100% - 64px)); /* as the bar of the menu */
 }
 .hs-uc {
-  padding: 40px 0 90px;
+  padding: 40px 0 98px;
 }
 /* the homepage's air (rhythm.css): the logos hold 102 of it over the heading */
 @media (min-width: 1025px) {
   .lp-home .hs-uc {
-    padding: calc(var(--lp-air) - 102px) 0 calc(var(--lp-air) - 86px); /* the bottle has some of it too */
+    padding: calc(var(--lp-air) - 102px) 0 calc(var(--lp-air) - 33px); /* the bottle has some of it too */
   }
 }
 /* the heading over both, then the names on the left and the stage on the right */
@@ -168,22 +168,6 @@
   }
 }
 
-/* what a use case takes of the warehouse: the names of its layers, in the colours of its picture */
-.lp .hs-uc__from {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-}
-.lp .hs-uc__from > b {
-  border-radius: 6px;
-  color: var(--lp-ink-100);
-  font: 600 0.94em / 23px var(--lp-font-cond);
-  height: 24px;
-  letter-spacing: -0.005em;
-  padding: 0 7px;
-}
 /* the two ways on: to the page of the one in front, and to all of them */
 .lp :is(.hs-uc__go, .hs-uc__all) {
   align-items: center;
@@ -252,9 +236,15 @@
   opacity: 0;
   transition: opacity 0.12s linear;
 }
-/* a link to a use case lands with the heading in view */
+/* a link to a use case lands with the heading in view, clear of the bar */
 .lp .hs-uc__scene {
-  scroll-margin-top: calc(var(--lp-nav-reserve, 0px) + 32px + var(--row));
+  scroll-margin-top: calc(var(--lp-nav-reserve, 0px) + 80px + var(--row));
+}
+/* the list is much taller than the picture in the middle of it there */
+@media (min-width: 901px) and (max-width: 1024px) {
+  .lp .hs-uc__scene {
+    scroll-margin-top: calc(var(--lp-nav-reserve, 0px) + 140px + var(--row));
+  }
 }
 /* as long as the fold of the list: the picture and its sentence change together */
 .hs-uc__scene[data-on] {
@@ -297,7 +287,7 @@
    tabs right under it, then the title and the sentence of the one in front */
 @media (max-width: 900px) {
   .hs-uc {
-    padding: 40px 0 16px; /* the sky's curve is a space of its own */
+    padding: 40px 0 96px;
   }
   .hs-uc__in {
     --say: calc((100vw - 64px) / 16.3); /* a tablet: the line is 16.06em, 32px of air on each side */
@@ -405,7 +395,7 @@
     min-height: calc(var(--lines) * var(--text));
   }
   /* on one line down to 360px */
-  .lp .hs-uc__from {
+  .lp .hs-uc .hs-from {
     flex-wrap: nowrap;
     font-size: clamp(13px, 3.75vw, 16px);
     gap: 5px;
@@ -413,7 +403,7 @@
     margin-top: 14px;
     white-space: nowrap;
   }
-  .lp .hs-uc__from > b {
+  .lp .hs-uc .hs-from > b {
     padding: 0 6px;
   }
   [data-on] > button > .hs-names__name,
@@ -439,6 +429,9 @@
 /* a phone: the lighter end of the sentence is a line of its own, under a first line as wide as the text
    (9.92em, and 2% more where Safari draws it wider) */
 @media (max-width: 767px) {
+  .hs-uc {
+    padding-bottom: 64px;
+  }
   .hs-uc__in {
     --say: min(calc((100vw - 32px) / 10.15), var(--lp-text-5xlg));
     --row: calc(2.1 * var(--say) + var(--under));
@@ -457,7 +450,7 @@
   .hs-names__name {
     font-size: 18px; /* the longest name stays on one line, over its sentence */
   }
-  .lp .hs-uc__from > span:last-child {
+  .lp .hs-uc .hs-from > span:last-child {
     display: none;
   }
 }

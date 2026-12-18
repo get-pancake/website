@@ -15,17 +15,20 @@ Sources of truth:
 | Placeholder gate | `lib/placeholders.ts` (`SHOW_PLACEHOLDERS`, `ContentStatus`, `visibleEntries`) |
 | Stage harness (dev / preview only) | `app/lp-dev/stages/` → `/lp-dev/stages` |
 
-## The homepage since the warehouse (2026-12-16)
+## The homepage since the warehouse (2026-12-16, revised 2026-12-18)
 
-Page order (`app/page.tsx`): `LpNav` · `LpHero` · `Base` · `LpMarquee labelled` · `UseCases` · `Why` · `LpKitchen sky` · `LpBento sky` · `LpPricing sky` · `LpFooter`.
+Page order (`app/page.tsx`): `LpNav` · `LpHero` · `Base` · `LpMarquee labelled` · `UseCases` · `LpBanner` (the bottle) · `Why sky` · `LpKitchen sky` · `LpBento sky` · `LpPricing sky` · `LpFooter`.
 
 - `Base`, `UseCases` and `Why` live in `components/sections/warehouse/`, with their own CSS next to them (`scheme.css`, `use-cases.css`, `why.css`), imported by the page after `landing-v3.css`. The sections above and below them are the ones of this folder.
-- **The scenes.** `Base` (the warehouse) and the six use cases are small 3D scenes on one canvas each (`useScene.ts`: built a screen ahead, running only while on screen, and rested when the page is hidden). Each one has a still picture of itself (`public/lp-scheme/still`), which is what the server sends, what shows while the scene is being built, and what stays on a computer without 3D, with less motion asked for, or too slow to run it. `node scripts/home-scheme-stills.mjs` redraws the stills from the scenes, through `/lp-dev/home-scheme` (development and previews only), and notes where the tags stand (`stills.json`).
-- `Why` (the four reasons) plays one drawn picture per reason (`why/Pictures.tsx`, `why/play.ts`), no 3D: names on the left and one stage on a wide screen, each reason with its own picture under it on a tablet or a phone. Its texts and the six titles of the use cases are the founder's: do not rewrite them.
-- **The use case pages.** `/use-cases` and `/use-cases/<slug>` (`app/use-cases`) read everything from `warehouse/use-cases/data.ts`, and so do the menu of the bar, the phone sheet, the footer and the sitemap. To add one: an entry there, its scene, its still, its line in `scripts/known-urls.txt` and in `public/llms.txt`.
+- **The space between two parts** is one value, `--lp-air` (`app/_styles/landing-v3/rhythm.css`), on the homepage only; the use case pages have the same in `--uc-gap`.
+- **Book a demo** is one button of one size, three times a page: under the first title, halfway, at the end, plus the one of the bar. The logos, the bottle and the kitchen have none.
+- **The scenes.** `Base` (the warehouse) and the nine use cases are small 3D scenes on one canvas each (`useScene.ts`: built a screen ahead, running only while on screen, and rested when the page is hidden). Each one has a still picture of itself (`public/lp-scheme/still`), which is what the server sends, what shows while the scene is being built, and what stays on a computer without 3D, with less motion asked for, or too slow to run it. `node scripts/home-scheme-stills.mjs` redraws the stills from the scenes, through `/lp-dev/home-scheme` (development and previews only), and notes where the tags stand (`stills.json`).
+- `Why` (the five reasons) plays one drawn picture per reason (`why/Pictures.tsx`, `why/play.ts`), no 3D: names on the left and one stage on a wide screen, each reason with its own picture under it on a tablet or a phone.
+- **The layers.** Every use case says which layers of the warehouse it needs, in the colours of the warehouse picture (`Layers.tsx`, `warehouse/use-cases.ts`).
+- **The use case pages.** `/use-cases` and `/use-cases/<slug>` (`app/use-cases`) read their words from `warehouse/use-cases/data.ts`, and so do the menu of the bar, the phone sheet, the footer and the sitemap. The title, the layers and the scene are the ones of the homepage (`warehouse/use-cases.ts`): the same use case has the same title everywhere. To add one: an entry in both, its scene (`cases/`), its still, its line in `scripts/known-urls.txt` and in `public/llms.txt`.
 - **Nobody is named** in an example: a person is a role, never an invented name. The companies are invented.
 - **Old links keep their place.** `#examples` (in `UseCases`), `#why` and `#brain` (in `Why`) were places of the page before: people saved and shared them. Keep the three ids on the closest section.
-- Off the page, files kept: `LpVisionCurtain`, `LpVisionSteps`, `LpBanner`, `LpVision`, and what the section below describes.
+- Off the page, files kept: `LpVisionCurtain`, `LpVisionSteps`, `LpVision`, and what the section below describes.
 
 ## The homepage from V2 to December 2026 (2026-10-09; second and final passes 2026-10-12)
 

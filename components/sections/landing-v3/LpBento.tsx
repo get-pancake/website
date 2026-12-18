@@ -6,6 +6,7 @@ import {
   BENTO_LOGO_BODY,
   BENTO_TITLE,
   BENTO_VIDEO_LABELS,
+  bentoOf,
   resolveBento,
   type BentoKpiCard,
   type BentoLogo,
@@ -13,6 +14,7 @@ import {
   type BentoPlaced,
   type BentoPoster,
   type BentoQuoteCard,
+  type BentoSlotId,
   type BentoVideoCard,
 } from "@/components/sections/landing-v3/lp-bento-data";
 import { placeholderImageSrc } from "@/components/sections/landing-v3/lp-bento-placeholder";
@@ -32,6 +34,8 @@ import { SHOW_PLACEHOLDERS } from "@/lib/placeholders";
  * (lp-bento-data.ts) is off. `placeholders` and `live` are injectable for tests
  * (scripts/placeholder-gate.test.mjs renders the set that goes live).
  *
+ * `slots`: some of the cards only (the use case pages, 2026-12-18: three of them in one row).
+ *
  * Layout (all numbers come from resolveBento, CSS in bento.css, every card metric in `--u`):
  *   - all seven cards: the artboard. Desktop 4 × 3 on the 1136 column (`--u` = 1 px at ≥ 1200,
  *     the column / 1136 below, tablets included), phones the two-column stack (`--u` = the
@@ -48,8 +52,9 @@ export function LpBento({
   placeholders = SHOW_PLACEHOLDERS,
   live,
   sky = false,
-}: { placeholders?: boolean; live?: boolean; sky?: boolean } = {}) {
-  const bento = resolveBento(placeholders, undefined, live);
+  slots,
+}: { placeholders?: boolean; live?: boolean; sky?: boolean; slots?: readonly BentoSlotId[] } = {}) {
+  const bento = resolveBento(placeholders, slots && bentoOf(slots), live);
   if (!bento) return null;
   // the grid's height in each layout, for the content-visibility estimate (bento.css)
   const size = {

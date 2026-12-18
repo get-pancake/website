@@ -77,12 +77,12 @@ Pancake maintains a company's GTM data, finds its buyers and starts the conversa
 - [Churn alerts](https://pancake.ai/use-cases/churn-alerts) — the customer's agent spots usage that drops and champions who leave, while the team can still act
 - [Ambassadors](https://pancake.ai/use-cases/ambassadors) — the customer's agent spots the users who live in the product and invites them to the ambassador program
 - [Bigger plans](https://pancake.ai/use-cases/bigger-plans) — the customer's agent spots small plans that grow fast inside big companies and creates a task for sales
-- [Warm contacts](https://pancake.ai/use-cases/warm-contacts) — the customer's agent finds who liked their posts, read their pricing or came to their webinar, and puts them first on the list
+- [Warm leads](https://pancake.ai/use-cases/warm-contacts) — the customer's agent catches everyone who likes a post, reads their pricing or starts a trial, and tells them who to write to first
 - [Market upsell](https://pancake.ai/use-cases/market-upsell) — the customer's agent sees when a customer raises, hires or gets a new leader, and gives the account owner a reason to call
 - [Fresh TAM](https://pancake.ai/use-cases/fresh-tam) — the customer's agent updates their CRM as soon as a company in their market changes, and tells the team in Slack
 - [Account story](https://pancake.ai/use-cases/account-story) — the customer's agent pulls every call, email and visit on an account into one story, and writes down what to do next
 - [Hot accounts](https://pancake.ai/use-cases/hot-accounts) — the customer's agent compares each target account with its usual week, and tells the team in Slack when one gets busy
-- [Missing roles](https://pancake.ai/use-cases/missing-roles) — the customer's agent checks who the team knows in each top account, finds the missing person and adds them to their CRM
+- [Who to contact](https://pancake.ai/use-cases/missing-roles) — the customer's agent checks who the team knows in each top account, finds the missing person and adds them to their CRM
 - [Pricing](https://pancake.ai/pricing) — compare Pay as you go, Growth and Enterprise ([Markdown](https://pancake.ai/pricing.md))
 - [Example Plays](https://pancake.ai/plays) — 120 example Plays for 40 kinds of B2B business, grouped by how each Play finds people, plus funding, lookalikes, role match, web evidence and reactions to one post
 - [Recently funded startups](https://pancake.ai/plays/recently-funded-startups) — Plays that find startups with a dated funding round, then the people to sell to there

@@ -535,6 +535,10 @@ export type BentoResolved = {
   size: { gridU: number; tabletPx: number; tabletU: number; flowU: number; flowGaps: number };
 };
 
+/** Some of the cards only, for a page that shows a few (a use case page: three, from three companies). */
+export const bentoOf = (slots: readonly BentoSlotId[]) =>
+  Object.fromEntries(BENTO_SLOT_IDS.map((id) => [id, slots.includes(id) ? BENTO_ENTRIES[id] : []])) as unknown as BentoEntries;
+
 /**
  * What the section renders, or null when it must not render: a final card wins its slot; a
  * placeholder fills it only when `showPlaceholders` (dev / preview, lib/placeholders.ts); an empty

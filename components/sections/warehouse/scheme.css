@@ -189,6 +189,10 @@
   font-weight: 650;
   margin-right: 2px;
 }
+/* what your agent says of an account goes out to the left of it, clear of the window (cases/account.js) */
+.hs-note[data-tag^="account-next"] {
+  --left: clamp(4px, var(--x) - 86%, 100cqw - 100% - 4px);
+}
 .hs-note [data-words] {
   font-variant-numeric: tabular-nums;
 }
@@ -214,6 +218,22 @@
   color: var(--lp-ink-90);
 }
 
+/* what a use case takes of the warehouse (Layers.tsx) */
+.lp .hs-from {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+.lp .hs-from > b {
+  border-radius: 6px;
+  color: var(--lp-ink-100);
+  font: 600 0.94em / 23px var(--lp-font-cond);
+  height: 24px;
+  letter-spacing: -0.005em;
+  padding: 0 7px;
+}
 @media (max-width: 560px) {
   .hs-note {
     border-radius: 9px;
@@ -273,7 +293,7 @@
 }
 @media (min-width: 1025px) {
   .lp-home .lp-kitchen--sky + .lp-bento--sky > .lp-bento__inner {
-    padding-top: calc(var(--lp-air) - 126px); /* rhythm.css */
+    padding-top: calc(var(--lp-air) - clamp(111px, 8.7vw, 146px)); /* rhythm.css, less what the picture leaves */
   }
   main.lp-home > .lp-kitchen--sky + .lp-bento--sky {
     contain-intrinsic-size: auto calc(27px + var(--lp-air) + var(--lp-bento-grid-u, 1141) * min(1px, (100vw - 64px) / 1136));

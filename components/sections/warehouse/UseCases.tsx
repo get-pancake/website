@@ -1,9 +1,9 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { CaseScene } from "./Case";
-import { LAYERS } from "./data";
+import { Layers } from "./Layers";
 import { TurnNames, useTurns, useWatched } from "./Turns";
 import { placeOf, USE_CASES } from "./use-cases";
 
@@ -22,15 +22,7 @@ function Proof({ id, all }: { id: string; all: string }) {
   const { page, title, layers } = USE_CASES.find((u) => u.id === id)!;
   return (
     <>
-      <p className="hs-uc__from">
-        {layers.map((layer, i) => (
-          <Fragment key={layer}>
-            {i ? <span aria-hidden="true">+</span> : null}
-            <b style={{ background: LAYERS[layer].tone }}>{LAYERS[layer].name}</b>
-          </Fragment>
-        ))}
-        <span>in one warehouse</span>
-      </p>
+      <Layers of={layers} />
       <a className="hs-uc__go" href={`${all}/${page}`} aria-label={`See how it works: ${title}`}>
         See how it works
         {arrow}

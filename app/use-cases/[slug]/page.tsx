@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 
-import { hrefOf, pageOf, USE_CASE_PAGES, USE_CASES_PATH } from "@/components/sections/warehouse/use-cases/data";
+import { hrefOf, pageOf, titleOf, USE_CASE_PAGES, USE_CASES_PATH } from "@/components/sections/warehouse/use-cases/data";
 import { UseCasePage } from "@/components/sections/warehouse/use-cases/UseCasePage";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
@@ -20,7 +20,7 @@ export function generateMetadata({ params }: Props): Metadata {
   const page = pageOf(params.slug);
   if (!page) return {};
   const path = hrefOf(page);
-  const title = `${page.title} | Pancake`;
+  const title = `${titleOf(page)} | Pancake`;
   return {
     title,
     description: page.lede,
@@ -40,7 +40,7 @@ export default function Page({ params }: Props) {
         "@type": "WebPage",
         "@id": url,
         url,
-        name: page.title,
+        name: titleOf(page),
         description: page.lede,
         inLanguage: "en-US",
         isPartOf: { "@id": `${SITE_ORIGIN}/#website` },

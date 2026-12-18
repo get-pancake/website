@@ -7,6 +7,7 @@
  *   node scripts/home-scheme-stills.mjs            # every still
  *   node scripts/home-scheme-stills.mjs churn      # only that one
  *   node scripts/home-scheme-stills.mjs pieces     # the small things alone (public/lp-scheme/piece)
+ *   node scripts/home-scheme-stills.mjs pieces robot person-pink   # only those, new ones too
  *
  * Run it after a change to a scene, with the site running (npm run dev). ORIGIN says where, if it
  * is not http://localhost:3000. A still is the picture of one moment (`at`, in stills.json), and the
@@ -94,7 +95,8 @@ for (const id of wanted) {
     await context.close();
   }
 }
-for (const name of alone ? readdirSync(PIECES).map((file) => file.replace(".webp", "")) : []) {
+const pieces = process.argv.slice(3).length ? process.argv.slice(3) : readdirSync(PIECES).map((file) => file.replace(".webp", ""));
+for (const name of alone ? pieces : []) {
   const context = await browser.newContext({ viewport: { width: 700, height: 600 }, deviceScaleFactor: name === "robot" ? 1.2 : 0.8 });
   await context.route((url) => url.origin !== new URL(ORIGIN).origin, (route) => route.abort());
   const page = await context.newPage();

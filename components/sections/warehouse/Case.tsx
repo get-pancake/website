@@ -4,7 +4,7 @@ import { useRef, type CSSProperties, type ReactNode } from "react";
 
 import { createCase } from "./cases";
 import { CO, type Company } from "./data";
-import { MadeUpMark, markPicture, type Mark } from "./Source";
+import { MadeUpMark, markPicture, SOURCES, type Mark } from "./Source";
 import stills from "./stills.json";
 import { useScene } from "./useScene";
 
@@ -44,18 +44,20 @@ export function Tag({ id, co, icon, small, children }: { id: string; co?: Compan
   );
 }
 
-/** what happened there, then what they answered: the visitor's own example data. In the order of the
-    mailboxes (cases/sequences.js) */
-const SIGNALS: readonly [Company, string][] = [
-  ["Framer", "New signup"],
-  ["Figma", "Asked about pricing"],
-  ["Webflow", "Came to your webinar"],
-  ["Supabase", "3 people on your docs"],
-  ["Miro", "Liked your post"],
-  ["Notion", "Opened your proposal"],
-  ["Linear", "Back on your pricing page"],
+/** the news at a customer, then what they answer. In the order of the mailboxes (cases/market.js) */
+const MARKET: readonly (readonly [news: string, yes: string])[] = [
+  ["Raised a Series B", "Good timing, yes"],
+  ["New VP of Sales", "Happy to talk"],
+  ["Hiring 12 reps", "Yes, for all 12"],
+  ["Opened a London office", "Yes, London too"],
+  ["Bought a competitor", "Let’s bring them in"],
+  ["Raised a Series C", "Good timing. Tuesday?"],
+  ["New CRO", "Let’s talk"],
 ];
-const REPLIES = ["Yes, tell me more", "Happy to talk", "Yes, send me a time", "Good timing, yes", "Let’s do it", "Sure, this week?", "Good timing. Tuesday?"];
+/** what comes next at each account (cases/account.js) */
+const NEXT = ["Send the security pack", "Offer the Berlin rollout"];
+/** the tools a story comes from, in the scene */
+const TOOLS = Object.fromEntries(Object.values(SOURCES).map(({ name, src }) => [name, src]));
 
 /** how somebody comes to you, in the order they come (cases/leads.js) */
 const LEADS: readonly [Company, string][] = [
@@ -194,35 +196,37 @@ const TAGS: Record<string, ReactNode> = {
       ])}
     </>
   ),
-  sequences: (
+  market: MARKET.flatMap(([news, yes], i) => [
+    <Tag key={news} id={`market-${i}`} icon={MADE_UP[i]}>
+      {news}
+    </Tag>,
+    <Tag key={yes} id={`market-yes-${i}`} small="yes">
+      {yes}
+    </Tag>,
+  ]),
+  account: (
     <>
-      {SIGNALS.map(([co, line], i) => (
-        <Tag key={co} id={`seq-signal-${i}`} co={co}>
-          {line}
-        </Tag>
-      ))}
-      {REPLIES.map((line, i) => (
-        <Tag key={line} id={`seq-reply-${i}`} small="yes">
+      <Tag id="account-ask" small="say">
+        Catch me up
+      </Tag>
+      {NEXT.map((line, i) => (
+        <Tag key={line} id={`account-next-${i}`} small="yes">
           {line}
         </Tag>
       ))}
     </>
   ),
-  apps: (
-    <Tag id="apps-ask" small="say">
-      I need a call list
-    </Tag>
-  ),
 };
 
-export function CaseScene({ id, time, label, wanted }: { id: string; time?: number; label: string; wanted?: boolean }) {
+/** `first`: the picture of the top of a page, so it loads at once */
+export function CaseScene({ id, time, label, wanted, first }: { id: string; time?: number; label: string; wanted?: boolean; first?: boolean }) {
   const stage = useRef<HTMLDivElement>(null);
-  useScene(stage, id, (el, options) => createCase(id, el, { logos: CO, marks: MADE_UP.map((of) => markPicture(of, el)), ...options, time: time ?? STILLS[id].at }), time, wanted);
+  useScene(stage, id, (el, options) => createCase(id, el, { logos: { ...CO, ...TOOLS }, marks: MADE_UP.map((of) => markPicture(of, el)), ...options, time: time ?? STILLS[id].at }), time, wanted);
   return (
     <div className="hs-scene" data-scene={id} ref={stage} role="img" aria-label={label}>
       <span className="hs-face" aria-hidden="true" />
       {/* eslint-disable-next-line @next/next/no-img-element -- drawn at its own size from the scene */}
-      <img className="hs-still" src={`/lp-scheme/still/${id}.webp`} srcSet={`/lp-scheme/still/${id}-1280.webp 1280w, /lp-scheme/still/${id}.webp 1920w`} sizes="(max-width: 900px) 108vw, 700px" alt="" loading="lazy" decoding="async" />
+      <img className="hs-still" src={`/lp-scheme/still/${id}.webp`} srcSet={`/lp-scheme/still/${id}-1280.webp 1280w, /lp-scheme/still/${id}.webp 1920w`} sizes="(max-width: 900px) 108vw, 700px" alt="" decoding="async" {...(first ? { fetchPriority: "high" } : { loading: "lazy" })} />
       {TAGS[id]}
     </div>
   );
