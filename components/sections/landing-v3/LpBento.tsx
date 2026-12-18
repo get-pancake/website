@@ -270,6 +270,7 @@ function KpiCard({ card }: { card: BentoKpiCard }) {
     <>
       <Logo logo={card.logo} />
       <p className="lp-bento__kpi">
+        {card.before ? <span className="lp-bento__label">{card.before} </span> : null}
         <span className="lp-bento__value">{card.value}</span>{" "}
         <span className="lp-bento__label">{card.label}</span>
       </p>

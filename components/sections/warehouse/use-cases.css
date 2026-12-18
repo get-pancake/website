@@ -18,7 +18,7 @@
 /* the homepage's air (rhythm.css): the logos hold 102 of it over the heading */
 @media (min-width: 1025px) {
   .lp-home .hs-uc {
-    padding: calc(var(--lp-air) - 102px) 0 var(--lp-air);
+    padding: calc(var(--lp-air) - 102px) 0 calc(var(--lp-air) - 86px); /* the bottle has some of it too */
   }
 }
 /* the heading over both, then the names on the left and the stage on the right */

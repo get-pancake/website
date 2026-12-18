@@ -357,7 +357,7 @@ if (!named.length) {
     });
   }
 }
-/* Bento KPI cards (V2 4911:762, decisions §9): customer-stated figures. A figure such as "10%+" is
+/* Bento KPI cards (V2 4911:762, decisions §9): customer-stated figures. A figure such as "30%" is
  * code-like to the string reader above and its label sits in another string, so no rule ever sees
  * the pair. They are checked here instead: every KPI card of lp-bento-data.ts, as "value label",
  * must be on this list, each with its source. Anything else fails until a human adds it here.
@@ -366,11 +366,11 @@ if (!named.length) {
  * Sources: artifacts/landing-v2-figma/specs/updates/_bento-real-testimonials.md (founder 2026-10-11),
  * which also holds the message's wording and link: this repository is public, so neither is here. */
 const BENTO_KPI_ALLOW = new Map([
-  // Praxis: Diana Khramina's own figure. Stated in a message to Tristan on 2026-09-18 and on
-  // camera in her testimonial (Praxis individual cut): "my reply rate is above 10% on most of
+  // Praxis: how high Diana Khramina's reply rates go, agreed with her on 2026-12-18. On camera (Praxis
+  // individual cut) she gives the one of most of them: "my reply rate is above 10% on most of
   // campaigns I'm running".
-  ["10%+ reply rate", "Praxis, Diana Khramina"],
-  // Praxis: same message, and the next sentence of the same film: "So it helped me to book at
+  ["Up to 30% reply rate", "Praxis, Diana Khramina"],
+  // Praxis: a message of 2026-09-18, and the next sentence of the same film: "So it helped me to book at
   // least 10 meetings per week".
   ["10+ meetings booked a week", "Praxis, Diana Khramina"],
   // Kinro: Pierre-Alexandre Kamienny on camera, "Pancake helped me book 15 meetings last week"
