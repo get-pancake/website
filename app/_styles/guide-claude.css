@@ -733,16 +733,6 @@
   }
 }
 
-/* ── final CTA (LpCta): the code line under Start free ── */
-.lp-guide .lp-cta__note {
-  color: var(--lp-subtle-text);
-  font-family: var(--lp-font-sans);
-  font-size: var(--lp-text-sm);
-  font-weight: 600;
-  line-height: 20px;
-  margin-top: -32px; /* the card's 48px column gap, tightened to 16 */
-}
-
 /* ── connect pages (/chatgpt, /codex: ConnectPage, 2026-10-17): the guide's step rows and copy
    blocks; these are the few pieces of their own ── */
 .lp-connect p.cn-start {

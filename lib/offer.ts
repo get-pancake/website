@@ -1,4 +1,4 @@
-import { DEMO_PAGE_PATH } from "@/lib/booking";
+import { DEMO_CALL, DEMO_PAGE_PATH } from "@/lib/booking";
 
 /** Public GTM warehouse plans. Keep public/pricing.md, public/llms.txt and
  * article references in sync. Existing research plans live in lib/pricing.ts. */
@@ -114,6 +114,9 @@ export const OFFER_LINES = {
 export const CLOSING = {
   title: "See Pancake in action",
   body: "Bring one account you want to understand. We’ll show you what your agent can do with its history.",
+  /** One line under Book a demo, the demo page's own words. It holds for everyone who books,
+      whoever opens the calendar at once and whoever waits for it (docs/demo-policy.md). */
+  note: `${DEMO_CALL.minutes} minutes with François, our co-founder.`,
 } as const;
 
 /**
