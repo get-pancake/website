@@ -310,14 +310,16 @@
 /* "The revenue data warehouse for agents" (2026-12-14). Display type set tight: line height 0.95,
    tracking -0.03em.
    Desktop: ONE line (2026-12-17, "le h1 fait deux lignes v. 1 ligne pour Exa"; it was 96 px on two),
-   64 px as Attio's and Ramp's centred one-line H1s (Exa 56). The line is 15.12 em: 968 px wherever it
-   has room, else the column over 15.45 (2 % over its width: Safari draws the condensed face wider).
+   then bigger on that line ("le h1 il peut etre plus gros tout en etant une ligne non ?"; 64 px first,
+   as Attio's and Ramp's). 5 % of the window's width: the line is 15.12 em, so it takes three quarters
+   of the window and leaves an eighth on each side, Safari's wider drawing (2 %) included. 72 px at
+   1440, 64 at 1280, 80 from 1600 up, 56 at least.
    Tablets: "The revenue data warehouse / for agents", the long line 11.06 em, the column over 11.3,
    96 px at most. Phones: "The revenue / data warehouse / for agents", "data warehouse" (6.16 em)
    filling the column, at most 56 px. */
 .lp-hero--home #lp-hero-title {
   font: inherit;
-  font-size: min(64px, calc((100vw - 96px) / 15.45));
+  font-size: clamp(56px, 5vw, 80px);
   letter-spacing: -0.03em;
   line-height: 0.95;
   margin: 0;
