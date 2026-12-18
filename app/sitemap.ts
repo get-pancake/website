@@ -27,7 +27,7 @@ function safeDate(value: string | undefined): Date {
 const OFFER_CHANGED = "2026-12-17";
 
 /** The use cases (warehouse/use-cases/data.ts): move it when their words change. */
-const USE_CASES_CHANGED = "2026-12-16";
+const USE_CASES_CHANGED = "2026-12-18";
 
 /** The hub changes when any listed page does: its lastmod = the newest approved config date. */
 function maxUpdated(): string {
@@ -91,9 +91,12 @@ function newestPostDate(): Date {
  * 2026-12-16: the homepage was rebuilt around the GTM warehouse, and /use-cases with its nine pages
  * are new (USE_CASES_CHANGED). /white-glove left the site (a 301 to /demo, next.config.mjs), and so
  * did the pages and posts of the older stories (lib/retired-pages.mjs).
+ *
+ * 2026-12-18: the homepage's use cases, reasons and testimonials changed, and so did the nine use case
+ * pages (USE_CASES_CHANGED).
  */
 const STATIC_PAGES: { path: string; updated: string; priority: number }[] = [
-  { path: "", updated: OFFER_CHANGED, priority: 1.0 },
+  { path: "", updated: USE_CASES_CHANGED, priority: 1.0 },
   { path: USE_CASES_PATH, updated: USE_CASES_CHANGED, priority: 0.8 },
   ...USE_CASE_PAGES.map((page) => ({ path: hrefOf(page), updated: USE_CASES_CHANGED, priority: 0.8 })),
   { path: "/pricing", updated: OFFER_CHANGED, priority: 0.8 },

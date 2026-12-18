@@ -542,7 +542,7 @@ body:has(main.lp) {
    tailles d'avant sur mobile aussi"). The ≤767 recompose never fixed a
    width — the pills hugged their 11-char labels: "Get started" 79.31/95.19
    + padding → 109/135. Pinned here so the shorter/longer labels don't move
-   them; the lg pricing pill keeps its own 100% rule (pricing.css, 0,3,0).
+   them.
    The secondary takes the primary's 135 too — the founder wants the pair
    the same size wherever the two sit side by side ("Book a call" used to
    hug 2px narrower); "Book a demo" trades 5px of side padding for the

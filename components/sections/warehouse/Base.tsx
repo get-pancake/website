@@ -6,7 +6,7 @@ import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "rea
 import { ClaudeMark, CodexMark, GrokBotMark, MuseMark } from "@/components/sections/landing-v3/LpAgentMarks";
 
 import { CORNERS, SMALL, SPOTS } from "./base/layout";
-import { MARKS, type MarkId } from "./data";
+import { LAYERS, MARKS, type MarkId } from "./data";
 import stills from "./stills.json";
 import { useScene } from "./useScene";
 
@@ -18,15 +18,18 @@ import { useScene } from "./useScene";
 
 const logos = (ids: readonly MarkId[]) => ids.map((id) => <img key={id} src={MARKS[id].src} alt={MARKS[id].name} />);
 
-const TAGS: readonly { id: string; label?: string; things: ReactNode }[] = [
+/** `out`: what the warehouse feeds, on the right. On the left a tool's own marks say what it is; the
+    market is not a tool of the visitor's, so its sign says its name, and how much there is */
+const TAGS: readonly { id: string; label?: string; out?: boolean; things: ReactNode }[] = [
   { id: "crm", things: logos(["hubspot", "salesforce", "attio"]) },
   { id: "product", things: logos(["posthog", "analytics"]) },
   { id: "billing", things: logos(["stripe"]) },
   {
     id: "market",
+    label: "Market data",
     things: (
       <>
-        {logos(["crunchbase", "indeed"])}
+        {logos(["crunchbase", "indeed", "g2", "similarweb"])}
         <b>50+</b>
       </>
     ),
@@ -34,6 +37,7 @@ const TAGS: readonly { id: string; label?: string; things: ReactNode }[] = [
   {
     id: "ai",
     label: "AI agents",
+    out: true,
     things: (
       <>
         <ClaudeMark />
@@ -43,18 +47,13 @@ const TAGS: readonly { id: string; label?: string; things: ReactNode }[] = [
       </>
     ),
   },
-  { id: "crm-out", label: "CRM", things: logos(["hubspot", "salesforce", "attio"]) },
-  { id: "apps", label: "Custom apps", things: null },
+  { id: "crm-out", label: "CRM", out: true, things: logos(["hubspot", "salesforce", "attio"]) },
+  { id: "apps", label: "Custom apps", out: true, things: null },
 ];
 
 /** the names of the layers are on their plates, in the scene. On a phone they would be too small to
     read there: the plates go, and the page says them beside the layers, in the same colours */
-const NAMES: readonly [string, string, string][] = [
-  ["crm", "CRM", "var(--lp-yellow-30)"],
-  ["product", "Product", "var(--lp-pink-30)"],
-  ["billing", "Billing", "var(--lp-purple-30)"],
-  ["market", "Market", "var(--lp-green-20)"],
-];
+const NAMES = Object.entries(LAYERS);
 
 export function Base({ time }: { time?: number }) {
   const stage = useRef<HTMLDivElement>(null);
@@ -96,13 +95,13 @@ export function Base({ time }: { time?: number }) {
           <source media={`(max-width: ${SMALL}px)`} srcSet="/lp-scheme/still/base-small.webp" />
           <img src="/lp-scheme/still/base.webp" srcSet="/lp-scheme/still/base-1280.webp 1280w, /lp-scheme/still/base.webp 2560w" sizes="min(100vw, 1280px)" alt="" />
         </picture>
-        {NAMES.map(([id, name, tone]) => (
+        {NAMES.map(([id, { name, tone }]) => (
           <span key={id} className="hs-base__name" aria-hidden="true" style={{ "--x": `${CORNERS[id][0]}cqw`, "--y": `${CORNERS[id][1]}cqh`, background: tone } as CSSProperties}>
             {name}
           </span>
         ))}
         {TAGS.map((t) => (
-          <div key={t.id} className="hs-base__tag" data-out={t.label ? "" : undefined} style={{ "--x": `${SPOTS[t.id][0]}cqw`, "--y": `${SPOTS[t.id][1]}cqh` } as CSSProperties}>
+          <div key={t.id} className="hs-base__tag" data-out={t.out ? "" : undefined} data-tag-id={t.id} style={{ "--x": `${SPOTS[t.id][0]}cqw`, "--y": `${SPOTS[t.id][1]}cqh` } as CSSProperties}>
             {t.label ? <strong>{t.label}</strong> : null}
             {t.things}
           </div>

@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 
-import { groupsOfUseCases, USE_CASE_PAGES, USE_CASES_PATH, hrefOf } from "@/components/sections/warehouse/use-cases/data";
+import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
+import { groupsOfUseCases, USE_CASE_PAGES, USE_CASES_PATH, hrefOf, titleOf } from "@/components/sections/warehouse/use-cases/data";
 import { Tiles } from "@/components/sections/warehouse/use-cases/Tiles";
 import { Shell } from "@/components/sections/warehouse/use-cases/UseCasePage";
+import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 import { social } from "@/lib/social-meta";
@@ -39,7 +41,7 @@ const jsonLd = {
     itemListElement: USE_CASE_PAGES.map((page, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      name: page.title,
+      name: titleOf(page),
       url: `${SITE_ORIGIN}${hrefOf(page)}`,
     })),
   },
@@ -51,7 +53,10 @@ export default function UseCasesHub() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <section className="uc-top" id="main-content" tabIndex={-1}>
         <h1 className="lp-title-section">{HEADING}</h1>
-        <p>{LEDE}</p>
+        <p className="uc-lede">{LEDE}</p>
+        <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--demo" data-analytics-id="call_hero">
+          Book a demo
+        </LpFxLink>
       </section>
       {groupsOfUseCases().map(({ id, name, line, pages }) => (
         <section key={id} className="uc-group" aria-labelledby={`uc-group-${id}`}>

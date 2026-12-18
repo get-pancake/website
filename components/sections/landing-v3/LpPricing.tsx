@@ -34,7 +34,6 @@ export function LpPricing({ sky = false }: { sky?: boolean } = {}) {
         <div className="lp-price-ctas">
           <LpFxLink
             href={OFFER.cta.href}
-            size="lg"
             className="lp-price-cta lp-btn--demo"
             data-analytics-id="call_pricing_card"
           >

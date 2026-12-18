@@ -1,9 +1,10 @@
-// The four pictures of "Why a data warehouse matters for GTM", one a reason:
+// The five pictures of "What you get from one GTM warehouse", one a reason:
 //   truth    five kinds of data come in, and make one view of an account
+//   story    one person on one road: every touch, up to a new company
 //   builds   each piece of work stands on the one before, and lifts the account
 //   dots     three sources, one account they all have: a line goes through its three dots
 //   agents   the same context goes out to every agent
-// The same account is in the four. The colours and the robots are the ones of the warehouse at the
+// The same account is in all of them. The colours and the robots are the ones of the warehouse at the
 // top of the page.
 
 import * as THREE from "three";
@@ -226,7 +227,115 @@ export const truth = {
   },
 };
 
-/* ── 2. context that compounds ── */
+/* ── 2. one person, the whole way ── */
+
+/** the touches, in the order they happen, on x and z. Here a tone only tells one from the next */
+const STOPS = [
+  { data: CRM, at: [-4.9, 2.5] },
+  { data: PRODUCT, at: [-2.45, 0.35] },
+  { data: TALKS, at: [0.1, 1.95] },
+  { data: ENRICHMENT, at: [2.45, -0.2] },
+  { data: SIGNALS, at: [4.75, -2.0] },
+];
+const STOP = { r: 0.92, h: 0.16 };
+const LANE = { r: 0.5, flat: 0.14 }; // the road
+const AHEAD = 0.62; // the person walks in front of what stands on a stop
+/** where the road comes into the picture */
+const COMES = [-7.4, 2.75];
+
+/** somebody: the little stack of the warehouse's use cases, seen from the front */
+const person = (position, s = 1) => {
+  const layer = (color, y, x) => mesh(puck(0.5, 0.235, 0.095, 48), soft(color, 0.7), [x, y, 0]);
+  const head = group([0, 0.46, 0], layer(C.yellow20, 0, 0), mesh(puck(0.4, 0.02, 0.008, 48), soft(C.yellow30, 0.7), [0, 0.226, 0]));
+  [-0.13, 0.13].forEach((x) => {
+    const eye = mesh(sphere(1, 20, 14), ceramic(C.plum, 0.2, 1), [x, 0.246, 0.1]);
+    eye.scale.set(0.072, 0.03, 0.126);
+    head.add(eye);
+  });
+  head.rotation.x = 0.3;
+  const g = group(position, layer(C.pink20, 0, -0.03), layer(C.purple20, 0.205, 0.04), head, ...[-1, 1].map((k) => mesh(sphere(0.115, 20, 14), soft(C.ink0, 0.6), [k * 0.56, 0.36, 0.16])));
+  g.scale.setScalar(s);
+  return g;
+};
+/** an ad: a billboard */
+const billboard = (position) =>
+  facing(
+    position,
+    ...[-0.42, 0.42].map((x) => mesh(cylinder(0.05, 0.05, 0.6, 12), soft(C.plum, 0.5), [x, 0.3, -0.02])),
+    mesh(panel(1.42, 0.9, 0.18, 0.14, 0.04), soft(C.ink0, 0.5), [0, 0.98, 0]),
+    mesh(panel(1.2, 0.68, 0.1, 0.05, 0.015), soft(CRM.tone, 0.55), [0, 0.98, 0.12]),
+    mesh(panel(0.5, 0.12, 0.055, 0.05, 0.015), soft(C.ink0, 0.6), [-0.24, 1.08, 0.155]),
+    mesh(panel(0.34, 0.12, 0.055, 0.05, 0.015), soft(C.ink0, 0.6), [-0.32, 0.87, 0.155]),
+    mesh(sphere(0.15, 24, 18), soft(C.ink0, 0.5), [0.33, 0.98, 0.16]),
+  );
+/** an event: its tent */
+const tent = (position) => {
+  const gate = mesh(panel(0.34, 0.5, 0.16, 0.05, 0.015), soft(C.plum, 0.6), [0, 0.25, 0.6]);
+  return group(
+    position,
+    mesh(puck(0.64, 0.56, 0.06, 56), soft(C.ink0, 0.5)),
+    gate,
+    mesh(lathe("tent", [[0, 1.3], [0.06, 1.2], [0.2, 0.96], [0.46, 0.7], [0.8, 0.52], [0.8, 0.44], [0, 0.44]].reverse(), 56), soft(PRODUCT.tone, 0.5)),
+    mesh(cylinder(0.025, 0.025, 0.42, 10), soft(C.plum, 0.5), [0, 1.4, 0]),
+    mesh(panel(0.34, 0.2, 0.05, 0.04, 0.012), soft(C.yellow30, 0.55), [0.18, 1.5, -0.02]),
+  );
+};
+/** a like */
+const like = (position) => {
+  const line = new THREE.Shape();
+  line.moveTo(0, -0.62);
+  line.bezierCurveTo(-0.3, -0.36, -0.72, -0.08, -0.72, 0.28);
+  line.bezierCurveTo(-0.72, 0.6, -0.26, 0.74, 0, 0.36);
+  line.bezierCurveTo(0.26, 0.74, 0.72, 0.6, 0.72, 0.28);
+  line.bezierCurveTo(0.72, -0.08, 0.3, -0.36, 0, -0.62);
+  const g = new THREE.ExtrudeGeometry(line, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.1, bevelOffset: -0.1, bevelSegments: 5, curveSegments: 24 });
+  return facing(position, mesh(smooth(g), soft(TALKS.tone, 0.42), [0, 0.74, -0.06]));
+};
+/** a message */
+const letter = (position) => {
+  const flap = new THREE.Shape([new THREE.Vector2(-0.56, 0.36), new THREE.Vector2(0.56, 0.36), new THREE.Vector2(0, -0.12)]);
+  const g = new THREE.ExtrudeGeometry(flap, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.03, bevelSegments: 3 });
+  return facing(position, mesh(panel(1.34, 0.92, 0.16, 0.16, 0.045), soft(ENRICHMENT.tone, 0.5), [0, 0.62, 0]), mesh(smooth(g), soft(C.ink0, 0.55), [0, 0.63, 0.16]));
+};
+
+export const story = {
+  size: SIZE,
+  camera: { ...CAMERA, look: [0, 0.55, 0] },
+  reach: 11,
+  build(s) {
+    const through = [COMES, ...STOPS.map(({ at }) => at)];
+    const curve = new THREE.CatmullRomCurve3(through.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, "catmullrom", 0.5);
+    const legs = STOPS.length;
+    const part = (from, to, n) => Array.from({ length: n + 1 }, (_, i) => curve.getPoint((from + ((to - from) * i) / n) / legs));
+    const road = (points, r, color, y) => {
+      const m = mesh(tube(points.map((p) => [p.x, 0, p.z]), r, points.length * 5), soft(color, 0.62));
+      m.scale.y = LANE.flat;
+      m.position.y = r * LANE.flat + y;
+      return s.add(m);
+    };
+    s.layer("road", road(part(0, legs, 90), LANE.r, C.ink30, 0));
+    STOPS.forEach(({ data }, k) => s.layer(`leg${k}`, road(part(k, k + 1, 22), LANE.r * 0.56, data.tone, 2 * LANE.r * LANE.flat - 0.06), { shadow: false }));
+    s.layer("plate", STOPS.map(({ at: [x, z] }) => s.add(mesh(puck(STOP.r, STOP.h, 0.07, 72), soft(C.ink0, 0.6), [x, 0.05, z]))));
+    const deck = STOP.h + 0.05;
+    const things = [billboard, tent, like, letter, (at) => office(at, 0.92)];
+    STOPS.forEach(({ data, at: [x, z] }, k) => {
+      s.layer(`on${k}`, [s.add(mesh(puck(STOP.r - 0.13, 0.05, 0.02, 72), soft(data.pale, 0.7), [x, deck - 0.02, z])), s.add(things[k]([x, deck + 0.02, z - 0.16]))], { floor: deck });
+      s.anchor(`stop${k}`, [x, deck, z + AHEAD]);
+      s.anchor(`over${k}`, [x, deck + (k === 4 ? 2.0 : 1.75), z - 0.16]);
+      s.anchor(`under${k}`, [x, 0, z + STOP.r]);
+    });
+    const [x, z] = STOPS[legs - 1].at;
+    s.layer("who", s.add(person([x, deck + 0.02, z + AHEAD], 0.94)), { floor: deck });
+    // the way of the person: on the road, then in front of what stands on the stop
+    for (let k = 0; k < legs; k++)
+      s.line(
+        `leg${k}`,
+        part(k, k + 1, 14).map((p, i) => [p.x, deck, p.z + AHEAD * (k ? (i / 7 - 1) ** 2 : (i / 14) ** 2)]),
+      );
+  },
+};
+
+/* ── 3. context that compounds ── */
 
 const STEP = { h: 1.18, d: 2.8, right: 5.3 };
 const LEFTS = [-5.7, -2.2, 0.95];
@@ -258,7 +367,7 @@ export const builds = {
   },
 };
 
-/* ── 3. connect the dots across sources ── */
+/* ── 4. connect the dots across sources ── */
 
 /** the frame of a sheet, lying on y = 0 */
 function frame(w, d, h, wide, r) {
@@ -313,7 +422,7 @@ export const dots = {
   },
 };
 
-/* ── 4. every agent on the same context ── */
+/* ── 5. every agent on the same context ── */
 
 const SEATS = [-3.85, 0, 3.85];
 const HOME = { x: -3.8, r: 2.35, h: 0.34 };

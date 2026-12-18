@@ -130,7 +130,7 @@
   .lp-bento__grid[data-layout="full"] > [data-slot="quoteA"] { grid-area: qa; }
   .lp-bento__grid[data-layout="full"] > [data-slot="kpiA"] { grid-area: ka; }
   .lp-bento__grid[data-layout="full"] > [data-slot="kpiB"] { grid-area: kb; }
-  .lp-bento__grid[data-layout="full"] > [data-slot="quoteC"] { grid-area: kc; }
+  .lp-bento__grid[data-layout="full"] > [data-slot="kpiC"] { grid-area: kc; }
   .lp-bento__grid[data-layout="full"] > [data-slot="quoteB"] { grid-area: qb; }
   .lp-bento__grid[data-layout="full"] > [data-slot="videoSm"] { grid-area: vs; }
 }
@@ -203,7 +203,7 @@
   color: var(--lp-ink-0);
   pointer-events: none; /* the tile under it is one button */
 }
-/* A company whose logo we may not show (ERA Group, lp-bento-data.ts `typeset`): its name in
+/* A company whose logo we may not show (lp-bento-data.ts `typeset`): its name in
    the page's reading face, semibold, its capitals as tall as the wordmarks' 17 u letter body
    (Geist's cap height is 0.7 em), the cap top on the 48 padding line like theirs. */
 .lp .lp-bento__logo--type {
@@ -322,9 +322,9 @@
   object-fit: cover;
   width: calc(36 * var(--u));
 }
-/* ERA Group's card: no portrait blob to keep clear of, so its column takes the card's width (in
-   the phone stack, where it is a wide card, the quote then holds one line) */
-.lp-bento__card[data-slot="quoteC"] .lp-bento__col {
+/* a quote in the small corner card: no portrait blob to keep clear of, so its column takes the card's
+   width (in the phone stack, where it is a wide card, the quote then holds one line) */
+.lp-bento__card[data-slot="kpiC"] .lp-bento__col {
   width: auto;
 }
 /* quoteA: a first line longer than about 290 u runs under the blob (whose left edge is at 340

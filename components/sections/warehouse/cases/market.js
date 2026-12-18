@@ -1,5 +1,5 @@
-// High reply rate sequences. One letter at a time: something happens at a company (the "!"), your
-// agent writes to that one, and the flag of its mailbox goes up. Most of the flags are up.
+// Upsell when the market says it is time. One letter at a time: there is news at a customer (the "!"),
+// your agent writes to that one, and the flag of its mailbox goes up. Most of the flags are up.
 
 import * as THREE from "three";
 import { C } from "@/components/sections/landing-v3/kitchen/palette.js";
@@ -14,15 +14,16 @@ import { TOP, VIEW, agent, dye, lap, logoFace, makeLetter, openCase, pop, smooth
 
 const DEG = Math.PI / 180;
 // in the order the letters go out: from side to side. x and z are on the pad. The scene comes in on the
-// last two (stills.json): what they say is over nothing but the pad
+// last two (stills.json): what they say is over nothing but the pad. The customers do not exist: their
+// news would be a fact about a real one
 const BOXES = [
-  { co: "Framer", x: -1.15, z: 3.75 },
-  { co: "Figma", x: 3.05, z: -0.85 },
-  { co: "Webflow", x: 1.1, z: 3.25 },
-  { co: "Supabase", x: 1.25, z: -3.0 },
-  { co: "Miro", x: 3.1, z: 1.4 },
-  { co: "Notion", x: -0.95, z: 1.75 },
-  { co: "Linear", x: 1.1, z: 1.0 },
+  { co: "mark-0", x: -1.15, z: 3.75 },
+  { co: "mark-1", x: 3.05, z: -0.85 },
+  { co: "mark-2", x: 1.1, z: 3.25 },
+  { co: "mark-3", x: 1.25, z: -3.0 },
+  { co: "mark-4", x: 3.1, z: 1.4 },
+  { co: "mark-5", x: -0.95, z: 1.75 },
+  { co: "mark-6", x: 1.1, z: 1.0 },
 ];
 const STEP = 6; // seconds between two letters
 const LOOP = STEP * BOXES.length;
@@ -68,7 +69,7 @@ function makeBox(root, shapes, logo, { x, z }) {
   return { skin: dye(body), arm };
 }
 
-export async function createSequences(container, options) {
+export async function createMarket(container, options) {
   const stage = await openCase(container, { ...options, tone: TONE.purple });
   const { root, tex, kit, breath } = stage;
   const art = await stage.art(BOXES.map((b) => b.co));
@@ -113,7 +114,7 @@ export async function createSequences(container, options) {
     letters.forEach((l) => (l.visible = false));
     for (const b of boxes) {
       const u = mod(t - b.i * STEP, LOOP);
-      // 0 the signal, 2.3 the letter leaves, 3.45 it lands, 3.6 the answer, and all is still until the
+      // 0 the news, 2.3 the letter leaves, 3.45 it lands, 3.6 the answer, and all is still until the
       // next one; the flag goes down for the next round
       const sees = u < 0.7 ? pop(span(u, 0, 0.2)) * (1 - smooth(span(u, 0.4, 0.6))) : 0;
       b.sign.visible = sees > 0.02;
@@ -134,8 +135,8 @@ export async function createSequences(container, options) {
       b.arm.rotation.x = lerp(-96, 0, soft(u, 3.45, 3.9) * yes) * DEG;
       b.skin(C.ink30, TONE.purple.c30, smooth(span(u, 3.4, 3.7)) * yes);
       // what happened there, then what they answer
-      stage.tag(`seq-signal-${b.i}`, b.x, TOP + 1.95, b.z, Math.min(span(u, 0.4, 0.65), 1 - span(u, 2.65, 2.85)));
-      stage.tag(`seq-reply-${b.i}`, b.x, TOP + 1.95, b.z, Math.min(span(u, 3.6, 3.85), 1 - span(u, STEP - 0.15, STEP + 0.05)));
+      stage.tag(`market-${b.i}`, b.x, TOP + 1.95, b.z, Math.min(span(u, 0.4, 0.65), 1 - span(u, 2.65, 2.85)));
+      stage.tag(`market-yes-${b.i}`, b.x, TOP + 1.95, b.z, Math.min(span(u, 3.6, 3.85), 1 - span(u, STEP - 0.15, STEP + 0.05)));
     }
     const [n, u] = lap(t, STEP);
     const [was, to] = [n - 1, n].map((k) => boxes[mod(k, boxes.length)].look);

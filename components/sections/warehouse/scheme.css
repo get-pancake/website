@@ -16,7 +16,8 @@
   max-width: clamp(720px, (var(--lp-svh, 100svh) - 190px) * 8 / 5, 1280px);
   width: 100%;
 }
-/* the customers belong to the picture: right under it, and the room goes under their logos */
+/* the customers belong to the picture: right under it, and the room goes under their logos (the use
+   cases bring the rest of it, use-cases.css) */
 .hs-base + .lp-marquee {
   margin-bottom: 64px;
 }
@@ -114,17 +115,21 @@
   .hs-base__tag {
     border-radius: 6px;
     gap: calc(var(--size) * 9);
-    height: max(18px, calc(var(--size) * 36));
-    padding: 0 calc(var(--size) * 12);
+    height: max(21px, calc(var(--size) * 36));
+    padding: 0 max(6px, calc(var(--size) * 12));
   }
-  .lp .hs-base__tag b {
-    font: 600 max(10.5px, calc(var(--size) * 22)) / 1 var(--lp-font-cond);
+  .lp .hs-base__tag :is(strong, b) {
+    font: 600 max(12.5px, calc(var(--size) * 24)) / 1 var(--lp-font-cond);
+  }
+  .lp .hs-base__tag :is(svg, img) {
+    height: max(13px, calc(var(--size) * 24));
+    width: max(13px, calc(var(--size) * 24));
   }
   .lp .hs-base__name {
     border-radius: 5px;
     color: var(--lp-ink-100);
     display: block;
-    font: 600 max(10.5px, 2.7cqw) / 1 var(--lp-font-cond);
+    font: 600 max(12.5px, 2.9cqw) / 1 var(--lp-font-cond);
     left: var(--x);
     letter-spacing: -0.005em;
     padding: max(2px, 0.55cqw) max(5px, 1.3cqw) max(3px, 0.75cqw);
@@ -184,6 +189,10 @@
   font-weight: 650;
   margin-right: 2px;
 }
+/* what your agent says of an account goes out to the left of it, clear of the window (cases/account.js) */
+.hs-note[data-tag^="account-next"] {
+  --left: clamp(4px, var(--x) - 86%, 100cqw - 100% - 4px);
+}
 .hs-note [data-words] {
   font-variant-numeric: tabular-nums;
 }
@@ -209,6 +218,28 @@
   color: var(--lp-ink-90);
 }
 
+/* what a use case takes of the warehouse (Layers.tsx) */
+.lp .hs-from {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+.lp .hs-from > b {
+  border-radius: 6px;
+  color: var(--lp-ink-100);
+  font: 600 0.94em / 23px var(--lp-font-cond);
+  height: 24px;
+  letter-spacing: -0.005em;
+  padding: 0 7px;
+}
+/* a very narrow phone has room for the layers, not for the words after them */
+@media (max-width: 359px) {
+  .lp .hs-from > span:last-child {
+    display: none;
+  }
+}
 @media (max-width: 560px) {
   .hs-note {
     border-radius: 9px;
@@ -267,8 +298,11 @@
   padding-top: 16px;
 }
 @media (min-width: 1025px) {
+  .lp-home .lp-kitchen--sky + .lp-bento--sky > .lp-bento__inner {
+    padding-top: calc(var(--lp-air) - clamp(111px, 8.7vw, 146px)); /* rhythm.css, less what the picture leaves */
+  }
   main.lp-home > .lp-kitchen--sky + .lp-bento--sky {
-    contain-intrinsic-size: auto calc(169px + var(--lp-bento-grid-u, 1141) * min(1px, (100vw - 64px) / 1136));
+    contain-intrinsic-size: auto calc(27px + var(--lp-air) + var(--lp-bento-grid-u, 1141) * min(1px, (100vw - 64px) / 1136));
   }
 }
 @media (max-width: 900px) {

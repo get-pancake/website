@@ -3,18 +3,41 @@
 import { useEffect, useRef, useState } from "react";
 
 import { CaseScene } from "./Case";
+import { Layers } from "./Layers";
 import { TurnNames, useTurns, useWatched } from "./Turns";
 import { placeOf, USE_CASES } from "./use-cases";
 
 /** ms: the fade and the list are still by then. A set-up weighs a little on a slow device */
 const SETTLED = 1000;
 
+const arrow = (
+  <svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+    <path d="M2 7h10M8 3l4 4-4 4" />
+  </svg>
+);
+
+/** under the sentence of a use case: what it takes of the warehouse above, in the colours of its layers,
+    and the way to its page */
+function Proof({ id, all }: { id: string; all: string }) {
+  const { page, title, layers } = USE_CASES.find((u) => u.id === id)!;
+  return (
+    <>
+      <Layers of={layers} />
+      <a className="hs-uc__go" href={`${all}/${page}`} aria-label={`See how it works: ${title}`}>
+        See how it works
+        {arrow}
+      </a>
+    </>
+  );
+}
+
 /**
  * Right below the warehouse: the use cases. All the names are in view, and one stage shows the scene of
  * the one in front (Turns.tsx). The scenes share one frame, so the pad stays where it is and only what
- * happens on it changes. A link to one opens it. `all` is the page that lists them, if there is one.
+ * happens on it changes. Each one leads to its page, `all` is the one that lists them, and a link to a
+ * use case of this block opens it.
  */
-export function UseCases({ all }: { all?: string }) {
+export function UseCases({ all }: { all: string }) {
   const turns = useTurns(USE_CASES);
   const { at, order, pick, step } = turns;
   /** the scenes that are set up; the others show their still */
@@ -66,19 +89,15 @@ export function UseCases({ all }: { all?: string }) {
           The last GTM subscription <span>you’ll ever need</span>
         </h2>
         <div className="hs-uc__text">
-          <TurnNames turns={turns} run={watched && runs} labelledBy="hs-uc-title" panel={placeOf} />
-          {all ? (
-            <a className="hs-uc__all" href={all}>
-              See more use cases
-              <svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
-                <path d="M2 7h10M8 3l4 4-4 4" />
-              </svg>
-            </a>
-          ) : null}
+          <TurnNames turns={turns} run={watched && runs} labelledBy="hs-uc-title" panel={placeOf} more={(id) => <Proof id={id} all={all} />} />
+          <a className="hs-uc__all" href={all}>
+            All use cases
+            {arrow}
+          </a>
         </div>
         <div className="hs-uc__stage" data-place data-play={watched ? "" : undefined} ref={stage} {...turns.swipe}>
           {USE_CASES.map(({ id, label }, i) => (
-            <div key={id} className="hs-uc__scene" role="tabpanel" id={placeOf(id)} aria-labelledby={`${placeOf(id)}-tab`} aria-hidden={i === at ? undefined : true} data-on={i === at ? "" : undefined} style={{ zIndex: order.indexOf(i) }}>
+            <div key={id} className="hs-uc__scene" id={placeOf(id)} aria-hidden={i === at ? undefined : true} data-on={i === at ? "" : undefined} style={{ zIndex: order.indexOf(i) }}>
               <CaseScene id={id} label={label} wanted={up.includes(i)} />
             </div>
           ))}

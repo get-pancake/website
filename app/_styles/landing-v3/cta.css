@@ -72,6 +72,16 @@
   gap: 16px;
   justify-content: center;
 }
+/* the one small line under the button, close to it (two classes: .lp resets the margin of every
+   paragraph) */
+.lp-cta__content .lp-cta__note {
+  color: var(--lp-subtle-text);
+  font-family: var(--lp-font-sans);
+  font-size: var(--lp-text-sm);
+  font-weight: 600;
+  line-height: 20px;
+  margin-top: -32px; /* the column's 48px gap, tightened to 16 */
+}
 
 /* ── responsive ── */
 @media (max-width: 1360px) {

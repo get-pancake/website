@@ -120,6 +120,7 @@ const FILES = [
   // the warehouse homepage and the use case pages (2026-12-16)
   "components/sections/warehouse/Base.tsx",
   "components/sections/warehouse/Case.tsx",
+  "components/sections/warehouse/Layers.tsx",
   "components/sections/warehouse/UseCases.tsx",
   "components/sections/warehouse/Why.tsx",
   "components/sections/warehouse/data.ts",
@@ -167,10 +168,7 @@ const ALLOW = [
   // pages (plays-signals.ts). "130+ tools" (2026-11-12; it was "about 100"): the first feature and
   // the dive's agent line. Any other "N+" still fails, the old "30+" included.
   // and the customer count over the logos (2026-11-12, "Trusted by 390+ companies")
-  // and ERA Group's size over its quote in the bento (2026-11-16, founder: "nom de la boite avec
-  // # employes"): the company's own figures, "1,000+ specialists across 60+ countries"
-  // (eragroup.com/about), never ours
-  [BANNED.find(([, label]) => label === "job-count threshold")[0], /\b50\+ data providers\b|\b130\+ tools\b|\b390\+ companies\b|(?<![\d,])1,000\+ specialists\b|\b60\+ countries\b/g],
+  [BANNED.find(([, label]) => label === "job-count threshold")[0], /\b50\+ data providers\b|\b130\+ tools\b|\b390\+ companies\b/g],
   // the Codex plugin's install id in /codex's commands (2026-10-17): "pancake@pancake" is a
   // marketplace qualifier, not an "@Pancake" mention in Slack
   [BANNED.find(([, label]) => label === "Slack chat")[0], /\bpancake@pancake\b/g],
@@ -179,10 +177,10 @@ const ALLOW = [
   // the use case pages (2026-12-16): an invite there is a user bringing teammates into the
   // customer's product (a usage figure), or the customer's own ambassador program or workshop,
   // never a step of a sequence; "Job changes" is the name of a source on the Market layer; and
-  // one example account "is hiring 4 reps" (a fact on it, not a threshold to search with)
+  // three example accounts are hiring (a fact on each, not a threshold to search with)
   [SEQUENCE, /\binvited \d+ (teammates|people)\b|\bteammates invited\b|^\d+ invited$|\b\d+ invites\b|^Invites$|\binvites? (them )?to (the|your) (ambassador )?program\b|\bbecomes a power user, and your agent invites them\b|^Invite the COO to the workshop$/gi],
   [BANNED.find(([, label]) => label === "fundraising/job-change/news signal")[0], /^Job changes$/g],
-  [BANNED.find(([, label]) => label === "job-count threshold")[0], /\bhiring 4 reps\b/gi],
+  [BANNED.find(([, label]) => label === "job-count threshold")[0], /\bhiring (4 reps|12 reps|12 people in IT)\b/gi],
 ];
 /** Rules a negated sentence may cross (the product's boundaries, said as boundaries). */
 const NEGATABLE = new Set(["email outreach", "calls", "CRM sync", "website visitors", "local/consumer leads"]);
@@ -357,7 +355,7 @@ if (!named.length) {
     });
   }
 }
-/* Bento KPI cards (V2 4911:762, decisions §9): customer-stated figures. A figure such as "10%+" is
+/* Bento KPI cards (V2 4911:762, decisions §9): customer-stated figures. A figure such as "30%" is
  * code-like to the string reader above and its label sits in another string, so no rule ever sees
  * the pair. They are checked here instead: every KPI card of lp-bento-data.ts, as "value label",
  * must be on this list, each with its source. Anything else fails until a human adds it here.
@@ -366,11 +364,11 @@ if (!named.length) {
  * Sources: artifacts/landing-v2-figma/specs/updates/_bento-real-testimonials.md (founder 2026-10-11),
  * which also holds the message's wording and link: this repository is public, so neither is here. */
 const BENTO_KPI_ALLOW = new Map([
-  // Praxis: Diana Khramina's own figure. Stated in a message to Tristan on 2026-09-18 and on
-  // camera in her testimonial (Praxis individual cut): "my reply rate is above 10% on most of
+  // Praxis: how high Diana Khramina's reply rates go, agreed with her on 2026-12-18. On camera (Praxis
+  // individual cut) she gives the one of most of them: "my reply rate is above 10% on most of
   // campaigns I'm running".
-  ["10%+ reply rate", "Praxis, Diana Khramina"],
-  // Praxis: same message, and the next sentence of the same film: "So it helped me to book at
+  ["Up to 30% reply rate", "Praxis, Diana Khramina"],
+  // Praxis: a message of 2026-09-18, and the next sentence of the same film: "So it helped me to book at
   // least 10 meetings per week".
   ["10+ meetings booked a week", "Praxis, Diana Khramina"],
   // Kinro: Pierre-Alexandre Kamienny on camera, "Pancake helped me book 15 meetings last week"

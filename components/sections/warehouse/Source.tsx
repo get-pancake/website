@@ -1,19 +1,18 @@
-/** Where a fact comes from: the tool's own mark on its colour. The colours are the ones of the layers of
- *  the warehouse (base/layout.js): the CRM is orange, the product pink, the bills purple, what people
- *  said blue, the market green. Only tools the product connects, and only for what it reads there:
- *  who read a page is RB2B (Google Analytics gives totals by day, never people). */
+/** Where a fact comes from: the tool's own mark, and the layer of the warehouse it lands in (data.ts).
+ *  Only tools the product connects, and only for what it reads there: who read a page is RB2B (Google
+ *  Analytics gives totals by day, never people). */
 export const SOURCES = {
-  hubspot: { name: "HubSpot", src: "/lp/vendor-logos/hubspot.svg", tone: "yellow" },
-  stripe: { name: "Stripe", src: "/lp-scheme/stripe.svg", tone: "purple" },
-  posthog: { name: "PostHog", src: "/lp/vendor-logos/posthog.svg", tone: "pink" },
-  rb2b: { name: "RB2B", src: "/lp/vendor-logos/rb2b.svg", tone: "pink" },
-  gong: { name: "Gong", src: "/lp/vendor-logos/gong.svg", tone: "blue" },
-  intercom: { name: "Intercom", src: "/lp/vendor-logos/intercom.svg", tone: "blue" },
-  lemlist: { name: "lemlist", src: "/lp/vendor-logos/lemlist.svg", tone: "blue" },
-  mailchimp: { name: "Mailchimp", src: "/lp/vendor-logos/mailchimp.svg", tone: "blue" },
-  slack: { name: "Slack", src: "/integrations/slack.svg", tone: "blue" },
-  market: { name: "The market", src: "/lp-scheme/piece/fresh-tam.webp", tone: "green" },
-  agent: { name: "Your agent", src: "/lp-scheme/piece/robot.webp", tone: "blue" },
+  hubspot: { name: "HubSpot", src: "/lp/vendor-logos/hubspot.svg", layer: "crm" },
+  gong: { name: "Gong", src: "/lp/vendor-logos/gong.svg", layer: "crm" },
+  intercom: { name: "Intercom", src: "/lp/vendor-logos/intercom.svg", layer: "crm" },
+  mailchimp: { name: "Mailchimp", src: "/lp/vendor-logos/mailchimp.svg", layer: "crm" },
+  posthog: { name: "PostHog", src: "/lp/vendor-logos/posthog.svg", layer: "product" },
+  rb2b: { name: "RB2B", src: "/lp/vendor-logos/rb2b.svg", layer: "product" },
+  stripe: { name: "Stripe", src: "/lp-scheme/stripe.svg", layer: "billing" },
+  market: { name: "The market", src: "/lp-scheme/piece/fresh-tam.webp", layer: "market" },
+  /** where your agent works, and nothing comes from */
+  lemlist: { name: "lemlist", src: "/lp/vendor-logos/lemlist.svg", layer: null },
+  slack: { name: "Slack", src: "/integrations/slack.svg", layer: null },
 } as const;
 export type SourceId = keyof typeof SOURCES;
 
@@ -65,4 +64,3 @@ const markOf = (name: string): Mark => {
   return [[SHAPES[n % SHAPES.length], INKS[n % INKS.length]]];
 };
 export const CompanyMark = ({ name }: { name: string }) => <MadeUpMark of={markOf(name)} />;
-export const companyPicture = (name: string, on: Element) => markPicture(markOf(name), on);
