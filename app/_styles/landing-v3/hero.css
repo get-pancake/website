@@ -424,7 +424,11 @@
    height (svh, the frozen one): 85 px under the menu on a 900-tall window, 48 at least, 128 at most. 36
    px more hold "Backed by Y Combinator", out of flow above the H1. The words keep their size at every
    height: three lines in all now, they leave the warehouse its share of the first screen without
-   shrinking (they were scaled by svh / 900 before). */
+   shrinking (they were scaled by svh / 900 before).
+   The middle column is as wide as the H1's one line, but never wider than the window less 48 px a
+   side: at normal zoom the line always fits, and when the text alone is enlarged (Firefox's "Zoom Text
+   Only"; 150 % made the line 1814 px wide on a 1680 window) the H1 breaks into two even lines instead
+   of running off the screen. */
 @media (min-width: 1025px) {
   .lp-hero.lp-hero--home {
     --lp-hero-room: clamp(48px, calc(var(--lp-svh, 100svh) * 0.16 - 59px), 128px);
@@ -432,7 +436,7 @@
   }
   .lp-hero--home .lp-hero-inner {
     display: grid;
-    grid-template-columns: minmax(48px, 1fr) max-content minmax(48px, 1fr);
+    grid-template-columns: minmax(48px, 1fr) minmax(0, max-content) minmax(48px, 1fr);
     padding: calc(var(--lp-hero-room) + 36px) 0 16px;
     position: relative;
     row-gap: 24px;
@@ -441,6 +445,10 @@
   .lp-hero--home .lp-hero-title {
     grid-column: 2;
     text-align: center;
+    white-space: normal;
+  }
+  .lp-hero--home #lp-hero-title {
+    text-wrap: balance;
   }
   /* the H1 sets the column's width; what is under it takes that width and never widens it */
   .lp-hero--home .lp-hero-col {
