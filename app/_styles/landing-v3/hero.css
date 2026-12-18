@@ -307,19 +307,24 @@
   transform: none;
   width: auto;
 }
-/* "The revenue data warehouse / for agents": a 96 px H1 on two lines on a 1440 window (2026-12-14).
-   Display type set tight: line height 0.95, tracking -0.03em. "The revenue data warehouse" is the long
-   line (11.06 em): 96 px wherever the text has room (1136 px, from 1201 wide up), else the column over
-   11.3 (2 % over its width: Safari draws text wider). Phones: "The revenue / data warehouse / for
-   agents", "data warehouse" (6.16 em) filling the column, at most 56 px. */
+/* "The revenue data warehouse for agents" (2026-12-14). Display type set tight: line height 0.95,
+   tracking -0.03em.
+   Desktop: ONE line (2026-12-17, "le h1 fait deux lignes v. 1 ligne pour Exa"; it was 96 px on two),
+   then bigger on that line ("le h1 il peut etre plus gros tout en etant une ligne non ?"; 64 px first,
+   as Attio's and Ramp's). 5 % of the window's width: the line is 15.12 em, so it takes three quarters
+   of the window and leaves an eighth on each side, Safari's wider drawing (2 %) included. 72 px at
+   1440, 64 at 1280, 80 from 1600 up, 56 at least.
+   Tablets: "The revenue data warehouse / for agents", the long line 11.06 em, the column over 11.3,
+   96 px at most. Phones: "The revenue / data warehouse / for agents", "data warehouse" (6.16 em)
+   filling the column, at most 56 px. */
 .lp-hero--home #lp-hero-title {
   font: inherit;
-  font-size: 96px;
+  font-size: clamp(56px, 5vw, 80px);
   letter-spacing: -0.03em;
   line-height: 0.95;
   margin: 0;
 }
-@media (max-width: 1200px) {
+@media (max-width: 1024px) {
   .lp-hero--home #lp-hero-title {
     font-size: min(96px, calc((100vw - 96px) / 11.3));
   }
@@ -329,10 +334,15 @@
     font-size: min(56px, calc((100vw - 32px) / 6.3));
   }
 }
-/* the H1 breaks after "data warehouse" at every width (a plain <br>), and after "The revenue" on a
-   phone. The line under it breaks after "data," on desktop; tablets and phones wrap it */
+/* the H1 breaks after "data warehouse" on a tablet and a phone, and after "The revenue" on a phone.
+   The line under it breaks after "warehouse," on desktop; tablets and phones wrap it */
 @media (min-width: 768px) {
   .lp-hero-br-phone {
+    display: none;
+  }
+}
+@media (min-width: 1025px) {
+  .lp-hero-br-narrow {
     display: none;
   }
 }
@@ -341,10 +351,12 @@
     display: none;
   }
 }
-/* SITE_DESCRIPTION (2026-12-14) in engine.com's sizes: 22 px under its 96 px H1, 20 on tablets, 18 on
-   a phone. On desktop, two lines of 745 and 503 px; else it wraps, without a lone word at the end */
+/* SITE_DESCRIPTION (lib/copy.ts). Desktop: two lines at 18 px (2026-12-17: it was 22 px; one line was
+   tried and turned down, "le h2 s il est aussi long on peut le mettre sur 2 lignes"), the size of
+   Attio's and Notion's line under the H1; about 710 and 410 px. Tablets 20 px, phones 18 px, wrapped
+   without a lone word at the end */
 .lp-hero--home .lp-hero-lede {
-  font-size: 22px;
+  font-size: 18px;
   line-height: 1.4;
   max-width: none;
   width: auto;
@@ -405,58 +417,49 @@
   }
 }
 
-/* Desktop: everything centred ("h1 au dessus centré", the founder, 2026-12-14), as wide as the H1. The
-   block stands on the hero's bottom, 16 px up.
-   The hero is as high as its words: 394 px on a 900-tall window, and the warehouse, 8 px under it, has
-   the last 42 % of the screen. On a shorter window the words get smaller with it: s = svh / 900, 0.66
-   at least, about the block's bottom centre (the H1 is 77 px at 1280×720, 96 from 900 tall up). svh is
-   the frozen window height. Two steps serve the engines without CSS trig (Safari < 15.4, Chromium
-   < 111, Firefox < 108), which cannot divide two lengths; tan(atan2(a, b)) = a / b for the others. */
+/* Desktop: everything centred ("h1 au dessus centré", the founder, 2026-12-14).
+   2026-12-17, "Overall ça manque d'espace libre", next to Exa (a title on one line, one line under it,
+   110 px of nothing under its menu): the hero is as high as its words, with free room above them, and
+   the warehouse follows 24 px under the buttons (16 here, 8 in .hs-base). The room follows the window's
+   height (svh, the frozen one): 85 px under the menu on a 900-tall window, 48 at least, 128 at most. 36
+   px more hold "Backed by Y Combinator", out of flow above the H1. The words keep their size at every
+   height: three lines in all now, they leave the warehouse its share of the first screen without
+   shrinking (they were scaled by svh / 900 before).
+   The middle column is as wide as the H1's one line, but never wider than the window less 48 px a
+   side: at normal zoom the line always fits, and when the text alone is enlarged (Firefox's "Zoom Text
+   Only"; 150 % made the line 1814 px wide on a 1680 window) the H1 breaks into two even lines instead
+   of running off the screen. */
 @media (min-width: 1025px) {
   .lp-hero.lp-hero--home {
-    --lp-hero-h: calc(394px * var(--lp-hero-s));
-    --lp-hero-s: 1;
+    --lp-hero-room: clamp(48px, calc(var(--lp-svh, 100svh) * 0.16 - 59px), 128px);
+    height: auto;
   }
   .lp-hero--home .lp-hero-inner {
-    align-content: end;
     display: grid;
-    grid-template-columns: minmax(48px, 1fr) max-content minmax(48px, 1fr);
-    padding-bottom: 16px;
-    row-gap: 20px;
-    transform: scale(var(--lp-hero-s)) translateZ(0);
-    transform-origin: 50% 100%;
+    grid-template-columns: minmax(48px, 1fr) minmax(0, max-content) minmax(48px, 1fr);
+    padding: calc(var(--lp-hero-room) + 36px) 0 16px;
+    position: relative;
+    row-gap: 24px;
+    transform: translateZ(0);
   }
   .lp-hero--home .lp-hero-title {
     grid-column: 2;
     text-align: center;
+    white-space: normal;
+  }
+  .lp-hero--home #lp-hero-title {
+    text-wrap: balance;
   }
   /* the H1 sets the column's width; what is under it takes that width and never widens it */
   .lp-hero--home .lp-hero-col {
     grid-column: 2;
     justify-content: center;
     min-width: 100%;
-    row-gap: 26px;
+    row-gap: 28px;
     width: 0;
   }
   .lp-hero--home .lp-hero-lede {
     text-align: center;
-  }
-}
-@media (min-width: 1025px) and (max-height: 899px) {
-  .lp-hero.lp-hero--home {
-    --lp-hero-s: 0.8;
-  }
-}
-@media (min-width: 1025px) and (max-height: 719px) {
-  .lp-hero.lp-hero--home {
-    --lp-hero-s: 0.66;
-  }
-}
-@supports (transform: scale(tan(atan2(1px, 1px)))) {
-  @media (min-width: 1025px) {
-    .lp-hero.lp-hero--home {
-      --lp-hero-s: clamp(0.66, tan(atan2(var(--lp-svh, 100svh), 900px)), 1);
-    }
   }
 }
 @media (prefers-reduced-motion: reduce) {

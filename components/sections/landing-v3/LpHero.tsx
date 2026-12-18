@@ -11,9 +11,9 @@ import { SITE_DESCRIPTION_LINES } from "@/lib/copy";
 // warehouse, right under it (warehouse/Base.tsx). Its "For agents" view (?audience=agents, one blue
 // page) went the same day, so this is the one hero, and an old link to that view opens the homepage.
 //
-// Everything is CSS (hero.css, "The homepage's hero"); on desktop the words follow the window's height so
-// that the warehouse keeps about 40 % of the first screen. `lp-hero--home` scopes it: /agents (AgHero)
-// uses the unscoped hero classes, with their own geometry.
+// Everything is CSS (hero.css, "The homepage's hero"); on desktop the H1 holds one line and the line under
+// it two, with free room above them, and the warehouse comes right after (2026-12-17, after Exa and Attio).
+// `lp-hero--home` scopes it: /agents (AgHero) uses the unscoped hero classes, with their own geometry.
 export function LpHero() {
   return (
     <section id="main-content" tabIndex={-1} className="lp-hero lp-hero--home" aria-labelledby="lp-hero-title">
@@ -22,14 +22,15 @@ export function LpHero() {
         <div className="lp-hero-title lp-display">
           {/* out of flow, above the H1: "Backed by Y Combinator" */}
           <LpYcBadge placement="hero" />
+          {/* one line on desktop (2026-12-17), two on a tablet, three on a phone */}
           <h1 id="lp-hero-title">
-            The revenue <br className="lp-hero-br-phone" />data warehouse <br />for agents
+            The revenue <br className="lp-hero-br-phone" />data warehouse <br className="lp-hero-br-narrow" />for agents
           </h1>
         </div>
         <div className="lp-hero-col">
           {/* The H2 = the site's description (SITE_DESCRIPTION, lib/copy.ts): what Pancake
               does with a team's data and what its agent becomes. Two lines on desktop,
-              broken after "data,"; tablets and phones wrap it (hero.css). */}
+              broken after "warehouse,"; tablets and phones wrap it (hero.css). */}
           <p className="lp-hero-lede">
             {SITE_DESCRIPTION_LINES[0]} <br className="lp-hero-br-desk" />
             {SITE_DESCRIPTION_LINES[1]}
