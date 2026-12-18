@@ -234,6 +234,12 @@
   letter-spacing: -0.005em;
   padding: 0 7px;
 }
+/* a very narrow phone has room for the layers, not for the words after them */
+@media (max-width: 359px) {
+  .lp .hs-from > span:last-child {
+    display: none;
+  }
+}
 @media (max-width: 560px) {
   .hs-note {
     border-radius: 9px;

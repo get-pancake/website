@@ -376,8 +376,9 @@
       visibility 0s linear 0.16s;
     visibility: hidden;
   }
+  /* the longest name (16.4em) stays on one line, over its sentence */
   .hs-names__name {
-    font-size: 20px;
+    font-size: min(20px, calc((100vw - 32px) / 16.8));
     line-height: var(--title);
   }
   .hs-names__fold {
@@ -443,15 +444,9 @@
     display: block;
   }
 }
-@media (max-width: 359px) {
+@media (max-width: 367px) {
   .lp .hs-names {
     --lines: 3;
-  }
-  .hs-names__name {
-    font-size: 18px; /* the longest name stays on one line, over its sentence */
-  }
-  .lp .hs-uc .hs-from > span:last-child {
-    display: none;
   }
 }
 @media (min-width: 661px) and (max-width: 900px) {

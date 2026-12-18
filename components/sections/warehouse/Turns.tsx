@@ -86,30 +86,32 @@ export function useWatched(stage: RefObject<HTMLElement>) {
 
 /** The names. `run` is whether the one in front plays: the strip that shows how far it is waits until
     then, while the pointer is on the text that is open, and while the keyboard is in the list. `panel`
-    gives the id of its panel on the stage, and `more` what goes under its sentence. Chromium says that
-    the strip is over, after no time at all, when it sets off: that one does not count */
+    gives the id of its panel on the stage, and `more` what goes under its sentence. A button is called
+    what it shows, for who speaks to the page: the name in the list, the short one on a row of tabs.
+    Chromium says that the strip is over, after no time at all, when it sets off: that one does not count */
 export function TurnNames({ turns, run, labelledBy, panel, more }: { turns: ReturnType<typeof useTurns>; run: boolean; labelledBy: string; panel: (id: string) => string; more?: (id: string) => ReactNode }) {
-  const { items, at, byHand, step, pick, next } = turns;
+  const { items, at, byHand, pick, next } = turns;
   const names = useRef<HTMLUListElement>(null);
   const onKeyDown = (e: KeyboardEvent) => {
-    const to = { ArrowDown: step(1), ArrowRight: step(1), ArrowUp: step(-1), ArrowLeft: step(-1), Home: 0, End: items.length - 1 }[e.key];
-    if (to === undefined || !(e.target as HTMLElement).hasAttribute("aria-expanded")) return;
+    const buttons = Array.from(names.current!.querySelectorAll<HTMLElement>("[aria-expanded]"));
+    const on = buttons.indexOf(e.target as HTMLElement); // from where the keyboard is, open or not
+    const by = (n: number) => (on + n + items.length) % items.length;
+    const to = { ArrowDown: by(1), ArrowRight: by(1), ArrowUp: by(-1), ArrowLeft: by(-1), Home: 0, End: items.length - 1 }[e.key];
+    if (on < 0 || to === undefined) return;
     e.preventDefault();
     pick(to);
-    names.current?.querySelectorAll<HTMLElement>("[aria-expanded]")[to]?.focus();
+    buttons[to].focus();
   };
   return (
     <ul className="hs-names" ref={names} aria-labelledby={labelledBy} onKeyDown={onKeyDown}>
       {items.map(({ id, tab, title, line, stay }, i) => (
         <li key={id} data-on={i === at ? "" : undefined}>
-          <button type="button" aria-expanded={i === at} aria-controls={`${panel(id)}-text`} aria-labelledby={`${panel(id)}-name`} onClick={() => pick(i)}>
-            <span className="hs-names__tab" aria-hidden="true">
+          <button type="button" aria-expanded={i === at} aria-controls={`${panel(id)}-text`} onClick={() => pick(i)}>
+            <span className="hs-names__tab">
               <span className="hs-names__short">{tab}</span>
               {i === at && <span className="hs-names__bar" data-run={byHand ? undefined : run ? "on" : "held"} style={{ "--stay": `${stay}s` } as CSSProperties} onAnimationEnd={(e) => e.elapsedTime > 0 && next()} />}
             </span>
-            <span className="hs-names__name" id={`${panel(id)}-name`}>
-              {title}
-            </span>
+            <span className="hs-names__name">{title}</span>
           </button>
           <div className="hs-names__fold" id={`${panel(id)}-text`}>
             <div className="hs-names__in">
