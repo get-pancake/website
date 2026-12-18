@@ -43,9 +43,12 @@
  * the one sentence.
  * 2026-12-15, with the homepage refactor: the line says where the data goes, "in one live GTM
  * warehouse".
+ * 2026-12-17, the founder's new hero, both lines in his words: H1 "The simplest way to turn your
+ * data into revenue" (LpHero.tsx), and this line, what Pancake is and what it gets a team's AI
+ * agents to do. Two lines on desktop and tablets, broken after "AI agents"; phones wrap it.
  */
 export const SITE_DESCRIPTION_LINES = [
-  "Pancake unifies your CRM, product, billing and market data in one live GTM warehouse,",
-  "turning your AI agent into your best GTM engineer.",
+  "A plug-and-play data warehouse that helps your AI agents",
+  "find new deals, spot upsell opportunities and prevent churn.",
 ] as const;
 export const SITE_DESCRIPTION = SITE_DESCRIPTION_LINES.join(" ");
