@@ -163,10 +163,10 @@ export function demoRoute({ role, business, size }: DemoRouting): DemoRoute {
 }
 
 /** Why a request waits for the team, for the queue, the alert and the CRM note. Pure. */
-export function demoReviewReason({ business, size }: DemoRouting): string {
+export function demoReviewReason({ business, size, role }: DemoRouting): string {
   if (business === AGENCY) return "Agency";
   if (business !== B2B) return "Sells to consumers";
-  return `${size} people, no GTM engineer`;
+  return `${size} people, requester selected “${role}”`;
 }
 
 /** The answers on one plain line, for the calendar's prep question: the host reads it before the call. Pure. */

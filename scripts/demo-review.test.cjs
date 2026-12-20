@@ -205,7 +205,7 @@ test("the review reason names what makes the request wait", () => {
   assert.equal(demoReviewReason({ role: gtm, business: "B2C (sells to consumers)", size: "11–50" }), "Sells to consumers");
   assert.equal(
     demoReviewReason({ role: "Founder or CEO", business: "B2B (sells to businesses)", size: "1–10" }),
-    "1–10 people, no GTM engineer",
+    "1–10 people, requester selected “Founder or CEO”",
   );
 });
 test("validation: four known options, a work email, a v4 id; nothing else is kept", () => {
@@ -306,7 +306,7 @@ test("a request that waits goes to the team's queue, then the CRM; Slack shows i
         id: ID,
         email: "demo@example.com",
         page: "https://pancake.ai/demo",
-        reason: "1–10 people, no GTM engineer",
+        reason: "1–10 people, requester selected “Sales”",
         facts: waitsFacts,
       },
     },
@@ -314,7 +314,7 @@ test("a request that waits goes to the team's queue, then the CRM; Slack shows i
   assert.equal(notes.length, 1);
   assert.match(
     notes[0].content,
-    /^Status: Waiting for the team's review in Slack \(no calendar shown\)\nWhy: 1–10 people, no GTM engineer\n/,
+    /^Status: Waiting for the team's review in Slack \(no calendar shown\)\nWhy: 1–10 people, requester selected “Sales”\n/,
   );
   assert.equal(alerts.length, 0);
   // The same submission again (a retry after a timeout): same answer, written once.
@@ -327,7 +327,7 @@ test("a request that waits goes to the team's queue, then the CRM; Slack shows i
 test("when Slack missed the card, the team gets the alert too; a retry sends nothing more", async () => {
   const { send, notes, alerts } = site({ queue: inbox({ card: false }) });
   assert.deepEqual(await (await send(waits)).json(), { ok: true, route: "review" });
-  assert.deepEqual(alerts, [{ email: "demo@example.com", reason: "1–10 people, no GTM engineer", facts: waitsFacts }]);
+  assert.deepEqual(alerts, [{ email: "demo@example.com", reason: "1–10 people, requester selected “Sales”", facts: waitsFacts }]);
   assert.equal(notes.length, 1);
   assert.deepEqual(await (await send(waits)).json(), { ok: true, route: "review" });
   assert.equal(alerts.length, 1);
@@ -345,7 +345,7 @@ test("when the queue is down, refuses or is not set, the alert carries the reque
     const r = await send(waits);
     assert.equal(r.status, 200);
     assert.deepEqual(await r.json(), { ok: true, route: "review" });
-    assert.deepEqual(alerts, [{ email: "demo@example.com", reason: "1–10 people, no GTM engineer", facts: waitsFacts }]);
+    assert.deepEqual(alerts, [{ email: "demo@example.com", reason: "1–10 people, requester selected “Sales”", facts: waitsFacts }]);
     assert.equal(notes.length, 1);
     if (env) assert.equal(queue.calls.length, 0, "no call without the address and the secret");
   }
