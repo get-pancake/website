@@ -127,7 +127,11 @@
 .lp-pricing-page .pr-action {
   border-radius: 12px;
   clip-path: none;
-  height: 48px;
+  height: auto;
+  min-height: 48px;
+  text-align: center;
+  /* With larger text (zoom, accessibility sizes) a long label wraps and the pill grows. */
+  white-space: normal;
 }
 .lp-pricing-page .pr-plan .pr-action {
   display: flex;
@@ -278,9 +282,6 @@
   .lp-pricing-page .pr-header h1 {
     font-size: clamp(36px, 10.6vw, 52px);
   }
-  .lp-pricing-page .pr-rows__title {
-    font-size: clamp(27px, 8.5vw, 42px);
-  }
 }
 
 /* Pricing questions and legacy billing details. */
@@ -300,6 +301,11 @@
   margin: 0 0 16px;
   text-align: center;
   text-wrap: balance;
+}
+@media (max-width: 900px) {
+  .lp-pricing-page .pr-rows__title {
+    font-size: clamp(27px, 8.5vw, 42px);
+  }
 }
 .lp-pricing-page .pr-row {
   border-bottom: 1px solid var(--lp-ink-tr-10);
