@@ -13,7 +13,7 @@ import type { DiveItem } from "./lp-dive-data";
  *   LpBanner           the bottle, with the page's two lines; it opens the sky
  *   LpVisionFeatures   the clouds: what your agent can do with Pancake (the designer's deep dive)
  *   LpBento            what customers got
- *   LpPricing sky      the offer and the one button, on the close's hill (2026-12-15)
+ *   LpCta sky          the pricing in the closing card, on the close's hill (2026-12-21)
  * Every table is a real one (LpVisionDb.tsx, data in lp-vision-tables.ts): the founder asked for
  * "de la vraie db" after a first set of drawn mock-ups.
  * Copy: lp-vision-data.ts. Styles: vision.css.

@@ -81,11 +81,11 @@
   .lp-home .lp-bento > .lp-sky-cloud--c {
     top: calc(977px + var(--lp-air) - 142px);
   }
-  /* closing card: 20 off the top; closing card → pricing: 200 → 120 (its 16 + the pricing
-     title's 104). Its cream hill is drawn to the section's box, so it follows */
+  /* testimonials → closing card: the air (the testimonials hold 43 of it). Since 2026-12-21 the
+     card ends the page, with the footer 96 under it as on every page (cta.css). Its cream hill is
+     drawn to the section's box, so it follows */
   .lp-home .lp-cta--sky {
-    padding-bottom: 16px;
-    padding-top: 76px;
+    padding-top: calc(var(--lp-air) - 43px);
   }
 }
 /* the testimonials' estimate: 307 − 49 (bento.css) */
@@ -109,8 +109,8 @@
   .lp-home .lp-kitchen__org {
     padding-top: 44px;
   }
-  /* features → testimonials: 144 → 120; testimonials → closing card: 144 → 120; closing card →
-     pricing: 144 → 120 */
+  /* features → testimonials: 144 → 120; testimonials → closing card: 144 → 120. The card ends
+     the page: the footer is 72 under it (cta.css) */
   .lp-home .lp-dive {
     padding-bottom: 60px;
   }
@@ -119,7 +119,6 @@
     padding-top: 60px;
   }
   .lp-home .lp-cta--sky {
-    padding-bottom: 48px;
     padding-top: 60px;
   }
   /* the testimonials' estimate: 268.8 − 24 (bento.css) */
@@ -139,13 +138,12 @@
   .lp-home .lp-kitchen {
     padding-top: 64px;
   }
-  /* testimonials → closing card: 112 → 96; closing card → pricing: 120 → 96. The phone hill
-     is placed from the section's top padding (sky.css: 56 + 264.411): 40 + the same */
+  /* testimonials → closing card: 112 → 96; the footer 56 under the card (cta.css). The phone
+     hill is placed from the section's top padding (sky.css: 56 + 264.411): 40 + the same */
   .lp-home .lp-cta--sky {
     background:
       url("/lp/lp-sky-cta-hill-phone.svg") 0 calc(40px + 264.411px) / 100% 44px no-repeat,
       linear-gradient(to bottom, var(--lp-sky) calc(40px + 265px), transparent 0);
-    padding-bottom: 32px;
     padding-top: 40px;
   }
 }

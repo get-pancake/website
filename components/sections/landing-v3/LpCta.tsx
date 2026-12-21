@@ -137,7 +137,7 @@ export function LpCta({
      top-right corner (mobile artboard 5061:702). Both drift on scroll (LpSkyParallax,
      mounted by LpDive, finds them by class; sky.css holds their depths). */
   return (
-    <section className="lp-cta lp-cta--sky">
+    <section id={id} tabIndex={id ? -1 : undefined} className="lp-cta lp-cta--sky">
       <div className="lp-cta__frame">
         <span aria-hidden="true" className="lp-sky-cloud lp-sky-cloud--b" />
         {card}

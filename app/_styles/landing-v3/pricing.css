@@ -95,12 +95,6 @@
     padding-top: calc(120px + (100vw - 1654px) * 0.22);
   }
 }
-/* the homepage's air (rhythm.css) over the title. The hill and the section above hold 52 of it */
-@media (min-width: 1025px) {
-  .lp-home .lp-price-frame {
-    padding-top: max(calc(var(--lp-air) - 52px), calc(120px + (100vw - 1654px) * 0.22));
-  }
-}
 .lp-price-title {
   line-height: 1.05;
   margin: 0;
