@@ -59,7 +59,7 @@ export const ENGINEERING_SERVICE = {
 } as const;
 
 export const OFFER = {
-  /** The homepage's block: a title and a sentence, each on one line. The three plans are on /pricing. */
+  /** The pricing block's title (LpPricing), over the sentence below. The three plans are on /pricing. */
   homeTitle: "Pricing for your GTM warehouse",
   lede: "Pay as you go, or save on credits with Growth.",
   title: "GTM warehouse pricing",
@@ -113,6 +113,9 @@ export const OFFER_LINES = {
 /** The closing card of every page that has no closing words of its own. */
 export const CLOSING = {
   title: "See Pancake in action",
+  /** The homepage's closing card (2026-12-21): an outcome, over the pricing sentence (OFFER.lede)
+      and the two buttons. */
+  homeTitle: "Turn your data into revenue",
   body: "Bring one account you want to understand. We’ll show you what your agent can do with its history.",
   /** One line under Book a demo, the demo page's own words. It holds for everyone who books,
       whoever opens the calendar at once and whoever waits for it (docs/demo-policy.md). */

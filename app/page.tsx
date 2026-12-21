@@ -19,7 +19,7 @@ import { UseCases } from "@/components/sections/warehouse/UseCases";
 import { Why } from "@/components/sections/warehouse/Why";
 import { SITE_DESCRIPTION } from "@/lib/copy";
 import { serializeJsonLd } from "@/lib/json-ld";
-import { OFFER } from "@/lib/offer";
+import { CLOSING, OFFER } from "@/lib/offer";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 import { HOME_TITLE, social } from "@/lib/social-meta";
 import "@/app/_styles/landing-v3.css";
@@ -126,12 +126,12 @@ export default function Home() {
       <Why sky />
       <LpKitchen sky />
       <LpBento sky />
-      {/* the card with a rainbow on each side (2026-12-21, in place of the wave): the pricing title,
-          one line, the demo and the plans */}
+      {/* the card with a rainbow on each side (2026-12-21, in place of the wave): an outcome, the
+          pricing sentence, the demo and the plans */}
       <LpCta
         sky
         id="pricing"
-        title={OFFER.homeTitle}
+        title={CLOSING.homeTitle}
         body={OFFER.lede}
         note={null}
         buttons={
