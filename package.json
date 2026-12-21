@@ -16,7 +16,7 @@
     "dev:rescue": "node scripts/clean-build-cache.mjs && next dev -p 3001",
     "figma:export-landing": "node scripts/figma-export-landing.mjs",
     "prebuild": "node scripts/blog-lint.mjs && node scripts/url-guard.mjs && node scripts/homepage-lint.mjs",
-    "build": "next build",
+    "build": "next build && node scripts/static-policy.mjs",
     "start": "next start",
     "lint": "next lint",
     "deploy:vercel": "npm run build && npx --yes --cache ./.npm-cache vercel deploy --prod --yes --scope basalt-ai"

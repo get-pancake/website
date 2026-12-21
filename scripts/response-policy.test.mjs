@@ -16,3 +16,77 @@ test("the marketing origin enforces document and embedding boundaries on every p
   }
   assert.ok(rule.headers.some(({ key, value }) => key === "X-Frame-Options" && value === "SAMEORIGIN"));
 });
+
+test("only exact immutable documents receive their own script hashes", async () => {
+  const { attachPolicies } = await import("./static-policy.mjs");
+  const baseline = (await nextConfig.headers()).find(({ source }) => source === "/:path*");
+  const manifest = { version: 3, headers: [baseline] };
+  const pages = ["/", "/pricing", "/demo", "/plays/companies-hiring"];
+  const routes = Object.fromEntries(pages.map((p) => [p, { initialRevalidateSeconds: false }]));
+  routes["/blog"] = { initialRevalidateSeconds: 3600 };
+  routes["/api/example"] = { initialRevalidateSeconds: false };
+  const visited = [];
+  assert.equal(
+    attachPolicies(manifest, { routes }, (name) => {
+      visited.push(name);
+      return '<script>self.__next_f.push("' + name + '")</script>';
+    }),
+    pages.length,
+  );
+  assert.deepEqual(visited, ["index", "pricing", "demo", "plays/companies-hiring"]);
+  const policies = manifest.headers.slice(1);
+  for (const rule of policies) {
+    const matches = new RegExp(rule.regex);
+    assert.ok(matches.test(rule.source));
+    assert.ok(!matches.test(rule.source + "/extra"));
+    const value = rule.headers[0].value;
+    assert.ok(value.includes("default-src 'self'"));
+    assert.ok(value.includes("script-src-attr 'none'"));
+    const scripts = value.split("; ").find((d) => d.startsWith("script-src "));
+    assert.match(scripts, /'sha256-[A-Za-z0-9+/]+=+'/);
+    assert.doesNotMatch(scripts, /unsafe-inline|unsafe-eval|\*/);
+  }
+  assert.equal(new Set(policies.map((rule) => rule.headers[0].value)).size, pages.length);
+});
+
+test("preserve the baseline, exclude external bodies and fail on missing build evidence", async () => {
+  const { staticPolicy, attachPolicies } = await import("./static-policy.mjs");
+  const baseline = "frame-ancestors 'self'; object-src 'none'";
+  const html = "<script>self.__next_f.push([1])</script>";
+  const value = staticPolicy(html, baseline);
+  assert.ok(value.startsWith(baseline + "; "));
+  assert.equal(staticPolicy('<script src="/external.js">unused</script>' + html, baseline), value);
+  assert.notEqual(staticPolicy(html.replace("[1]", "[2]"), baseline), value);
+  assert.throws(() => staticPolicy("<body></body>", baseline));
+  assert.throws(() => attachPolicies({ version: 3, headers: [] }, { routes: {} }, () => html));
+});
+
+test("fail the production build if a required static document changes to ISR", async () => {
+  const { attachPolicies } = await import("./static-policy.mjs");
+  const manifest = { version: 3, headers: await nextConfig.headers() };
+  const routes = {
+    "/": { initialRevalidateSeconds: false },
+    "/pricing": { initialRevalidateSeconds: false },
+    "/demo": { initialRevalidateSeconds: 3600 },
+  };
+  assert.throws(
+    () => attachPolicies(manifest, { routes }, () => "<script>self.__next_f.push([1])</script>"),
+    /Missing static page policy for \/demo/,
+  );
+});
+
+test("the book response may mount Calendly and the kitchen can add its exact stylesheet", async () => {
+  const { createHash } = await import("node:crypto");
+  const { kitchenStyle } = await import("../components/sections/landing-v3/kitchen/overlay-style.mjs");
+  const { staticPolicy } = await import("./static-policy.mjs");
+  const directives = staticPolicy("<script>self.__next_f.push([1])</script>", "object-src 'none'").split(
+    "; ",
+  );
+  const frames = directives.find((d) => d.startsWith("frame-src ")).split(" ");
+  assert.ok(frames.includes("https://calendly.com"));
+  assert.ok(!frames.includes("*"));
+  const styles = directives.find((d) => d.startsWith("style-src ")).split(" ");
+  const hash = createHash("sha256").update(kitchenStyle).digest("base64");
+  assert.ok(styles.includes("'sha256-" + hash + "'"));
+  assert.ok(!styles.includes("'unsafe-inline'"));
+});
