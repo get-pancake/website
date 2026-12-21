@@ -126,8 +126,8 @@ export default function Home() {
       <Why sky />
       <LpKitchen sky />
       <LpBento sky />
-      {/* the card with a rainbow on each side (2026-12-21, in place of the wave): an outcome, the
-          pricing sentence, the demo and the plans */}
+      {/* the card with a rainbow on each side (2026-12-21, in place of the wave): what the price
+          covers, how you pay, the demo and the plans */}
       <LpCta
         sky
         id="pricing"

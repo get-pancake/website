@@ -113,9 +113,9 @@ export const OFFER_LINES = {
 /** The closing card of every page that has no closing words of its own. */
 export const CLOSING = {
   title: "See Pancake in action",
-  /** The homepage's closing card (2026-12-21): an outcome, over the pricing sentence (OFFER.lede)
+  /** The homepage's closing card (2026-12-21): what the price covers, over how you pay (OFFER.lede)
       and the two buttons. */
-  homeTitle: "Turn your data into revenue",
+  homeTitle: "The whole stack on one bill",
   body: "Bring one account you want to understand. We’ll show you what your agent can do with its history.",
   /** One line under Book a demo, the demo page's own words. It holds for everyone who books,
       whoever opens the calendar at once and whoever waits for it (docs/demo-policy.md). */
