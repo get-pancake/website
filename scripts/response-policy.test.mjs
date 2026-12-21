@@ -90,3 +90,21 @@ test("the book response may mount Calendly and the kitchen can add its exact sty
   assert.ok(styles.includes("'sha256-" + hash + "'"));
   assert.ok(!styles.includes("'unsafe-inline'"));
 });
+
+test("static forms submit only to this origin and image loads use named destinations", async () => {
+  const { staticPolicy } = await import("./static-policy.mjs");
+  const policy = staticPolicy("<script>self.__next_f.push([1])</script>", "object-src 'none'");
+  const directives = policy.split("; ");
+  assert.ok(directives.includes("form-action 'self'"));
+  const images = directives.find((d) => d.startsWith("img-src ")).split(" ");
+  for (const item of [
+    "'self'",
+    "data:",
+    "blob:",
+    "https://px.ads.linkedin.com",
+    "https://www.facebook.com",
+  ]) {
+    assert.ok(images.includes(item), item);
+  }
+  assert.ok(!images.some((item) => item.includes("*") || /^https?:$/.test(item)));
+});

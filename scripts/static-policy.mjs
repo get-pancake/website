@@ -40,7 +40,15 @@ export function staticPolicy(html, baseline) {
     // The static renderer and GSAP set individual element styles for layout and animation.
     "style-src-attr 'unsafe-inline'",
     "font-src 'self' data: https://fonts.gstatic.com",
-    "img-src 'self' data: blob: https:",
+    "form-action 'self'",
+    [
+      "img-src 'self' data: blob:",
+      POSTHOG_ORIGIN,
+      LEADJOURNEY_ORIGIN,
+      "https://www.google-analytics.com https://www.googletagmanager.com https://www.facebook.com",
+      "https://px.ads.linkedin.com https://www.linkedin.com https://analytics.twitter.com",
+      "https://t.co https://alb.reddit.com https://www.redditstatic.com",
+    ].join(" "),
     "media-src 'self' blob:",
     "worker-src 'self' blob:",
     "frame-src 'self' https://calendly.com https://www.googletagmanager.com https://www.youtube.com https://www.youtube-nocookie.com https://td.doubleclick.net",
