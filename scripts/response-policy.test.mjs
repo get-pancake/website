@@ -1,0 +1,137 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import nextConfig from "../next.config.mjs";
+
+test("Next omits its identifying response header", () => {
+  assert.equal(nextConfig.poweredByHeader, false);
+});
+
+test("the marketing origin enforces document and embedding boundaries on every path", async () => {
+  const rule = (await nextConfig.headers()).find(({ source }) => source === "/:path*");
+  const policy = rule.headers.find(({ key }) => key === "Content-Security-Policy");
+  assert.ok(policy);
+  const directives = policy.value.split(";").map((part) => part.trim());
+  for (const expected of ["base-uri 'self'", "object-src 'none'", "frame-ancestors 'self'"]) {
+    assert.ok(directives.includes(expected), expected);
+  }
+  assert.ok(rule.headers.some(({ key, value }) => key === "X-Frame-Options" && value === "SAMEORIGIN"));
+});
+
+test("only exact immutable documents receive their own script hashes", async () => {
+  const { attachPolicies } = await import("./static-policy.mjs");
+  const baseline = (await nextConfig.headers()).find(({ source }) => source === "/:path*");
+  const manifest = { version: 3, headers: [baseline] };
+  const pages = ["/", "/pricing", "/demo", "/plays/companies-hiring"];
+  const routes = Object.fromEntries(pages.map((p) => [p, { initialRevalidateSeconds: false }]));
+  routes["/blog"] = { initialRevalidateSeconds: 3600 };
+  routes["/api/example"] = { initialRevalidateSeconds: false };
+  const visited = [];
+  assert.equal(
+    attachPolicies(manifest, { routes }, (name) => {
+      visited.push(name);
+      return '<script>self.__next_f.push("' + name + '")</script>';
+    }),
+    pages.length,
+  );
+  assert.deepEqual(visited, ["index", "pricing", "demo", "plays/companies-hiring"]);
+  const policies = manifest.headers.slice(1).filter((r) => r.source !== "/blog/:path*");
+  assert.equal(policies.length, pages.length);
+  for (const rule of policies) {
+    const matches = new RegExp(rule.regex);
+    assert.ok(matches.test(rule.source));
+    assert.ok(!matches.test(rule.source + "/extra"));
+    const value = rule.headers[0].value;
+    assert.ok(value.includes("default-src 'self'"));
+    assert.ok(value.includes("script-src-attr 'none'"));
+    const scripts = value.split("; ").find((d) => d.startsWith("script-src "));
+    assert.match(scripts, /'sha256-[A-Za-z0-9+/]+=+'/);
+    assert.doesNotMatch(scripts, /unsafe-inline|unsafe-eval|\*/);
+  }
+  assert.equal(new Set(policies.map((rule) => rule.headers[0].value)).size, pages.length);
+});
+
+test("preserve the baseline, exclude external bodies and fail on missing build evidence", async () => {
+  const { staticPolicy, attachPolicies } = await import("./static-policy.mjs");
+  const baseline = "frame-ancestors 'self'; object-src 'none'";
+  const html = "<script>self.__next_f.push([1])</script>";
+  const value = staticPolicy(html, baseline);
+  assert.ok(value.startsWith(baseline + "; "));
+  assert.equal(staticPolicy('<script src="/external.js">unused</script>' + html, baseline), value);
+  assert.notEqual(staticPolicy(html.replace("[1]", "[2]"), baseline), value);
+  assert.throws(() => staticPolicy("<body></body>", baseline));
+  assert.throws(() => attachPolicies({ version: 3, headers: [] }, { routes: {} }, () => html));
+});
+
+test("fail the production build if a required static document changes to ISR", async () => {
+  const { attachPolicies } = await import("./static-policy.mjs");
+  const manifest = { version: 3, headers: await nextConfig.headers() };
+  const routes = {
+    "/": { initialRevalidateSeconds: false },
+    "/pricing": { initialRevalidateSeconds: false },
+    "/demo": { initialRevalidateSeconds: 3600 },
+  };
+  assert.throws(
+    () => attachPolicies(manifest, { routes }, () => "<script>self.__next_f.push([1])</script>"),
+    /Missing static page policy for \/demo/,
+  );
+});
+
+test("the book response may mount Calendly and the kitchen can add its exact stylesheet", async () => {
+  const { createHash } = await import("node:crypto");
+  const { kitchenStyle } = await import("../components/sections/landing-v3/kitchen/overlay-style.mjs");
+  const { staticPolicy } = await import("./static-policy.mjs");
+  const directives = staticPolicy("<script>self.__next_f.push([1])</script>", "object-src 'none'").split(
+    "; ",
+  );
+  const frames = directives.find((d) => d.startsWith("frame-src ")).split(" ");
+  assert.ok(frames.includes("https://calendly.com"));
+  assert.ok(!frames.includes("*"));
+  const styles = directives.find((d) => d.startsWith("style-src ")).split(" ");
+  const hash = createHash("sha256").update(kitchenStyle).digest("base64");
+  assert.ok(styles.includes("'sha256-" + hash + "'"));
+  assert.ok(!styles.includes("'unsafe-inline'"));
+});
+
+test("static forms submit only to this origin and image loads use named destinations", async () => {
+  const { staticPolicy } = await import("./static-policy.mjs");
+  const policy = staticPolicy("<script>self.__next_f.push([1])</script>", "object-src 'none'");
+  const directives = policy.split("; ");
+  assert.ok(directives.includes("form-action 'self'"));
+  const images = directives.find((d) => d.startsWith("img-src ")).split(" ");
+  for (const item of [
+    "'self'",
+    "data:",
+    "blob:",
+    "https://px.ads.linkedin.com",
+    "https://www.facebook.com",
+  ]) {
+    assert.ok(images.includes(item), item);
+  }
+  assert.ok(!images.some((item) => item.includes("*") || /^https?:$/.test(item)));
+});
+
+test("the blog protects forms, styles and destinations across hourly regeneration", async () => {
+  const { attachPolicies } = await import("./static-policy.mjs");
+  const manifest = { version: 3, headers: await nextConfig.headers() };
+  const routes = Object.fromEntries(
+    ["/", "/demo", "/pricing"].map((p) => [p, { initialRevalidateSeconds: false }]),
+  );
+  routes["/blog"] = routes["/blog/first"] = { initialRevalidateSeconds: 3600 };
+  const render = (name) => '<script>self.__next_f.push("' + name + '")</script>';
+  attachPolicies(manifest, { routes }, render);
+  const blog = manifest.headers.find((r) => r.source === "/blog/:path*");
+  assert.ok(blog);
+  const paths = new RegExp(blog.regex);
+  for (const path of ["/blog", "/blog/", "/blog/first", "/blog/a-future-post"]) assert.ok(paths.test(path));
+  for (const path of ["/blogs", "/learn", "/api/cron/publish-posts", "/pk7x"]) assert.ok(!paths.test(path));
+  const directives = blog.headers[0].value.split("; ");
+  for (const exact of ["form-action 'self'", "base-uri 'self'", "frame-ancestors 'self'", "object-src 'none'", "script-src-attr 'none'"])
+    assert.ok(directives.includes(exact), exact);
+  for (const type of ["img", "style", "media", "connect", "font", "frame", "worker", "manifest"]) {
+    const directive = directives.find((d) => d.startsWith(type + "-src "));
+    assert.ok(directive);
+    assert.doesNotMatch(directive, /unsafe-inline|unsafe-eval|\*| https?:( |$)/);
+  }
+  // Regenerated hydration payloads change as scheduled posts go live.
+  assert.ok(!directives.some((d) => d.startsWith("script-src ") && d.includes("sha256-")));
+});

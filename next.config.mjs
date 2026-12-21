@@ -4,6 +4,7 @@ import { RETIRED_PAGES } from "./lib/retired-pages.mjs";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
   /**
    * The blog's routes read content/blog/*.mdx at runtime: they revalidate hourly so scheduled
    * posts go live on their own (lib/posts.ts publishedAt), and the publish cron revalidates them.
@@ -167,16 +168,17 @@ const nextConfig = {
       ],
     };
   },
-  // Baseline security headers (2026-10-07; only HSTS was set, by Vercel).
-  // Permissions-Policy blocks camera and geolocation and leaves the
-  // microphone alone: /demo's voice agent (AiSalesCall) asks for it. No CSP
-  // yet: GTM, LeadJourney, the ad pixels, Calendly and ElevenLabs would need
-  // an allow-list first.
+  // Restrict who can frame us without restricting the calendar iframes we load.
+  // The voice demo still needs microphone access.
   async headers() {
     return [
       {
         source: "/:path*",
         headers: [
+          {
+            key: "Content-Security-Policy",
+            value: "base-uri 'self'; object-src 'none'; frame-ancestors 'self'",
+          },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
