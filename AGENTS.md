@@ -46,7 +46,7 @@ Source: the founder's pricing direction of December 15, 2026. The words live in 
 - How many accounts a company tracks and which signals it needs open the conversation. They are not billing units: never write a price per account or per signal.
 - In a comparison table the price row is `PANCAKE_PRICE` (GtmComparisonPage). In an article one sentence with a link to `/pricing` is enough. A competitor's own prices stay.
 - Two pages keep figures of their own, each labelled as what it is: `/pricing#self-serve` (billing details for workspaces already on a self-serve plan, closed by default, `data-nosnippet`) and `/guides/claude` (a campaign whose code is for the self-serve plan).
-- `scripts/blog-lint.mjs`, `scripts/homepage-lint.mjs` and `lib/verticals/validate.ts` fail the build when the old offer comes back on a page that sells Pancake.
+- `scripts/blog-lint.mjs` and `scripts/homepage-lint.mjs` (with the rules in `lib/verticals/validate.ts`) fail the build when the old offer comes back on a page that sells Pancake.
 
 ### The self-serve credit plan: billing facts for existing workspaces
 

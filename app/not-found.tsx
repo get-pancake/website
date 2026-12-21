@@ -5,7 +5,7 @@ import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
 import { LpNav } from "@/components/sections/landing-v3/LpNav";
 import { COMPARE_PATH } from "@/components/sections/compare/compare-data";
 import { VxHead } from "@/components/sections/verticals/VxHead";
-import { VxArrow } from "@/components/sections/verticals/VxRelated";
+import { VxArrow } from "@/components/sections/verticals/VxArrow";
 import { USE_CASES_PATH } from "@/components/sections/warehouse/use-cases/data";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { SUPPORT_PATH } from "@/lib/contact";
@@ -13,8 +13,8 @@ import "@/app/_styles/landing-v3.css";
 import "@/app/_styles/verticals-hub.css";
 
 /**
- * 404 (2026-10-07): the sitewide nav and footer around the /for hub's head
- * and cards, so a dead link still leads somewhere. It used to be a bare
+ * 404 (2026-10-07): the sitewide nav and footer around a section head and
+ * cards (verticals-hub.css), so a dead link still leads somewhere. It used to be a bare
  * system-ui box with the homepage's title, no link and a skip link to
  * nothing. Five ways back in, then the CTA pair (founder 2026-09-03: "Start
  * free" then "Book a demo"). Next adds the noindex itself.
@@ -39,7 +39,7 @@ export default function NotFound() {
   return (
     <main className="lp lp-vx lp-vx-hub">
       <LpNav />
-      {/* the skip link's #main-content target, past the nav (as on /for) */}
+      {/* the skip link's #main-content target, past the nav */}
       <section
         id="main-content"
         tabIndex={-1}

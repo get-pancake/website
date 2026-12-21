@@ -4,7 +4,6 @@ import { CONNECT_PATHS } from "@/components/sections/guide-claude/connect-copy";
 import { hrefOf, USE_CASE_PAGES, USE_CASES_PATH } from "@/components/sections/warehouse/use-cases/data";
 import { getAllPosts } from "@/lib/posts";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
-import { approvedVerticals, verticalUrl } from "@/lib/verticals";
 
 /** Hourly, so a scheduled post (lib/posts.ts publishedAt) is listed once it is live, not before. */
 export const revalidate = 3600;
@@ -30,22 +29,6 @@ const USE_CASES_CHANGED = "2026-12-21";
 /** The pages about AI assistants, and Build vs. buy: rewritten around the warehouse. */
 const AGENT_PAGES_CHANGED = "2026-12-21";
 
-/** The hub changes when any listed page does: its lastmod = the newest approved config date. */
-function maxUpdated(): string {
-  return approvedVerticals()
-    .map((v) => v.updated)
-    .sort()
-    .at(-1)!;
-}
-
-/** The newest of several ISO dates (missing ones skipped). */
-function newest(...dates: (string | undefined)[]): string {
-  return dates
-    .filter((d): d is string => Boolean(d))
-    .sort()
-    .at(-1)!;
-}
-
 /** The blog index changes with both the introduction and the latest published post. */
 function newestPostDate(): Date {
   const dates = getAllPosts().map((p) => safeDate(p.last_updated || p.date).getTime());
@@ -56,7 +39,7 @@ function newestPostDate(): Date {
  * Static pages carry the date their visible content last changed — bump the
  * entry when you ship a copy/content change to that page. `new Date()` here
  * stamped every build as a change, which teaches Google to ignore <lastmod>
- * for the whole sitemap (blog posts and /for included). A bulk phrase swap
+ * for the whole sitemap (blog posts included). A bulk phrase swap
  * across many pages is not a content change: don't bump for it.
  *
  * 2026-10-07 (audit 6.4): the homepage, /pricing (title, 6e6df1e), the guide
@@ -142,17 +125,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: p.priority,
     })),
     { url: `${SITE_ORIGIN}/blog`, lastModified: newestPostDate(), priority: 0.8 },
-    // /for — the Industries hub + every APPROVED vertical (drafts are noindex and
-    // stay out). lastModified = the config's fixed `updated` date (no daily churn), or the last
-    // change of the blocks they all share.
-    ...(approvedVerticals().length
-      ? [{ url: `${SITE_ORIGIN}/for`, lastModified: new Date(newest(OFFER_CHANGED, maxUpdated())), priority: 0.7 }]
-      : []),
-    ...approvedVerticals().map((v) => ({
-      url: verticalUrl(v),
-      lastModified: new Date(newest(v.updated, OFFER_CHANGED)),
-      priority: 0.7 as number,
-    })),
     ...getAllPosts().map((post) => ({
       url: `${SITE_ORIGIN}/blog/${post.slug}`,
       lastModified: safeDate(post.last_updated || post.date),

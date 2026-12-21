@@ -51,8 +51,8 @@ const ts = req("typescript");
 const jiti = req("jiti")(join(ROOT, "index.js"), { alias: { "@": ROOT }, interopDefault: true, cache: false });
 const { BANNED, CAMPAIGN, ORIGAMI_TAGLINE, PLATFORM, SEQUENCE } = jiti("./lib/verticals/validate.ts");
 
-/** The homepage sections' copy (the demo tour is lib/verticals/home-demo.ts, which validate.ts
- *  already checks) and the Claude guide's copy. */
+/** The homepage sections' copy (the demo tour is lib/verticals/home-demo.ts, checked at the end with
+ *  validate.ts's own rules) and the Claude guide's copy. */
 const FILES = [
   // the offer's words and the page that carries them (2026-12-15)
   "lib/offer.ts",
@@ -139,9 +139,8 @@ const FILES = [
   // the kitchen under the clouds (2026-11-12)
   "components/sections/landing-v3/LpKitchen.tsx",
   "components/sections/landing-v3/kitchen/words.js",
-  // the paid search landing pages (2026-11-13): their copy and their markup
+  // the words and the customer cards the comparison pages share (the paid search pages left on 2026-12-21)
   "components/sections/search-landing/search-landing-copy.ts",
-  "components/sections/search-landing/SearchLandingPage.tsx",
   "components/sections/search-landing/SlProof.tsx",
   // the comparison pages' template, on the search pages' layout since 2026-11-16
   "components/sections/comparison/GtmComparisonPage.tsx",
@@ -388,6 +387,16 @@ if (!named.length) {
     if (!BENTO_KPI_ALLOW.has(claim)) {
       hits.push(`components/sections/landing-v3/lp-bento-data.ts  bento KPI not on the allow-list ("${claim}"): add it to BENTO_KPI_ALLOW with its source`);
     }
+  }
+}
+/* The demo window's story (lib/verticals/home-demo.ts, LpDemo.tsx): the checks it had at build time
+ * while the /for pages loaded it with their configs, until they left the site (2026-12-21). */
+if (!named.length) {
+  const { validateVerticals } = jiti("./lib/verticals/validate.ts");
+  const { HOME_DEMO } = jiti("./lib/verticals/home-demo.ts");
+  for (const issue of validateVerticals([], { homepage: HOME_DEMO })) {
+    count++;
+    if (issue.level === "error") hits.push(`lib/verticals/home-demo.ts  ${issue.msg}`);
   }
 }
 for (const h of hits) console.log(`ERROR  ${h}`);

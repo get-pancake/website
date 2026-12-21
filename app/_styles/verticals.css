@@ -1,13 +1,14 @@
-/* /for/<vertical> + /for hub — imported by app/for/** AFTER landing-v3.css
-   (the token layer + nav / hero art / CTA / pricing / footer recipes it
-   reuses). One file per section, order = page order; everything scoped under
-   .lp-vx. demo.css is owned by the demo (VxDemo / VxDemoPlayer). */
+/* The section kit of the Claude, ChatGPT and Codex pages, the Claude guide, Build vs. buy and the
+   comparison pages, imported AFTER landing-v3.css (the token layer + nav / hero art / CTA / pricing /
+   footer recipes it reuses). Everything is scoped under .lp-vx. It was the /for pages' kit: their
+   prompts, demo, signals, control and related rows left with them on 2026-12-21, and the 404 page
+   loads the hub's cards through verticals-hub.css. */
 @import "./verticals/foundation.css";
 @import "./verticals/hero.css";
-@import "./verticals/prompts.css";
-@import "./verticals/demo.css";
-@import "./verticals/signals.css";
-@import "./verticals/control.css";
 @import "./verticals/faq.css";
-@import "./verticals/related.css";
-@import "./verticals/hub.css";
+
+/* no JS on a phone: the sticky nav stays transparent (LpNavScroll never stamps it), so the bar
+   needs a ground or the hero shows through it. It lived in the /for demo's sheet until 2026-12-21. */
+@media (max-width: 767px) and (scripting: none) {
+  .lp-vx .lp-nav { background: var(--lp-page-bg); box-shadow: 0 1px 0 var(--vx-hair); }
+}

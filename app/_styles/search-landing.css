@@ -1,8 +1,8 @@
-/* ── Paid search landing pages (SearchLandingPage.tsx, 2026-11-13) ─────────
-   /claude-for-sales, /lead-generation-software, and since
-   2026-11-16 every comparison page (GtmComparisonPage.tsx: the hero, the film,
-   the logos, the proof and the closing card are these). Imported
-   AFTER landing-v3.css, verticals.css and guide-claude.css: the page is a /for
+/* ── The comparison pages' own pieces (GtmComparisonPage.tsx) ─────────────
+   the hero, the film, the logos, the proof and the closing card. They were
+   the paid search pages' (2026-11-13) until those left the site on 2026-12-21;
+   Build vs. buy imports the sheet too. Imported
+   AFTER landing-v3.css, verticals.css and guide-claude.css: the page is a
    kit page (.lp-vx: text edge, section rhythm, VxHead, the FAQ accordion)
    with the Claude guide's cards (.lp-guide: .gd-card, .gd-ways, the control
    grid); these are the few pieces of its own. Every rule is `.lp-search .x`
@@ -11,9 +11,8 @@
    Tokens only. */
 
 .lp-search {
-  /* a shorter rhythm than /for: an ad page is read top to bottom, fast */
+  /* a shorter rhythm than the kit's own: a comparison is read top to bottom, fast */
   --vx-rhythm: 120px;
-  --sl-ask-r: 16px;
 }
 @media (max-width: 1024px) {
   .lp-search {
@@ -57,18 +56,7 @@
 .lp-search .lp-video.sl-video .lp-video__play {
   width: clamp(56px, 6vw, 96px);
 }
-/* one line under the film, for a page whose AI is not the one the film shows (/chatgpt-for-sales) */
-.lp-search .sl-film__note {
-  color: var(--lp-subtle-text);
-  font-family: var(--lp-font-sans);
-  font-size: var(--lp-text-sm);
-  line-height: 20px;
-  margin-top: 12px;
-  padding-inline: var(--vx-edge);
-  text-align: center;
-}
-
-/* ── logos: the homepage's labelled band, closer to the film than /for's ── */
+/* ── logos: the homepage's labelled band, close under the film ── */
 .lp-search .sl-logos {
   padding-top: 40px;
 }
@@ -122,42 +110,6 @@
   text-wrap: pretty;
 }
 /* the example request sits at the bottom of its card */
-.lp-search .sl-step__ask {
-  align-self: end;
-  margin-top: auto;
-  padding-top: 20px;
-}
-
-/* ── a request typed to the agent, drawn as a sent chat message ── */
-.lp-search .sl-ask {
-  background: var(--lp-surface);
-  border-radius: var(--sl-ask-r) var(--sl-ask-r) 4px var(--sl-ask-r);
-  box-shadow: inset 0 0 0 1px var(--vx-hair);
-  color: var(--lp-text);
-  font-family: var(--lp-font-sans);
-  font-size: var(--lp-text-md);
-  line-height: 24px;
-  padding: 12px 16px;
-  text-wrap: pretty;
-}
-
-/* ── Plays: example requests beside the eight ways ── */
-.lp-search .sl-examples__label {
-  color: var(--lp-subtle-text);
-  font-family: var(--lp-font-fono);
-  font-size: var(--lp-text-sm);
-  font-weight: 600;
-  line-height: 20px;
-  text-transform: uppercase;
-}
-.lp-search .sl-examples__list {
-  display: grid;
-  gap: 12px;
-  justify-items: start;
-  list-style: none;
-  margin: 16px 0 0;
-  padding: 0;
-}
 
 /* ── customer proof: the homepage's cards, one row of three ── */
 .lp-search .sl-proof__grid {
