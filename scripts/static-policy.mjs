@@ -23,9 +23,13 @@ function hashes(html, tag) {
 export function staticPolicy(html, baseline) {
   const scripts = hashes(html, "script");
   if (!scripts.length) throw new Error("No static hydration scripts");
-  // Hash only immutable, locally generated HTML. A regenerated blog page needs a different policy.
-  const policy = [
-    baseline,
+  return documentPolicy(baseline, scripts, hashes(html, "style"));
+}
+
+function documentPolicy(baseline, scripts, styles) {
+  // Only immutable documents can bind Next's inline bootstrap to build-time hashes.
+  const policy = [baseline];
+  if (scripts.length) policy.push(
     "default-src 'self'",
     [
       "script-src 'self'",
@@ -35,8 +39,11 @@ export function staticPolicy(html, baseline) {
       "https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net",
       "https://snap.licdn.com https://static.ads-twitter.com https://www.redditstatic.com",
     ].join(" "),
+  );
+  policy.push(
+    "manifest-src 'self'",
     "script-src-attr 'none'",
-    ["style-src 'self' https://fonts.googleapis.com", hash(kitchenStyle), ...hashes(html, "style")].join(" "),
+    ["style-src 'self' https://fonts.googleapis.com", hash(kitchenStyle), ...styles].join(" "),
     // The static renderer and GSAP set individual element styles for layout and animation.
     "style-src-attr 'unsafe-inline'",
     "font-src 'self' data: https://fonts.gstatic.com",
@@ -62,9 +69,10 @@ export function staticPolicy(html, baseline) {
       "https://connect.facebook.net https://px.ads.linkedin.com https://www.linkedin.com",
       "https://analytics.twitter.com https://t.co https://alb.reddit.com",
     ].join(" "),
-  ].join("; ");
-  if (Buffer.byteLength(policy) > 7000) throw new Error("Static document policy exceeds the header budget");
-  return policy;
+  );
+  const header = policy.join("; ");
+  if (Buffer.byteLength(header) > 7000) throw new Error("Document policy exceeds the header budget");
+  return header;
 }
 
 export function attachPolicies(manifest, prerender, read) {
@@ -73,6 +81,15 @@ export function attachPolicies(manifest, prerender, read) {
     .find((rule) => rule.source === "/:path*")
     ?.headers.find((h) => h.key === key)?.value;
   if (!baseline || manifest.version !== 3) throw new Error("Check Next header format");
+  // Match future posts as well as the current build. The only extra style is LpCta's noscript rule.
+  if (prerender.routes["/blog"]) {
+    const cta = ".lp-cta__card .lp-cta__art .lp-anim-box{visibility:visible}";
+    manifest.headers.push({
+      source: "/blog/:path*",
+      regex: "^/blog(?:/.*)?$",
+      headers: [{ key, value: documentPolicy(baseline, [], [hash(cta)]) }],
+    });
+  }
   const routes = new Set();
   for (const [source, entry] of Object.entries(prerender.routes)) {
     if (entry.initialRevalidateSeconds !== false || !/^\/[a-zA-Z0-9_/-]*$/.test(source)) continue;

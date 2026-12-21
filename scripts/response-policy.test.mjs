@@ -34,7 +34,8 @@ test("only exact immutable documents receive their own script hashes", async () 
     pages.length,
   );
   assert.deepEqual(visited, ["index", "pricing", "demo", "plays/companies-hiring"]);
-  const policies = manifest.headers.slice(1);
+  const policies = manifest.headers.slice(1).filter((r) => r.source !== "/blog/:path*");
+  assert.equal(policies.length, pages.length);
   for (const rule of policies) {
     const matches = new RegExp(rule.regex);
     assert.ok(matches.test(rule.source));
@@ -107,4 +108,30 @@ test("static forms submit only to this origin and image loads use named destinat
     assert.ok(images.includes(item), item);
   }
   assert.ok(!images.some((item) => item.includes("*") || /^https?:$/.test(item)));
+});
+
+test("the blog protects forms, styles and destinations across hourly regeneration", async () => {
+  const { attachPolicies } = await import("./static-policy.mjs");
+  const manifest = { version: 3, headers: await nextConfig.headers() };
+  const routes = Object.fromEntries(
+    ["/", "/demo", "/pricing"].map((p) => [p, { initialRevalidateSeconds: false }]),
+  );
+  routes["/blog"] = routes["/blog/first"] = { initialRevalidateSeconds: 3600 };
+  const render = (name) => '<script>self.__next_f.push("' + name + '")</script>';
+  attachPolicies(manifest, { routes }, render);
+  const blog = manifest.headers.find((r) => r.source === "/blog/:path*");
+  assert.ok(blog);
+  const paths = new RegExp(blog.regex);
+  for (const path of ["/blog", "/blog/", "/blog/first", "/blog/a-future-post"]) assert.ok(paths.test(path));
+  for (const path of ["/blogs", "/learn", "/api/cron/publish-posts", "/pk7x"]) assert.ok(!paths.test(path));
+  const directives = blog.headers[0].value.split("; ");
+  for (const exact of ["form-action 'self'", "base-uri 'self'", "frame-ancestors 'self'", "object-src 'none'", "script-src-attr 'none'"])
+    assert.ok(directives.includes(exact), exact);
+  for (const type of ["img", "style", "media", "connect", "font", "frame", "worker", "manifest"]) {
+    const directive = directives.find((d) => d.startsWith(type + "-src "));
+    assert.ok(directive);
+    assert.doesNotMatch(directive, /unsafe-inline|unsafe-eval|\*| https?:( |$)/);
+  }
+  // Regenerated hydration payloads change as scheduled posts go live.
+  assert.ok(!directives.some((d) => d.startsWith("script-src ") && d.includes("sha256-")));
 });
