@@ -1,7 +1,12 @@
+import { kitchenStyle } from "../components/sections/landing-v3/kitchen/overlay-style.mjs";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { ANALYTICS_INGEST_ORIGIN, LEADJOURNEY_ORIGIN, POSTHOG_ORIGIN } from "../lib/site-config.mjs";
+
+function hash(body) {
+  return "'sha256-" + createHash("sha256").update(body.replace(/\r\n?/g, "\n")).digest("base64") + "'";
+}
 
 function hashes(html, tag) {
   const blocks = html.matchAll(
@@ -10,8 +15,7 @@ function hashes(html, tag) {
   const values = new Set();
   for (const [, attributes, body] of blocks) {
     if (!body || /\ssrc\s*=/.test(attributes) || /application\/ld\+json/.test(attributes)) continue;
-    const digest = createHash("sha256").update(body.replace(/\r\n?/g, "\n")).digest("base64");
-    values.add("'sha256-" + digest + "'");
+    values.add(hash(body));
   }
   return [...values];
 }
@@ -32,14 +36,14 @@ export function staticPolicy(html, baseline) {
       "https://snap.licdn.com https://static.ads-twitter.com https://www.redditstatic.com",
     ].join(" "),
     "script-src-attr 'none'",
-    ["style-src 'self' https://fonts.googleapis.com", ...hashes(html, "style")].join(" "),
+    ["style-src 'self' https://fonts.googleapis.com", hash(kitchenStyle), ...hashes(html, "style")].join(" "),
     // The static renderer and GSAP set individual element styles for layout and animation.
     "style-src-attr 'unsafe-inline'",
     "font-src 'self' data: https://fonts.gstatic.com",
     "img-src 'self' data: blob: https:",
     "media-src 'self' blob:",
     "worker-src 'self' blob:",
-    "frame-src 'self' https://www.googletagmanager.com https://www.youtube.com https://www.youtube-nocookie.com https://td.doubleclick.net",
+    "frame-src 'self' https://calendly.com https://www.googletagmanager.com https://www.youtube.com https://www.youtube-nocookie.com https://td.doubleclick.net",
     [
       "connect-src 'self'",
       ANALYTICS_INGEST_ORIGIN,

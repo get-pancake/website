@@ -74,3 +74,19 @@ test("fail the production build if a required static document changes to ISR", a
     /Missing static page policy for \/demo/,
   );
 });
+
+test("the book response may mount Calendly and the kitchen can add its exact stylesheet", async () => {
+  const { createHash } = await import("node:crypto");
+  const { kitchenStyle } = await import("../components/sections/landing-v3/kitchen/overlay-style.mjs");
+  const { staticPolicy } = await import("./static-policy.mjs");
+  const directives = staticPolicy("<script>self.__next_f.push([1])</script>", "object-src 'none'").split(
+    "; ",
+  );
+  const frames = directives.find((d) => d.startsWith("frame-src ")).split(" ");
+  assert.ok(frames.includes("https://calendly.com"));
+  assert.ok(!frames.includes("*"));
+  const styles = directives.find((d) => d.startsWith("style-src ")).split(" ");
+  const hash = createHash("sha256").update(kitchenStyle).digest("base64");
+  assert.ok(styles.includes("'sha256-" + hash + "'"));
+  assert.ok(!styles.includes("'unsafe-inline'"));
+});
