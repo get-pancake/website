@@ -73,9 +73,12 @@ function PlanFeatures({ items, label }: { items: readonly string[]; label: strin
     <ul role="list" aria-label={label}>
       {items.map((item) => (
         <li key={item}>
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-            <circle cx="8" cy="8" r="8" fill="currentColor" />
-            <path d="M4.8 8.1 7 10.3l4.3-4.6" fill="none" stroke="var(--pr-surface)" strokeWidth="1.6" />
+          {/* The site's own checklist mark (public/lp/lp-p-check.svg), cropped to its ink. */}
+          <svg width="15" height="15" viewBox="5 4.75 15.25 15.25" aria-hidden="true">
+            <path
+              d="M19.6719 6.74023C15.8888 10.172 13.5285 14.1231 12.4111 19.2148L10.502 19.3604C9.39587 16.5018 7.48463 14.777 5.58496 13.9102L6.41504 12.0898C8.15295 12.8828 9.84968 14.2371 11.1436 16.2334C12.5306 11.9122 14.8998 8.36986 18.3281 5.25977L19.6719 6.74023Z"
+              fill="currentColor"
+            />
           </svg>
           {item}
         </li>
