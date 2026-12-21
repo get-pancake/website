@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 
+import { LpCta } from "@/components/sections/landing-v3/LpCta";
 import { LpFitVars } from "@/components/sections/landing-v3/LpFitVars";
 import { LpFooter } from "@/components/sections/landing-v3/LpFooter";
+import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
 import { LpNav } from "@/components/sections/landing-v3/LpNav";
 import { PlanStack } from "@/components/sections/pricing/PlanStack";
 import { SelfServeBilling } from "@/components/sections/pricing/SelfServeBilling";
@@ -48,17 +50,21 @@ const pageJsonLd = {
   },
 };
 
-/** Pricing links use the same demo route and analytics as the rest of the site. */
-function PricingLink({ label, subject }: { label: string; subject: string }) {
+/** The site's own buttons (foundation.css `.lp-btn` and its twins): the same height, corners,
+    type and hover as everywhere else. Same demo route and analytics id as before. */
+const TONE = { standard: "outline", growth: "solid", enterprise: "tinted" } as const;
+type Tone = (typeof TONE)[keyof typeof TONE];
+
+function PricingLink({ label, subject, tone }: { label: string; subject: string; tone: Tone }) {
   return (
-    <a
+    <LpFxLink
       href={OFFER.cta.href}
-      className="pr-action"
+      className={tone === "solid" ? "pr-action" : `pr-action lp-btn--${tone}`}
       data-analytics-id="call_pricing_page"
       aria-label={`${label} for ${subject}`}
     >
       {label}
-    </a>
+    </LpFxLink>
   );
 }
 
@@ -86,7 +92,9 @@ export default function PricingPage() {
       <LpNav />
       <section className="pr-plans" id="main-content" tabIndex={-1} aria-labelledby="pr-title">
         <header className="pr-header">
-          <h1 id="pr-title">{OFFER.title}</h1>
+          <h1 id="pr-title" className="lp-title-section">
+            {OFFER.title}
+          </h1>
           <p>{OFFER.access}</p>
         </header>
         <div className="pr-grid">
@@ -103,7 +111,7 @@ export default function PricingPage() {
               <p className="pr-rate">
                 <strong>{plan.price}</strong> {plan.unit}
               </p>
-              <PricingLink label={plan.action} subject={plan.name} />
+              <PricingLink label={plan.action} subject={plan.name} tone={TONE[plan.style]} />
               <PlanFeatures items={plan.details} label={`${plan.name} terms`} />
               <PlanFeatures items={WAREHOUSE_FEATURES} label="Included in every plan" />
             </article>
@@ -116,17 +124,22 @@ export default function PricingPage() {
           <h2 id="pr-engineer-title">{ENGINEERING_SERVICE.name}</h2>
           <p className="pr-description">{ENGINEERING_SERVICE.description}</p>
         </div>
-        <PricingLink label={ENGINEERING_SERVICE.action} subject={ENGINEERING_SERVICE.name} />
+        <PricingLink label={ENGINEERING_SERVICE.action} subject={ENGINEERING_SERVICE.name} tone="outline" />
       </section>
-      <section className="pr-rows" aria-label="Pricing questions">
+      <section className="pr-rows" aria-labelledby="pr-questions-title">
+        <h2 id="pr-questions-title" className="lp-title-section pr-rows__title">
+          Pricing questions
+        </h2>
         {OFFER.questions.map((question) => (
           <div key={question.label} className="pr-row">
-            <h2>{question.label}</h2>
+            <h3>{question.label}</h3>
             <p>{question.body}</p>
           </div>
         ))}
       </section>
       <SelfServeBilling />
+      {/* The site's closing card, as on every page without closing words of its own */}
+      <LpCta />
       <LpFooter />
     </main>
   );
