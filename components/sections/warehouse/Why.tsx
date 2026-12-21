@@ -24,14 +24,13 @@ import { play, type Reel } from "./why/play";
  * and its picture right under, so that the three are on the screen together.
  */
 const TITLE = "What you get from one GTM warehouse";
-const REASONS: readonly (Turn & { label: string })[] = [
+const REASONS: readonly Turn[] = [
   {
     id: "truth",
     tab: "One place",
     title: "One place for all your GTM data",
     line: "CRM data, product usage, conversations, enrichment and buying signals land in one live view. You stop digging through five tools.",
     stay: 9.5,
-    label: "Five kinds of data come in from five sources and make one complete ring around an account.",
   },
   {
     id: "story",
@@ -39,7 +38,6 @@ const REASONS: readonly (Turn & { label: string })[] = [
     title: "See the full journey of every lead",
     line: "The ad they saw, the event they came to, the post they liked, your email. It all follows them, even when they change company.",
     stay: 11,
-    label: "One person walks along a road, from an ad to an event, a post and an email, and ends at a new company. Every stop stays on the road behind them.",
   },
   {
     id: "builds",
@@ -47,15 +45,13 @@ const REASONS: readonly (Turn & { label: string })[] = [
     title: "Pay for each piece of data once",
     line: "The research, the contact details, the last conversation: once it is in your warehouse, every agent uses it. Nobody buys it again.",
     stay: 9,
-    label: "A research task, an enrichment and an interaction are steps, one on the other. Each one lifts the account, and is paid once.",
   },
   {
     id: "dots",
     tab: "Answers",
     title: "Get answers no single tool can give",
-    line: "Which lost deals hired a new VP of Sales and visited your pricing page? Claude can’t tell from three separate tools. From one warehouse, it can.",
+    line: "Which lost deals just hired one of your old champions, then visited your pricing page? Claude can’t tell from three separate tools. From one warehouse, it can.",
     stay: 10.5,
-    label: "Three lists of accounts, one over the other: lost opportunities, new VPs of Sales, visits to the pricing page. A line goes through the one account that is in the three.",
   },
   {
     id: "agents",
@@ -63,7 +59,6 @@ const REASONS: readonly (Turn & { label: string })[] = [
     title: "Run every agent on the same data",
     line: "Claude, Codex and your other agents read the same live context. They make fewer mistakes, so you can hand them more work.",
     stay: 9,
-    label: "The complete ring of an account goes out to three agents, and each of them has the same ring.",
   },
 ];
 const placeOf = (id: string) => `why-${id}`;
@@ -89,9 +84,9 @@ export function Why({ sky = false }: { /** the section above ends in the sky: no
       <div className="hs-why__in">
         <TurnNames turns={turns} run={watched} labelledBy="hs-why-title" panel={placeOf} />
         <div className="hs-why__stage" ref={stage} {...turns.swipe}>
-          {REASONS.map(({ id, label }, i) => (
+          {REASONS.map(({ id }, i) => (
             <div key={id} className="hs-why__panel" id={placeOf(id)} aria-hidden={i === at ? undefined : true} data-on={i === at ? "" : undefined} style={{ zIndex: order.indexOf(i) }}>
-              <Panel id={id} label={label} front={i === at} watched={watched} />
+              <Panel id={id} front={i === at} watched={watched} />
             </div>
           ))}
         </div>
@@ -104,7 +99,7 @@ export function Why({ sky = false }: { /** the section above ends in the sky: no
 
 /** A picture of the stage. It starts over each time it comes in front: it waits on its first moment
     until somebody is there to see it, and it waits where it is when they are gone */
-function Panel({ id, label, front, watched }: { id: string; label: string; front: boolean; watched: boolean }) {
+function Panel({ id, front, watched }: { id: string; front: boolean; watched: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const reel = useRef<Reel | null>(null);
   useEffect(() => {
@@ -118,7 +113,7 @@ function Panel({ id, label, front, watched }: { id: string; label: string; front
     else reel.current?.pause();
   }, [front, watched]);
   useEffect(() => () => reel.current?.drop(), []);
-  return <Picture ref={box} id={id} label={label} />;
+  return <Picture ref={box} id={id} />;
 }
 
 /** The reasons one under the other. A picture waits on its first moment, plays once all of it is in
@@ -162,7 +157,7 @@ function List() {
   }, []);
   return (
     <ul className="hs-why__list">
-      {REASONS.map(({ id, title, line, label }, i) => (
+      {REASONS.map(({ id, title, line }, i) => (
         <li key={id}>
           <h3>{title}</h3>
           <p>{line}</p>
@@ -171,7 +166,6 @@ function List() {
               boxes.current[i] = box;
             }}
             id={id}
-            label={label}
           />
         </li>
       ))}

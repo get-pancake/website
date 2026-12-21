@@ -157,7 +157,7 @@ The four stories (2026-10-28; they replace sources, message, learns and claude, 
 ### Decisions to confirm with the founder
 
 1. **Bento: the switch is ON** (`BENTO_LIVE = true`, founder 2026-10-12: "publish testimonials available"): production renders the seven real cards (Kinro and Praxis films, quotes, figures). The repository is public, so the films have been downloadable since they were pushed; he approved it. One human listen of both caption files is still owed.
-2. Tinted pills are `#f8e5d4` / 500 everywhere (hero and CTA "Book a demo", `/for`, `/plays`, `/compare`, 404, `/agents`).
+2. Tinted pills are `#f8e5d4` / 500 everywhere (hero and CTA "Book a demo", `/for`, `/compare`, 404, `/agents`).
 3. Hero: the 36 px drop is kept (H1 63 / aside 71) against V2's 99 / 107.
 4. Nav: Sign in replaces Book a demo in the bar, so `call_nav` now fires from the phone sheet only. ≤1024 the toggle sits above the H1.
 5. Demo, desktop: the Pancake conversation is today's production demo at its own size, centred, with the input right under it (frame 4); the Claude & Codex view has no final design; the chip has no analytics id. The designer's rest picture is on screen 1.02 s per loop (`REST_HOLD = 1480` holds it 2.5 s). The window finishes assembling by itself when a visitor stops past the storyboard's midpoint; windows 1450 px tall or more get no scroll assembly; the hero's faded links stop being clickable. The demo's Pause is still keyboard-only (production parity): the carousel's pointer and touch reveal can be copied there (`demo.css`, `.lp-demowin__ctrl-btn`). The Claude & Codex view's model label, "Opus 5.5", will age (`lp-demo-data.ts`).
@@ -245,9 +245,9 @@ the static artboard (enforced by a pixel-parity gate).
 
 ## The pricing section (2026-12-15)
 
-One offer, on a monthly quote: the heading, one sentence, Book a demo, and a link to `/pricing`. Every word is in `lib/offer.ts`; `LpPricing` takes no copy. It replaced the $99 card, its checklist and its trial line, so the pricing lines of the 2026-09-03 list below are history.
+The heading, one sentence and two buttons, each on one line: Book a demo, then Compare plans (`/pricing`). Every word is in `lib/offer.ts`; `LpPricing` takes no copy. It replaced the $99 card, its checklist and its trial line, so the pricing lines of the 2026-09-03 list below are history.
 
-- The homepage passes `sky`: its last sky section used to end on the closing card's cream hill, and the two closing sections are now one. Without the prop the section opens on cream, as on `/for`, `/plays` and `/agents`.
+- The homepage passes `sky`: its last sky section used to end on the closing card's cream hill, and the two closing sections are now one. Without the prop the section opens on cream, as on `/for` and `/agents`.
 - The rings sit higher than the artboard's (`--lp-price-lift`), because the block is shorter than the card was. The art is clipped at the section's own top, so it never covers the section before it.
 
 ## Founder overrides of the artboard (2026-08-28)

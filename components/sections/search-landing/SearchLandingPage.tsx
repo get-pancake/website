@@ -96,7 +96,7 @@ export function SearchLandingPage({ c }: { c: SearchLandingCopy }) {
 
       <section className="vx-sec sl-steps" aria-labelledby="sl-steps-title">
         <div className="vx-col">
-          <VxHead id="sl-steps-title" eyebrow={c.steps.eyebrow} title={c.steps.h2} />
+          <VxHead id="sl-steps-title" title={c.steps.h2} />
           <ol className="sl-steps__list">
             {c.steps.items.map((s, i) => (
               <li key={s.title} className="gd-card sl-step">
@@ -118,7 +118,7 @@ export function SearchLandingPage({ c }: { c: SearchLandingCopy }) {
 
       <section className="vx-sec sl-plays" aria-labelledby="sl-plays-title">
         <div className="vx-col">
-          <VxHead id="sl-plays-title" eyebrow={c.plays.eyebrow} title={c.plays.h2} lede={c.plays.lede} />
+          <VxHead id="sl-plays-title" title={c.plays.h2} lede={c.plays.lede} />
           <div className="gd-what__grid">
             <div className="sl-examples">
               <p className="sl-examples__label">{SL_EXAMPLES.label}</p>
@@ -146,7 +146,7 @@ export function SearchLandingPage({ c }: { c: SearchLandingCopy }) {
 
       <section className="vx-sec sl-cards" aria-labelledby="sl-cards-title">
         <div className="vx-col">
-          <VxHead id="sl-cards-title" eyebrow={c.cards.eyebrow} title={c.cards.h2} />
+          <VxHead id="sl-cards-title" title={c.cards.h2} />
           <ul className="gd-control__grid">
             {c.cards.items.map((card) => (
               <li key={card.title} className="gd-card gd-control__card">
@@ -160,7 +160,7 @@ export function SearchLandingPage({ c }: { c: SearchLandingCopy }) {
 
       <section className="vx-sec vx-faq-sec" aria-labelledby="sl-faq-title">
         <div className="vx-col">
-          <VxHead id="sl-faq-title" eyebrow={SL_FAQ_HEAD.eyebrow} title={SL_FAQ_HEAD.h2} />
+          <VxHead id="sl-faq-title" title={SL_FAQ_HEAD.h2} />
           <div className="vx-faq">
             {c.faq.map((f) => (
               <details key={f.q} className="vx-qa">

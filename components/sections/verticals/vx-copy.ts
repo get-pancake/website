@@ -159,7 +159,6 @@ const list = (xs: string[]) =>
   xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
 
 export const VX_SIGNALS = {
-  eyebrow: "Signals",
   watching: "Watching",
   more: (n: number) => `+${n} more`,
   /** 2026-10-07 (audit 6.5): one count site-wide, the eight ways public/llms.txt lists (posts by
@@ -184,7 +183,6 @@ export const VX_SIGNALS = {
 /* ─── VxControl (entirely fixed; names come from prompt 0 lead 0 + workspace) ─── */
 
 export const VX_CONTROL = {
-  eyebrow: "Control",
   h2: "You choose who hears from you.",
   lede: "Pancake contacts only the leads you approve and add to a sequence. Nothing goes out for 10 minutes, so you can undo.",
   facts: [
@@ -218,7 +216,6 @@ export const VX_CONTROL = {
 /* ─── VxFaq ─────────────────────────────────────────────────────────────────── */
 
 export const VX_FAQ = {
-  eyebrow: "FAQ",
   h2: (v: VerticalConfig) => `Questions ${v.name.short} ask.`,
   /** Appended after the 3–4 vertical items, in this order (visible list only: the FAQPage
    *  JSON-LD carries the vertical items alone, so these don't repeat on 40 URLs). 2026-12-15:
@@ -242,8 +239,6 @@ export const VX_FAQ = {
 /* ─── VxRelated + breadcrumb ────────────────────────────────────────────────── */
 
 export const VX_RELATED = {
-  /** The breadcrumb moved to the hero (2026-09-22): the section eyebrow is the hub's name. */
-  eyebrow: "Industries",
   h2: "Pancake for teams like yours.",
   hubRow: { title: "All industries", line: "See every industry Pancake works for." },
 };
@@ -255,7 +250,6 @@ const HUB_LEDE =
   "One page per industry, from agencies and consultants to software startups, each with the signals Pancake watches and the leads it finds.";
 
 export const VX_HUB = {
-  eyebrow: "Industries",
   /** 2026-10-07 (audit 6.6): the H1 says what the page is for (it read "Pick your industry."). */
   h1: "Find customers in your industry.",
   lede: HUB_LEDE,

@@ -2,7 +2,7 @@
    lp-pancakes-pricing.svg (1654×1039) paints the cream top + rainbow wave; its
    spill past the section's bottom is black-on-black against the footer → the
    section x-clips it and lets y spill (see .lp-price).
-   2026-12-15: one centred column (heading, sentence, button, link) over the
+   2026-12-15: one centred column (heading, sentence, buttons) over the
    wave, in place of the price and its checklist. The cream is a disc of r 1220
    about (560.1, -421.95) on the canvas, so it is deepest near the middle of the
    page and runs out towards the right: a centred column has all the room it
@@ -12,8 +12,9 @@
   /* How far the art is raised, and the section shortened with it: at 1654 and
      wider the wave's right end already starts under the top edge, so nothing;
      narrower viewports crop that end (the canvas stays 1654 wide, centred),
-     which leaves the room. 128px at 1440. */
-  --lp-price-lift: clamp(0px, (1654px - 100vw) * 0.6, 130px);
+     which leaves the room. 180px at 1440 (the title and the sentence are one
+     line each since 2026-12-21). */
+  --lp-price-lift: clamp(0px, (1654px - 100vw) * 0.85, 180px);
   background: #000;
   /* 53.81vw = 890/1654: past the artboard width the section grows with the
      art (width: max(1654px,100%)) so the wave's cut edge stays in the
@@ -103,6 +104,7 @@
 .lp-price-title {
   line-height: 1.05;
   margin: 0;
+  text-wrap: balance;
 }
 /* 0,2,0: outranks foundation's `.lp p { margin: 0 }` (0,1,1) */
 .lp-price .lp-price-lede {
@@ -114,10 +116,11 @@
   text-wrap: balance;
 }
 .lp-price-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
   margin-top: 40px;
-}
-.lp-price .lp-price-more {
-  margin-top: 20px;
 }
 
 /* The homepage (LpPricing `sky`): the blue sky of the section above ends on this
@@ -137,9 +140,8 @@
 }
 
 /* ── Quiet text links (2026-10-07): a line of body copy, underlined, never a
-   pill. Under the pricing block's Book a demo (above: the button stays the
-   block's one CTA). Shared recipe (pricing, the deep-dive carousel's "See
-   how →", the Claude guide, VxPromptRows): keep it here. The homepage demo
+   pill. Shared recipe (the deep-dive carousel's "See how →", the picture
+   blocks of the warehouse pages, VxPromptRows): keep it here. The homepage demo
    tour's "Works in Claude and Codex. See how →" line left with the tour
    (2026-10-09: the V2 demo window's chip links /guides/claude instead).
    (0,2,0): beats `.lp a`. ── */
@@ -162,8 +164,7 @@
   outline: 2px solid var(--lp-text);
   outline-offset: 3px;
 }
-/* Touch: the link's box is 21px tall (under the pricing block's button).
-   12px more above and below make a 45px target without moving the text.
+/* Touch: the link's box is 21px tall. 12px more above and below make a 45px target without moving the text.
    The deep dive's "See how →" sets its own (dive.css, higher specificity). */
 @media (pointer: coarse) {
   .lp .lp-textlink {

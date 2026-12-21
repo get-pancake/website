@@ -1,4 +1,3 @@
-import { CONTROL, FAQ, FINAL, WHAT } from "@/components/sections/guide-claude/guide-copy";
 import { BENTO_TITLE, type BentoSlotId } from "@/components/sections/landing-v3/lp-bento-data";
 import { OFFER, OFFER_LINES } from "@/lib/offer";
 
@@ -27,7 +26,7 @@ import { OFFER, OFFER_LINES } from "@/lib/offer";
  * why). What Pancake costs is lib/offer.ts's: a monthly quote, with no figure and no trial
  * (2026-12-15; check an ad's own words before it runs again). The customer proof is the
  * homepage's own cards (lp-bento-data.ts); the eight ways, the control cards and two FAQ answers
- * are the Claude guide's (guide-copy.ts). Linted with the homepage copy (scripts/homepage-lint.mjs).
+ * were the Claude guide's until 2026-12-21. Linted with the homepage copy (scripts/homepage-lint.mjs).
  */
 
 export type SearchLandingId = "claude-for-sales" | "lead-generation-software" | "chatgpt-for-sales";
@@ -44,9 +43,9 @@ export type SearchLandingCopy = {
   hero: { badge: string; title: string; lede: string };
   /** One line under the demo film, for a page whose AI is not the one the film shows. */
   filmNote?: string;
-  steps: { eyebrow: string; h2: string; items: readonly [Step, Step, Step] };
-  plays: { eyebrow: string; h2: string; lede: string };
-  cards: { eyebrow: string; h2: string; items: readonly Card[] };
+  steps: { h2: string; items: readonly [Step, Step, Step] };
+  plays: { h2: string; lede: string };
+  cards: { h2: string; items: readonly Card[] };
   faq: readonly Qa[];
   final: { title: string; body: string };
 };
@@ -67,15 +66,13 @@ export const SL_DEMO_ID = "demo";
 
 /** Three of the homepage's customer cards, three companies (lp-bento-data.ts: Kinro's quote,
  *  Praxis's and Vector Legal's figures). */
-export const SL_PROOF: { eyebrow: string; h2: string; slots: readonly BentoSlotId[] } = {
-  eyebrow: "Customers",
+export const SL_PROOF: { h2: string; slots: readonly BentoSlotId[] } = {
   h2: BENTO_TITLE,
   slots: ["quoteA", "kpiB", "kpiA"],
 };
 
 /** The left column of the Plays section: what people ask for (the demo film's Play, two of the
- *  app's own new-Play suggestions, play-suggestions.ts, and two of /plays/recently-funded-startups'
- *  examples, plays-signals.ts). */
+ *  app's own new-Play suggestions, play-suggestions.ts, and two on a funding round). */
 export const SL_EXAMPLES = {
   label: "Example Plays",
   items: [
@@ -87,17 +84,34 @@ export const SL_EXAMPLES = {
   ],
 } as const;
 
-export const SL_FAQ_HEAD = { eyebrow: "FAQ", h2: "Questions" } as const;
+export const SL_FAQ_HEAD = { h2: "Questions" } as const;
 
-/** The Claude guide's eight ways a Play finds leads (public/llms.txt's list). */
-export const SL_WAYS = { title: WHAT.cardTitle, items: WHAT.ways } as const;
+/** Eight ways a Play finds leads. */
+export const SL_WAYS = {
+  title: "Eight ways a Play finds leads",
+  items: [
+    "People who engage with posts by a competitor, an expert or your brand",
+    "Everyone who reacted to one specific post",
+    "People who engage with topics you choose",
+    "Companies using a given technology",
+    "Companies hiring for a given role",
+    "Companies that just raised money",
+    "Companies that look like your best customers",
+    "A direct match on role, industry, company size and location",
+  ],
+} as const;
 
-/** One of the Claude guide's FAQ answers, by its question: a renamed question fails the build. */
-function guideQa(q: string): Qa {
-  const item = FAQ.items.find((f) => f.q === q);
-  if (!item) throw new Error(`search landing: the Claude guide has no FAQ "${q}" (guide-copy.ts)`);
-  return { q: item.q, a: item.a };
-}
+const CONTROL = {
+  h2: "You stay in charge",
+  cards: [
+    { title: "Every draft.", body: "Read and edit any message before it goes out. It leaves from your own account, under your name." },
+    { title: "Every credit.", body: "Claude shows the cost of a search before it starts." },
+    { title: "Every connection.", body: "Remove an AI anytime in Pancake, under Settings\u00a0→ Claude\u00a0&\u00a0Codex." },
+  ],
+};
+
+const API_KEY: Qa = { q: "Do I need an API key?", a: "No. You sign in to Pancake in your browser and pick a workspace." };
+const SAME_DATA: Qa = { q: "Is it the same data as the app?", a: "Yes. Same Brain, same Plays, same leads." };
 
 const COST: Qa = {
   q: "What does it cost?",
@@ -109,7 +123,7 @@ const WHO: Qa = {
   a: "B2B teams with a GTM engineer. If yours already works in Claude, start there.",
 };
 
-const FIRST_SEARCH = FINAL.title;
+const FIRST_SEARCH = "Your first search runs right away";
 
 /* ── the pages ──────────────────────────────────────────────────────────────────────── */
 
@@ -129,7 +143,6 @@ export const SEARCH_LANDINGS: Record<SearchLandingId, SearchLandingCopy> = {
       lede: "Connect Pancake once. Then Claude does your prospecting: it finds real leads, tells you why each one fits and writes to them from your own account.",
     },
     steps: {
-      eyebrow: "Outbound from Claude",
       h2: "Tell Claude who to reach",
       items: [
         {
@@ -149,22 +162,21 @@ export const SEARCH_LANDINGS: Record<SearchLandingId, SearchLandingCopy> = {
       ],
     },
     plays: {
-      eyebrow: "Lead generation",
       h2: "Deploy GTM Plays from Claude",
       lede: "A Play is one GTM idea turned into a search that keeps running. Run one per audience.",
     },
-    cards: { eyebrow: CONTROL.eyebrow, h2: CONTROL.h2, items: CONTROL.cards },
+    cards: { h2: CONTROL.h2, items: CONTROL.cards },
     faq: [
       {
         q: "Does it work in Claude Code, ChatGPT and Codex?",
         a: "Yes. Pancake connects to Claude, Claude Code, ChatGPT and Codex with a browser sign-in, and it has its own app too.",
       },
-      guideQa("Do I need an API key?"),
-      guideQa("Is it the same data as the app?"),
+      API_KEY,
+      SAME_DATA,
       COST,
       WHO,
     ],
-    final: { title: "Run your GTM from Claude", body: FINAL.body },
+    final: { title: "Run your GTM from Claude", body: "Book a demo, connect Claude, create one Play. New leads keep coming." },
   },
 
   "lead-generation-software": {
@@ -182,7 +194,6 @@ export const SEARCH_LANDINGS: Record<SearchLandingId, SearchLandingCopy> = {
       lede: "Tell Pancake who you want to reach. It finds them, checks they fit and keeps searching, with a reason on every lead.",
     },
     steps: {
-      eyebrow: "How it works",
       h2: "From one sentence to warm leads",
       items: [
         {
@@ -201,12 +212,10 @@ export const SEARCH_LANDINGS: Record<SearchLandingId, SearchLandingCopy> = {
       ],
     },
     plays: {
-      eyebrow: "Plays",
       h2: "B2B leads from live signals",
       lede: "One Play per audience. Each keeps searching on its own, and every lead comes with why it fits.",
     },
     cards: {
-      eyebrow: "Pricing",
       h2: OFFER.title,
       items: OFFER.rows.map((row) => ({ title: row.label, body: row.body })),
     },
@@ -249,7 +258,6 @@ export const SEARCH_LANDINGS: Record<SearchLandingId, SearchLandingCopy> = {
     // The film is recorded in Claude. (No "@Pancake" here: homepage-lint reads it as a Slack mention.)
     filmNote: "The film shows Claude. ChatGPT works the same way once Pancake is connected.",
     steps: {
-      eyebrow: "Outbound from ChatGPT",
       h2: "Tell ChatGPT who to reach",
       items: [
         {
@@ -269,13 +277,11 @@ export const SEARCH_LANDINGS: Record<SearchLandingId, SearchLandingCopy> = {
       ],
     },
     plays: {
-      eyebrow: "Lead generation",
       h2: "Deploy GTM Plays from ChatGPT",
       lede: "A Play is one GTM idea turned into a search that keeps running. Run one per audience.",
     },
     // The guide's control cards, with ChatGPT in the credit line (connect-copy.ts sharedKnow).
     cards: {
-      eyebrow: CONTROL.eyebrow,
       h2: CONTROL.h2,
       items: [
         CONTROL.cards[0],
@@ -293,7 +299,7 @@ export const SEARCH_LANDINGS: Record<SearchLandingId, SearchLandingCopy> = {
         q: "How do I connect it?",
         a: "On chatgpt.com, open Plugins, click + and pick Add custom MCP server. Paste Pancake's server URL, choose OAuth and sign in to Pancake in your browser. pancake.ai/chatgpt has the four steps.",
       },
-      guideQa("Do I need an API key?"),
+      API_KEY,
       COST,
       {
         q: WHO.q,

@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { LpCta } from "@/components/sections/landing-v3/LpCta";
 import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
@@ -9,26 +9,27 @@ import { GuideClientTabs, type GuideTab } from "@/components/sections/guide-clau
 import { GuideCopyButton } from "@/components/sections/guide-claude/GuideCopyButton";
 import {
   COPIED,
-  CONTROL,
   COUPON,
   FAQ,
   FINAL,
   GUIDE_MD_PATH,
   GUIDE_META,
   GUIDE_PATH,
+  GUIDE_ROWS,
   HERO,
   LOGO_SRC,
   PROMO_BAR,
   PROMO_CODE,
   SETUP,
+  SKILLS,
   STEP_ACCOUNT,
-  STEP_ASK,
   STEP_CONNECT,
-  STEP_SKILLS,
-  WHAT,
   WHY,
+  type ClientTabId,
 } from "@/components/sections/guide-claude/guide-copy";
-import { VxHead } from "@/components/sections/verticals/VxHead";
+import { PROMPTS, STEP_ASK } from "@/components/sections/guide-claude/guide-prompts";
+import { OneWarehouse } from "@/components/sections/compare/OneWarehouse";
+import { BlockHead, More, Rows } from "@/components/sections/warehouse/Rows";
 import { vxNoWidow } from "@/components/sections/verticals/vx-text";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { serializeJsonLd } from "@/lib/json-ld";
@@ -40,13 +41,13 @@ import { SITE_ORIGIN } from "@/lib/site-config.mjs";
  * browser). `offer` adds the PANCAKE20 pieces and nothing else: the promo bar, the hero coupon,
  * the code in the FAQ's cost answer and the closing note. Without it the page prints no code
  * anywhere (founder 2026-10-13; the two addresses: guide-copy.ts). Built on the /for page kit
- * (.lp-vx: text edge, section rhythm, VxHead, the FAQ accordion) plus the homepage's nav,
- * CTA card and footer; the guide's own pieces (promo bar, coupon, copy blocks, client tabs,
- * the .md card) live in app/_styles/guide-claude.css.
+ * (.lp-vx: the hero, the FAQ accordion) with the homepage's grid and titles (.lp-wide:
+ * warehouse/rows.css), its nav, CTA card and footer; the guide's own pieces (promo bar, coupon,
+ * copy blocks, client tabs, the .md card) live in app/_styles/guide-claude.css.
  *
- * Order (brief §3): promo bar → nav → hero (coupon, Book a demo · Copy setup for your AI) →
- * What Pancake does → Why Claude → Set it up (#setup: the .md card, steps 01–04) →
- * You stay in charge → Questions → final CTA → footer.
+ * Order: promo bar → nav → hero (coupon, Book a demo · Copy setup for your AI) → the picture rows
+ * (warehouse/Rows.tsx) → one connector per tool or one warehouse (OneWarehouse, shared) → Set it up
+ * (#setup: the .md card, steps 01–03) → Questions → final CTA → footer.
  *
  * Client islands: the copy buttons, the step 02 tabs — plus the nav/CTA islands every landing
  * page ships. The two Start free links (they passed utm_* on to the app) became Book a demo
@@ -59,9 +60,8 @@ import { SITE_ORIGIN } from "@/lib/site-config.mjs";
  * (ConnectPage): same step rows, same copy blocks.
  */
 export function GuidePage({ markdown, offer = false }: { markdown: string; offer?: boolean }) {
-  const preview = markdown.split("\n").slice(0, 9).join("\n");
   return (
-    <main className={"lp lp-vx lp-guide" + (offer ? " lp-guide--offer" : "")}>
+    <main className={"lp lp-vx lp-wide lp-guide" + (offer ? " lp-guide--offer" : "")}>
       {/* the campaign page is noindex and canonical to the guide: the structured data is the guide's */}
       {offer ? null : (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(guideJsonLd()) }} />
@@ -70,10 +70,9 @@ export function GuidePage({ markdown, offer = false }: { markdown: string; offer
       {offer ? <PromoBar /> : null}
       <LpNav />
       <Hero markdown={markdown} offer={offer} />
-      <WhatSection />
-      <WhySection />
-      <SetupSection markdown={markdown} preview={preview} />
-      <ControlSection />
+      <Rows rows={GUIDE_ROWS} />
+      <WhySection ai="Claude" />
+      <SetupSection markdown={markdown} />
       <FaqSection offer={offer} />
       <LpCta
         title={FINAL.title}
@@ -147,30 +146,40 @@ function PromoBar() {
 
 function Hero({ markdown, offer }: { markdown: string; offer: boolean }) {
   return (
-    <section id="main-content" tabIndex={-1} className="vx-hero gd-hero" aria-labelledby="gd-hero-title">
+    // the campaign page has its coupon where the picture is
+    <section id="main-content" tabIndex={-1} className={"vx-hero gd-hero" + (offer ? "" : " gd-hero--art")} aria-labelledby="gd-hero-title">
       <div className="vx-col">
-        <h1 id="gd-hero-title" className="vx-hero__title gd-hero__title">
-          {HERO.title}
-        </h1>
-        <p className="vx-hero__lede">{vxNoWidow(HERO.lede)}</p>
-        <p className="vx-hero__lede gd-hero__setup">{HERO.setup}</p>
-        {offer ? <Coupon /> : null}
-        <div className="lp-hero-btns vx-hero__btns gd-hero__btns">
-          <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--demo" data-analytics-id="call_guide_claude_hero">
-            {HERO.primary}
-          </LpFxLink>
-          <GuideCopyButton
-            text={markdown}
-            blockId="hero-setup-md"
-            label={HERO.copySetup}
-            copiedLabel={COPIED.mdLabel}
-            copiedMs={COPIED.mdMs}
-            className="gd-copy--pill"
-          />
+        <div className="gd-hero__text">
+          <h1 id="gd-hero-title" className="vx-hero__title gd-hero__title">
+            {HERO.title}
+          </h1>
+          <p className="vx-hero__lede">{vxNoWidow(HERO.lede)}</p>
+          <p className="vx-hero__lede gd-hero__setup">{HERO.setup}</p>
+          {offer ? <Coupon /> : null}
+          <div className="lp-hero-btns vx-hero__btns gd-hero__btns">
+            <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--demo" data-analytics-id="call_guide_claude_hero">
+              {HERO.primary}
+            </LpFxLink>
+            <GuideCopyButton
+              text={markdown}
+              blockId="hero-setup-md"
+              label={HERO.copySetup}
+              copiedLabel={COPIED.mdLabel}
+              copiedMs={COPIED.mdMs}
+              className="gd-copy--pill"
+            />
+          </div>
         </div>
+        {offer ? null : <HeroArt still="account" />}
       </div>
     </section>
   );
+}
+
+/** One of the site's own scenes, beside the title (guide-claude.css). Shared with ConnectPage and /compare. */
+export function HeroArt({ still }: { still: "account" | "base" }) {
+  // eslint-disable-next-line @next/next/no-img-element -- a still of the site's scene, already sized
+  return <img className="gd-hero__art" src={`/lp-scheme/still/${still}-1280.webp`} alt="" width={1280} height={still === "base" ? 800 : 918} fetchPriority="high" />;
 }
 
 function Coupon() {
@@ -198,51 +207,25 @@ function Coupon() {
   );
 }
 
-function WhatSection() {
+/** the same question, with one connector per tool and with one warehouse. Shared with ConnectPage. */
+export function WhySection({ ai }: { ai: string }) {
   return (
-    <section className="vx-sec gd-what" aria-labelledby="gd-what-title">
+    <section className="vx-sec" aria-labelledby="gd-why-title">
       <div className="vx-col">
-        <VxHead id="gd-what-title" eyebrow={WHAT.eyebrow} title={WHAT.h2} />
-        <div className="gd-what__grid">
-          <div className="gd-prose">
-            {WHAT.paragraphs.map((p) => (
-              <p key={p}>{vxNoWidow(p)}</p>
-            ))}
-          </div>
-          <div className="gd-card gd-ways">
-            <h3 className="gd-card__title lp-display">{WHAT.cardTitle}</h3>
-            <ol className="gd-ways__list">
-              {WHAT.ways.map((w) => (
-                <li key={w}>{w}</li>
-              ))}
-            </ol>
-          </div>
-        </div>
+        <BlockHead id="gd-why-title" title={WHY.h2} line={WHY.line} />
+        <OneWarehouse ai={ai} />
+        <More {...WHY.more} />
       </div>
     </section>
   );
 }
 
-function WhySection() {
-  return (
-    <section className="vx-sec gd-why" aria-labelledby="gd-why-title">
-      <div className="vx-col">
-        <VxHead id="gd-why-title" eyebrow={WHY.eyebrow} title={WHY.h2} />
-        <div className="gd-prose gd-prose--lead">
-          {WHY.paragraphs.map((p) => (
-            <p key={p}>{vxNoWidow(p)}</p>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function SetupSection({ markdown, preview }: { markdown: string; preview: string }) {
+function SetupSection({ markdown }: { markdown: string }) {
+  const { chat } = SETUP.aiCard;
   return (
     <section id="setup" className="vx-sec gd-setup" aria-labelledby="gd-setup-title">
       <div className="vx-col">
-        <VxHead id="gd-setup-title" eyebrow={SETUP.eyebrow} title={SETUP.h2} />
+        <BlockHead id="gd-setup-title" title={SETUP.h2} />
         <div className="gd-card gd-md">
           <div className="gd-md__text">
             <h3 className="gd-card__title lp-display">{SETUP.aiCard.title}</h3>
@@ -261,15 +244,22 @@ function SetupSection({ markdown, preview }: { markdown: string; preview: string
               </a>
             </div>
           </div>
-          <pre className="gd-md__preview" aria-label="First lines of claude.md">
-            <code>{preview}</code>
-          </pre>
+          <div className="gd-md__chat" aria-hidden="true">
+            <p className="gd-md__you">
+              <span>{chat.file}</span>
+              {chat.you}
+            </p>
+            <p className="gd-md__ai">
+              {/* eslint-disable-next-line @next/next/no-img-element -- a small still */}
+              <img src="/lp-scheme/piece/robot.webp" alt="" width={72} height={72} loading="lazy" decoding="async" />
+              <span>{chat.ai}</span>
+            </p>
+          </div>
         </div>
         <p className="gd-byhand">{SETUP.byHand}</p>
         <ol className="gd-steps">
           <StepAccount />
           <StepConnect />
-          <StepSkills />
           <StepAsk />
         </ol>
       </div>
@@ -292,18 +282,14 @@ export function Step({ num, title, children }: { num: string; title: string; chi
 }
 
 function StepAccount() {
+  const { num, title, body } = STEP_ACCOUNT;
   return (
-    <Step num={STEP_ACCOUNT.num} title={STEP_ACCOUNT.title}>
-      <ol className="gd-list">
-        {STEP_ACCOUNT.items.map((item) => (
-          <li key={item.before}>
-            {item.before}
-            {"strong" in item ? <strong>{item.strong}</strong> : null}
-            {"after" in item ? item.after : null}
-          </li>
-        ))}
-      </ol>
-      <p>{STEP_ACCOUNT.note}</p>
+    <Step num={num} title={title}>
+      <p>
+        {body.before}
+        <strong>{body.strong}</strong>
+        {body.after}
+      </p>
     </Step>
   );
 }
@@ -318,7 +304,6 @@ function StepConnect() {
   const panels: Record<GuideTab["id"], ReactNode> = {
     claude: (
       <>
-        <p className="gd-caption">{c.claude.caption}</p>
         <ol className="gd-list">
           <li>
             {c.claude.steps.openSettings.before}
@@ -357,11 +342,11 @@ function StepConnect() {
           <code>{c.claudeCode.after.code}</code>
           {c.claudeCode.after.after}
         </p>
+        <Skills of="claude-code" />
       </>
     ),
     chatgpt: (
       <>
-        <p className="gd-caption">{c.chatgpt.caption}</p>
         <ol className="gd-list">
           <li>
             {c.chatgpt.steps.open.before}
@@ -391,6 +376,7 @@ function StepConnect() {
           </li>
         </ol>
         <p>{c.chatgpt.after}</p>
+        <p>{c.chatgpt.missing}</p>
       </>
     ),
     codex: (
@@ -399,12 +385,14 @@ function StepConnect() {
         <CopyBlock id="codex-line" text={c.codex.line} />
         <p>{c.codex.manualIntro}</p>
         <CopyBlock id="codex-manual" text={c.codex.manual} code />
+        <Skills of="codex" />
       </>
     ),
     other: (
       <>
         <p>{c.other.intro}</p>
         <CopyBlock id="other-line" text={c.other.line} />
+        <Skills of="other" />
       </>
     ),
   };
@@ -417,35 +405,12 @@ function StepConnect() {
   );
 }
 
-function StepSkills() {
-  const s = STEP_SKILLS;
+function Skills({ of }: { of: ClientTabId }) {
   return (
-    <Step num={s.num} title={s.title}>
-      <p>{s.intro}</p>
-      <CopyBlock id="skills-line" text={s.line} />
-      <p>{s.tableIntro}</p>
-      <div className="gd-table-wrap">
-        <table className="gd-table">
-          <thead>
-            <tr>
-              <th scope="col">{s.head[0]}</th>
-              <th scope="col">{s.head[1]}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {s.rows.map(([skill, what]) => (
-              <tr key={skill}>
-                <td>
-                  <code>{skill}</code>
-                </td>
-                <td>{what}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p>{s.after}</p>
-    </Step>
+    <>
+      <p>{SKILLS.intro}</p>
+      <CopyBlock id="skills-line" within={of} text={SKILLS.line} />
+    </>
   );
 }
 
@@ -453,51 +418,20 @@ function StepAsk() {
   return (
     <Step num={STEP_ASK.num} title={STEP_ASK.title}>
       <p>{STEP_ASK.intro}</p>
-      {STEP_ASK.groups.map((g) => (
-        <Fragment key={g.title}>
-          <div className="gd-prompts">
-            <p className="gd-prompts__title">{g.title}</p>
-            {g.prompts.map((p) => (
-              <Fragment key={p.id}>
-                {"lead" in p && p.lead ? <p className="gd-prompts__lead">{p.lead}</p> : null}
-                <CopyBlock id={p.id} text={p.text} />
-                {"note" in p && p.note ? <p className="gd-prompts__note">{p.note}</p> : null}
-              </Fragment>
-            ))}
-          </div>
-          {/* the group's closing link (2026-10-07: "More ideas: example Plays →" under the
-              first-Play prompts): a body paragraph, so the step's own 16px rhythm spaces it and
-              the next group keeps its 28px; the link look is .lp-textlink (pricing.css) */}
-          {"more" in g && g.more ? (
-            <p>
-              <a className="lp-textlink" href={g.more.href}>
-                {g.more.label}
-                <span aria-hidden="true"> →</span>
-              </a>
-            </p>
-          ) : null}
-        </Fragment>
-      ))}
-      <p>{STEP_ASK.outro}</p>
+      <Prompts />
+      <More {...STEP_ASK.more} />
     </Step>
   );
 }
 
-function ControlSection() {
+/** the first requests to send. Shared with ConnectPage. */
+export function Prompts() {
   return (
-    <section className="vx-sec gd-control" aria-labelledby="gd-control-title">
-      <div className="vx-col">
-        <VxHead id="gd-control-title" eyebrow={CONTROL.eyebrow} title={CONTROL.h2} />
-        <ul className="gd-control__grid">
-          {CONTROL.cards.map((c) => (
-            <li key={c.title} className="gd-card gd-control__card">
-              <h3 className="gd-card__title lp-display">{c.title}</h3>
-              <p>{vxNoWidow(c.body)}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+    <>
+      {PROMPTS.map(({ id, text }) => (
+        <CopyBlock key={id} id={id} text={text} />
+      ))}
+    </>
   );
 }
 
@@ -505,7 +439,7 @@ function FaqSection({ offer }: { offer: boolean }) {
   return (
     <section className="vx-sec vx-faq-sec" aria-labelledby="gd-faq-title">
       <div className="vx-col">
-        <VxHead id="gd-faq-title" eyebrow={FAQ.eyebrow} title={FAQ.h2} />
+        <BlockHead id="gd-faq-title" title={FAQ.h2} />
         <div className="vx-faq">
           {FAQ.items.map((f) => (
             <details key={f.q} className="vx-qa">
@@ -527,9 +461,10 @@ function FaqSection({ offer }: { offer: boolean }) {
 /**
  * One prompt or command with its Copy button. `[bracketed]` parts are highlighted so the
  * reader sees what to replace; the button copies the exact text, brackets included.
+ * `within`: the tab it is in, for a block that several tabs show.
  */
-export function CopyBlock({ id, text, code = false }: { id: string; text: string; code?: boolean }) {
-  const textId = `gd-block-${id}`;
+export function CopyBlock({ id, text, code = false, within }: { id: string; text: string; code?: boolean; within?: string }) {
+  const textId = ["gd-block", within, id].filter(Boolean).join("-");
   return (
     <div className="gd-block" data-kind={code ? "code" : "prompt"}>
       <pre className="gd-block__text" id={textId}>

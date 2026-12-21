@@ -24,7 +24,7 @@ export function VxRelated({ v }: { v: VerticalConfig }) {
   return (
     <section className="vx-sec vx-related" aria-labelledby="vx-related-title">
       <div className="vx-col">
-        <VxHead id="vx-related-title" eyebrow={VX_RELATED.eyebrow} title={VX_RELATED.h2} />
+        <VxHead id="vx-related-title" title={VX_RELATED.h2} />
         <ul className="vx-rel">
           {rows.map((r) => (
             <li key={r.slug}>

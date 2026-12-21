@@ -1,4 +1,4 @@
-// Turn power users into ambassadors. Your users are in front. Your agent finds the one who uses your
+// Identify your ambassadors. Your users are in front. Your agent finds the one who uses your
 // product the most, and that one goes up and gets the megaphone. Somebody new comes to the free
 // place each time. Three ambassadors, then the next round starts.
 

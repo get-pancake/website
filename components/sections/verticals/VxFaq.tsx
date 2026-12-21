@@ -16,7 +16,7 @@ export function VxFaq({ v }: { v: VerticalConfig }) {
   return (
     <section className="vx-sec vx-faq-sec" aria-labelledby="vx-faq-title">
       <div className="vx-col">
-        <VxHead id="vx-faq-title" eyebrow={VX_FAQ.eyebrow} title={VX_FAQ.h2(v)} />
+        <VxHead id="vx-faq-title" title={VX_FAQ.h2(v)} />
         <div className="vx-faq">
           {faqItems(v).map((f) => (
             <details key={f.q} className="vx-qa">

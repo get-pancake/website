@@ -1,11 +1,10 @@
-import { PLAYS_PATH } from "@/components/sections/plays/plays-copy";
 import { VxArrow } from "@/components/sections/verticals/VxRelated";
 import { SIGNAL_LABEL, VX_HERO } from "@/components/sections/verticals/vx-copy";
+import { USE_CASES_PATH } from "@/components/sections/warehouse/use-cases/data";
 import type { DemoPrompt } from "@/lib/verticals/types";
 
-/** The route to /plays on the label's line (see below). Kept here, not in VX_HERO, while
- *  vx-copy.ts belongs to another change; it can move there with the next copy pass. */
-const PROMPTS_MORE = "See all example Plays";
+/** The way to the use cases, on the label's line (see below). */
+const PROMPTS_MORE = "All use cases";
 
 /**
  * "Example prompts": the demo's three prompts as rows, right above the demo. On /for pages they
@@ -23,9 +22,7 @@ const PROMPTS_MORE = "See all example Plays";
  * `label="hidden"` (the homepage, whose lede already says "pick one of its prompts"): no visible
  * caps label; the list keeps the same accessible name through aria-label.
  *
- * 2026-10-07 (founder: "inspire-toi de la compet pour rendre accessible les pages que t'as
- * créées"; Origami's "Explore buyer examples" under its plays carousel is the model): the label
- * shares its line with "See all example Plays →" (/plays, the 120 /for prompts in one gallery),
+ * The label shares its line with "All use cases →" (2026-12-21; the gallery of example Plays before),
  * right-aligned on the rows' edge, a quiet .lp-textlink (pricing.css). On the label's line, not
  * under the rows: the hero's height is tuned so the fold never cuts the demo's tab bar
  * (hero.css), and the shared line adds no height ≥768. Phones too narrow for both wrap the
@@ -48,7 +45,7 @@ export function VxPromptRows({
           <p className="vx-hero__label" id="vx-prompts-label">
             {VX_HERO.promptsLabel}
           </p>
-          <a className="lp-textlink vx-hp-more" href={PLAYS_PATH}>
+          <a className="lp-textlink vx-hp-more" href={USE_CASES_PATH}>
             {PROMPTS_MORE}
             <span aria-hidden="true"> →</span>
           </a>

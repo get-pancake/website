@@ -1,8 +1,6 @@
 import type { MetadataRoute } from "next";
 import { COMPARE_PATH } from "@/components/sections/compare/compare-data";
 import { CONNECT_PATHS } from "@/components/sections/guide-claude/connect-copy";
-import { PLAYS_PATH } from "@/components/sections/plays/plays-copy";
-import { SIGNAL_PATHS } from "@/components/sections/plays/plays-signals";
 import { hrefOf, USE_CASE_PAGES, USE_CASES_PATH } from "@/components/sections/warehouse/use-cases/data";
 import { getAllPosts } from "@/lib/posts";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
@@ -22,12 +20,15 @@ function safeDate(value: string | undefined): Date {
 }
 
 /** 2026-12-17: the GTM warehouse plans (lib/offer.ts). Every page that shows the
- *  pricing section, the closing words or a price answer changed with it: the 40 industries, their
- *  hub, /plays and its three examples. */
+ *  pricing section, the closing words or a price answer changed with it: the 40 industries and
+ *  their hub. */
 const OFFER_CHANGED = "2026-12-17";
 
 /** The use cases (warehouse/use-cases/data.ts): move it when their words change. */
-const USE_CASES_CHANGED = "2026-12-18";
+const USE_CASES_CHANGED = "2026-12-21";
+
+/** The pages about AI assistants, and Build vs. buy: rewritten around the warehouse. */
+const AGENT_PAGES_CHANGED = "2026-12-21";
 
 /** The hub changes when any listed page does: its lastmod = the newest approved config date. */
 function maxUpdated(): string {
@@ -63,9 +64,6 @@ function newestPostDate(): Date {
  * GtmComparisonPage's PAGE_MODIFIED (JSON-LD dateModified). /open-roadmap left
  * the sitemap the same day: it is noindex until its future is decided (D14).
  *
- * /plays reads part of its content from data, so its entry takes the newer of the page's own
- * date and that data's (2026-10-07): it shows every approved /for prompt verbatim (maxUpdated).
- *
  * 2026-10-13 (the launch, #333): the homepage and /pricing were rebuilt, /support gained the
  * credit plan's billing answers, the comparisons hub dropped its "AI agents" group and the ten
  * comparison pages took the credit plan's prices and the 7-day trial (PAGE_MODIFIED moved too).
@@ -94,6 +92,10 @@ function newestPostDate(): Date {
  *
  * 2026-12-18: the homepage's use cases, reasons and testimonials changed, and so did the nine use case
  * pages (USE_CASES_CHANGED).
+ *
+ * 2026-12-21: the use cases took their final order and titles, and /claude, /chatgpt, /codex and /compare
+ * were rewritten around the warehouse (AGENT_PAGES_CHANGED). The example Plays left the site
+ * (lib/retired-pages.mjs).
  */
 const STATIC_PAGES: { path: string; updated: string; priority: number }[] = [
   { path: "", updated: USE_CASES_CHANGED, priority: 1.0 },
@@ -110,19 +112,12 @@ const STATIC_PAGES: { path: string; updated: string; priority: number }[] = [
   { path: "/support/hubspot", updated: "2026-11-18", priority: 0.3 },
   // the guide the site links; its twin with the campaign offer (/guides/claude) is noindex
   // 2026-11-20: the setup steps list the fifth skill (pancake-onboarding), as the plugins ship it
-  { path: "/claude", updated: OFFER_CHANGED, priority: 0.7 },
+  { path: "/claude", updated: AGENT_PAGES_CHANGED, priority: 0.7 },
   // one page per AI client besides Claude (connect-copy.ts), new on 2026-10-17
-  { path: CONNECT_PATHS.chatgpt, updated: "2026-10-17", priority: 0.7 },
-  { path: CONNECT_PATHS.codex, updated: "2026-10-17", priority: 0.7 },
-  // example Plays (audit plan 3.7), new on 2026-10-07
-  { path: PLAYS_PATH, updated: newest(OFFER_CHANGED, maxUpdated()), priority: 0.7 },
-  // one page per way a Play finds companies (plays-signals.ts), new on 2026-10-17; the hiring and
-  // tech-stack pages show /for prompts, so they move with that data too
-  { path: SIGNAL_PATHS.funding, updated: OFFER_CHANGED, priority: 0.7 },
-  { path: SIGNAL_PATHS.hiring, updated: newest(OFFER_CHANGED, maxUpdated()), priority: 0.7 },
-  { path: SIGNAL_PATHS.stack, updated: newest(OFFER_CHANGED, maxUpdated()), priority: 0.7 },
+  { path: CONNECT_PATHS.chatgpt, updated: AGENT_PAGES_CHANGED, priority: 0.7 },
+  { path: CONNECT_PATHS.codex, updated: AGENT_PAGES_CHANGED, priority: 0.7 },
   // the hub and the indexed tool guides
-  { path: COMPARE_PATH, updated: "2026-12-14", priority: 0.7 },
+  { path: COMPARE_PATH, updated: AGENT_PAGES_CHANGED, priority: 0.7 },
   { path: "/lemlist-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
   { path: "/origami-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
   // the GTM competitors buyers compare (audit plan 3.10), new on 2026-10-07

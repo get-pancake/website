@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { LpFooter } from "@/components/sections/landing-v3/LpFooter";
 import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
 import { LpNav } from "@/components/sections/landing-v3/LpNav";
-import { PLAYS_PATH } from "@/components/sections/plays/plays-copy";
+import { COMPARE_PATH } from "@/components/sections/compare/compare-data";
 import { VxHead } from "@/components/sections/verticals/VxHead";
 import { VxArrow } from "@/components/sections/verticals/VxRelated";
 import { USE_CASES_PATH } from "@/components/sections/warehouse/use-cases/data";
@@ -18,12 +18,8 @@ import "@/app/_styles/verticals-hub.css";
  * system-ui box with the homepage's title, no link and a skip link to
  * nothing. Five ways back in, then the CTA pair (founder 2026-09-03: "Start
  * free" then "Book a demo"). Next adds the noindex itself.
- * 2026-10-07 (founder: "inspire-toi de la compet pour rendre accessible les
- * pages que t'as créées"): a sixth way, Example Plays (/plays), next to
- * Industries, the page its examples come from. Its line is the second half of
- * the /plays lede (the first, "It builds the Play.", needs the H1 above it).
- * Six cards fill two rows of three.
- * 2026-12-16: Use cases took the place of Industries, as in the menu.
+ * Six cards fill two rows of three: the pages of the menu, the blog and the
+ * support page (2026-12-16: Use cases; 2026-12-21: Build vs. buy).
  */
 
 export const metadata: Metadata = {
@@ -34,7 +30,7 @@ const WAYS_BACK = [
   { name: "Home", href: "/", line: "The revenue data warehouse for agents." },
   { name: "Pricing", href: "/pricing", line: "Compare the GTM warehouse plans." },
   { name: "Use cases", href: USE_CASES_PATH, line: "Nine jobs to hand to your agent." },
-  { name: "Example Plays", href: PLAYS_PATH, line: "Start from an example, or write your own." },
+  { name: "Build vs. buy", href: COMPARE_PATH, line: "Pancake, connectors or your own database." },
   { name: "Blog", href: "/blog", line: "Guides and comparisons for GTM teams." },
   { name: "Support", href: SUPPORT_PATH, line: "Questions about your account, billing or a connection." },
 ] as const;
@@ -55,7 +51,6 @@ export default function NotFound() {
           <VxHead
             as="h1"
             id="nf-title"
-            eyebrow="Page not found"
             title="This page doesn’t exist."
             lede="Try one of these instead."
           />

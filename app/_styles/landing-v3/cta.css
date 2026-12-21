@@ -63,6 +63,16 @@
   font-size: var(--lp-text-md);
   line-height: 1.5;
 }
+/* a title longer than the text column keeps its one line on a computer: the card has the room */
+@media (min-width: 1200px) {
+  .lp-cta__content {
+    max-width: 720px;
+  }
+  .lp-cta__text .lp-cta__body {
+    margin-inline: auto;
+    max-width: 464px;
+  }
+}
 /* Start free + Book a demo, side by side — primary first, the hero's order
    on every surface (founder 2026-09-03) */
 .lp-cta__btns {
@@ -81,6 +91,7 @@
   font-weight: 600;
   line-height: 20px;
   margin-top: -32px; /* the column's 48px gap, tightened to 16 */
+  text-wrap: balance;
 }
 
 /* ── responsive ── */

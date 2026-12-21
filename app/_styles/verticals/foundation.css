@@ -23,8 +23,7 @@
   --vx-rhythm: 160px;
   --vx-head-gap: 48px;
   --vx-hair: var(--lp-subtle-stroke);
-  /* Q7 (founder, unanswered → spec default): eyebrows in Aeonik Fono. If Fono
-     stays code-only: var(--lp-font-sans) + weight 600 in .vx-eyebrow. */
+  /* the small caps labels inside a block (a list, a table) */
   --vx-eyebrow-font: var(--lp-font-fono);
   --vx-num: color-mix(in srgb, var(--lp-pink-40) 80%, var(--lp-ink-100));
   /* mock windows: the app's card shadow re-expressed on the plum ink */
@@ -160,27 +159,6 @@
 }
 
 /* ── §1.3 section head ── */
-.lp-vx .vx-eyebrow {
-  align-items: center;
-  color: var(--lp-text);
-  display: flex;
-  font-family: var(--vx-eyebrow-font);
-  font-size: var(--lp-text-sm);
-  font-weight: 500;
-  gap: 16px;
-  letter-spacing: 0.08em;
-  line-height: 20px;
-  margin: 0;
-  text-transform: uppercase;
-}
-.lp-vx .vx-eyebrow::after {
-  background: var(--lp-pink-30);
-  border-radius: 2px;
-  content: "";
-  flex: 1;
-  height: 3px;
-  min-width: 24px;
-}
 /* last baseline: the lede's last line sits ON the H2's last baseline (flex-end
    left it 5px low: the 24px lede leading vs the H2's) */
 .lp-vx .vx-head {
@@ -188,7 +166,6 @@
   display: flex;
   gap: 48px;
   justify-content: space-between;
-  margin-top: 28px;
 }
 .lp-vx .vx-h2 {
   color: var(--lp-text);
@@ -200,6 +177,10 @@
   margin: 0;
   max-width: calc(100% - 416px);
   text-wrap: balance;
+}
+/* no sentence on its right: the title has the whole row */
+.lp-vx .vx-head--solo .vx-h2 {
+  max-width: none;
 }
 .lp-vx .vx-lede {
   color: var(--lp-text);
@@ -227,9 +208,6 @@
   }
 }
 @media (max-width: 767px) {
-  .lp-vx .vx-head {
-    margin-top: 20px;
-  }
   .lp-vx .vx-h2 {
     font-size: 35.559px;
     letter-spacing: -1.07px;

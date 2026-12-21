@@ -1,0 +1,145 @@
+/* The blocks of the pages around the warehouse (Rows.tsx): one idea each, a picture larger than the words.
+   `.lp-wide`: a page of the kit (.lp-vx) on the homepage's grid, with its titles in the middle and its air
+   between two blocks (rhythm.css). Every colour, face and size is a token. */
+.lp-vx.lp-wide {
+  --vx-edge: max(32px, calc(50% - 648px));
+  --vx-card-m: max(32px, calc(50% - 648px));
+  --vx-rhythm: 120px;
+  /* what is read and not looked at: steps, a table */
+  --rw-read: 1040px;
+}
+@media (min-width: 1025px) {
+  .lp-vx.lp-wide {
+    --vx-rhythm: clamp(168px, 13.9vw, 216px);
+  }
+}
+
+/* ── titles ── */
+.lp-wide :is(.rw-head, .rw-text) h2 {
+  color: var(--lp-text);
+  font-size: clamp(38px, 3.74vw, var(--lp-text-5xlg));
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin: 0;
+  text-wrap: balance;
+}
+.lp-wide :is(.rw-head, .rw-text) > p {
+  color: var(--lp-ink-90);
+  font: 400 var(--lp-text-lg) / 1.45 var(--lp-font-sans);
+  margin-top: 16px;
+  text-wrap: pretty;
+}
+.lp-wide .rw-head {
+  margin-inline: auto;
+  max-width: 860px;
+  text-align: center;
+}
+.lp-wide .rw-head > p {
+  text-wrap: balance;
+}
+.lp-wide .rw-more {
+  margin-top: 20px;
+}
+.lp-wide .rw-more .lp-textlink {
+  font-weight: 600;
+}
+
+/* the page's name over its title: the pale tag of the pictures, and no capitals */
+.lp-vx.lp-wide .vx-badge--hero {
+  background: var(--lp-ink-30);
+  border: 0;
+  font-size: var(--lp-text-sm);
+  letter-spacing: 0;
+  line-height: 20px;
+  padding: 6px 12px;
+  text-transform: none;
+}
+
+/* ── the words and their picture ── */
+.lp-wide .rw {
+  display: grid;
+  gap: 104px;
+  padding: var(--vx-rhythm) var(--vx-edge) 0;
+}
+.lp-wide .rw-row {
+  align-items: center;
+  column-gap: clamp(40px, 6vw, 88px);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+.lp-wide .rw-row:nth-child(even) {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+.lp-wide .rw-row:nth-child(even) > .rw-pic {
+  order: -1;
+}
+.lp-wide .rw-text > p {
+  max-width: 25em;
+}
+.lp-wide .rw-pic {
+  align-items: center;
+  aspect-ratio: 752 / 489;
+  background: var(--ground);
+  border-radius: var(--lp-r-xlg);
+  display: flex;
+  overflow: hidden;
+  position: relative;
+}
+.lp-wide .rw-pic[data-ground="blue"] {
+  --ground: var(--lp-sky);
+}
+.lp-wide .rw-pic[data-ground="pink"] {
+  --ground: var(--lp-pink-10);
+}
+.lp-wide .rw-pic[data-ground="yellow"] {
+  --ground: var(--lp-yellow-10);
+}
+.lp-wide .rw-pic > .hs-pic {
+  flex: 1;
+}
+.lp-wide .rw-pic > img {
+  display: block;
+  height: auto;
+  width: 100%;
+}
+
+/* ── the blocks that are read ── */
+.lp-wide .vx-faq {
+  margin: 40px auto 0;
+  max-width: 864px;
+}
+
+@media (max-width: 900px) {
+  .lp-wide :is(.rw-head, .rw-text) h2 {
+    font-size: clamp(27px, 8.5vw, 42px);
+  }
+  .lp-wide :is(.rw-head, .rw-text) > p {
+    font-size: 17px;
+    margin-top: 12px;
+  }
+  /* the title, its sentence, then the picture, as the homepage does */
+  .lp-wide .rw {
+    gap: 72px;
+  }
+  .lp-wide .rw-row,
+  .lp-wide .rw-row:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 24px;
+  }
+  .lp-wide .rw-row:nth-child(even) > .rw-pic {
+    order: 0;
+  }
+  .lp-wide .rw-text > p {
+    max-width: 36em;
+  }
+  .lp-wide .vx-faq {
+    margin-top: 28px;
+  }
+}
+@media (max-width: 767px) {
+  .lp-vx.lp-wide {
+    --vx-card-m: 16px;
+    --vx-edge: 16px;
+    --vx-rhythm: 96px;
+  }
+}

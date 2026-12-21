@@ -18,7 +18,7 @@ export function VxHubGrid() {
   return (
     <section id="main-content" tabIndex={-1} className="vx-sec vx-hub vx-hub-head" aria-labelledby="vx-hub-title">
       <div className="vx-col">
-        <VxHead as="h1" id="vx-hub-title" eyebrow={VX_HUB.eyebrow} title={VX_HUB.h1} lede={VX_HUB.lede} />
+        <VxHead as="h1" id="vx-hub-title" title={VX_HUB.h1} lede={VX_HUB.lede} />
         {groups.length === 0 ? (
           <p className="vx-hub__soon">{VX_HUB.soon}</p>
         ) : (

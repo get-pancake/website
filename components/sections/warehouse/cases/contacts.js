@@ -1,4 +1,4 @@
-// Always know who to contact. One account: its people stand round a table, its logo on it, and some
+// Identify who to reach out to. One account: its people stand round a table, its logo on it, and some
 // places are empty. Your agent looks through the board of contacts, finds who is missing, and that
 // person takes the place. Then the next account is there.
 

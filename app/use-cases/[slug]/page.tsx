@@ -52,7 +52,7 @@ export default function Page({ params }: Props) {
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: SITE_ORIGIN },
           { "@type": "ListItem", position: 2, name: "Use cases", item: `${SITE_ORIGIN}${USE_CASES_PATH}` },
-          { "@type": "ListItem", position: 3, name: page.name, item: url },
+          { "@type": "ListItem", position: 3, name: titleOf(page), item: url },
         ],
       },
     ],

@@ -2,13 +2,13 @@
 
 /**
  * The use cases in the menus: the panel of the bar's "Use cases", and the same pages in the phone's
- * sheet. Each page has its small 3D mark, its name and one short line; they are grouped by the way a
+ * sheet. Each page has its small 3D mark and the title it has everywhere; they are grouped by the way a
  * company sells. The page that lists them all closes both, and the bar's panel ends on one picture.
  */
 export type UseCaseMenu = {
   /** the page that lists them all */
   href: string;
-  groups: readonly { name: string; pages: readonly { label: string; line: string; href: string; art: string }[] }[];
+  groups: readonly { name: string; pages: readonly { label: string; href: string; art: string }[] }[];
   /** the picture at the end of the panel */
   card: { title: string; line: string; href: string; art: string };
 };
@@ -36,10 +36,7 @@ export function LpNavUseCases({ menu: { href, groups, card } }: { menu: UseCaseM
                 <li key={page.href}>
                   <a href={page.href}>
                     <img src={page.art} alt="" width={44} height={44} loading="lazy" decoding="async" />
-                    <span>
-                      <b>{page.label}</b>
-                      <span className="lp-nav-uc__line">{page.line}</span>
-                    </span>
+                    <b>{page.label}</b>
                   </a>
                 </li>
               ))}

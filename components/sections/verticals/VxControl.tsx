@@ -37,7 +37,7 @@ export function VxControl({ v }: { v: VerticalConfig }) {
   return (
     <section className="vx-sec vx-control" aria-labelledby="vx-control-title">
       <div className="vx-col">
-        <VxHead id="vx-control-title" eyebrow={VX_CONTROL.eyebrow} title={VX_CONTROL.h2} lede={VX_CONTROL.lede} />
+        <VxHead id="vx-control-title" title={VX_CONTROL.h2} lede={VX_CONTROL.lede} />
         <div className="vx-ctl-row">
           <div className="vx-ctl-text">
             <ul className="vx-ctl-facts">

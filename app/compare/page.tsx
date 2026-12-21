@@ -6,9 +6,13 @@ import { COMPARE_PATH } from "@/components/sections/compare/compare-data";
 import { COMPARE_URL } from "@/components/sections/compare/compare-jsonld";
 import { social } from "@/lib/social-meta";
 import "@/app/_styles/landing-v3.css";
+import "@/app/_styles/verticals.css";
+import "@/app/_styles/guide-claude.css";
+import "@/app/_styles/search-landing.css";
+import "@/components/sections/comparison/comparison.css";
 import "./compare.css";
 
-/** Indexable tool directory. Stable route for existing links and bookmarks. */
+/** Build vs. buy, then the comparison pages. Stable route for existing links and bookmarks. */
 // as /for and the comparison pages: iOS paints the island band from body (foundation.css)
 export const viewport: Viewport = { themeColor: "#fbf6f1" };
 

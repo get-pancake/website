@@ -59,10 +59,10 @@ export const ENGINEERING_SERVICE = {
 } as const;
 
 export const OFFER = {
-  /** The two-line heading fits the homepage artwork. /pricing uses the shorter title. */
-  titleLines: ["Pricing for your", "GTM warehouse"],
+  /** The homepage's block: a title and a sentence, each on one line. The three plans are on /pricing. */
+  homeTitle: "Pricing for your GTM warehouse",
+  lede: "Pay as you go, or save on credits with Growth.",
   title: "GTM warehouse pricing",
-  lede: "Pay as you go, save on credits with Growth, or choose custom terms for your organization.",
   cta: { label: "Book a demo", href: DEMO_PAGE_PATH },
   details: { label: "Compare plans", href: PRICING_PATH },
   access: "Every plan includes the GTM warehouse and Brain.",

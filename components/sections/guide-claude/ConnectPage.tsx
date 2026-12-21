@@ -1,5 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 
+import { LpCta } from "@/components/sections/landing-v3/LpCta";
+import { LpFitVars } from "@/components/sections/landing-v3/LpFitVars";
 import { LpFooter } from "@/components/sections/landing-v3/LpFooter";
 import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
 import { LpNav } from "@/components/sections/landing-v3/LpNav";
@@ -7,56 +9,67 @@ import {
   CONNECT_CLIENTS,
   CONNECT_SHARED,
   connectOthers,
-  connectPrompts,
   type ConnectClient,
   type ConnectClientId,
   type Inline,
 } from "@/components/sections/guide-claude/connect-copy";
-import { CopyBlock, Step } from "@/components/sections/guide-claude/GuidePage";
-import { VxHead } from "@/components/sections/verticals/VxHead";
+import { STEP_ASK } from "@/components/sections/guide-claude/guide-prompts";
+import { CopyBlock, HeroArt, Prompts, Step, WhySection } from "@/components/sections/guide-claude/GuidePage";
 import { vxNoWidow } from "@/components/sections/verticals/vx-text";
+import { BlockHead } from "@/components/sections/warehouse/Rows";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 
 /**
  * A connect page (/chatgpt, /codex), linked from the footer's Features column (2026-10-17). A
- * how-to, nothing else (founder: "simples et expliquer les guidelines clairement et
- * efficacement"; connect-copy.ts):
+ * how-to (founder: "simples et expliquer les guidelines clairement et efficacement"; connect-copy.ts):
  *
- *   nav → H1 + one line → Four steps (#setup: the guide's step rows and copy blocks, Book a demo
- *   in step 01; Start free until 2026-12-01) → Then ask (five prompts) → Good to know (one-line facts, the other clients)
- *   → footer.
+ *   nav → H1 + one line → one connector per tool or one warehouse (WhySection, 2026-12-21) → Four steps
+ *   (#setup: the guide's step rows and copy blocks, Book a demo in step 01; Start free until 2026-12-01)
+ *   → Then ask (three prompts, the other clients) → the site's closing card → footer.
  *
- * The /for kit and the guide's sheet (.lp-vx, .lp-guide: step rows, copy blocks) plus
- * verticals/know.css. Client islands: the copy buttons and the Book a demo pill, which keeps the
- * guide's allow-listed analytics id (call_guide_claude_hero); page_path tells the pages apart.
+ * The /for kit and the guide's sheet (.lp-vx, .lp-guide: step rows, copy blocks) on the homepage's grid
+ * (.lp-wide: warehouse/rows.css). Client islands: the copy buttons and the Book a demo pill, which keeps
+ * the guide's allow-listed analytics id (call_guide_claude_hero); page_path tells the pages apart.
  * Structured data: WebPage + BreadcrumbList (Home → this page) + HowTo (the four steps).
  */
 export function ConnectPage({ id }: { id: ConnectClientId }) {
   const c = CONNECT_CLIENTS[id];
   return (
-    <main className="lp lp-vx lp-guide lp-connect">
+    <main className="lp lp-vx lp-wide lp-guide lp-connect">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(connectJsonLd(c)) }} />
+      {/* --lp-fit for the CTA slivers (iOS cqw-in-trig workaround) */}
+      <LpFitVars />
       <LpNav />
-      <section id="main-content" tabIndex={-1} className="vx-hero gd-hero" aria-labelledby="gd-hero-title">
+      <section id="main-content" tabIndex={-1} className="vx-hero gd-hero gd-hero--art" aria-labelledby="gd-hero-title">
         <div className="vx-col">
-          <h1 id="gd-hero-title" className="vx-hero__title gd-hero__title">
-            {c.h1}
-          </h1>
-          <p className="vx-hero__lede">{vxNoWidow(c.lede)}</p>
-          <p className="vx-hero__lede gd-hero__setup">{CONNECT_SHARED.setup}</p>
+          <div className="gd-hero__text">
+            <h1 id="gd-hero-title" className="vx-hero__title gd-hero__title">
+              {c.h1}
+            </h1>
+            <p className="vx-hero__lede">{vxNoWidow(c.lede)}</p>
+            <p className="vx-hero__lede gd-hero__setup">{CONNECT_SHARED.setup}</p>
+            <div className="lp-hero-btns vx-hero__btns gd-hero__btns">
+              <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--demo" data-analytics-id="call_guide_claude_hero">
+                {CONNECT_SHARED.demoButton}
+              </LpFxLink>
+              <LpFxLink href="#setup" className="lp-btn--tinted lp-btn--demo">
+                {CONNECT_SHARED.stepsButton}
+              </LpFxLink>
+            </div>
+          </div>
+          <HeroArt still="account" />
         </div>
       </section>
+      <WhySection ai={c.name} />
       <section id="setup" className="vx-sec gd-setup" aria-labelledby="gd-setup-title">
         <div className="vx-col">
-          <VxHead id="gd-setup-title" eyebrow={CONNECT_SHARED.steps.eyebrow} title={CONNECT_SHARED.steps.h2} />
+          <BlockHead id="gd-setup-title" title={CONNECT_SHARED.steps.h2} />
           <ol className="gd-steps">
             {c.steps.map((s, i) => (
               <Step key={s.title} num={String(i + 1).padStart(2, "0")} title={s.title}>
-                <p>{rich(s.body)}</p>
-                {s.block ? <CopyBlock id={s.block.id} text={s.block.text} code={s.block.code} /> : null}
-                {s.after ? <p>{rich(s.after)}</p> : null}
+                {s.parts.map((part, at) => (Array.isArray(part) ? <p key={at}>{rich(part)}</p> : <CopyBlock key={part.id} {...part} />))}
                 {s.demoButton ? (
                   <p className="cn-start">
                     <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--demo" data-analytics-id="call_guide_claude_hero">
@@ -69,31 +82,12 @@ export function ConnectPage({ id }: { id: ConnectClientId }) {
           </ol>
         </div>
       </section>
-      <section className="vx-sec cn-prompts" aria-labelledby="cn-prompts-title">
+      <section className="vx-sec" aria-labelledby="cn-prompts-title">
         <div className="vx-col">
-          <VxHead id="cn-prompts-title" eyebrow={CONNECT_SHARED.prompts.eyebrow} title={CONNECT_SHARED.prompts.h2} />
-          <div className="cn-prompts__list">
-            <p className="cn-prompts__intro">{CONNECT_SHARED.prompts.intro}</p>
-            {connectPrompts(c.name).map((p) => (
-              <Fragment key={p.id}>
-                <CopyBlock id={p.id} text={p.text} />
-                {p.note ? <p className="gd-prompts__note">{p.note}</p> : null}
-              </Fragment>
-            ))}
+          <BlockHead id="cn-prompts-title" title={CONNECT_SHARED.prompts.h2} line={STEP_ASK.intro} />
+          <div className="cn-prompts">
+            <Prompts />
           </div>
-        </div>
-      </section>
-      <section className="vx-sec cn-know" aria-labelledby="cn-know-title">
-        <div className="vx-col">
-          <VxHead id="cn-know-title" eyebrow={CONNECT_SHARED.know.eyebrow} title={CONNECT_SHARED.know.h2} />
-          <ul className="vx-know">
-            {c.know.map((k, i) => (
-              <li key={i}>
-                {rich(k.text)}
-                {k.block ? <CopyBlock id={k.block.id} text={k.block.text} /> : null}
-              </li>
-            ))}
-          </ul>
           <p className="cn-others">
             {CONNECT_SHARED.others.lead}{" "}
             {connectOthers(c.id).map((o, i) => (
@@ -107,6 +101,7 @@ export function ConnectPage({ id }: { id: ConnectClientId }) {
           </p>
         </div>
       </section>
+      <LpCta />
       <LpFooter />
     </main>
   );
@@ -160,7 +155,7 @@ function connectJsonLd(c: ConnectClient) {
           "@type": "HowToStep",
           position: i + 1,
           name: s.title,
-          text: [plain(s.body), s.block?.text, s.after ? plain(s.after) : undefined].filter(Boolean).join(" "),
+          text: s.parts.map((part) => (Array.isArray(part) ? plain(part) : part.text)).join(" "),
           url: `${url}#setup`,
         })),
       },

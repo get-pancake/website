@@ -151,9 +151,9 @@ function Dots() {
       pricing page
     </>,
     <>
-      Hired a new
+      Hired your
       <br />
-      VP of Sales
+      old champion
     </>,
     <>
       Lost
@@ -215,9 +215,23 @@ function Agents() {
   );
 }
 
-const PICTURES: Record<string, () => ReactNode> = { truth: Truth, story: Story, builds: Builds, dots: Dots, agents: Agents };
-export const Picture = forwardRef<HTMLDivElement, { id: string; label: string }>(function Picture({ id, label }, ref) {
-  const Set = PICTURES[id];
+/** each picture, and what it shows for somebody who cannot see it */
+const PICTURES: Record<string, { Set: () => ReactNode; label: string }> = {
+  truth: { Set: Truth, label: "Five kinds of data come in from five sources and make one complete ring around an account." },
+  story: {
+    Set: Story,
+    label: "One person walks along a road, from an ad to an event, a post and an email, and ends at a new company. Every stop stays on the road behind them.",
+  },
+  builds: { Set: Builds, label: "A research task, an enrichment and an interaction are steps, one on the other. Each one lifts the account, and is paid once." },
+  dots: {
+    Set: Dots,
+    label:
+      "Three lists of accounts, one over the other: lost opportunities, companies that hired an old champion, visits to the pricing page. A line goes through the one account that is in the three.",
+  },
+  agents: { Set: Agents, label: "The complete ring of an account goes out to three agents, and each of them has the same ring." },
+};
+export const Picture = forwardRef<HTMLDivElement, { id: string }>(function Picture({ id }, ref) {
+  const { Set, label } = PICTURES[id];
   return (
     <div ref={ref} className="hs-pic" data-set={id} role="img" aria-label={label}>
       <div>

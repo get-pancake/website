@@ -68,9 +68,11 @@ const FILES = [
   "components/sections/landing-v3/LpCta.tsx",
   "components/sections/landing-v3/LpPricing.tsx",
   "components/sections/guide-claude/guide-copy.ts",
-  // the footer's Features column (2026-10-17): the connect pages and the signal pages' copy
+  // the pages about one AI assistant, with the blocks they share with Build vs. buy (2026-12-21)
   "components/sections/guide-claude/connect-copy.ts",
-  "components/sections/plays/plays-signals.ts",
+  "components/sections/guide-claude/guide-prompts.ts",
+  "components/sections/compare/one-warehouse.ts",
+  "components/sections/warehouse/Rows.tsx",
   // site chrome (2026-10-07): the nav menus and the /compare hub. Not yet
   // LpFooter.tsx (the platform label, D23) or compare-data.ts ("email campaign", in Instantly's
   // line); both are read line by line for the retired stories, below.
@@ -164,8 +166,7 @@ const ALLOW = [
   // the founder's own figures. "50+ data providers" (2026-11-12, on every page; it was "30+"
   // from 2026-10-13, his "Mets 30+ data provider sur pancake.ai"): the homepage's step 02, the
   // signals story's label and ALT (lp-story-signals-data.ts), the dive's signals line
-  // (lp-dive-data.ts), the steps (lp-step-data.ts, lp-steps-content.ts) and the /plays signal
-  // pages (plays-signals.ts). "130+ tools" (2026-11-12; it was "about 100"): the first feature and
+  // (lp-dive-data.ts) and the steps (lp-step-data.ts, lp-steps-content.ts). "130+ tools" (2026-11-12; it was "about 100"): the first feature and
   // the dive's agent line. Any other "N+" still fails, the old "30+" included.
   // and the customer count over the logos (2026-11-12, "Trusted by 390+ companies")
   [BANNED.find(([, label]) => label === "job-count threshold")[0], /\b50\+ data providers\b|\b130\+ tools\b|\b390\+ companies\b/g],
@@ -297,13 +298,13 @@ for (const file of files) {
 }
 /* Founder 2026-10-09: a fixed frequency ("every night", "nightly") is never said of Pancake.
  * BANNED carries the rule for the files above; these other files that describe Pancake (the
- * compare pages, the homepage's structured data, the Plays and /for FAQs, the pricing copy and
+ * compare pages, the homepage's structured data, the /for FAQs, the pricing copy and
  * the agent-facing text files) are read line by line, comments included, since agents read
  * them as facts. */
 const FREQUENCY = /\bevery ?night\b|\beach night\b|\bnightly\b|\b(?:leads?|pipeline|buyers?|contacts?)\b[^.!?\n]{0,70}\b(?:every|each) (?:morning|day)\b|\b(?:every|each) (?:morning|day)\b[^.!?\n]{0,70}\b(?:leads?|Pancake|buyers?)\b|\bleads? (?:land|arrive)s? daily\b|\bdaily leads\b|\bmorning(?:’|')?s? leads\b|\bleads? (?:land|arrive)s? by \d|\bwake up to\b[^.!?\n]{0,30}\bleads?\b/i;
 const FREQUENCY_FILES = named.length ? [] : [
   ...readdirSync(join(ROOT, "app")).filter((d) => d.endsWith("-vs-pancake")).map((d) => `app/${d}/page.tsx`),
-  "app/page.tsx", "lib/copy.ts", "components/sections/plays/plays-copy.ts",
+  "app/page.tsx", "lib/copy.ts",
   "components/sections/verticals/vx-copy.ts", "public/llms.txt", "public/pricing.md",
 ];
 for (const f of FREQUENCY_FILES) {

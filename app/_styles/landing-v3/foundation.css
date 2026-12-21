@@ -563,6 +563,14 @@ body:has(main.lp) {
     padding-inline: 12px;
   }
 }
+/* Words longer than the artboard's: the pill hugs them, with plain round corners (the squircle
+   paths above are one per fixed size). "Compare plans" next to Book a demo, 2026-12-21. */
+.lp .lp-btn--fit {
+  border-radius: 12px;
+  clip-path: none;
+  padding-inline: 16px;
+  width: auto;
+}
 /* No hover darken — the pill's feedback is the circle-fill + label FX below
    (same doctrine as landing-v2; touch gets the OS press feedback). */
 

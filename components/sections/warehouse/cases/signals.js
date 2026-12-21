@@ -1,4 +1,4 @@
-// See which accounts are heating up. Every account on one board, at rest. Your agent listens: a wave
+// Track market signals. Every account on one board, at rest. Your agent listens: a wave
 // goes over all of them, and the one where something is new lights up and rises.
 
 import * as THREE from "three";

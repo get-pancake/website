@@ -13,7 +13,7 @@
   line-height: 20px;
   text-transform: uppercase;
 }
-/* the label's line (2026-10-07): the caps label, then "See all example Plays →" (/plays) on
+/* the label's line (2026-10-07): the caps label, then "All use cases →" on
    the rows' right edge. The wrapper hugs the rows (fit-content, as the list does), so the line
    is as wide as they are. Zero added height ≥768: baselines align and the link's line box is
    the label's 20px, so the hero's fold tuning (hero.css) still holds. Its tap box grows to 36px

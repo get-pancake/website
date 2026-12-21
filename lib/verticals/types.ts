@@ -92,7 +92,7 @@ export interface VerticalConfig {
   };
 
   signals: {
-    /** Section H2 under the "Signals" eyebrow. ≤8 words, ≤40 chars, ≤2 lines at 720px. */
+    /** H2 of the signals section. ≤8 words, ≤40 chars, ≤2 lines at 720px. */
     h2: string;
     /** Exactly 4 cards, 4 different kinds. Rendered in this order. */
     cards: [SignalCard, SignalCard, SignalCard, SignalCard];

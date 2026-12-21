@@ -24,8 +24,8 @@ const SOCIAL: (FootLink & { Mark: IconType })[] = [
   { label: "Instagram", href: "https://www.instagram.com/get.pancake", external: true, Mark: FaInstagram },
 ];
 
-/** Since 2026-12-16 the use cases have their column, as they have their menu. The example Plays, the
- *  signal pages and the industries are online and out of the footer. */
+/** Since 2026-12-16 the use cases have their column, as they have their menu. The industries
+ *  are online and out of the footer. */
 const COLUMNS: { id: string; title: string; links: FootLink[] }[] = [
   {
     id: "product",

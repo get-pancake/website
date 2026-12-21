@@ -1,0 +1,242 @@
+/* Why one warehouse (OneWarehouse.tsx): the same question asked by two people, on /compare, /claude,
+   /chatgpt and /codex. One picture on the sky, as the panel of the use case pages. Tokens only. */
+.lp-wide .ow {
+  margin: 48px 0 0;
+}
+.lp-wide .ow-panel {
+  background: var(--lp-sky);
+  border-radius: var(--lp-r-xlg);
+  padding: 56px max(24px, calc(50% - 496px));
+}
+.lp-wide .ow-ask {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lp-wide .ow-ask > span {
+  color: var(--lp-ink-90);
+  font: 500 var(--lp-text-sm) / 20px var(--lp-font-sans);
+}
+/* what somebody tells their agent, as on the use case pages */
+.lp-wide .ow-ask q {
+  background: var(--lp-inverted-surface);
+  border-radius: var(--lp-r-m) var(--lp-r-m) var(--lp-r-m) var(--lp-r-2xsm);
+  color: var(--lp-text-on-inverted);
+  font: 500 var(--lp-text-lg) / 1.4 var(--lp-font-sans);
+  letter-spacing: -0.01em;
+  padding: 14px 20px;
+  quotes: none;
+  text-wrap: balance;
+}
+.lp-wide .ow-sides {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 32px;
+}
+.lp-wide .ow-side {
+  background: var(--lp-card-cream);
+  border-radius: var(--lp-r-lg);
+  display: flex;
+  flex-direction: column;
+  padding: 28px;
+}
+.lp-wide .ow-side h3 {
+  color: var(--lp-text);
+  font: 600 var(--lp-text-2xlg) / 1.15 var(--lp-font-cond);
+  letter-spacing: -0.02em;
+  margin: 0;
+  text-wrap: balance;
+}
+.lp-wide .ow-side ul {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+/* who asks, what is read, the answer */
+.lp-wide .ow-side li {
+  align-items: center;
+  border-top: 1px solid var(--lp-subtle-stroke);
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 116px minmax(0, 1fr) auto;
+  min-height: 72px;
+}
+.lp-wide .ow-who {
+  align-items: center;
+  color: var(--lp-text);
+  display: flex;
+  font: 500 var(--lp-text-md) / 24px var(--lp-font-sans);
+  gap: 6px;
+  margin-left: -6px;
+}
+.lp-wide .ow-who img {
+  height: 44px;
+  width: 44px;
+}
+.lp-wide .ow-route {
+  align-items: center;
+  display: flex;
+  gap: 14px;
+}
+.lp-wide .ow-route .hs-mark,
+.lp-wide .ow-one {
+  background: var(--lp-surface);
+  border-radius: var(--lp-r-sm);
+  box-shadow: inset 0 0 0 1px var(--lp-subtle-stroke);
+  height: 36px;
+}
+.lp-wide .ow-route .hs-mark {
+  align-items: center;
+  display: flex;
+  flex: none;
+  justify-content: center;
+  position: relative;
+  width: 36px;
+}
+/* one tool, then the next */
+.lp-wide .ow-route .hs-mark + .hs-mark::before {
+  background: var(--lp-stroke);
+  content: "";
+  height: 1.5px;
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: 14px;
+}
+.lp-wide .ow-one {
+  align-items: center;
+  color: var(--lp-text);
+  display: inline-flex;
+  font: 500 var(--lp-text-sm) / 20px var(--lp-font-sans);
+  gap: 6px;
+  padding: 0 12px 0 6px;
+  white-space: nowrap;
+}
+.lp-wide .ow-answer {
+  color: var(--lp-text);
+  font: 600 var(--lp-text-2xlg) / 1.15 var(--lp-font-cond);
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+}
+/* what comes out: the dark tag of the homepage's pictures. Without Pancake it is no result */
+.lp-wide .ow-result {
+  align-self: center;
+  background: var(--lp-ink-30);
+  border-radius: var(--lp-r-sm);
+  color: var(--lp-text);
+  font: 600 var(--lp-text-md) / 20px var(--lp-font-sans);
+  margin-top: 12px;
+  padding: 8px 14px;
+}
+.lp-wide .ow-side[data-warehouse] .ow-result {
+  background: var(--lp-inverted-surface);
+  color: var(--lp-text-on-inverted);
+}
+.lp-wide .ow figcaption {
+  color: var(--lp-subtle-text);
+  font: 400 var(--lp-text-xsm) / 18px var(--lp-font-sans);
+  margin-top: 12px;
+  text-align: center;
+}
+.lp-wide .ow + .rw-more {
+  text-align: center;
+}
+@media (max-width: 900px) {
+  .lp-wide .ow {
+    margin-top: 28px;
+  }
+  .lp-wide .ow-panel {
+    padding: 32px 24px;
+  }
+  .lp-wide .ow-sides {
+    grid-template-columns: 1fr;
+    margin-top: 20px;
+  }
+}
+@media (max-width: 767px) {
+  .lp-wide .ow-panel {
+    padding: 24px 12px 12px;
+  }
+  .lp-wide .ow-ask q {
+    font-size: var(--lp-text-md);
+    padding: 12px 16px;
+  }
+  .lp-wide .ow-sides {
+    gap: 8px;
+  }
+  .lp-wide .ow-side {
+    padding: 20px 16px;
+  }
+  .lp-wide .ow-side li {
+    gap: 6px;
+    grid-template-columns: 92px minmax(0, 1fr) auto;
+    min-height: 60px;
+  }
+  .lp-wide .ow-who {
+    gap: 4px;
+  }
+  .lp-wide .ow-who img {
+    height: 36px;
+    width: 36px;
+  }
+  .lp-wide .ow-answer {
+    font-size: var(--lp-text-xlg);
+  }
+  .lp-wide .ow-route {
+    gap: 8px;
+  }
+  .lp-wide .ow-route .hs-mark {
+    height: 30px;
+    width: 30px;
+  }
+  .lp-wide .ow-route .hs-mark + .hs-mark::before {
+    width: 8px;
+  }
+  .lp-wide .ow-one {
+    gap: 4px;
+    height: 32px;
+    padding: 0 10px 0 4px;
+  }
+}
+/* phones: the words without the piece; on the small ones, the piece without the words */
+@media (min-width: 375px) and (max-width: 479px) {
+  .lp-wide .ow-one {
+    padding: 0 10px;
+  }
+  .lp-wide .ow-one img {
+    display: none;
+  }
+}
+@media (max-width: 374px) {
+  .lp-wide .ow-one {
+    font-size: 0;
+    gap: 0;
+    padding: 0 4px;
+  }
+  /* three tools and the answer on one line */
+  .lp-wide .ow-side {
+    padding: 20px 12px;
+  }
+  .lp-wide .ow-side li {
+    grid-template-columns: 86px minmax(0, 1fr) auto;
+  }
+  .lp-wide .ow-who img {
+    height: 28px;
+    width: 28px;
+  }
+  .lp-wide .ow-route {
+    gap: 3px;
+  }
+  .lp-wide .ow-route .hs-mark {
+    height: 24px;
+    width: 24px;
+  }
+  .lp-wide .ow-route .hs-mark + .hs-mark::before {
+    content: none;
+  }
+  .lp-wide .ow-answer {
+    font-size: var(--lp-text-lg);
+  }
+}

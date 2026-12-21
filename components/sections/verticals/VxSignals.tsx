@@ -28,7 +28,7 @@ export function VxSignals({ v }: { v: VerticalConfig }) {
   return (
     <section className="vx-sec vx-signals" aria-labelledby="vx-signals-title">
       <div className="vx-col">
-        <VxHead id="vx-signals-title" eyebrow={VX_SIGNALS.eyebrow} title={v.signals.h2} lede={VX_SIGNALS.lede(v)} />
+        <VxHead id="vx-signals-title" title={v.signals.h2} lede={VX_SIGNALS.lede(v)} />
         <div className="vx-sig-grid">
           {v.signals.cards.map((c) => (
             <article key={c.kind} className="vx-sig-card">

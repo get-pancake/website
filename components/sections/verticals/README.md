@@ -46,8 +46,8 @@ included) and what the fixed templates render with each config; "LI" as a
 word is a warning. Out of scope: the shared footer's link to Pancake's own
 company page (site chrome) and the homepage, /agents and the blog.
 
-Still open (spec defaults hold, flagged to the founder): Fono eyebrows
-(`--vx-eyebrow-font`).
+2026-12-21: no label and no pink line over a section's title any more (`VxHead`). `--vx-eyebrow-font`
+is only for the small caps inside a block (a list's name, a table's head).
 
 ## 2026-10-07: the demo shows the app's Plays, one moment per tab
 
@@ -159,7 +159,7 @@ Never edit `LpMarquee.tsx`.
    The only literals allowed are custom properties in `demo.css` (the app's
    own palette, scoped to the demo). The audit greps for `#hex`/`rgb(`/`hsl(`.
 3. **One text edge.** The hero column, the demo's tab bar and foot (caption),
-   and every eyebrow, H2 and lede start at `--vx-edge` (152 at 1440 · 48
+   and every H2 and lede start at `--vx-edge` (152 at 1440 · 48
    ≤1200 · 32 ≤767). Cards and the app window break out to `--vx-card-m`
    (the 1296 grid; 16px ≤1200); card text lands back on the edge.
 4. **Equal heights from first paint, no JS.** Signal cards share rows through
@@ -169,7 +169,7 @@ Never edit `LpMarquee.tsx`.
    tint, same-colour border, caps 600, squircle, no shadow, never rotated).
    Labels inside product mocks are app chips. Never mix on one surface.
 6. **Type.** Headlines Aeonik Condensed 600 (`.lp-display` / explicit
-   `font-family`), everything else Geist; Fono for eyebrows only. The kit's
+   `font-family`), everything else Geist; Fono for small caps and code. The kit's
    universal `* { font-family }` beats inheritance: set the font on the
    element (the hero H1 spans use `font: inherit`).
 7. **Specificity.** Write `.lp-vx .x` (0,2,0) — the kit's `.lp p`/`.lp img`/
@@ -265,8 +265,7 @@ Never edit `LpMarquee.tsx`.
   every cue is authored in design ms and played at `PACE` = 0.6; dwells
   5.4 / 5.3 / 5.0 / 4.5 s (≈20 s per prompt).
 - The composer's long line slides with a transform (no layout shift while
-  typing). The Related section's eyebrow is "Industries" (the breadcrumb
-  left it). `name.badge` is no longer rendered (kept in the schema).
+  typing). `name.badge` is no longer rendered (kept in the schema).
 
 ## The demo on the homepage
 
