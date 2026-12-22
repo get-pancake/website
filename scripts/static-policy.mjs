@@ -2,6 +2,7 @@ import { kitchenStyle } from "../components/sections/landing-v3/kitchen/overlay-
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { GA4_SERVER_ORIGIN } from "../lib/analytics/google-tag-gateway.mjs";
 import { ANALYTICS_INGEST_ORIGIN, LEADJOURNEY_ORIGIN, POSTHOG_ORIGIN } from "../lib/site-config.mjs";
 
 function hash(body) {
@@ -52,18 +53,26 @@ function documentPolicy(baseline, scripts, styles) {
       "img-src 'self' data: blob:",
       POSTHOG_ORIGIN,
       LEADJOURNEY_ORIGIN,
+      GA4_SERVER_ORIGIN,
       "https://www.google-analytics.com https://www.googletagmanager.com https://www.facebook.com",
       "https://px.ads.linkedin.com https://www.linkedin.com https://analytics.twitter.com",
       "https://t.co https://alb.reddit.com https://www.redditstatic.com",
     ].join(" "),
     "media-src 'self' blob:",
     "worker-src 'self' blob:",
-    "frame-src 'self' https://calendly.com https://www.googletagmanager.com https://www.youtube.com https://www.youtube-nocookie.com https://td.doubleclick.net",
+    [
+      "frame-src 'self'",
+      // The tagging server's service worker loads in a frame.
+      GA4_SERVER_ORIGIN,
+      "https://calendly.com https://www.googletagmanager.com https://www.youtube.com",
+      "https://www.youtube-nocookie.com https://td.doubleclick.net",
+    ].join(" "),
     [
       "connect-src 'self'",
       ANALYTICS_INGEST_ORIGIN,
       POSTHOG_ORIGIN,
       LEADJOURNEY_ORIGIN,
+      GA4_SERVER_ORIGIN,
       "https://app.loops.so https://www.google-analytics.com https://region1.google-analytics.com",
       "https://www.googletagmanager.com https://analytics.google.com https://www.facebook.com",
       "https://connect.facebook.net https://px.ads.linkedin.com https://www.linkedin.com",
