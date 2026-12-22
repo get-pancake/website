@@ -42,13 +42,6 @@ export const COMPARISONS: readonly CompareEntry[] = [
   { slug: "alta-vs-pancake", competitor: "Alta", group: "Outreach and agents", line: "Put an inbound request in context before responding." },
 ];
 
-/** Practical guides to using account data. */
-export const GTM_ALTERNATIVES_POSTS = [
-  "buying-signals-b2b",
-  "ai-account-research",
-  "mcp-for-sales",
-] as const;
-
 export const comparePath = (c: CompareEntry) => `/${c.slug}`;
 export const compareName = (c: CompareEntry) => c.competitor + " and Pancake";
 export const compareEntry = (slug: string) => COMPARISONS.find((c) => c.slug === slug);

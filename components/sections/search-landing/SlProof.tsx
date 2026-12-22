@@ -22,7 +22,7 @@ export function SlProof() {
   return (
     <section className="vx-sec sl-proof" aria-labelledby="sl-proof-title">
       <div className="vx-col">
-        <VxHead id="sl-proof-title" eyebrow={SL_PROOF.eyebrow} title={SL_PROOF.h2} />
+        <VxHead id="sl-proof-title" title={SL_PROOF.h2} />
         <ul className="sl-proof__grid">
           {proof.map((card, i) => (
             <li key={i} className="gd-card sl-proof__card" data-kind={card.kind}>
@@ -69,7 +69,7 @@ function ProofCard({ card }: { card: BentoCard }) {
   if (card.kind === "kpi") {
     return (
       <figure className="sl-proof__fig">
-        <p className="sl-proof__value lp-display">{card.value}</p>
+        <p className="sl-proof__value lp-display">{card.before ? `${card.before} ${card.value}` : card.value}</p>
         <figcaption className="sl-proof__label">{card.label}</figcaption>
         <CompanyLogo logo={card.logo} />
       </figure>

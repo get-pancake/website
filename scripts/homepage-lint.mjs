@@ -51,8 +51,8 @@ const ts = req("typescript");
 const jiti = req("jiti")(join(ROOT, "index.js"), { alias: { "@": ROOT }, interopDefault: true, cache: false });
 const { BANNED, CAMPAIGN, ORIGAMI_TAGLINE, PLATFORM, SEQUENCE } = jiti("./lib/verticals/validate.ts");
 
-/** The homepage sections' copy (the demo tour is lib/verticals/home-demo.ts, which validate.ts
- *  already checks) and the Claude guide's copy. */
+/** The homepage sections' copy (the demo tour is lib/verticals/home-demo.ts, checked at the end with
+ *  validate.ts's own rules) and the Claude guide's copy. */
 const FILES = [
   // the offer's words and the page that carries them (2026-12-15)
   "lib/offer.ts",
@@ -68,9 +68,11 @@ const FILES = [
   "components/sections/landing-v3/LpCta.tsx",
   "components/sections/landing-v3/LpPricing.tsx",
   "components/sections/guide-claude/guide-copy.ts",
-  // the footer's Features column (2026-10-17): the connect pages and the signal pages' copy
+  // the pages about one AI assistant, with the blocks they share with Build vs. buy (2026-12-21)
   "components/sections/guide-claude/connect-copy.ts",
-  "components/sections/plays/plays-signals.ts",
+  "components/sections/guide-claude/guide-prompts.ts",
+  "components/sections/compare/one-warehouse.ts",
+  "components/sections/warehouse/Rows.tsx",
   // site chrome (2026-10-07): the nav menus and the /compare hub. Not yet
   // LpFooter.tsx (the platform label, D23) or compare-data.ts ("email campaign", in Instantly's
   // line); both are read line by line for the retired stories, below.
@@ -120,6 +122,7 @@ const FILES = [
   // the warehouse homepage and the use case pages (2026-12-16)
   "components/sections/warehouse/Base.tsx",
   "components/sections/warehouse/Case.tsx",
+  "components/sections/warehouse/Layers.tsx",
   "components/sections/warehouse/UseCases.tsx",
   "components/sections/warehouse/Why.tsx",
   "components/sections/warehouse/data.ts",
@@ -136,9 +139,8 @@ const FILES = [
   // the kitchen under the clouds (2026-11-12)
   "components/sections/landing-v3/LpKitchen.tsx",
   "components/sections/landing-v3/kitchen/words.js",
-  // the paid search landing pages (2026-11-13): their copy and their markup
+  // the words and the customer cards the comparison pages share (the paid search pages left on 2026-12-21)
   "components/sections/search-landing/search-landing-copy.ts",
-  "components/sections/search-landing/SearchLandingPage.tsx",
   "components/sections/search-landing/SlProof.tsx",
   // the comparison pages' template, on the search pages' layout since 2026-11-16
   "components/sections/comparison/GtmComparisonPage.tsx",
@@ -163,14 +165,10 @@ const ALLOW = [
   // the founder's own figures. "50+ data providers" (2026-11-12, on every page; it was "30+"
   // from 2026-10-13, his "Mets 30+ data provider sur pancake.ai"): the homepage's step 02, the
   // signals story's label and ALT (lp-story-signals-data.ts), the dive's signals line
-  // (lp-dive-data.ts), the steps (lp-step-data.ts, lp-steps-content.ts) and the /plays signal
-  // pages (plays-signals.ts). "130+ tools" (2026-11-12; it was "about 100"): the first feature and
+  // (lp-dive-data.ts) and the steps (lp-step-data.ts, lp-steps-content.ts). "130+ tools" (2026-11-12; it was "about 100"): the first feature and
   // the dive's agent line. Any other "N+" still fails, the old "30+" included.
   // and the customer count over the logos (2026-11-12, "Trusted by 390+ companies")
-  // and ERA Group's size over its quote in the bento (2026-11-16, founder: "nom de la boite avec
-  // # employes"): the company's own figures, "1,000+ specialists across 60+ countries"
-  // (eragroup.com/about), never ours
-  [BANNED.find(([, label]) => label === "job-count threshold")[0], /\b50\+ data providers\b|\b130\+ tools\b|\b390\+ companies\b|(?<![\d,])1,000\+ specialists\b|\b60\+ countries\b/g],
+  [BANNED.find(([, label]) => label === "job-count threshold")[0], /\b50\+ data providers\b|\b130\+ tools\b|\b390\+ companies\b/g],
   // the Codex plugin's install id in /codex's commands (2026-10-17): "pancake@pancake" is a
   // marketplace qualifier, not an "@Pancake" mention in Slack
   [BANNED.find(([, label]) => label === "Slack chat")[0], /\bpancake@pancake\b/g],
@@ -179,10 +177,10 @@ const ALLOW = [
   // the use case pages (2026-12-16): an invite there is a user bringing teammates into the
   // customer's product (a usage figure), or the customer's own ambassador program or workshop,
   // never a step of a sequence; "Job changes" is the name of a source on the Market layer; and
-  // one example account "is hiring 4 reps" (a fact on it, not a threshold to search with)
+  // three example accounts are hiring (a fact on each, not a threshold to search with)
   [SEQUENCE, /\binvited \d+ (teammates|people)\b|\bteammates invited\b|^\d+ invited$|\b\d+ invites\b|^Invites$|\binvites? (them )?to (the|your) (ambassador )?program\b|\bbecomes a power user, and your agent invites them\b|^Invite the COO to the workshop$/gi],
   [BANNED.find(([, label]) => label === "fundraising/job-change/news signal")[0], /^Job changes$/g],
-  [BANNED.find(([, label]) => label === "job-count threshold")[0], /\bhiring 4 reps\b/gi],
+  [BANNED.find(([, label]) => label === "job-count threshold")[0], /\bhiring (4 reps|12 reps|12 people in IT)\b/gi],
 ];
 /** Rules a negated sentence may cross (the product's boundaries, said as boundaries). */
 const NEGATABLE = new Set(["email outreach", "calls", "CRM sync", "website visitors", "local/consumer leads"]);
@@ -299,13 +297,13 @@ for (const file of files) {
 }
 /* Founder 2026-10-09: a fixed frequency ("every night", "nightly") is never said of Pancake.
  * BANNED carries the rule for the files above; these other files that describe Pancake (the
- * compare pages, the homepage's structured data, the Plays and /for FAQs, the pricing copy and
+ * compare pages, the homepage's structured data, the /for FAQs, the pricing copy and
  * the agent-facing text files) are read line by line, comments included, since agents read
  * them as facts. */
 const FREQUENCY = /\bevery ?night\b|\beach night\b|\bnightly\b|\b(?:leads?|pipeline|buyers?|contacts?)\b[^.!?\n]{0,70}\b(?:every|each) (?:morning|day)\b|\b(?:every|each) (?:morning|day)\b[^.!?\n]{0,70}\b(?:leads?|Pancake|buyers?)\b|\bleads? (?:land|arrive)s? daily\b|\bdaily leads\b|\bmorning(?:’|')?s? leads\b|\bleads? (?:land|arrive)s? by \d|\bwake up to\b[^.!?\n]{0,30}\bleads?\b/i;
 const FREQUENCY_FILES = named.length ? [] : [
   ...readdirSync(join(ROOT, "app")).filter((d) => d.endsWith("-vs-pancake")).map((d) => `app/${d}/page.tsx`),
-  "app/page.tsx", "lib/copy.ts", "components/sections/plays/plays-copy.ts",
+  "app/page.tsx", "lib/copy.ts",
   "components/sections/verticals/vx-copy.ts", "public/llms.txt", "public/pricing.md",
 ];
 for (const f of FREQUENCY_FILES) {
@@ -357,7 +355,7 @@ if (!named.length) {
     });
   }
 }
-/* Bento KPI cards (V2 4911:762, decisions §9): customer-stated figures. A figure such as "10%+" is
+/* Bento KPI cards (V2 4911:762, decisions §9): customer-stated figures. A figure such as "30%" is
  * code-like to the string reader above and its label sits in another string, so no rule ever sees
  * the pair. They are checked here instead: every KPI card of lp-bento-data.ts, as "value label",
  * must be on this list, each with its source. Anything else fails until a human adds it here.
@@ -366,11 +364,11 @@ if (!named.length) {
  * Sources: artifacts/landing-v2-figma/specs/updates/_bento-real-testimonials.md (founder 2026-10-11),
  * which also holds the message's wording and link: this repository is public, so neither is here. */
 const BENTO_KPI_ALLOW = new Map([
-  // Praxis: Diana Khramina's own figure. Stated in a message to Tristan on 2026-09-18 and on
-  // camera in her testimonial (Praxis individual cut): "my reply rate is above 10% on most of
+  // Praxis: how high Diana Khramina's reply rates go, agreed with her on 2026-12-18. On camera (Praxis
+  // individual cut) she gives the one of most of them: "my reply rate is above 10% on most of
   // campaigns I'm running".
-  ["10%+ reply rate", "Praxis, Diana Khramina"],
-  // Praxis: same message, and the next sentence of the same film: "So it helped me to book at
+  ["Up to 30% reply rate", "Praxis, Diana Khramina"],
+  // Praxis: a message of 2026-09-18, and the next sentence of the same film: "So it helped me to book at
   // least 10 meetings per week".
   ["10+ meetings booked a week", "Praxis, Diana Khramina"],
   // Kinro: Pierre-Alexandre Kamienny on camera, "Pancake helped me book 15 meetings last week"
@@ -389,6 +387,16 @@ if (!named.length) {
     if (!BENTO_KPI_ALLOW.has(claim)) {
       hits.push(`components/sections/landing-v3/lp-bento-data.ts  bento KPI not on the allow-list ("${claim}"): add it to BENTO_KPI_ALLOW with its source`);
     }
+  }
+}
+/* The demo window's story (lib/verticals/home-demo.ts, LpDemo.tsx): the checks it had at build time
+ * while the /for pages loaded it with their configs, until they left the site (2026-12-21). */
+if (!named.length) {
+  const { validateVerticals } = jiti("./lib/verticals/validate.ts");
+  const { HOME_DEMO } = jiti("./lib/verticals/home-demo.ts");
+  for (const issue of validateVerticals([], { homepage: HOME_DEMO })) {
+    count++;
+    if (issue.level === "error") hits.push(`lib/verticals/home-demo.ts  ${issue.msg}`);
   }
 }
 for (const h of hits) console.log(`ERROR  ${h}`);

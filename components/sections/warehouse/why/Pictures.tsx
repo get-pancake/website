@@ -4,7 +4,7 @@ import { ClaudeMark, CodexMark, GrokBotMark } from "@/components/sections/landin
 import { TOY_ART } from "@/components/sections/landing-v3/lp-toy-art";
 
 /**
- * The four pictures of the clouds, one a reason (Why.tsx). The same account is in the four, and the
+ * The five pictures of the clouds, one a reason (Why.tsx). The same account is in all of them, and the
  * same five colours are its five kinds of data.
  *
  * Each one is a set of the toy studio (components/sections/landing-v3/toys/studio/scene-why.js, drawn as
@@ -12,7 +12,7 @@ import { TOY_ART } from "@/components/sections/landing-v3/lp-toy-art";
  * move (play.ts). In each, plain words say what a thing is, and the dark tag says what comes out.
  */
 type Point = readonly [number, number];
-type SetName = "truth" | "builds" | "dots" | "agents";
+type SetName = "truth" | "story" | "builds" | "dots" | "agents";
 type Box = { src: string; x: number; y: number; w: number; h: number };
 
 /** the picture's own px */
@@ -35,10 +35,12 @@ function Art({ set, name, moves = false, window = false }: { set: SetName; name:
     art
   );
 }
+/** how far the words that are centred on a point may go to the right: on a small picture they are wider */
+const room = ([x]: Point, limit = 738) => ({ "--room": u(limit - x) }) as CSSProperties;
 /** words next to a thing. `side`: the side of them that is on the point */
-function Word({ point, side = "left", m, children }: { point: Point; side?: "left" | "right"; m?: string; children: ReactNode }) {
+function Word({ point, side = "left", limit, m, children }: { point: Point; side?: "left" | "right" | "top" | "bottom"; limit?: number; m?: string; children: ReactNode }) {
   return (
-    <span className="hs-word" data-side={side} style={at(point)}>
+    <span className="hs-word" data-side={side} style={{ ...at(point), ...room(point, limit) }}>
       <span data-m={m}>{children}</span>
     </span>
   );
@@ -46,7 +48,7 @@ function Word({ point, side = "left", m, children }: { point: Point; side?: "lef
 /** what comes out */
 function Result({ point, side, children }: { point: Point; side: "top" | "left" | "right"; children: ReactNode }) {
   return (
-    <span className="hs-word hs-word--result" data-side={side} style={at(point)}>
+    <span className="hs-word hs-word--result" data-side={side} style={{ ...at(point), ...room(point) }}>
       <span data-m="result">{children}</span>
     </span>
   );
@@ -84,6 +86,39 @@ function Truth() {
   );
 }
 
+/** what happens at each stop. The words are under the lower stops and over the higher ones */
+const TOUCHES = ["Saw your ad", "Came to your event", "Liked your post", "Got your email", "Changed company"];
+function Story() {
+  const { anchors } = TOY_ART.story;
+  const last = anchors.under4;
+  const all = [0, 1, 2, 3, 4] as const;
+  return (
+    <>
+      <Art set="story" name="road" />
+      {all.map((k) => (
+        <Art key={k} set="story" name={`leg${k}`} window />
+      ))}
+      <Art set="story" name="plate" />
+      {all.map((k) => {
+        const low = k === 0 || k === 2;
+        const [x, y] = anchors[`${low ? "under" : "over"}${k}` as keyof typeof anchors];
+        return (
+          <span key={k}>
+            <Art set="story" name={`on${k}`} moves />
+            <Word point={[x, low ? y + 8 : y - 8]} side={low ? "top" : "bottom"} limit={k === 3 ? 590 : undefined} m={`word${k}`}>
+              {TOUCHES[k]}
+            </Word>
+          </span>
+        );
+      })}
+      <Art set="story" name="who" moves />
+      <Result point={[last[0], last[1] + 34]} side="top">
+        Same person
+      </Result>
+    </>
+  );
+}
+
 function Builds() {
   const { anchors } = TOY_ART.builds;
   const lefts: readonly Point[] = [anchors.left0, anchors.left1, anchors.left2];
@@ -116,9 +151,9 @@ function Dots() {
       pricing page
     </>,
     <>
-      Hired a new
+      Hired your
       <br />
-      VP of Sales
+      old champion
     </>,
     <>
       Lost
@@ -180,9 +215,23 @@ function Agents() {
   );
 }
 
-const PICTURES: Record<string, () => ReactNode> = { truth: Truth, builds: Builds, dots: Dots, agents: Agents };
-export const Picture = forwardRef<HTMLDivElement, { id: string; label: string }>(function Picture({ id, label }, ref) {
-  const Set = PICTURES[id];
+/** each picture, and what it shows for somebody who cannot see it */
+const PICTURES: Record<string, { Set: () => ReactNode; label: string }> = {
+  truth: { Set: Truth, label: "Five kinds of data come in from five sources and make one complete ring around an account." },
+  story: {
+    Set: Story,
+    label: "One person walks along a road, from an ad to an event, a post and an email, and ends at a new company. Every stop stays on the road behind them.",
+  },
+  builds: { Set: Builds, label: "A research task, an enrichment and an interaction are steps, one on the other. Each one lifts the account, and is paid once." },
+  dots: {
+    Set: Dots,
+    label:
+      "Three lists of accounts, one over the other: lost opportunities, companies that hired an old champion, visits to the pricing page. A line goes through the one account that is in the three.",
+  },
+  agents: { Set: Agents, label: "The complete ring of an account goes out to three agents, and each of them has the same ring." },
+};
+export const Picture = forwardRef<HTMLDivElement, { id: string }>(function Picture({ id }, ref) {
+  const { Set, label } = PICTURES[id];
   return (
     <div ref={ref} className="hs-pic" data-set={id} role="img" aria-label={label}>
       <div>

@@ -1,12 +1,12 @@
-// The machines of the use cases, one function each: their pages play them (use-cases/machines.js). Each
-// one alone, and the robot, is also a small picture (public/lp-scheme/piece: the menu of the bar, the
-// tiles), drawn from here by `node scripts/home-scheme-stills.mjs pieces`.
+// Small things, one function each. Each one alone is a small picture (public/lp-scheme/piece), drawn from
+// here by `node scripts/home-scheme-stills.mjs pieces`: the marks of the use cases in the menu of the bar,
+// and the robot and the three of the team on their pages. Some of them are in the scenes too (cases/).
 
 import * as THREE from "three";
 import { C } from "@/components/sections/landing-v3/kitchen/palette.js";
 import * as G from "@/components/sections/landing-v3/kitchen/geo.js";
 import * as M from "@/components/sections/landing-v3/kitchen/mats.js";
-import { mesh, group, softShadow } from "@/components/sections/landing-v3/kitchen/world.js";
+import { mesh, group } from "@/components/sections/landing-v3/kitchen/world.js";
 import { TONE, makePerson, makeRobot, panel } from "../base/cast.js";
 import { createStage } from "../base/stage.js";
 import { AZ, EL, flat } from "../base/view.js";
@@ -37,7 +37,7 @@ const both = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.42,
 
 /* ── the marks of the use cases ── */
 
-export function lifebuoy(g) {
+function lifebuoy(g) {
   face(g, 0.55, -0.32, 0.3);
   const band = (r, n, arc) => new THREE.TorusGeometry(0.74, r, 28, n, arc);
   mesh(band(0.3, 72, Math.PI * 2), M.soft(C.ink0, 0.42), g);
@@ -61,7 +61,7 @@ export function megaphone(g) {
 }
 
 /** a floor of a building, its roof on */
-export function floorOf(g, tone, y = 0) {
+function floorOf(g, tone, y = 0) {
   const s = 1.72;
   const h = 0.74;
   mesh(G.block(s, h, s, 0.42, 0.08, 16), M.soft(tone.c30, 0.52), g, 0, y, 0);
@@ -72,7 +72,7 @@ export function floorOf(g, tone, y = 0) {
   });
   mesh(G.block(s + 0.12, 0.14, s + 0.12, 0.47, 0.06, 16), M.soft(C.ink0, 0.5), g, 0, y + h - 0.02, 0);
 }
-export function building(g) {
+function building(g) {
   floorOf(g, TONE.yellow);
   // the new one, on its way down
   floorOf(g, TONE.pink, 1.34);
@@ -93,7 +93,7 @@ export function heart(parent, size = 1) {
   g.scale.setScalar(size);
   return g;
 }
-export function fan(g, tex) {
+function fan(g, tex) {
   const who = makePerson({ tone: TONE.pink, scale: 1.28, az: AZ }, tex);
   g.add(who.root);
   who.pose({ x: 0, z: 0, face: AZ });
@@ -102,18 +102,18 @@ export function fan(g, tex) {
   face(love, 1, 0, -0.2);
 }
 
-export function bell(g, ring = true) {
+function bell(g) {
   face(g, 1.36, 0.1, -0.3);
   const out = [[0.16, 1.16], [0.36, 1.06], [0.5, 0.84], [0.56, 0.52], [0.64, 0.22], [0.82, 0]];
   const side = [[0.82, 0], [0.8, -0.07], [0.72, -0.05], [0.5, 0.24], [0.42, 0.6], [0, 0.8]];
   mesh(turned("bell", [...[[0, 1.18], ...out].reverse()]), both(C.yellow30), g);
   mesh(turned("bell-in", side), both(C.yellow40), g);
   mesh(new THREE.TorusGeometry(0.595, 0.05, 16, 64).rotateX(Math.PI / 2), M.soft(C.ink0, 0.42), g, 0, 0.42, 0);
-  if (ring) mesh(new THREE.TorusGeometry(0.15, 0.065, 16, 40), M.soft(C.plum, 0.5), g, 0, 1.26, 0);
+  mesh(new THREE.TorusGeometry(0.15, 0.065, 16, 40), M.soft(C.plum, 0.5), g, 0, 1.26, 0);
   mesh(G.sphere(0.22, 28, 20), M.soft(C.pink40, 0.42), g, 0, -0.06, 0);
 }
 
-export function dish(g) {
+function dish(g) {
   mesh(G.puck(0.62, 0.2, 0.07, 48), M.soft(C.blue30, 0.48), g);
   mesh(G.cylinder(0.1, 0.16, 0.62, 24), M.soft(C.ink0, 0.48), g, 0, 0.16, 0);
   mesh(G.sphere(0.17, 24, 18), M.soft(C.blue30, 0.48), g, 0, 0.82, 0);
@@ -125,7 +125,7 @@ export function dish(g) {
   mesh(G.sphere(0.17, 24, 18), M.soft(C.pink40, 0.4), bowl, 0, 0.9, 0);
 }
 
-export function book(g) {
+function book(g) {
   face(g, 0, 0);
   const tilt = group(g);
   tilt.rotation.x = 26 * DEG;
@@ -144,11 +144,6 @@ export function book(g) {
     tab.rotation.z = 9 * DEG;
     mesh(G.block(0.22, 0.09, 0.24, 0.05, 0.02, 5), M.soft(color, 0.5), tab, 1.13, 0.12, -0.5 + i * 0.32);
   });
-  // a page that can turn, shut on the right
-  const leaf = group(tilt, 0, 0.24, 0);
-  leaf.rotation.z = 9 * DEG;
-  mesh(G.block(1.0, 0.03, 1.4, 0.06, 0.01, 6), M.soft(C.ink0, 0.6), leaf, 0.52, 0.03, 0);
-  return { pages, leaf };
 }
 
 /** a flame with a small tongue on its left, its foot at 0 */
@@ -166,13 +161,13 @@ function flameShape(k) {
   to(-0.72, 0.28, -0.42, 0, 0, 0);
   return s;
 }
-export function flames(g) {
+function flames(g) {
   mesh(G.puck(0.96, 0.22, 0.08, 64), M.soft(C.plum, 0.5), g);
   mesh(new THREE.TorusGeometry(0.72, 0.07, 16, 72).rotateX(Math.PI / 2), M.soft(C.pink30, 0.45), g, 0, 0.22, 0);
   flame(group(g, 0, 0.3, 0));
 }
 /** a fire, its foot at 0 */
-export function flame(fire) {
+function flame(fire) {
   face(fire, 0.8);
   [
     [0.98, C.yellow40, 0.42, 0],
@@ -182,9 +177,8 @@ export function flame(fire) {
 }
 
 /** a piece of a puzzle, `k` times its size: a knob on the top and on the right, a hole on the left and
-    under it. Each side is drawn as the one at the bottom, from left to right, then turned; the ones in
-    `edges` are straight (0 at the bottom, 1 on the right, 2 at the top, 3 on the left) */
-export function puzzleShape(k = 1, edges = []) {
+    under it. Each side is drawn as the one at the bottom, from left to right, then turned */
+function puzzleShape(k) {
   const a = 0.74; // half of its side
   const c = 0.14; // its corners
   const r = 0.2; // a knob
@@ -202,7 +196,6 @@ export function puzzleShape(k = 1, edges = []) {
       }
     };
     arc(-a + c, -a + c, c, half, half + q);
-    if (edges.includes(side)) return line;
     arc(-n - e, -a - out * e, e, out * q, out * touch);
     arc(0, -a - out * (e + far), r, out * (touch + half), out * (2 * half - touch));
     arc(n + e, -a - out * e, e, out * (half - touch), out * q);
@@ -211,22 +204,24 @@ export function puzzleShape(k = 1, edges = []) {
   // where two of them meet, one point: a doubled one would make a spike of the round edge
   return new THREE.Shape(points.filter((p, i) => p.distanceTo(points[(i || points.length) - 1]) > 1e-3));
 }
-/** a piece that stands and faces +z */
-export function puzzlePiece(g, k, color, edges) {
-  mesh(slab(puzzleShape(k * 0.985, edges), 0.42, 0.07), M.soft(color, 0.42), g);
-}
-export function puzzle(g) {
+function puzzle(g) {
   face(g, 0.75, -0.3, 0.16);
   mesh(slab(puzzleShape(1.24), 0.42, 0.07), M.soft(C.green20, 0.42), g);
 }
 
 /* ── the pictures ── */
 
-export function robot(g, tex) {
+function robot(g, tex) {
   const r = makeRobot({ knob: C.pink30, scale: 1.4 }, tex);
   g.add(r.root);
   r.pose({ x: 0, z: 0, face: AZ, look: 0 });
 }
+/** somebody of the team, in the colour of their headset: they look at what they say, on their right */
+const someone = (tone) => (g, tex) => {
+  const who = makePerson({ tone, scale: 1.3, az: AZ, headset: true }, tex);
+  g.add(who.root);
+  who.pose({ x: 0, z: 0, face: AZ + 0.5 });
+};
 /** each one: what it is, and the square of the picture that holds it: how wide, and round which point */
 const PIECES = {
   "churn-alerts": [lifebuoy, 2.5, [0, 0, 0]],
@@ -235,12 +230,14 @@ const PIECES = {
   "warm-contacts": [fan, 2.75, [0.12, 0.8, -0.08]],
   "market-upsell": [bell, 2.35, [-0.02, 0.46, 0.1]],
   "fresh-tam": [dish, 2.6, [0.14, 0.72, -0.14]],
-  "account-story": [(g) => void (book(g).leaf.visible = false), 2.85, [0, 0.08, 0]],
+  "account-story": [book, 2.85, [0, 0.08, 0]],
   "hot-accounts": [flames, 2.8, [0, 0.86, 0]],
   "missing-roles": [puzzle, 3, [0.1, 0.16, -0.1]],
   robot: [robot, 2.6, [0, 0.82, 0]],
+  "person-pink": [someone(TONE.pink), 2.2, [0, 0.66, 0]],
+  "person-yellow": [someone(TONE.yellow), 2.2, [0, 0.66, 0]],
+  "person-blue": [someone(TONE.blue), 2.2, [0, 0.66, 0]],
 };
-export const NAMES = Object.keys(PIECES);
 
 /** draws one of them in `container`, once */
 export async function createPiece(name, container) {

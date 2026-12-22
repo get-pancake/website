@@ -8,7 +8,7 @@
  * throws that ranking away.
  *
  * Every path in scripts/known-urls.txt must still resolve to something this
- * repo serves (app page, blog post, /for vertical, use case, route handler,
+ * repo serves (app page, blog post, use case, route handler,
  * metadata file, file in public/) or be the `source` of a redirect in next.config.mjs
  * whose destination resolves too. Every redirect is checked the same way,
  * listed or not: one that points at a page that is gone is a 404 with an extra
@@ -75,8 +75,6 @@ function resolves(url, hops = 0) {
   if (exists("app", url, "route.ts")) return "route handler";
   const blog = url.match(/^\/blog\/([^/]+)$/);
   if (blog) return exists("content/blog", `${blog[1]}.mdx`) && "post";
-  const vertical = url.match(/^\/for\/([^/]+)$/);
-  if (vertical) return exists("lib/verticals/data", `${vertical[1]}.ts`) && "vertical";
   const useCase = url.match(/^\/use-cases\/([^/]+)$/);
   if (useCase) return USE_CASES.has(useCase[1]) && "use case";
   return (exists("app", url, "page.tsx") || exists("app", url, "page.ts")) && "page";

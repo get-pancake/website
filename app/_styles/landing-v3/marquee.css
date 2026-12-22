@@ -13,7 +13,7 @@
 
 /* the pause button's containing block (LpMarquee renders it for every
    consumer): its top: 50% stays the logo row's centre whether or not a label
-   sits above the strip. Unlabelled (/for), it is a plain block around the band. */
+   sits above the strip. Unlabelled (/demo, /pricing), it is a plain block around the band. */
 .lp-marquee__slot {
   position: relative;
 }

@@ -17,6 +17,8 @@ export const MARKS = {
   stripe: { name: "Stripe", src: "/lp-scheme/stripe.svg" },
   crunchbase: { name: "Crunchbase", src: `${S}/crunchbase.svg` },
   indeed: { name: "Indeed", src: `${S}/indeed.svg` },
+  g2: { name: "G2", src: `${S}/g2.svg` },
+  similarweb: { name: "Similarweb", src: `${S}/similarweb.svg` },
 } as const;
 export type MarkId = keyof typeof MARKS;
 
@@ -38,3 +40,13 @@ export const CO = {
   Mixpanel: `${I}/mixpanel.svg`,
 } as const;
 export type Company = keyof typeof CO;
+
+/** the layers of the warehouse, from the top: the names and the colours of its picture (Base.tsx), and
+    what each use case takes of them (UseCases.tsx) */
+export type Layer = "crm" | "product" | "billing" | "market";
+export const LAYERS: Record<Layer, { name: string; tone: string }> = {
+  crm: { name: "CRM", tone: "var(--lp-yellow-30)" },
+  product: { name: "Product", tone: "var(--lp-pink-30)" },
+  billing: { name: "Billing", tone: "var(--lp-purple-30)" },
+  market: { name: "Market data", tone: "var(--lp-green-20)" },
+};

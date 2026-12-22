@@ -53,7 +53,7 @@ export function LpCta({
   title = CLOSING.title,
   body = CLOSING.body,
   buttons,
-  note,
+  note = CLOSING.note,
   setup,
   sky = false,
   level: Heading = "h2",
@@ -62,8 +62,8 @@ export function LpCta({
   title?: ReactNode;
   body?: readonly [string, string] | string;
   buttons?: ReactNode;
-  /** the line under the buttons. Left out: the demo request line. `null`: no line at all (the
-      demo page says how a request is handled). */
+  /** the line under the buttons. Left out: the site's line on the demo call (CLOSING.note).
+      `null`: no line at all. */
   note?: string | null;
   /** one row under the buttons */
   setup?: ReactNode;
@@ -121,7 +121,7 @@ export function LpCta({
           </div>
         )}
         {setup}
-        {note === null ? null : note ? <p className="lp-cta__note">{note}</p> : <p className="lp-cta__note">Tell us about your team. We review demo requests before sharing a booking link.</p>}
+        {note === null ? null : <p className="lp-cta__note">{note}</p>}
       </div>
     </div>
   );
@@ -137,7 +137,7 @@ export function LpCta({
      top-right corner (mobile artboard 5061:702). Both drift on scroll (LpSkyParallax,
      mounted by LpDive, finds them by class; sky.css holds their depths). */
   return (
-    <section className="lp-cta lp-cta--sky">
+    <section id={id} tabIndex={id ? -1 : undefined} className="lp-cta lp-cta--sky">
       <div className="lp-cta__frame">
         <span aria-hidden="true" className="lp-sky-cloud lp-sky-cloud--b" />
         {card}

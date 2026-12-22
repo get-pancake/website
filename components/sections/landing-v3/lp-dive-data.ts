@@ -33,8 +33,6 @@ import type { DiveItemId } from "./lp-dive-stages";
  * px (823 of 928 px at 57.3 px), two on phones as before. On 2026-10-21 he also
  * asked for no "already live" labels ("dont say 'already live' just push a simple and strong
  * narrative with the key features in this cloud section").
- * The f5 "See example Plays" link is not carried over: the nav (Product) and the footer
- * ("Example Plays") both link /plays.
  *
  * Wrap budget: a body is at most 4 lines at 272px / 13.333px Geist (~170 characters), or the
  * active list (anchored at the row's top 17.5) outgrows the 489 row.

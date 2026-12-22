@@ -334,7 +334,7 @@
   }
 }
 /* the H1 breaks after "to turn" on a tablet, and after "The simplest way" and "your data" on a phone.
-   The line under it breaks after "AI agents" on desktop and on a tablet; phones wrap it */
+   The line under it breaks after "built in" on desktop; tablets and phones wrap it */
 @media (min-width: 768px) {
   .lp-hero-br-phone {
     display: none;
@@ -345,16 +345,15 @@
     display: none;
   }
 }
-@media (max-width: 767px) {
+@media (max-width: 1024px) {
   .lp-hero-br-wide {
     display: none;
   }
 }
 /* SITE_DESCRIPTION (lib/copy.ts). Desktop: two lines at 18 px (2026-12-17: it was 22 px; one line was
-   tried and turned down, "le h2 s il est aussi long on peut le mettre sur 2 lignes"), the size of
-   Attio's and Notion's line under the H1; about 480 and 490 px with the founder's line of 2026-12-17.
-   Tablets: 20 px on the same two lines (about 530 and 545 px; wrapped, it left "and prevent churn."
-   alone under a 907 px line). Phones: 18 px, wrapped without a lone word at the end */
+   tried and turned down, "le h2 s il est aussi long on peut le mettre sur 2 lignes"), about 530 and
+   640 px with the line of 2026-12-18. Tablets: 20 px, in lines as long as each other (its second half
+   alone is wider than the column of a 768 one). Phones: 18 px, wrapped without a lone word at the end */
 .lp-hero--home .lp-hero-lede {
   font-size: 18px;
   line-height: 1.4;
@@ -364,12 +363,13 @@
 @media (max-width: 1024px) {
   .lp-hero--home .lp-hero-lede {
     font-size: 20px;
-    text-wrap: pretty;
+    text-wrap: balance;
   }
 }
 @media (max-width: 767px) {
   .lp-hero--home .lp-hero-lede {
     font-size: 18px;
+    text-wrap: pretty;
   }
 }
 /* Under it, Book a demo and "Works with" share one line at every width (2026-12-16; a phone had two). On

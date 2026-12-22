@@ -1,149 +1,109 @@
-// TAM monitoring. The whole market on one board, at rest. Your agent listens: a wave goes over
-// every company, and the one where something is new lights up and rises.
+// Keep your TAM fresh. The target is your market, with the companies you can sell to on it. One
+// thing at a time: a company starts to fit, and it comes in; another one does not fit any more, its
+// colours go and it leaves. The count on the sign goes with them.
 
-import * as THREE from "three";
 import { C } from "@/components/sections/landing-v3/kitchen/palette.js";
 import * as G from "@/components/sections/landing-v3/kitchen/geo.js";
 import * as M from "@/components/sections/landing-v3/kitchen/mats.js";
 import { mesh, group } from "@/components/sections/landing-v3/kitchen/world.js";
-import { lerp, mod } from "@/components/sections/landing-v3/kitchen/util.js";
-import { TONE, bang } from "../base/cast.js";
-import { AZ, EL } from "../base/view.js";
-import { TOP, agent, lap, logoFace, makeToken, openCase, pop, soft, span } from "./kit.js";
+import { clamp, lerp, mod } from "@/components/sections/landing-v3/kitchen/util.js";
+import { TONE } from "../base/cast.js";
+import { TOP, agent, dye, makeToken, openCase, smooth, soft, span } from "./kit.js";
 
-const N = 6;
-const PITCH = 1.05;
-const MID = 0.78; // the middle of the board, on x and z
-const STEP = 4.5; // seconds between two waves
-const DISH = [-2.98, -2.98];
-// row by row, from the back; the ones in `NEWS` are where they are on purpose
-const BOARD = [
-  ["zoom", "Brex", "mark-2", "Intercom", "asana", "Loom"],
-  ["Miro", "mark-0", "shopify", "sentry", "Figma", "quickbooks"],
-  ["trello", "Mixpanel", "Notion", "mark-3", "dropbox", "Framer"],
-  ["mark-4", "canva", "jira", "Vercel", "mark-1", "discord"],
-  ["Airtable", "clickup", "mark-5", "zendesk", "Linear", "docker"],
-  ["Perplexity", "cloudflare", "Webflow", "calendly", "Supabase", "mark-6"],
+const DEG = Math.PI / 180;
+const STEP = 6; // seconds for one company
+const WIDE = 2.72;
+const MOVE = 1.3; // how long it takes to come in or to leave
+/** who is on it at first: how far from the middle, and in which direction */
+const IN = [
+  { co: "Notion", r: 0.62, a: 60 },
+  { co: "Linear", r: 0.62, a: 240 },
+  { co: "mark-0", r: 1.94, a: 14 },
+  { co: "Webflow", r: 1.94, a: 67 },
+  { co: "Miro", r: 1.94, a: 170 },
+  { co: "Figma", r: 1.94, a: 222 },
+  { co: "mark-4", r: 1.94, a: 275 },
 ];
-const NEWS = [
-  { id: "mark-1", tone: TONE.pink },
-  { id: "canva", tone: TONE.yellow },
-  { id: "Webflow", tone: TONE.green },
-  { id: "mark-3", tone: TONE.purple },
-  { id: "Miro", tone: TONE.yellow },
-  { id: "mark-5", tone: TONE.pink },
+/** and who is around it, on x and z */
+const OUT = [
+  { co: "mark-1", x: 3.62, z: -0.95 },
+  { co: "mark-3", x: 0.15, z: 3.62 },
+  { co: "Loom", x: -3.5, z: -0.5 },
+  { co: "Airtable", x: -1.35, z: -3.45 },
 ];
+const on = (a, r = 1.94) => [Math.cos(a * DEG) * r, Math.sin(a * DEG) * r];
+/** one company at a time, from where it is to where it goes; true: it comes in */
+const MOVES = [
+  { co: "mark-1", to: on(328), joins: true },
+  { co: "mark-0", to: [3.5, 1.3], joins: false },
+  { co: "mark-3", to: on(119), joins: true },
+  { co: "mark-4", to: [1.35, -3.5], joins: false },
+];
+const FIRST = 4212; // how many there are when a round starts
+const LOOP = STEP * MOVES.length;
+// the target, from its edge to its middle
+const STEPS = [
+  { k: 1, y: 0, h: 0.2, color: C.pink30 },
+  { k: 0.71, y: 0.18, h: 0.08, color: C.ink10 },
+  { k: 0.42, y: 0.24, h: 0.08, color: C.pink30 },
+];
+const RIM = 0.13;
 
 export async function createTam(container, options) {
-  const stage = await openCase(container, { ...options, tone: TONE.blue });
+  const stage = await openCase(container, { ...options, tone: TONE.yellow });
   const { root, tex, kit, breath } = stage;
-  const ids = BOARD.flat();
-  const art = await stage.art(ids);
+  const all = [...IN.map((q) => ({ ...q, in: true, from: on(q.a, q.r) })), ...OUT.map((q) => ({ ...q, in: false, from: [q.x, q.z] }))];
+  const art = await stage.art(all.map(({ co }) => co));
 
-  // the board, and what the dish stands on
-  const s = N * PITCH + 0.24;
-  await stage.fixed((g) => {
-    mesh(G.block(s, 0.16, s, 0.62, 0.06, 14), M.soft(TONE.blue.c20, 0.6), g, MID, TOP, MID);
-    mesh(G.puck(0.95, 0.24, 0.07, 56), M.soft(C.ink10, 0.5), g, DISH[0], TOP, DISH[1]);
-    mesh(G.cylinder(0.13, 0.2, 1.15, 24), M.soft(C.ink50, 0.5), g, DISH[0], TOP + 0.22, DISH[1]);
-    mesh(G.sphere(0.2, 22, 16), M.soft(TONE.blue.c30, 0.5), g, DISH[0], TOP + 1.38, DISH[1]);
-  });
-  const y0 = TOP + 0.13;
-  const cells = ids.map((id, n) => {
-    const x = MID + ((n % N) - (N - 1) / 2) * PITCH;
-    const z = MID + (Math.floor(n / N) - (N - 1) / 2) * PITCH;
-    return { id, x, z, far: Math.hypot(x - DISH[0], z - DISH[1]) };
-  });
-  // those at rest, for good
-  const calm = cells.filter((c) => !NEWS.some((q) => q.id === c.id));
-  calm.forEach((c) => (c.logo = logoFace(root, art[c.id], 0.56, c.x, 0, c.z, { rest: 1 })));
-  const tiles = new THREE.InstancedMesh(G.block(0.92, 0.22, 0.92, 0.25, 0.05, 6), M.soft("#ffffff", 0.6), calm.length);
-  tiles.castShadow = true;
-  tiles.receiveShadow = true;
-  root.add(tiles);
-  const m4 = new THREE.Matrix4();
-  const dry = new THREE.Color(C.ink20);
-  const wet = new THREE.Color(C.blue20);
-  const white = new THREE.Color(C.ink0);
-  const color = new THREE.Color();
+  await stage.fixed((g) => STEPS.forEach(({ k, y, h, color }) => mesh(G.puck(WIDE * k, h, 0.04, 96), M.soft(color, 0.6), g, 0, TOP + y, 0)));
+  kit.ring(group(root, 0, TOP + RIM, 0), WIDE, RIM);
   await breath();
 
-  // those with news: at rest they look like the others, then each gets its colours and goes up
-  const news = NEWS.map((q, i) => {
-    const cell = cells.find((c) => c.id === q.id);
-    const token = makeToken(root, art[q.id], { s: 0.98 });
-    const own = (piece) => (piece.material = piece.material.clone()).color;
-    const pillar = mesh(G.block(0.96, 1, 0.96, 0.26, 0.045, 7), M.soft(q.tone.c30, 0.6), root);
-    const sign = bang(0.15, C.pink40);
-    sign.rotation.set(-EL, AZ, 0, "YXZ");
-    root.add(sign);
-    const late = 0.22 + cell.far / 5.2; // the wave is on it, seconds after it set off
-    return { ...q, i, cell, late, token, base: own(token.base), tile: own(token.tile), c30: new THREE.Color(q.tone.c30), pillar, sign };
+  /** how high a piece stands there, by how far it is from the middle */
+  const floor = (far) => {
+    const over = (k) => smooth(span(WIDE * k - far, -0.28, 0.2));
+    return STEPS.reduce((sum, { k, y, h }, i) => sum + over(k) * (y + h - (i ? STEPS[i - 1].y + STEPS[i - 1].h : 0)), 0);
+  };
+  const pieces = all.map((q) => {
+    const token = makeToken(root, art[q.co], { s: 0.9 });
+    return { ...q, ...token, skin: dye(token.base) };
   });
+  const moves = MOVES.map((m, i) => ({ ...m, i, piece: pieces.find(({ co }) => co === m.co) }));
   await breath();
-
-  // the ear of the scene, and your agent by it
-  kit.ring(group(root, DISH[0], TOP + 0.12, DISH[1]), 0.95, 0.08);
-  const dish = group(root, DISH[0], TOP + 1.42, DISH[1]);
-  const both = M.soft(C.ink0, 0.5).clone(); // its own copy: this finish is shared, and in the other scenes it would draw grey lines along the edges
-  both.side = THREE.DoubleSide;
-  mesh(G.bowl(1.05, 0.26, 0.5, 0.08, 56), both, dish);
-  mesh(G.cylinder(0.035, 0.035, 0.72, 10), M.soft(C.ink60, 0.5), dish, 0, 0.2, 0);
-  const tip = mesh(G.sphere(0.13, 20, 14), M.soft(C.pink30, 0.4), dish, 0, 0.95, 0);
-  const robot = agent(root, tex, [-0.95, -3.2], C.yellow30, 1.12);
+  const robot = agent(root, tex, [3.3, -3.4], C.pink30);
 
   function draw(t) {
     stage.tick(t);
-    const [n, u] = lap(t, STEP);
-    const front = (u - 0.1) * 5.2; // how far the wave is
-    /** how much of the wave is on a tile */
-    const wave = ({ far }) => {
-      const d = (front - far) / 0.9;
-      return d > -1 && d < 1 ? Math.cos((d * Math.PI) / 2) ** 2 : 0;
-    };
-    calm.forEach((c, k) => {
-      const w = wave(c);
-      const y = y0 + 0.2 * w;
-      tiles.setMatrixAt(k, m4.makeTranslation(c.x, y, c.z));
-      tiles.setColorAt(k, color.copy(dry).lerp(wet, w * 0.9));
-      c.logo.position.y = y + 0.226;
-    });
-    tiles.instanceMatrix.needsUpdate = true;
-    tiles.instanceColor.needsUpdate = true;
-    for (const { i, cell, late, token, base, tile, c30, pillar, sign } of news) {
-      // seconds since the wave was on it, for the one time out of six it has news
-      const a = mod(t - i * STEP, STEP * news.length) - late;
-      // up when it lights, back in its row a step later, at rest two steps later
-      const k = soft(a, 0, 0.25) * (1 - soft(a, STEP * 2.2, STEP * 2.6));
-      const rise = soft(a, 0, 0.5) * (1 - 0.9 * soft(a, STEP - 0.7, STEP)) * k;
-      const w = wave(cell) * (1 - k);
-      const up = rise * 0.95;
-      const y = y0 - 0.04 + 0.2 * w + up;
-      const size = lerp(0.94, 1 + 0.16 * rise, k);
-      token.root.position.set(cell.x, y, cell.z);
-      token.root.scale.set(size, 1, size);
-      color.copy(dry).lerp(wet, w * 0.9);
-      base.lerpColors(color, c30, k);
-      tile.lerpColors(color, white, k);
-      token.logo.rest.value = 1 - k;
-      pillar.visible = up > 0.01;
-      pillar.position.set(cell.x, y0 - 0.04, cell.z);
-      pillar.scale.set(size, up + 0.06, size);
-      const call = a < STEP ? pop(span(a, 0.02, 0.3)) * (1 - soft(a, 0.65, 0.85)) : 0;
-      sign.visible = call > 0.02;
-      sign.scale.setScalar(Math.max(call, 0.01));
-      sign.position.set(cell.x, y0 + 2.05, cell.z);
-      // what it is, until the next wave sets off
-      const end = STEP + 0.15 - late;
-      stage.tag(`tam-${i}`, cell.x, y0 + up + 0.55, cell.z, Math.min(span(a, 0.6, 0.82), 1 - span(a, end - 0.2, end)));
+    const v = mod(t, LOOP);
+    pieces.forEach((p) => (p.now = { at: p.from, lift: 0, fits: p.in ? 1 : 0 }));
+    let count = FIRST;
+    for (const { i, joins, to, piece } of moves) {
+      // 0 what is new there, 2.4 it sets off, 3.7 it is there
+      const u = v - i * STEP;
+      const go = smooth(span(u, 2.45, 2.45 + MOVE));
+      const turn = joins ? soft(u, 2.45 + MOVE * 0.55, 2.45 + MOVE) : soft(u, 1.9, 2.3);
+      if (u > 0) {
+        const { from } = piece;
+        piece.now = { at: [lerp(from[0], to[0], go), lerp(from[1], to[1], go)], lift: 0.3 * soft(u, 0.05, 0.4) * (1 - soft(u, 2.45 + MOVE * 0.8, 2.6 + MOVE)) + 0.5 * 4 * go * (1 - go), fits: joins ? turn : 1 - turn };
+      }
+      if (u > 2.5 + MOVE) count += joins ? 1 : -1;
+      const [x, z] = piece.now.at;
+      const y = TOP + floor(Math.hypot(x, z)) + piece.now.lift + 0.5;
+      stage.tag(`tam-${i}`, x, y, z, Math.min(span(u, 0.3, 0.55), 1 - span(u, 2.3, 2.5)));
+      stage.tag(`tam-done-${i}`, x, y, z, Math.min(span(u, 2.6 + MOVE, 2.85 + MOVE), 1 - span(u, STEP - 0.2, STEP)));
     }
-    // the dish looks where the news came from, and listens again
-    const to = news[mod(n, news.length)].cell;
-    const was = news[mod(n - 1, news.length)].cell;
-    const aim = (c) => Math.atan2(c.x - DISH[0], c.z - DISH[1]);
-    dish.rotation.set(0.72 + 0.04 * Math.sin(t * 1.1), lerp(aim(was), aim(to), soft(u, 0, 0.9)), 0, "YXZ");
-    tip.scale.setScalar(1 + 0.35 * (1 - span(u, 0.05, 0.5)) * span(u, 0, 0.05));
-    robot(t, { x: -0.95, z: -3.2, face: 30 * (Math.PI / 180), look: 0.35 * Math.sin(t * 0.6) });
+    for (const { root: g, skin, logo, now } of pieces) {
+      const [x, z] = now.at;
+      g.position.set(x, TOP + floor(Math.hypot(x, z)) + now.lift, z);
+      g.scale.setScalar(lerp(0.9, 1, now.fits));
+      skin(C.ink40, TONE.green.c30, now.fits);
+      logo.rest.value = 1 - now.fits;
+    }
+    stage.say("tam", count.toLocaleString("en-US"));
+    stage.tag("tam", -2.6, TOP + 1.35, -2.6);
+    const n = clamp(Math.floor(v / STEP), 0, moves.length - 1);
+    const look = ({ piece }) => clamp(Math.atan2(piece.now.at[0] - 3.3, piece.now.at[1] + 3.4) - 14 * DEG, -0.5, 0.2);
+    robot(t, { face: 14 * DEG, look: lerp(n ? look(moves[n - 1]) : -0.3, look(moves[n]), soft(v - n * STEP, 0, 0.6)) });
   }
-  return stage.play(draw, options);
+  return stage.play(draw, { ...options, round: (t) => Math.floor(t / LOOP) });
 }

@@ -267,7 +267,6 @@ export function GtmComparisonPage({ config }: { config: GtmComparisonConfig }) {
         <div className="vx-col">
           <VxHead
             id="cmp-switch-title"
-            eyebrow={COMPARE_SWITCH.eyebrow}
             title={COMPARE_SWITCH.h2}
             lede={config.differencesLede}
           />
@@ -288,7 +287,7 @@ export function GtmComparisonPage({ config }: { config: GtmComparisonConfig }) {
 
       <section className="vx-sec sl-steps" aria-labelledby="cmp-steps-title">
         <div className="vx-col">
-          <VxHead id="cmp-steps-title" eyebrow={COMPARE_SWITCH.stepsEyebrow} title="How Pancake handles a new signup" />
+          <VxHead id="cmp-steps-title" title="How Pancake handles a new signup" />
           <ol className="sl-steps__list">
             {ACCOUNT_STEPS.map((s, i) => (
               <li key={s.title} className="gd-card sl-step">
@@ -306,7 +305,7 @@ export function GtmComparisonPage({ config }: { config: GtmComparisonConfig }) {
       {/* the id keeps the old "See how they compare" anchor (#vvp-compare) working */}
       <section id="vvp-compare" className="vx-sec cmp-table-sec" aria-labelledby="cmp-table-title">
         <div className="vx-col">
-          <VxHead id="cmp-table-title" eyebrow="Features" title="What each tool handles" />
+          <VxHead id="cmp-table-title" title="What each tool handles" />
           <div className="cmp-table-wrap">
             <table className="cmp-table">
               <thead>
@@ -339,7 +338,7 @@ export function GtmComparisonPage({ config }: { config: GtmComparisonConfig }) {
 
       <section className="vx-sec vx-faq-sec" aria-labelledby="cmp-faq-title">
         <div className="vx-col">
-          <VxHead id="cmp-faq-title" eyebrow="FAQ" title="Questions GTM teams ask" />
+          <VxHead id="cmp-faq-title" title="Questions GTM teams ask" />
           <div className="vx-faq">
             {faqs.map((f) => (
               <details key={f.q} className="vx-qa">

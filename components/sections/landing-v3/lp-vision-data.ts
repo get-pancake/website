@@ -371,7 +371,7 @@ export const VISION_FEATURES: {
       story: "t-ping",
       title: "Bring you the next deal\nbefore you ask",
       body: "Pancake learns from every reply and every deal. Your agent spots new signups matching your ICP, texts you first, and builds the list.",
-      more: { href: "/plays", label: "Explore Plays", name: "Explore example Plays" },
+      more: { href: "/use-cases/warm-contacts", label: "Never miss a lead", name: "Never miss a lead: see the use case" },
     },
   ],
 };

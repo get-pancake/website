@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// scripts/verticals-budget.mjs — pixel budgets for every /for config, measured with the
-// REAL fonts (spec §7.2). Run before every PR that touches lib/verticals/data/*:
+// scripts/verticals-budget.mjs: pixel budgets for the demo window's strings, measured with the
+// REAL fonts (spec §7.2). Run before every PR that touches lib/verticals/home-demo.ts:
 //
-//   node scripts/verticals-budget.mjs                 all configs + the homepage demo
-//   node scripts/verticals-budget.mjs recruiting-agencies seo-agencies
-//   node scripts/verticals-budget.mjs homepage        the homepage demo only (lib/verticals/home-demo.ts)
+//   node scripts/verticals-budget.mjs                 the demo window (LpDemo.tsx)
 //   node scripts/verticals-budget.mjs --json          machine-readable report
 //
-// How: loads the configs through jiti (TypeScript + the "@/" alias, no build), then
+// It measured the 40 /for configs too, until they left the site with their pages (2026-12-21).
+//
+// How: loads the demo through jiti (TypeScript + the "@/" alias, no build), then
 // measures every string in a headless Chromium page whose @font-faces are the repo's own
 // font files (app/fonts/*) inlined as data: URLs — no dev server, no network. Widths use
 // inline-block spans; line counts use a fixed-width block at the section's line-height.
@@ -31,7 +31,7 @@ const only = args.filter((a) => !a.startsWith("--"));
 
 /* ── load configs (TS) ─────────────────────────────────────────────────────── */
 const jiti = req("jiti")(join(root, "index.js"), { alias: { "@": root }, interopDefault: true, cache: false });
-const { ALL_VERTICALS } = jiti("./lib/verticals/data/index.ts");
+const ALL_VERTICALS = []; // the /for configs left on 2026-12-21
 const { HOME_DEMO } = jiti("./lib/verticals/home-demo.ts");
 const { SIGNAL_LABEL } = jiti("./components/sections/verticals/vx-copy.ts");
 // the homepage's demo (not a /for page): its demo strings get the same budgets, plus its H2

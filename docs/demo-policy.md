@@ -1,5 +1,12 @@
 # Sales consultation policy — PAN-2365
 
+## Update, December 18, 2026: the closing card says what happens now
+
+The routing does not change. The card that closes the use case pages, the blog, the industry pages,
+the Plays page and the Claude guide still carried the December 1 rule: every request reviewed before
+anyone gets a calendar. It now says how long the call is and with whom, as `/demo` does, which holds
+on both routes below. Its words are `CLOSING.note` in `lib/offer.ts`.
+
 ## Update, December 16, 2026: White Glove left the site
 
 The website sells one offer, the GTM warehouse (`lib/offer.ts`). The White Glove page, its form and

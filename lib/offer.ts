@@ -1,4 +1,4 @@
-import { DEMO_PAGE_PATH } from "@/lib/booking";
+import { DEMO_CALL, DEMO_PAGE_PATH } from "@/lib/booking";
 
 /** Public GTM warehouse plans. Keep public/pricing.md, public/llms.txt and
  * article references in sync. Existing research plans live in lib/pricing.ts. */
@@ -59,10 +59,10 @@ export const ENGINEERING_SERVICE = {
 } as const;
 
 export const OFFER = {
-  /** The two-line heading fits the homepage artwork. /pricing uses the shorter title. */
-  titleLines: ["Pricing for your", "GTM warehouse"],
+  /** The pricing block's title (LpPricing), over the sentence below. The three plans are on /pricing. */
+  homeTitle: "Pricing for your GTM warehouse",
+  lede: "Pay as you go, or save on credits with Growth.",
   title: "GTM warehouse pricing",
-  lede: "Pay as you go, save on credits with Growth, or choose custom terms for your organization.",
   cta: { label: "Book a demo", href: DEMO_PAGE_PATH },
   details: { label: "Compare plans", href: PRICING_PATH },
   access: "Every plan includes the GTM warehouse and Brain.",
@@ -113,7 +113,13 @@ export const OFFER_LINES = {
 /** The closing card of every page that has no closing words of its own. */
 export const CLOSING = {
   title: "See Pancake in action",
+  /** The homepage's closing card (2026-12-21): what the price covers, over how you pay (OFFER.lede)
+      and the two buttons. */
+  homeTitle: "The whole stack on one bill",
   body: "Bring one account you want to understand. We’ll show you what your agent can do with its history.",
+  /** One line under Book a demo, the demo page's own words. It holds for everyone who books,
+      whoever opens the calendar at once and whoever waits for it (docs/demo-policy.md). */
+  note: `${DEMO_CALL.minutes} minutes with François, our co-founder.`,
 } as const;
 
 /**

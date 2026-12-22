@@ -1,10 +1,14 @@
 import type { CSSProperties } from "react";
 
 import { ClaudeMark, CodexMark, GrokBotMark } from "@/components/sections/landing-v3/LpAgentMarks";
+import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
+import { DEMO_PAGE_PATH } from "@/lib/booking";
 
+import { LAYERS, type Layer } from "../data";
 import { CompanyMark, SourceMark, SOURCES } from "../Source";
+import { jobOf } from "../use-cases";
 import { Reveal } from "./Reveal";
-import type { Cell, Fact, UseCasePage } from "./data";
+import type { Cell, UseCasePage } from "./data";
 
 /** its turn when the block comes in */
 const turn = (n: number) => ({ "--turn": n }) as CSSProperties;
@@ -45,7 +49,11 @@ export function Board({ page }: { page: UseCasePage }) {
               <p className="uc-card__head">Your rule</p>
               <p className="uc-rule__text">{rule}</p>
               <p className="uc-rule__how">Change it by asking</p>
-              <p className="uc-rule__ask">{change}</p>
+              {change.map((ask) => (
+                <p key={ask} className="uc-rule__ask">
+                  {ask}
+                </p>
+              ))}
             </div>
           </li>
           <li style={turn(2)}>
@@ -123,26 +131,55 @@ const Person = ({ tone }: { tone: number }) => (
   </span>
 );
 
-/** One of them, up close: what your agent knew, what is new, and so what to do */
+/** what a layer of the warehouse holds */
+const HOLDS: Record<Layer, string> = {
+  crm: "Deals, calls, emails",
+  product: "Who does what",
+  billing: "Plans, payments",
+  market: "News, jobs, funding",
+};
+
+/**
+ * One of them, up close: what each layer of the warehouse knows, in its colour, and so what to do. None of
+ * them has the answer alone, and that is what the sentence under the title says.
+ */
 export function Story({ page }: { page: UseCasePage }) {
-  const { name, known, changed, next } = page.story;
-  const [who] = name.split(",");
+  const { name, why, facts, next } = page.story;
   return (
     <section className="uc-story" aria-labelledby="uc-story-title">
       <Reveal className="uc-sky">
         <h2 id="uc-story-title" className="lp-title-section">
-          What your agent knows about {who}
+          What your agent knows about {name}
         </h2>
-        <div className="uc-story__cols">
-          <div className="uc-card" style={turn(0)}>
-            <h3>Your history</h3>
-            <Facts facts={known} />
-          </div>
-          <div className="uc-card" style={turn(1)}>
-            <h3>What just changed</h3>
-            <Facts facts={changed} isNew />
-          </div>
-          <div className="uc-card uc-card--plum" style={turn(2)}>
+        <p className="uc-lede">{why}</p>
+        <div className="uc-know">
+          <ul className="uc-layers">
+            {jobOf(page.slug).layers.map((layer, i) => (
+              <li key={layer} className="uc-layer" style={{ ...turn(i), "--tone": LAYERS[layer].tone } as CSSProperties}>
+                <h3>
+                  {LAYERS[layer].name}
+                  <small>{HOLDS[layer]}</small>
+                </h3>
+                <ul className="uc-facts">
+                  {facts
+                    .filter(({ from }) => SOURCES[from].layer === layer)
+                    .map(({ from, text, at, now }) => (
+                      <li key={text}>
+                        <SourceMark from={from} />
+                        <span>
+                          {text}
+                          <small>
+                            {at ?? SOURCES[from].name}
+                            {now ? <mark>New</mark> : null}
+                          </small>
+                        </span>
+                      </li>
+                    ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+          <div className="uc-card uc-card--plum" style={turn(3)}>
             <h3>What to do next</h3>
             <ol>
               {next.map((step) => (
@@ -151,22 +188,43 @@ export function Story({ page }: { page: UseCasePage }) {
             </ol>
           </div>
         </div>
+        <div className="uc-own">
+          <p>See it on one of your own accounts.</p>
+          <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--demo" data-analytics-id="call_use_case_example">
+            Book a demo
+          </LpFxLink>
+        </div>
       </Reveal>
-      <p className="uc-note">The companies and numbers on this page are examples.</p>
+      <p className="uc-note">The accounts and numbers are examples.</p>
     </section>
   );
 }
 
-const Facts = ({ facts, isNew }: { facts: readonly Fact[]; isNew?: boolean }) => (
-  <ul className="uc-facts" data-new={isNew ? "" : undefined}>
-    {facts.map(({ from, text, at }) => (
-      <li key={text}>
-        <SourceMark from={from} />
-        <span>
-          {text}
-          <small>{at ?? SOURCES[from].name}</small>
-        </span>
-      </li>
-    ))}
-  </ul>
-);
+/** the headsets of the three who ask */
+const TEAM = ["pink", "yellow", "blue"] as const;
+
+/** The same warehouse, asked by the rest of the team: what each role gets, and what they say to get it */
+export function Roles({ page }: { page: UseCasePage }) {
+  return (
+    <section className="uc-roles" aria-labelledby="uc-roles-title">
+      <h2 id="uc-roles-title" className="lp-title-section">
+        Your whole team asks the same warehouse
+      </h2>
+      <Reveal className="uc-team">
+        <ul>
+          {page.roles.map(({ who, gets, asks }, i) => (
+            <li key={who} className="uc-card uc-role" style={turn(i)}>
+              <h3>{who}</h3>
+              <p>{gets}</p>
+              <div className="uc-role__ask">
+                {/* eslint-disable-next-line @next/next/no-img-element -- a small still */}
+                <img src={`/lp-scheme/piece/person-${TEAM[i]}.webp`} alt="" width={72} height={72} loading="lazy" decoding="async" />
+                <blockquote>{asks}</blockquote>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Reveal>
+    </section>
+  );
+}

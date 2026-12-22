@@ -7,7 +7,6 @@ import { OG_IMAGE, social } from "@/lib/social-meta";
 import "@/app/_styles/landing-v3.css";
 import "@/app/_styles/verticals.css";
 import "@/app/_styles/guide-claude.css";
-import "@/app/_styles/verticals/know.css";
 
 /**
  * /codex — "Connect Pancake to Codex": a short how-to (ConnectPage), linked from the footer's

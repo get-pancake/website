@@ -29,6 +29,17 @@
   }
 }
 
+/* 2026-12-18, more air on a desktop: 120 read as tight next to the best software homepages of the
+   day, which leave 175 to 285 there. `--lp-air` is that one figure, seen on the page from the last
+   ink of a block to the first of the next: 200 at 1440. Each block takes off what it already has of
+   its own (its line box, the room a drawing keeps under itself). Tablets and phones
+   keep 120 and 96: theirs were in the range. */
+@media (min-width: 1025px) {
+  .lp-home {
+    --lp-air: clamp(168px, 13.9vw, 216px);
+  }
+}
+
 /* ── desktop, from 1025 ── */
 @media (min-width: 1025px) {
   /* logos → 1-2-3: 152 → 120. 1-2-3 → kitchen: 288 → 120 (44 + 16 + 16 + 44) */
@@ -59,20 +70,22 @@
     padding-bottom: 44.42px;
     padding-top: 64.34px;
   }
+  /* from their places (72, 548, 1006) less the 29 above, and lower with the title under the kitchen
+     (warehouse/scheme.css: 142 is the air it had with them there) */
   .lp-home .lp-bento > .lp-sky-cloud--b {
-    top: 43px; /* 72 − 29 */
+    top: calc(43px + var(--lp-air) - 142px);
   }
   .lp-home .lp-bento > .lp-sky-cloud--a {
-    top: 519px; /* 548 − 29 */
+    top: calc(519px + var(--lp-air) - 142px);
   }
   .lp-home .lp-bento > .lp-sky-cloud--c {
-    top: 977px; /* 1006 − 29 */
+    top: calc(977px + var(--lp-air) - 142px);
   }
-  /* closing card: 20 off the top; closing card → pricing: 200 → 120 (its 16 + the pricing
-     title's 104). Its cream hill is drawn to the section's box, so it follows */
+  /* testimonials → closing card: the air (the testimonials hold 43 of it). Since 2026-12-21 the
+     card ends the page, with the footer 96 under it as on every page (cta.css). Its cream hill is
+     drawn to the section's box, so it follows */
   .lp-home .lp-cta--sky {
-    padding-bottom: 16px;
-    padding-top: 76px;
+    padding-top: calc(var(--lp-air) - 43px);
   }
 }
 /* the testimonials' estimate: 307 − 49 (bento.css) */
@@ -96,8 +109,8 @@
   .lp-home .lp-kitchen__org {
     padding-top: 44px;
   }
-  /* features → testimonials: 144 → 120; testimonials → closing card: 144 → 120; closing card →
-     pricing: 144 → 120 */
+  /* features → testimonials: 144 → 120; testimonials → closing card: 144 → 120. The card ends
+     the page: the footer is 72 under it (cta.css) */
   .lp-home .lp-dive {
     padding-bottom: 60px;
   }
@@ -106,7 +119,6 @@
     padding-top: 60px;
   }
   .lp-home .lp-cta--sky {
-    padding-bottom: 48px;
     padding-top: 60px;
   }
   /* the testimonials' estimate: 268.8 − 24 (bento.css) */
@@ -126,13 +138,12 @@
   .lp-home .lp-kitchen {
     padding-top: 64px;
   }
-  /* testimonials → closing card: 112 → 96; closing card → pricing: 120 → 96. The phone hill
-     is placed from the section's top padding (sky.css: 56 + 264.411): 40 + the same */
+  /* testimonials → closing card: 112 → 96; the footer 56 under the card (cta.css). The phone
+     hill is placed from the section's top padding (sky.css: 56 + 264.411): 40 + the same */
   .lp-home .lp-cta--sky {
     background:
       url("/lp/lp-sky-cta-hill-phone.svg") 0 calc(40px + 264.411px) / 100% 44px no-repeat,
       linear-gradient(to bottom, var(--lp-sky) calc(40px + 265px), transparent 0);
-    padding-bottom: 32px;
     padding-top: 40px;
   }
 }

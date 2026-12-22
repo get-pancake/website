@@ -46,9 +46,13 @@
  * 2026-12-17, the founder's new hero, both lines in his words: H1 "The simplest way to turn your
  * data into revenue" (LpHero.tsx), and this line, what Pancake is and what it gets a team's AI
  * agents to do. Two lines on desktop and tablets, broken after "AI agents"; phones wrap it.
+ * 2026-12-18, the founder's pick: the line says that the market's data comes with the warehouse, as
+ * "50+ data providers built in" (his figure, the same on every page). Two lines on desktop, broken
+ * after "built in"; tablets and phones wrap it. The app's link preview mirrors it by hand
+ * (pancake-cmo, apps/frontend/index.html).
  */
 export const SITE_DESCRIPTION_LINES = [
-  "A plug-and-play data warehouse that helps your AI agents",
-  "find new deals, spot upsell opportunities and prevent churn.",
+  "A plug-and-play data warehouse with 50+ data providers built in,",
+  "so your AI agents find new deals, spot upsell opportunities and prevent churn.",
 ] as const;
 export const SITE_DESCRIPTION = SITE_DESCRIPTION_LINES.join(" ");

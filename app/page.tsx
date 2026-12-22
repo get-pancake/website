@@ -3,13 +3,14 @@ import type { Metadata, Viewport } from "next";
 import { LpAnimFreeze } from "@/components/sections/landing-v3/LpAnimFreeze";
 import { LpBanner } from "@/components/sections/landing-v3/LpBanner";
 import { LpBento } from "@/components/sections/landing-v3/LpBento";
+import { LpCta } from "@/components/sections/landing-v3/LpCta";
 import { LpFitVars } from "@/components/sections/landing-v3/LpFitVars";
 import { LpFooter } from "@/components/sections/landing-v3/LpFooter";
+import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
 import { LpHero } from "@/components/sections/landing-v3/LpHero";
 import { LpKitchen } from "@/components/sections/landing-v3/LpKitchen";
 import { LpMarquee } from "@/components/sections/landing-v3/LpMarquee";
 import { LpNav } from "@/components/sections/landing-v3/LpNav";
-import { LpPricing } from "@/components/sections/landing-v3/LpPricing";
 import { LpTabTitle } from "@/components/sections/landing-v3/LpTabTitle";
 import { VISION_BOTTLE } from "@/components/sections/landing-v3/lp-vision-data";
 import { Base } from "@/components/sections/warehouse/Base";
@@ -18,6 +19,7 @@ import { UseCases } from "@/components/sections/warehouse/UseCases";
 import { Why } from "@/components/sections/warehouse/Why";
 import { SITE_DESCRIPTION } from "@/lib/copy";
 import { serializeJsonLd } from "@/lib/json-ld";
+import { CLOSING, OFFER } from "@/lib/offer";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 import { HOME_TITLE, social } from "@/lib/social-meta";
 import "@/app/_styles/landing-v3.css";
@@ -120,11 +122,29 @@ export default function Home() {
           clouds answer it. It opens the sky */}
       <LpBanner id="manifesto" left={VISION_BOTTLE.left} right={VISION_BOTTLE.right} />
       {/* the sky: why a warehouse, a kitchen that runs by itself against one without it, what
-          customers say, and the offer on the sky's cream hill */}
+          customers say, and the pricing in the closing card on the sky's cream hill */}
       <Why sky />
       <LpKitchen sky />
       <LpBento sky />
-      <LpPricing sky />
+      {/* the card with a rainbow on each side (2026-12-21, in place of the wave): what the price
+          covers, how you pay, the demo and the plans */}
+      <LpCta
+        sky
+        id="pricing"
+        title={CLOSING.homeTitle}
+        body={OFFER.lede}
+        note={null}
+        buttons={
+          <>
+            <LpFxLink href={OFFER.cta.href} className="lp-btn--demo" data-analytics-id="call_pricing_card">
+              {OFFER.cta.label}
+            </LpFxLink>
+            <LpFxLink href={OFFER.details.href} className="lp-btn--tinted lp-btn--fit">
+              {OFFER.details.label}
+            </LpFxLink>
+          </>
+        }
+      />
       <LpFooter />
     </main>
   );

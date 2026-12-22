@@ -1,7 +1,7 @@
-// lib/verticals/validate.ts — validateVerticals(): runs at module load of lib/verticals/index.ts,
-// so `next build` (and `npx tsc`-driven scripts) fail on any violation. Pixel budgets live in
-// scripts/verticals-budget.mjs (Playwright + real fonts); HTML-level gates (shingles, JSON-LD
-// parity, DOM size) in scripts/verticals-audit.mjs. Warnings print; errors throw.
+// lib/verticals/validate.ts: the copy rules scripts/homepage-lint.mjs applies before every build
+// (BANNED, CAMPAIGN, PLATFORM, SEQUENCE, ORIGAMI_TAGLINE), and validateVerticals(), which it runs
+// over the demo window's story (lib/verticals/home-demo.ts). The 40 /for configs it checked too
+// left with their pages on 2026-12-21. Pixel budgets live in scripts/verticals-budget.mjs.
 
 import { OLD_OFFER } from "@/lib/old-offer.mjs";
 import { RETIRED_STORY } from "@/lib/retired-pages.mjs";

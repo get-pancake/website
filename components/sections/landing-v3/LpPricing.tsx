@@ -9,10 +9,10 @@ import { OFFER } from "@/lib/offer";
  * cream top area + wave over the black section; its spill below the section is black-on-black
  * against the footer, so the section clips it safely.
  *
- * The plan summary and the link to the full comparison come from lib/offer.ts.
+ * The title, the sentence and the two buttons (the demo, then the plans) come from lib/offer.ts.
  *
- * `sky` (the homepage): the section above ends in the blue sky, so this one opens on the sky's
- * cream hill. The closing card that carried the hill said the same thing one block earlier.
+ * `sky`: the section above ends in the blue sky, so this one opens on the sky's cream hill. The
+ * homepage used it from 2026-12-15 to 2026-12-21; it now ends on the closing card (LpCta sky).
  */
 
 /** No JS: no canvas will ever draw the rainbow and nothing sets [data-lp-gl-off],
@@ -26,27 +26,21 @@ export function LpPricing({ sky = false }: { sky?: boolean } = {}) {
       {sky ? <span aria-hidden="true" className="lp-price-hill" /> : null}
       <div className="lp-price-frame">
         <h2 id="lp-price-title" className="lp-title-section lp-price-title">
-          {OFFER.titleLines[0]}{" "}
-          <br />
-          {OFFER.titleLines[1]}
+          {OFFER.homeTitle}
         </h2>
         <p className="lp-price-lede">{OFFER.lede}</p>
         <div className="lp-price-ctas">
           <LpFxLink
             href={OFFER.cta.href}
-            size="lg"
             className="lp-price-cta lp-btn--demo"
             data-analytics-id="call_pricing_card"
           >
             {OFFER.cta.label}
           </LpFxLink>
-        </div>
-        <p className="lp-price-more">
-          <a className="lp-textlink" href={OFFER.details.href}>
+          <LpFxLink href={OFFER.details.href} className="lp-btn--tinted lp-btn--fit">
             {OFFER.details.label}
-            <span aria-hidden="true"> →</span>
-          </a>
-        </p>
+          </LpFxLink>
+        </div>
       </div>
       {/* Animated pancakes group: 1654×1039 canvas where the old composite img
           sat (top -0.66px, centered); the 2622×1039 container's left offset
