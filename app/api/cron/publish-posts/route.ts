@@ -10,11 +10,11 @@ export const dynamic = "force-dynamic";
 
 /**
  * Daily publish job (2026-11-04). Vercel Cron calls it at 13:05 UTC (vercel.json), five minutes
- * after scheduled posts go live (lib/posts.ts publishedAt). The hourly revalidation would show
- * them anyway, but only after the first visit past 13:00; this makes them appear on time:
+ * after the publication time in lib/posts.ts. Blog HTML checks the time on each request.
+ * The job also refreshes the feed and sitemap so a crawler sees the new links promptly.
  *   1. revalidates /blog, every post page (so links and "Keep reading" to the new posts appear),
  *      the sitemap and the RSS feed;
- *   2. requests the new posts, /blog, the sitemap and the feed once, so pages are rebuilt before
+ *   2. requests the new posts, /blog, the sitemap and the feed once, so fresh links are available before
  *      the first reader or crawler arrives;
  *   3. sends the new URLs to IndexNow (lib/indexnow.ts).
  * Only Vercel Cron may call it: Vercel sends `Authorization: Bearer $CRON_SECRET` (a Production

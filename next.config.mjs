@@ -1,3 +1,4 @@
+import { baselinePolicy } from "./lib/document-policy.mjs";
 import { APP_ORIGIN } from "./lib/site-config.mjs";
 import { LEARN_PATH, learnRewrites } from "./lib/learn-proxy.mjs";
 import { RETIRED_PAGES } from "./lib/retired-pages.mjs";
@@ -6,8 +7,8 @@ import { RETIRED_PAGES } from "./lib/retired-pages.mjs";
 const nextConfig = {
   poweredByHeader: false,
   /**
-   * The blog's routes read content/blog/*.mdx at runtime: they revalidate hourly so scheduled
-   * posts go live on their own (lib/posts.ts publishedAt), and the publish cron revalidates them.
+   * The blog checks publication times at request time. The feed and sitemap also read
+   * content/blog/*.mdx during scheduled revalidation.
    * The tracer found those files for /blog, /blog/[slug] and the feed but not for /sitemap.xml,
    * whose runtime renders would have listed no posts. Ship the posts with every route that reads
    * them (2026-11-04).
@@ -177,7 +178,7 @@ const nextConfig = {
         headers: [
           {
             key: "Content-Security-Policy",
-            value: "base-uri 'self'; object-src 'none'; frame-ancestors 'self'",
+            value: baselinePolicy,
           },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "X-Content-Type-Options", value: "nosniff" },

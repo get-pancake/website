@@ -8,23 +8,14 @@ import "./globals.css";
 // and components that use them (components/ui/*, FxPill, the roadmap and pricing
 // pages, HomeUGCWall). The comparison pages dropped the kit on 2026-11-16 (they now
 // wear the paid search pages' layout).
-import { acquisitionBankScript } from "@/lib/analytics/acquisition-bank.mjs";
-import { tagManagerSourceJs } from "@/lib/analytics/google-tag-gateway.mjs";
-import { TRACKER_GATE, gatedScriptLoader, trackerGateScript } from "@/lib/analytics/tracker-gate.mjs";
+import { headScripts, linkedInScript, productionVendorTrackingEnabled } from "@/lib/analytics/layout-scripts";
 import { AnalyticsEvents } from "@/components/analytics/AnalyticsEvents";
 import { MetaPixelEvents } from "@/components/analytics/MetaPixelEvents";
 import { PostHogAttribution } from "@/components/analytics/PostHogAttribution";
-import {
-  GOOGLE_TAG_MANAGER_ID,
-  LEADJOURNEY_TRACKING_SCRIPT_URL,
-  LINKEDIN_INSIGHT_PARTNER_ID,
-  META_BROWSER_PIXEL_ID,
-  PANCAKE_ANALYTICS_INGEST_ORIGIN,
-} from "@/lib/analytics/vendor-config";
 import { SUPPORT_EMAIL, SUPPORT_PATH } from "@/lib/contact";
 import { SITE_DESCRIPTION } from "@/lib/copy";
 import { serializeJsonLd } from "@/lib/json-ld";
-import { PRODUCTION_SITE_HOSTS, SITE_HOST, SITE_ORIGIN } from "@/lib/site-config.mjs";
+import { SITE_HOST, SITE_ORIGIN } from "@/lib/site-config.mjs";
 import { HOME_TITLE, social } from "@/lib/social-meta";
 
 /* Font diet (iPhone OOM round 2, 2026-09-01): only the cuts CSS actually
@@ -208,24 +199,6 @@ const webSiteJsonLd = {
   publisher: { "@id": `${SITE_ORIGIN}/#organization` },
 };
 
-const googleTagManagerId = GOOGLE_TAG_MANAGER_ID;
-// Each tag below inserts its script through the gate (lib/analytics/tracker-gate.mjs);
-// without the gate (it is always rendered first) the tag would start at once, as before.
-const trackerGate = `(window.${TRACKER_GATE}||function(run){run()})`;
-const metaPixelId = META_BROWSER_PIXEL_ID;
-// Vercel exposes VERCEL_ENV at build and runtime. Advertising and product
-// analytics run only in production. GTM alone can be explicitly enabled on a
-// preview for Tag Assistant; paid tags must still carry their production-host
-// conditions inside the container.
-const productionVendorTrackingEnabled =
-  process.env.NODE_ENV === "production" && process.env.VERCEL_ENV === "production";
-const tagManagerDebugEnabled =
-  !productionVendorTrackingEnabled && process.env.PANCAKE_ANALYTICS_DEBUG === "1";
-const tagManagerEnabled = productionVendorTrackingEnabled || tagManagerDebugEnabled;
-// Both domains, apex and www (lib/site-config.mjs): the site answers on
-// getpancake.ai and pancake.ai through the move, and tags run on either.
-const productionHostnameGuard = `var h=window.location.hostname.toLowerCase();if(${JSON.stringify(PRODUCTION_SITE_HOSTS)}.indexOf(h)<0){return;}`;
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -248,49 +221,9 @@ export default function RootLayout({
             first; their queues exist from now on, so no event is lost. The attribution
             cookie, the acquisition bank and PostHog do not wait. Why and what it costs:
             lib/analytics/tracker-gate.mjs. */}
-        {tagManagerEnabled ? <script dangerouslySetInnerHTML={{ __html: trackerGateScript() }} /> : null}
-        {productionVendorTrackingEnabled ? (
-          <script dangerouslySetInnerHTML={{ __html: gatedScriptLoader(LEADJOURNEY_TRACKING_SCRIPT_URL) }} />
-        ) : null}
-        {productionVendorTrackingEnabled ? (
-          <script
-            dangerouslySetInnerHTML={{
-              // This deliberately runs immediately after the synchronous cookie writer, before
-              // React hydration or vendor SDKs. The API independently decodes the same cookie and
-              // accepts only its newest UUID, so the body cannot fabricate an event or payload.
-              __html: acquisitionBankScript({
-                hosts: PRODUCTION_SITE_HOSTS,
-                endpoint: `${PANCAKE_ANALYTICS_INGEST_ORIGIN}/analytics/acquisition-touch`,
-              }),
-            }}
-          />
-        ) : null}
-        {tagManagerEnabled ? (
-          <script
-            dangerouslySetInnerHTML={{
-              __html: `(function(){${tagManagerDebugEnabled ? "" : productionHostnameGuard}(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;${tagManagerSourceJs()}${trackerGate}(function(){f.parentNode.insertBefore(j,f);});
-})(window,document,'script','dataLayer','${googleTagManagerId}');})();`,
-            }}
-          />
-        ) : null}
-        {productionVendorTrackingEnabled ? (
-          <script
-            dangerouslySetInnerHTML={{
-              __html: `(function(){${productionHostnameGuard}!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-${trackerGate}(function(){s.parentNode.insertBefore(t,s)})}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '${metaPixelId}');
-fbq('track', 'PageView');})();`,
-            }}
-          />
-        ) : null}
+        {headScripts.map((script, index) => (
+          <script key={index} dangerouslySetInnerHTML={{ __html: script }} />
+        ))}
         {/* Organization + WebSite JSON-LD — present on every page */}
         <script
           type="application/ld+json"
@@ -318,13 +251,7 @@ fbq('track', 'PageView');})();`,
         <AnalyticsEvents />
         {/* LinkedIn Insight Tag — retargeting audiences. LinkedIn asks for it right above
             the closing body tag; it rides the same production-only gate as Meta and GTM. */}
-        {productionVendorTrackingEnabled ? (
-          <script
-            dangerouslySetInnerHTML={{
-              __html: `(function(){${productionHostnameGuard}window._linkedin_data_partner_ids=window._linkedin_data_partner_ids||[];window._linkedin_data_partner_ids.push('${LINKEDIN_INSIGHT_PARTNER_ID}');(function(l){if(!l){window.lintrk=function(a,b){window.lintrk.q.push([a,b])};window.lintrk.q=[]}var s=document.getElementsByTagName("script")[0];var b=document.createElement("script");b.type="text/javascript";b.async=true;b.src="https://snap.licdn.com/li.lms-analytics/insight.min.js";${trackerGate}(function(){s.parentNode.insertBefore(b,s);});})(window.lintrk);})();`,
-            }}
-          />
-        ) : null}
+        {linkedInScript ? <script dangerouslySetInnerHTML={{ __html: linkedInScript }} /> : null}
       </body>
     </html>
   );

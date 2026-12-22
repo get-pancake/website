@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createHash } from "node:crypto";
+import { kitchenStyle } from "../components/sections/landing-v3/kitchen/overlay-style.mjs";
+import { blogPolicy, blogSources } from "../lib/document-policy.mjs";
 import nextConfig from "../next.config.mjs";
 
 test("Next omits its identifying response header", () => {
@@ -23,7 +26,6 @@ test("only exact immutable documents receive their own script hashes", async () 
   const manifest = { version: 3, headers: [baseline] };
   const pages = ["/", "/pricing", "/demo", "/plays/companies-hiring"];
   const routes = Object.fromEntries(pages.map((p) => [p, { initialRevalidateSeconds: false }]));
-  routes["/blog"] = { initialRevalidateSeconds: 3600 };
   routes["/api/example"] = { initialRevalidateSeconds: false };
   const visited = [];
   assert.equal(
@@ -34,7 +36,7 @@ test("only exact immutable documents receive their own script hashes", async () 
     pages.length,
   );
   assert.deepEqual(visited, ["index", "pricing", "demo", "plays/companies-hiring"]);
-  const policies = manifest.headers.slice(1).filter((r) => r.source !== "/blog/:path*");
+  const policies = manifest.headers.slice(1);
   assert.equal(policies.length, pages.length);
   for (const rule of policies) {
     const matches = new RegExp(rule.regex);
@@ -110,21 +112,29 @@ test("static forms submit only to this origin and image loads use named destinat
   assert.ok(!images.some((item) => item.includes("*") || /^https?:$/.test(item)));
 });
 
-test("the blog protects forms, styles and destinations across hourly regeneration", async () => {
+test("reject prerendered blog HTML even when it can regenerate", async () => {
   const { attachPolicies } = await import("./static-policy.mjs");
-  const manifest = { version: 3, headers: await nextConfig.headers() };
-  const routes = Object.fromEntries(
-    ["/", "/demo", "/pricing"].map((p) => [p, { initialRevalidateSeconds: false }]),
-  );
-  routes["/blog"] = routes["/blog/first"] = { initialRevalidateSeconds: 3600 };
-  const render = (name) => '<script>self.__next_f.push("' + name + '")</script>';
-  attachPolicies(manifest, { routes }, render);
-  const blog = manifest.headers.find((r) => r.source === "/blog/:path*");
-  assert.ok(blog);
-  const paths = new RegExp(blog.regex);
-  for (const path of ["/blog", "/blog/", "/blog/first", "/blog/a-future-post"]) assert.ok(paths.test(path));
-  for (const path of ["/blogs", "/learn", "/api/cron/publish-posts", "/pk7x"]) assert.ok(!paths.test(path));
-  const directives = blog.headers[0].value.split("; ");
+  for (const path of ["/blog", "/blog/first"]) {
+    const manifest = { version: 3, headers: await nextConfig.headers() };
+    const routes = { [path]: { initialRevalidateSeconds: 3600 } };
+    assert.throws(() => attachPolicies(manifest, { routes }, () => ""), /fresh nonce/);
+  }
+});
+
+test("the blog binds the bootstrap to one response and allows only the fixed layout scripts", async () => {
+  const body = "self.sample = 1";
+  const sources = await blogSources([body], kitchenStyle);
+  const policy = blogPolicy(sources);
+  const directives = policy.split("; ");
+  const scripts = directives.find((d) => d.startsWith("script-src "));
+  const nonce = scripts.match(/'nonce-([a-zA-Z0-9+/]{24})'/)?.[1];
+  assert.ok(nonce);
+  assert.ok(!blogPolicy(sources).includes(nonce));
+  assert.ok(scripts.includes("'sha256-" + createHash("sha256").update(body).digest("base64") + "'"));
+  assert.ok(!scripts.includes(createHash("sha256").update(body + "x").digest("base64")));
+  assert.doesNotMatch(scripts, /unsafe-inline|unsafe-eval|\*| https?:( |$)/);
+  assert.ok(directives.includes("default-src 'self'"));
+  assert.ok(policy.length < 7000);
   for (const exact of ["form-action 'self'", "base-uri 'self'", "frame-ancestors 'self'", "object-src 'none'", "script-src-attr 'none'"])
     assert.ok(directives.includes(exact), exact);
   for (const type of ["img", "style", "media", "connect", "font", "frame", "worker", "manifest"]) {
@@ -132,8 +142,6 @@ test("the blog protects forms, styles and destinations across hourly regeneratio
     assert.ok(directive);
     assert.doesNotMatch(directive, /unsafe-inline|unsafe-eval|\*| https?:( |$)/);
   }
-  // Regenerated hydration payloads change as scheduled posts go live.
-  assert.ok(!directives.some((d) => d.startsWith("script-src ") && d.includes("sha256-")));
 });
 
 test("Google Analytics reaches its tagging server from static pages and the blog", async () => {
@@ -142,10 +150,10 @@ test("Google Analytics reaches its tagging server from static pages and the blog
   const manifest = { version: 3, headers: await nextConfig.headers() };
   const pages = ["/", "/pricing", "/demo"];
   const routes = Object.fromEntries(pages.map((p) => [p, { initialRevalidateSeconds: false }]));
-  routes["/blog"] = { initialRevalidateSeconds: 3600 };
   attachPolicies(manifest, { routes }, () => "<script>self.__next_f.push([1])</script>");
-  for (const source of [...pages, "/blog/:path*"]) {
-    const policy = manifest.headers
+  const blog = blogPolicy(await blogSources([], kitchenStyle));
+  for (const source of [...pages, "/blog"]) {
+    const policy = source === "/blog" ? { value: blog } : manifest.headers
       .filter((rule) => rule.source === source)
       .flatMap((rule) => rule.headers)
       .find(({ key }) => key === "Content-Security-Policy");

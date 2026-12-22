@@ -32,11 +32,8 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-// Scheduled posts are listed too (lib/posts.ts publishedAt): until its time, a scheduled post's
-// URL shows ScheduledPost (noindex, linked from nowhere), and the first revalidation after that
-// time turns it into the post. Not a 404 on purpose: Next 14 keeps the 404 status and a noindex
-// on a page that was first built as one, even after it regenerates with the post (tested
-// 2026-11-03 with `next start`).
+// Keep unknown slugs on the static 404. A scheduled post remains noindex and omits
+// its title and body until the publication time, even on a direct visit.
 export async function generateStaticParams() {
   return getAllPosts({ includeScheduled: true }).map((p) => ({ slug: p.slug }));
 }
@@ -71,8 +68,8 @@ function ScheduledPost() {
 // /for/[vertical]; rendered on demand, it answered 404 with an empty document until scripts ran.
 export const dynamicParams = false;
 
-/** Hourly, so a scheduled post goes live, and links to it appear, without a redeploy. */
-export const revalidate = 3600;
+// Render with a fresh script nonce and check publication times on every request.
+export const dynamic = "force-dynamic";
 
 const SITE = SITE_ORIGIN;
 const ORG_ID = `${SITE}/#organization`;
@@ -168,7 +165,7 @@ const markdownComponents: Components = {
     <img {...props} {...MARKDOWN_IMAGE_SIZES.get(src ?? "")} src={src} alt={alt ?? ""} decoding="async" />
   ),
   // A link to a post that is still scheduled reads as plain text until that post goes live
-  // (the page revalidates hourly), so a live post never sends a reader or a crawler to a 404.
+  // (checked at request time), so a live post never sends a reader or a crawler to a 404.
   a: ({ node: _node, href, children, ...props }: AnchorProps) => {
     const target = href?.match(BLOG_LINK)?.[1];
     if (target && !getPostBySlug(target)) return <>{children}</>;
