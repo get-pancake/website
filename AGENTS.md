@@ -83,7 +83,7 @@ Source: pancake-cmo `main`, checked 2026-11-03 (PAN-2405 #1871, PAN-2280, #1990,
 ### Google tag gateway — November 12, 2026
 
 - The Tag Manager container loads from `pancake.ai/pk7x` (Google tag gateway for advertisers, Tristan's go on 2026-11-12). `middleware.ts` forwards that path to Google's endpoint for the container with the visitor's country and region; GA4 data still goes to the server container at `gtm.pancake.ai`. Details, checks and rollback: `lib/analytics/google-tag-gateway.mjs`.
-- Never add a page or a public file under `/pk7x` (`scripts/url-guard.mjs` fails the build), and never widen the middleware's matcher beyond that path.
+- Never add a page or a public file under `/pk7x` (`scripts/url-guard.mjs` fails the build). Keep the middleware matcher limited to `/pk7x`, `/pk7x/:path*` and `/blog/:path*`. Only the gateway forwards requests to Google. Blog pages use a fresh script nonce and private, uncached HTML. The RSS feed passes through unchanged.
 - If `/pk7x` fails, the loader falls back to `www.googletagmanager.com` on its own. Check `https://pancake.ai/pk7x/healthy` reads `ok` after any change to the middleware or the hosting.
 
 ### Project constraints

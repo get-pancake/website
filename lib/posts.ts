@@ -36,8 +36,8 @@ const POSTS_DIR = path.join(process.cwd(), "content/blog");
  * "Coming soon" page (app/blog/[slug]/page.tsx, which says why it isn't a 404). A
  * calendar date goes live at 13:00 UTC that day (5 a.m. in San Francisco in winter), so the date a
  * post shows is the US day it appeared; a date with a time ("2026-11-12T16:00:00Z") goes live at
- * that instant. Nothing redeploys to publish: the blog pages, the feed and the sitemap revalidate
- * every hour (`revalidate` in each route), so a post appears within the hour after its time.
+ * that instant. The HTML checks the time on every request. The sitemap and feed also
+ * refresh hourly and when the publish job runs.
  */
 const PUBLISH_HOUR_UTC = 13;
 
@@ -65,7 +65,7 @@ export function formatPostDate(iso: string): string {
   });
 }
 
-export function getAllPosts({ includeScheduled = false }: PostQuery = {}): PostMeta[] {
+function readMetadata(): PostMeta[] {
   if (!fs.existsSync(POSTS_DIR)) return [];
   const files = fs.readdirSync(POSTS_DIR).filter((f) => f.endsWith(".mdx"));
   return files
@@ -77,12 +77,21 @@ export function getAllPosts({ includeScheduled = false }: PostQuery = {}): PostM
         slug: file.replace(/\.mdx$/, ""),
       };
     })
-    .filter((post) => includeScheduled || isPublished(post))
     .sort((a, b) => {
       if (a.pinned && !b.pinned) return -1;
       if (!a.pinned && b.pinned) return 1;
       return new Date(b.date).getTime() - new Date(a.date).getTime();
     });
+}
+
+// The files are immutable within a deployment. Recheck publication times for every request
+// without rereading all of the markdown files on every page view.
+let metadata: PostMeta[] | undefined;
+
+export function getAllPosts({ includeScheduled = false }: PostQuery = {}): PostMeta[] {
+  const posts = process.env.NODE_ENV === "production" ? (metadata ??= readMetadata()) : readMetadata();
+  const now = new Date();
+  return posts.filter((post) => includeScheduled || isPublished(post, now));
 }
 
 export function getPostBySlug(

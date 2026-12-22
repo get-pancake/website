@@ -19,12 +19,12 @@ test("the path follows Google's rules: unused shape, not the root, short, no /gt
   assert.ok(!GOOGLE_TAG_GATEWAY_PATH.includes("/gtm"));
 });
 
-test("middleware.ts matches exactly the gateway path and what is under it", () => {
+test("middleware matches only the gateway and the blog", () => {
   const source = fs.readFileSync(new URL("../middleware.ts", import.meta.url), "utf8");
   const matcher = source.match(/matcher:\s*\[([^\]]*)\]/);
   assert.ok(matcher, "middleware.ts has a matcher");
   const entries = [...matcher[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(entries, [GOOGLE_TAG_GATEWAY_PATH, `${GOOGLE_TAG_GATEWAY_PATH}/:path*`]);
+  assert.deepEqual(entries, [GOOGLE_TAG_GATEWAY_PATH, `${GOOGLE_TAG_GATEWAY_PATH}/:path*`, "/blog/:path*"]);
 });
 
 test("the container's endpoint is its lowercase id under fps.goog", () => {
