@@ -135,3 +135,25 @@ test("the blog protects forms, styles and destinations across hourly regeneratio
   // Regenerated hydration payloads change as scheduled posts go live.
   assert.ok(!directives.some((d) => d.startsWith("script-src ") && d.includes("sha256-")));
 });
+
+test("Google Analytics reaches its tagging server from static pages and the blog", async () => {
+  const { attachPolicies } = await import("./static-policy.mjs");
+  const { GA4_SERVER_ORIGIN } = await import("../lib/analytics/google-tag-gateway.mjs");
+  const manifest = { version: 3, headers: await nextConfig.headers() };
+  const pages = ["/", "/pricing", "/demo"];
+  const routes = Object.fromEntries(pages.map((p) => [p, { initialRevalidateSeconds: false }]));
+  routes["/blog"] = { initialRevalidateSeconds: 3600 };
+  attachPolicies(manifest, { routes }, () => "<script>self.__next_f.push([1])</script>");
+  for (const source of [...pages, "/blog/:path*"]) {
+    const policy = manifest.headers
+      .filter((rule) => rule.source === source)
+      .flatMap((rule) => rule.headers)
+      .find(({ key }) => key === "Content-Security-Policy");
+    // Google's list for a tagging server on a subdomain: the hits, their image fallback and
+    // the service worker's frame. Its scripts load from this site, so script-src stays as it is.
+    for (const type of ["connect", "img", "frame"]) {
+      const directive = policy.value.split("; ").find((d) => d.startsWith(type + "-src "));
+      assert.ok(directive.split(" ").includes(GA4_SERVER_ORIGIN), source + " " + type + "-src");
+    }
+  }
+});
