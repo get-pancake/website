@@ -112,7 +112,6 @@ export function Chat({ title, own, asks }: { title: string; own: string; asks: r
           </LpFxLink>
         </div>
       </div>
-      <p className="uc-note">Real companies, example data.</p>
     </section>
   );
 }

@@ -348,7 +348,7 @@ const ABOUT: readonly { first?: true | "ours"; when: RegExp; answer: Answer }[] 
   },
   {
     when: /^(hi|hello|hey|yo|bonjour|good (morning|afternoon|evening)|help)\b|\bwhat can (i|you)\b/,
-    answer: { say: "Hi. I am an example of your agent, with made-up data. Pick a line, or type your own." },
+    answer: { say: "Hi. I am an example of your agent. Pick a line, or type your own." },
   },
   { when: /^(thanks?|thank you|thx|merci|great|cool|nice|wow|ok|okay|perfect)\b/, answer: { say: "You are welcome. The next one can be about your own accounts." } },
   { when: /\b(plug|plugs|works? with|syncs?|reads?|supports?|imports?)\b/, answer: TOOLS },

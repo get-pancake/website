@@ -124,15 +124,9 @@
   --left: min(var(--x) + 9px, 92.3cqw - 100%);
 }
 .hs-uc__all {
-  align-items: center;
   display: flex;
-  flex-direction: column;
-  gap: 16px;
+  justify-content: center;
   margin-top: 40px;
-}
-.lp .hs-uc__all > p {
-  color: var(--lp-ink-90);
-  font: 400 var(--lp-text-sm) / 20px var(--lp-font-sans);
 }
 
 /* ── tablets and phones: the picture first, from edge to edge of the card, and its text under it ── */

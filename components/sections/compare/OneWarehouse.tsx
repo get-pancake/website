@@ -9,7 +9,7 @@ import "./one-warehouse.css";
  * `ai` is the assistant the page is about. Server, no JS.
  */
 export function OneWarehouse({ ai }: { ai: string }) {
-  const { asks, question, apart, together, note } = SAME_QUESTION;
+  const { asks, question, apart, together } = SAME_QUESTION;
   return (
     <figure className="ow">
       <div className="ow-panel">
@@ -22,7 +22,6 @@ export function OneWarehouse({ ai }: { ai: string }) {
           <Side way={together} ai={ai} warehouse={together.reads} />
         </div>
       </div>
-      <figcaption>{note}</figcaption>
     </figure>
   );
 }

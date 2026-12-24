@@ -137,7 +137,6 @@ export function ProductPage() {
             </li>
           ))}
         </ul>
-        <p className="pr-note">Example data.</p>
       </section>
       <section className="pr-start" aria-labelledby="pr-start-title">
         <h2 id="pr-start-title" className="lp-title-section">
