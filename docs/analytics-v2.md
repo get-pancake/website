@@ -13,10 +13,10 @@ A new waitlist record is the only primary conversion that can be measured today.
 
 What was verified on 2026-12-23, and how. Where a line further down disagrees with this block, this block wins.
 
-- **Live web container, read at its published version 14** (`GTM-P3Z79WKD`, published October 21, 2026, no pending change). Its Google tag `G-6KWBYRZSDX` also sends page visits and form events to Google Ads (`AW-17671023924`): that part feeds audiences. Sign-up and purchase conversions come from the app's server, not from this site.
+- **Live web container, read at its published version 15** (`GTM-P3Z79WKD`, published December 23, 2026, no pending change). Its Google tag `G-6KWBYRZSDX` also sends page visits and form events to Google Ads (`AW-17671023924`): that part feeds audiences. Sign-up and purchase conversions come from the app's server, not from this site.
 - **The security header decides which addresses a tag may reach** (`lib/document-policy.mjs`), on the static pages and on the blog. An address that is missing there stops the tag without any error on the page. `scripts/response-policy.test.mjs` holds the ones Google Analytics, Google Ads, X and Reddit need.
 - **A tag added in GTM uses the vendor's template, never Custom HTML.** GTM writes a Custom HTML tag as inline code without a nonce, so the header blocks it, also on the blog. A template loads the vendor's own file, which the header allows by address.
-- **OPEN: X and Reddit are still Custom HTML tags, so neither runs on the static pages or the blog.** They do run in the app and on `/learn`, whose headers don't limit scripts. To do in GTM, on Tristan's go: change the type of the existing tags to `Twitter Base Pixel`, `Twitter Event Pixel` and `Reddit Pixel`, with the same IDs and triggers. Nothing changes on the site.
+- **X and Reddit run from the vendors' templates since version 15** (`Twitter Base Pixel`, `Twitter Event Pixel`, `Reddit Pixel`), with the same IDs and triggers. Until then they were Custom HTML tags, so they ran in the app and on `/learn`, whose headers don't limit scripts, but not on the static pages or the blog. The X visit event's two checks (event ID format, Global Privacy Control) are now conditions of its trigger.
 
 ### Status check: October 13, 2026
 
