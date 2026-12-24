@@ -319,6 +319,10 @@
   stroke-linejoin: round;
   stroke-width: 1.3;
 }
+/* the letter of a company that is gone, on its tile */
+.lp .hs-co text {
+  font-weight: 600;
+}
 /* what the agent of a use case reads: one quiet line under its sentence, in one colour */
 .lp .hs-from {
   align-items: center;

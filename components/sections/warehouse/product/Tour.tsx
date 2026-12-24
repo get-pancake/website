@@ -153,19 +153,25 @@ export function Tour() {
     };
     const live = new MutationObserver(go);
     live.observe(pic, { attributeFilter: ["data-live"] });
-    const line = new IntersectionObserver(
-      (entries) => {
-        for (const { isIntersecting, target } of entries) if (isIntersecting) now = parts.indexOf(target as HTMLElement);
-        go();
-      },
-      // (browsers take the first and the third off the height of the screen)
-      { rootMargin: "-50% 0px -50% 0px" },
-    );
-    parts.forEach((part) => line.observe(part));
+    const seen = (entries: IntersectionObserverEntry[]) => {
+      for (const { isIntersecting, target } of entries) if (isIntersecting) now = parts.indexOf(target as HTMLElement);
+      go();
+    };
+    // the middle line, in px: it is set again when the window changes size
+    let line: IntersectionObserver | undefined;
+    const watch = () => {
+      line?.disconnect();
+      const half = `-${Math.floor(document.documentElement.clientHeight / 2)}px`;
+      line = new IntersectionObserver(seen, { rootMargin: `${half} 0px` });
+      for (const part of parts) line.observe(part);
+    };
+    watch();
+    window.addEventListener("resize", watch);
     wide.addEventListener("change", go);
     return () => {
       live.disconnect();
-      line.disconnect();
+      line?.disconnect();
+      window.removeEventListener("resize", watch);
       wide.removeEventListener("change", go);
     };
   }, []);

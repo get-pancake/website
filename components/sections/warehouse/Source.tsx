@@ -68,14 +68,14 @@ const inkOf = (on: Element, name: string) => getComputedStyle(on).getPropertyVal
 export const sourcePicture = ({ src, line }: Source, on: Element) =>
   src ?? picture(16, `<path d="${line}" fill="none" stroke="${inkOf(on, "--lp-text")}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`);
 
-const letter = ([word, pastel]: Letter, ink: (name: string) => string, font: string) => ({
+const letter = ([word, pastel]: Letter, ink: (name: string) => string) => ({
   tile: { x: 2, y: 2, width: 44, height: 44, rx: 13, fill: ink(pastel) },
-  word: { x: 24, y: 34, textAnchor: "middle" as const, fontSize: 29, fontWeight: 700, fontFamily: font, fill: ink("--lp-text") },
+  word: { x: 24, y: 34, textAnchor: "middle" as const, fontSize: 29, fill: ink("--lp-text") },
   text: word,
 });
-/** the letter of a company that is gone, on its tile: what goes in an svg of 48 by 48 */
+/** the letter of a company that is gone, on its tile: what goes in an svg of 48 by 48. Its weight is in scheme.css */
 export const LetterTile = ({ of }: { of: Letter }) => {
-  const { tile, word, text } = letter(of, (name) => `var(${name})`, "var(--lp-font-cond)");
+  const { tile, word, text } = letter(of, (name) => `var(${name})`);
   return (
     <>
       <rect {...tile} />
@@ -96,10 +96,10 @@ export function CompanyMark({ name }: { name: string }) {
     </svg>
   );
 }
-/** the same, as a picture for the scenes */
+/** the same, as a picture for the scenes: the faces of the page do not reach it */
 export const companyPicture = (name: Company, on: Element) => {
   const mark: string | Letter = COMPANIES[name];
   if (typeof mark === "string") return mark;
-  const { tile, word, text } = letter(mark, (ink) => inkOf(on, ink), "Arial, Helvetica, sans-serif");
-  return picture(48, `<rect x="${tile.x}" y="${tile.y}" width="${tile.width}" height="${tile.height}" rx="${tile.rx}" fill="${tile.fill}"/><text x="${word.x}" y="${word.y}" text-anchor="middle" font-size="${word.fontSize}" font-weight="700" font-family="${word.fontFamily}" fill="${word.fill}">${text}</text>`);
+  const { tile, word, text } = letter(mark, (ink) => inkOf(on, ink));
+  return picture(48, `<rect x="${tile.x}" y="${tile.y}" width="${tile.width}" height="${tile.height}" rx="${tile.rx}" fill="${tile.fill}"/><text x="${word.x}" y="${word.y}" text-anchor="middle" font-size="${word.fontSize}" font-weight="bold" font-family="Arial, Helvetica, sans-serif" fill="${word.fill}">${text}</text>`);
 };
