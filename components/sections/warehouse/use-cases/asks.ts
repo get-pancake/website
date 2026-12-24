@@ -11,9 +11,10 @@ import { USE_CASES_PATH } from "../use-cases";
  * anywhere: the answers of a page are written with it (data.ts), the ones about Pancake itself are here,
  * and answerTo finds the one a typed line is about. What it does not know, it says.
  *
- * Each page has four jobs of its own, and no two pages have the same ones. An answer is a finding that nobody
- * sees in one tool, said in one sentence, then the one picture that shows it, then what it comes down to. A job is
- * over everyone you have, never about one account, and no company is in a line to pick.
+ * Each page has four jobs of its own, and no two pages have the same ones. An answer goes as in any chat: where it
+ * looked, each tool by its name, then a finding that nobody sees in one of them, said in a sentence or two, then the one
+ * picture that shows it, then what was done, and where. A job is over everyone you have, never about one account, and
+ * no company is in a line to pick.
  */
 
 /** `when`: when it was, as somebody says it. `from`: the tool that knows it, or the news it was in */
@@ -26,14 +27,13 @@ export type Cross = { many: number; what: string; checks: readonly [Check, Check
 /** somebody, by their role, and their company */
 export type Person = { name: string; who: Company };
 /** somebody who is left at the end: what each check knows about them, in the same order, as one short value with its
- *  unit */
-export type Found = Person & { has: readonly [string, string, string] };
+ *  unit. `why`: the same, as somebody says it */
+export type Found = Person & { has: readonly [string, string, string]; why?: string };
 /** what the ones who did it have in common: how many of them in 100, how many of the others (`rest`), what it was, and
  *  the tool that knows it */
 export type Sign = { share: number; rest: number; text: string; from: SourceId };
-/** a ranking, the longest bar first: what it is, or which company, and how many of `what`. `more`: how many there are
- *  after these */
-export type Bars = { what: string; rows: readonly (readonly [text: string | { who: Company }, many: string])[]; more?: number };
+/** a ranking, the longest bar first: what it is, or which company, and how many of `what` */
+export type Bars = { what: string; rows: readonly (readonly [text: string | { who: Company }, many: string])[] };
 /** two groups side by side, and what is not the same about them */
 export type Versus = { heads: readonly [string, string]; rows: readonly { text: string; has: readonly [string, string]; from: SourceId }[] };
 /** two lines that are one, until the second one falls: what they count, who each of them is, and the three moments
@@ -41,17 +41,20 @@ export type Versus = { heads: readonly [string, string]; rows: readonly { text: 
 export type Split = { what: string; stay: string; fall: string; moments: readonly [string, string, string] };
 /** words; a company, or somebody there; companies; the small parts that make one; a team that is hiring; yes, or not yet */
 export type Cell = string | { who: Company; name?: string } | { all: readonly Company[] } | { parts: number; text: string } | { jobs: number } | boolean;
-/** a line each. `kind`: how wide its columns are, and what goes between them (blocks.css). `lit`: the row to see.
- *  `more`: how many there are after these */
+/** a line each. `kind`: how wide its columns are, what goes between them (blocks.css), and how a row is said (inWords).
+ *  `said`: the sentence of each row, when its cells do not make one, with `{}` for the person in its second cell.
+ *  `lit`: the row to see */
 export type Rows = {
-  kind: "news" | "teams" | "moves" | "met" | "links" | "changed" | "said" | "day" | "owed" | "parts" | "top" | "brings" | "reps";
+  kind: "news" | "teams" | "moves" | "leaves" | "met" | "links" | "vouches" | "changed" | "said" | "day" | "owed" | "parts" | "top" | "brings" | "reps";
   heads: readonly string[];
   rows: readonly (readonly Cell[])[];
+  said?: readonly string[];
   lit?: number;
-  more?: number;
 };
 export type Answer = {
-  reads: readonly SourceId[];
+  /** the tools it read, and who was searched, when they are counted. A crossing has both (readsOf, overOf) */
+  reads?: readonly SourceId[];
+  over?: string;
   /** the answer itself, in one or two sentences */
   say: string;
   /** then one picture. Everyone you have, crossed, and the first ones who are left */
@@ -67,8 +70,8 @@ export type Answer = {
   /** what happened there, from the oldest to the newest, and who it is about */
   facts?: readonly Fact[];
   about?: { name?: string; who: Company };
-  /** what it comes down to: today, next, or when it goes */
-  last?: { when: string; text: string };
+  /** what was done, and in which tool */
+  last?: { in: SourceId; text: string };
   /** what to do, in order. Under the facts, `last` says the first one */
   steps?: readonly string[];
   link?: { label: string; href: string };
@@ -79,19 +82,68 @@ export type Ask = Answer & { q: string; short?: string; words?: string; is?: "wh
 
 /** "4,812" */
 export const figure = (many: number) => many.toLocaleString("en-US");
-/** the tools a message has something from */
-const toolsOf = (drafts: readonly string[]) => Array.from(new Set(drafts.join(" ").match(/\|\w+(?=\])/g) ?? [])).map((one) => one.slice(1) as SourceId);
+const lower = (text: string) => text[0].toLowerCase() + text.slice(1);
+/** where an answer looked: the tools, and among whom */
+export const readsOf = ({ reads, cross }: Answer): readonly SourceId[] => reads ?? cross?.checks.map(({ from }) => from) ?? [];
+export const overOf = ({ over, cross }: Answer) => over ?? (cross && `${figure(cross.many)} ${cross.what}`);
+
+/** A row as somebody says it, for a phone, which has no room for columns: who or what it is about (`lead`), then a
+ *  sentence under it. A company in the sentence has its own mark. `end`: a number, at the other end of the first line;
+ *  never words, which all start on the same edge */
+export type Said = { who: Company; lead: string; end?: string; words: readonly (string | { who: Company })[]; lit?: boolean };
+export function inWords({ kind, heads, rows, said = [], lit }: Rows): readonly Said[] {
+  return rows.map((row, r) => {
+    const text = (n: number) => row[n] as string;
+    const at = (n: number) => row[n] as { who: Company; name?: string };
+    const one = (n: number) => ({ who: at(n).who, lead: at(n).name ? `${at(n).name}, ${at(n).who}` : at(n).who });
+    /** the column a row is there for: a role nobody has met, a team that is hiring */
+    const point = row.findIndex((cell) => cell === false || (typeof cell === "object" && "jobs" in cell));
+    const [before, after] = (said[r] ?? "").split("{}");
+    switch (kind) {
+      case "day":
+        return { ...one(1), end: text(0), words: [`${text(2)}. ${text(3)}.`] };
+      case "reps":
+        return { who: at(1).who, lead: `${text(0)}: ${at(1).who}`, words: [`${text(2)}.`] };
+      case "moves":
+        return { who: at(2).who, lead: `${text(1)}, ${at(2).who}`, words: ["Used you at ", at(0), "."] };
+      case "leaves":
+        return { ...one(0), words: [`Their ${text(1)} left for `, at(2), "."] };
+      case "links":
+        return { ...one(0), words: [before, at(1), `’s ${at(1).name}${after}`] };
+      case "vouches":
+        return { ...one(0), words: ["Can vouch for you at ", at(1), "."] };
+      case "owed":
+        return { who: at(0).who, lead: text(1), end: text(2), words: [`Promised to ${at(0).who}’s ${at(0).name}.`] };
+      case "parts":
+        return { ...one(0), end: text(2), words: [`Pays you through ${(row[1] as { parts: number }).parts} small accounts.`] };
+      case "brings":
+        return { ...one(0), words: [`Brought ${(row[1] as { all: readonly Company[] }).all.length} companies: ${text(2)}.`] };
+      case "top":
+        return { ...one(0), end: text(1), words: [`Usage ${lower(text(2))}. Renews ${lower(text(3))}.`], lit: r === lit };
+      case "said":
+        return { ...one(0), end: text(1), words: [text(2)], lit: r === lit };
+      case "met":
+        return { ...one(0), words: [`You’ve never met their ${heads[point]}.`] };
+      case "teams":
+        return { ...one(0), words: [`Their ${lower(heads[point])} team is hiring ${(row[point] as { jobs: number }).jobs} people.`] };
+      case "changed":
+      case "news":
+        return { ...one(0), words: [before] };
+    }
+  });
+}
 
 type Line = { q: string; short?: string; words?: string };
-/** What the ones who did it have in common, and the `others` don't. `today`: who has the same signs now */
-export const pattern = ({ q, short, words = "", say, others, signs, today }: Line & { say: string; others: string; signs: readonly [Sign, Sign, Sign]; today: string }): Ask => ({
+/** What the ones who did it have in common, and the `others` don't. `done`: what was done with the ones who have the same
+ *  signs now, in HubSpot */
+export const pattern = ({ q, short, words = "", say, others, signs, done }: Line & { say: string; others: string; signs: readonly [Sign, Sign, Sign]; done: string }): Ask => ({
   q,
   short,
   words: `detect pattern common sign similar alike past trend ${words}`,
   reads: signs.map(({ from }) => from),
   say,
   signs: { others, rows: signs },
-  last: { when: "Today", text: today },
+  last: { in: "hubspot", text: done },
 });
 
 /**
@@ -99,10 +151,10 @@ export const pattern = ({ q, short, words = "", say, others, signs, today }: Lin
  * ask who to talk to this week, a message for each of them, and what to know before a call, with the numbers of
  * the three moments (Board.tsx). `pick`: the four to show, which may have some of these three.
  *
- * `they`: who is left at the end, when it is not some of the `what`; `so`: what to do with them; `say`, `next`: the
- * sentence and the last line of a page that shows this one. `write.day`: when it goes; `opens`: what each message
- * starts with, or `say`: the whole sentence. `before.of`: what your agent prepares; `say`: when it is about a
- * deal, and not about somebody to call.
+ * `they`: who is left at the end, when it is not some of the `what`; `so`: what to do with them; `say`, `last`: the
+ * sentence and the last line of a page that shows this one. `write.day`: when it goes; `notes`: what they are, when
+ * they are not messages; `opens`: what each one starts with, or `say`, the whole sentence. `before.of`: what your agent prepares; `say`: when it is
+ * about a deal, and not about somebody to call.
  */
 export function talk(
   {
@@ -110,36 +162,36 @@ export function talk(
     write,
     before,
   }: {
-    who: Line & Cross & { they?: string; so: string; say?: string; next?: string; found: readonly [Found & { draft: string }, Found & { draft: string }, Found & { draft: string }] };
-    write: Line & { where: "lemlist" | "HubSpot"; day: string } & ({ opens: string } | { say: string });
+    who: Line & Cross & { they?: string; so: string; say?: string; last?: Answer["last"]; found: readonly [Found & { draft: string }, Found & { draft: string }, Found & { draft: string }] };
+    write: Line & { where: "lemlist" | "hubspot"; day: string; notes?: string } & ({ opens: string } | { say: string });
     before: Line & { of: string; day: string; say?: string; facts: readonly Fact[]; steps: readonly string[] };
   },
   pick: (known: Record<NonNullable<Ask["is"]>, Ask>) => readonly [Ask, Ask, Ask, Ask],
 ): { asks: readonly [Ask, Ask, Ask, Ask]; more: readonly Ask[] } {
-  const { many, what, they = what, so, next, checks, found } = who;
+  const { many, what, they = what, so, last, checks, found } = who;
   const left = checks[2].many;
-  const say = who.say ?? `${left} ${they} ${so}.`;
+  const say = who.say ?? `You have ${left} ${they} ${so} this week. Start with these three:`;
   const known = {
     who: {
       is: "who",
       q: who.q,
       short: who.short,
       words: who.words,
-      reads: checks.map(({ from }) => from),
       say,
       cross: { many, what, checks },
-      found: found.map(({ name, who: at, has }) => ({ name, who: at, has })),
-      last: next ? { when: "Next", text: next } : undefined,
+      found: found.map(({ name, who: at, has, why }) => ({ name, who: at, has, why })),
+      last,
     },
     write: {
       is: "write",
       q: write.q,
       short: write.short,
       words: `schedule sequence message write send reply ${write.words ?? ""}`,
-      reads: toolsOf(found.map(({ draft }) => draft)),
-      say: "say" in write ? write.say : `${left} messages. Each one starts with ${write.opens}.`,
+      reads: checks.map(({ from }) => from),
+      over: `${figure(many)} ${what}`,
+      say: "say" in write ? write.say : `I wrote ${left} ${write.notes ?? "messages"}. Each one starts with ${write.opens}.`,
       letters: { found: found.map(({ name, who: at, draft }) => ({ name, who: at, draft })), at: 0 },
-      last: { when: write.day, text: write.where === "HubSpot" ? `${left} tasks in HubSpot: each owner sends theirs` : `All ${left} go out from your lemlist sequence` },
+      last: { in: write.where, text: write.where === "hubspot" ? `All ${left} are set for ${write.day}` : `lemlist sends them ${write.day}` },
     },
     before: {
       is: "before",
@@ -150,7 +202,7 @@ export function talk(
       say: before.say ?? `Every ${before.of} gets a rundown. The next one, ${before.day}:`,
       about: before.say ? { who: found[0].who } : { name: found[0].name, who: found[0].who },
       facts: before.facts,
-      last: { when: "Next", text: before.steps[0] },
+      last: { in: "hubspot", text: `I added your next step: ${lower(before.steps[0])}` },
       steps: before.steps,
     },
   } satisfies Record<string, Ask>;
@@ -160,10 +212,9 @@ export function talk(
 
 const [payg, growth] = WAREHOUSE_PLANS;
 
-const DEMO: Answer = { reads: [], say: `${DEMO_CALL.minutes} minutes with François, our co-founder, on your own accounts.` };
+const DEMO: Answer = { say: `${DEMO_CALL.minutes} minutes with François, our co-founder, on your own accounts.` };
 const WORKS = { label: "How Pancake works", href: PRODUCT_PATH };
 const TOOLS: Answer = {
-  reads: [],
   say: "HubSpot, Salesforce, Attio, Pipedrive, Gong, PostHog, Stripe, Intercom, Slack and more. The market data is already in: job posts, funding, job changes and company news.",
 };
 
@@ -209,24 +260,23 @@ const ABOUT: readonly { first?: true | "ours"; when: RegExp; answer: Answer }[] 
   {
     first: true,
     when: /\b(are you|is (this|it)) (a |an )?(real(?! time)|live|human|bot|ai|robot|example|fake)\b|\bmade up\b|\bfake\b|\bbased on\b|\b(numbers?|totals?|figures?)\b.*\b(wrong|off|right|small|high|low)\b/,
-    answer: { reads: [], say: "This is an example. The companies are real, their data is made up, and the answers are written in advance. On a demo, you see your own accounts." },
+    answer: { say: "This is an example. The companies are real, their data is made up, and the answers are written in advance. On a demo, you see your own accounts." },
   },
   {
     // what they want changed in the list, or in a message
     first: true,
     when: /^(only|skip|exclude|without|except|leave out|filter|sort)\b|\b(make|keep|write) (it|them|this|these)\b|\b(give|show) me only\b|\btoo (many|long|short)\b|\b(shorter|longer)\b/,
-    answer: { reads: [], say: "Your own agent would do that for the whole list. Here, the answers are written in advance." },
+    answer: { say: "Your own agent would do that for the whole list. Here, the answers are written in advance." },
   },
   {
     first: true,
     when: /\bwho( else)? (can|could) (see|read|access|view)\b|\b(can|could|do) (anyone|anybody|others|other \w+) (else )?(see|read|access)\b|\baccess to (my|our)\b|\bprotect(ed|s)?\b|\b(my|our) (customer )?data\b.*\b(private|kept|stored)\b|\b(do|does) (you|pancake|it) (store|keep)\b|\bsee (my|our) (customer )?data\b|\b(train|trains|training)\b.*\b(ai|anything|models?|data)\b|\bdata\b.*\b(train|share|shared|sell|sold)\b|\b(share|sell)\b.*\b(our|my) data\b/,
-    answer: { reads: [], say: "Our model provider does not train its models on Pancake customer data. The privacy page says how your data is used.", link: { label: "Privacy", href: "/privacy" } },
+    answer: { say: "Our model provider does not train its models on Pancake customer data. The privacy page says how your data is used.", link: { label: "Privacy", href: "/privacy" } },
   },
   {
     first: "ours",
     when: /^how much$|\bhow much (for|(is|does|do|would|will|are) (it|this|that|pancake|you|we|i|one|an?|the|credits?|seats?|growth|enterprise))\b|\bpric(e|es|ing) (of|for) (pancake|this|it)\b|\bpancake\b.*\b(cost|price|pricing)\b|\b(cost|costs|charge|charges|priced|expensive|cheap(est)?|credits?|free (plan|trial)|discount|seats?|(monthly|yearly|annual) (bill|price|fee))\b|\bpric(e|es|ing) (of|for|works?)\b|\bextra (money|charge|fees?)\b|\bpay per\b|^((show|give|tell|see|find|compare)( me| us)? )?((the|your|all the|the right) )?(price|prices|pricing|plans?)$|^(what|which) plans?\b/,
     answer: {
-      reads: [],
       say: `${payg.name} is ${payg.price} per credit, with no monthly subscription. ${growth.name} is ${growth.price} a month. Every plan has unlimited seats.`,
       link: { label: "Compare plans", href: PRICING_PATH },
     },
@@ -234,37 +284,37 @@ const ABOUT: readonly { first?: true | "ours"; when: RegExp; answer: Answer }[] 
   {
     first: true,
     when: /^where\b.*\b(come|comes|from|get|sourced?)\b|\bdata (sources?|providers?)\b|\b(what|which) sources\b|\b(our|my) own data\b|\bhow (do|does|can) (you|it) know\b/,
-    answer: { reads: [], say: "From your own tools, and from 50+ data providers that come with Pancake: job posts, funding, job changes and company news.", link: WORKS },
+    answer: { say: "From your own tools, and from 50+ data providers that come with Pancake: job posts, funding, job changes and company news.", link: WORKS },
   },
   {
     first: "ours",
     when: /\bhow (often|frequently|fresh|recent)\b|\bhow (quickly|fast|soon) (would|will|does|can|do) (it|you|this|pancake|my agent)\b|\breal ?time\b|\bautomatic(ally)?\b|\brun (it|this) (myself|by hand|manually)\b/,
-    answer: { reads: [], say: "Each job runs again on the schedule you pick, and you can pause it." },
+    answer: { say: "Each job runs again on the schedule you pick, and you can pause it." },
   },
   {
     first: "ours",
     when: /\b(domain|spam|deliverability|blacklist(ed)?|flagged)\b/,
-    answer: { reads: [], say: "Pancake sends no email itself. Your agent adds people to the lemlist sequence you already use." },
+    answer: { say: "Pancake sends no email itself. Your agent adds people to the lemlist sequence you already use." },
   },
   {
     first: "ours",
     when: /\b(safe|secure|privacy|gdpr|soc 2|hosted|hosting)\b|\bhosts (it|this|the)\b|\b(your|data|pancake) security\b|^((what|how) about |tell me about )?(the )?security$|\bwhere\b.*\b(data|warehouse)\b/,
-    answer: { reads: [], say: "Pancake hosts the warehouse, or runs it inside your own BigQuery, Snowflake or Supabase.", link: WORKS },
+    answer: { say: "Pancake hosts the warehouse, or runs it inside your own BigQuery, Snowflake or Supabase.", link: WORKS },
   },
   {
     first: true,
     when: /\bwho (is|s) (this|it|pancake)\b.*\bfor\b|\bsales or marketing\b/,
-    answer: { reads: [], say: "For everyone who works with your customers: sales, marketing, customer success and RevOps share one warehouse.", link: WORKS },
+    answer: { say: "For everyone who works with your customers: sales, marketing, customer success and RevOps share one warehouse.", link: WORKS },
   },
   {
     first: "ours",
     when: /\b(what|who) (is|are|s) (pancake|this|you)\b(?! (deal|account|customer|company|person|one|week|month|quarter|year)\b)|\bhow (does|do) (it|this|pancake|you) work\b(?! with)|\bhow (it|this|pancake) works\b(?! with)|\bwhat (does|do) (pancake|you|it|this) do\b|\bis (this|it|pancake) (just|like|another|better|different)\b|\bhow is (this|it|pancake) (better|different)\b|\bcompare (this|it|pancake) (to|with)\b|\bhow (does|do) (this|it|pancake|you) compare\b|\bbuild (this|it|that) (in|on|our|my|ourselves|myself)\b|\bwhat makes (this|it|pancake|you) \w+|\bis (this|it|pancake) an? \w+ or\b|\bwhy (would|should|do|does)\b.*\b(need|use|buy|want) (this|it|pancake)\b|\b(vs|versus|alternative to)\b/,
-    answer: { reads: [], say: PRODUCT_LINE, link: WORKS },
+    answer: { say: PRODUCT_LINE, link: WORKS },
   },
   {
     first: "ours",
     when: /\b(claude|chatgpt|gpt|codex|mcp|cursor|gemini|which agents?|what agents?|ai (agents?|assistants?|models?|tools?))\b/,
-    answer: { reads: [], say: "Claude, ChatGPT, Codex, or any agent that supports MCP. You add one connector and sign in." },
+    answer: { say: "Claude, ChatGPT, Codex, or any agent that supports MCP. You add one connector and sign in." },
   },
   {
     first: "ours",
@@ -274,14 +324,13 @@ const ABOUT: readonly { first?: true | "ours"; when: RegExp; answer: Answer }[] 
   {
     first: true,
     when: /\b(can|could|do|does) (you|it|this|pancake) (also )?(do|handle|cover|help with)\b/,
-    answer: { reads: [], say: "Nine jobs to start with, then any other one you can say in plain words.", link: { label: "All use cases", href: USE_CASES_PATH } },
+    answer: { say: "Nine jobs to start with, then any other one you can say in plain words.", link: { label: "All use cases", href: USE_CASES_PATH } },
   },
   {
     first: true,
     // and not "can you write a message for them?"
     when: /\b(can|could|do|does|will|would) (you|it|pancake|my agent) (also |only |even )?((send|write|email)(?! (a|an|me|one|them|him|her)\b)|post|call|update|create|add|change|edit|delete)\b/,
     answer: {
-      reads: [],
       say: "Your agent writes in HubSpot, posts in Slack and adds people to your lemlist sequence.",
       link: WORKS,
     },
@@ -289,25 +338,24 @@ const ABOUT: readonly { first?: true | "ours"; when: RegExp; answer: Answer }[] 
   {
     first: "ours",
     when: /\bup and running\b|\bonboarding\b|\bfirst sync\b|\bhow (fast|quickly|soon) (can|could|will|would|do|are) (we|i)\b|\bwho (builds|installs)\b|\b(get started|set ?up|set (it|this) up|install|how (do|can) (i|we) (start|begin|use|try|get (it|this|access|going))|how long( (does|will|would|is|to|until|before)\b(?! an? )|$))/,
-    answer: { reads: [], say: "Connect your tools, then give your agent one job in plain words. You pick the first one on the demo." },
+    answer: { say: "Connect your tools, then give your agent one job in plain words. You pick the first one on the demo." },
   },
   {
     first: "ours",
     when: /\b(do|does|are|is) (you|pancake) (have|offer|hiring|based|backed|funded)\b|\b(your|pancake) (team|company|investors?|support|office|founders?|competitors?|roadmap|api|partners?)\b/,
-    answer: { reads: [], say: "I can’t answer that one here. Ask François, our co-founder, on a demo." },
+    answer: { say: "I can’t answer that one here. Ask François, our co-founder, on a demo." },
   },
   {
     when: /^(hi|hello|hey|yo|bonjour|good (morning|afternoon|evening)|help)\b|\bwhat can (i|you)\b/,
-    answer: { reads: [], say: "Hi. I am an example of your agent, with made-up data. Pick a line, or type your own." },
+    answer: { say: "Hi. I am an example of your agent, with made-up data. Pick a line, or type your own." },
   },
-  { when: /^(thanks?|thank you|thx|merci|great|cool|nice|wow|ok|okay|perfect)\b/, answer: { reads: [], say: "You are welcome. The next one can be about your own accounts." } },
+  { when: /^(thanks?|thank you|thx|merci|great|cool|nice|wow|ok|okay|perfect)\b/, answer: { say: "You are welcome. The next one can be about your own accounts." } },
   { when: /\b(plug|plugs|works? with|syncs?|reads?|supports?|imports?)\b/, answer: TOOLS },
   { when: /\b(human|book|(talk|speak|chat) (to|with)|contact (you|us|sales))\b/, answer: DEMO },
 ];
 
 /** what it says when it does not know */
 export const UNKNOWN: Answer = {
-  reads: [],
   say: "I only know a few example accounts, so I can’t answer that one here. Your own agent would look it up in your warehouse.",
 };
 
@@ -368,11 +416,11 @@ export function answerTo(text: string, asks: readonly Ask[]): Ask {
   const letters = write.letters!;
   if (wants && at(letters.found) >= 0) return as({ ...write, letters: { ...letters, at: at(letters.found) } });
   if (at([before.about!]) >= 0 && /\b(why|prepare|prep|call|meeting|catch)\b/.test(said)) return before;
-  for (const { reads, cross, found = [] } of [who, ...asks]) {
+  for (const { cross, found = [] } of [who, ...asks]) {
     const n = at(found);
     if (n < 0) continue;
     const { name, who: where } = found[n];
-    return as({ reads, say: `${/^Your /.test(name) ? name : `The ${name.replace(/^New /, "new ")}`} at ${where} is on your list. Here is why.`, cross, found: [found[n]] });
+    return as({ say: `${/^Your /.test(name) ? name : `The ${name.replace(/^New /, "new ")}`} at ${where} is on your list. Here is why.`, cross, found: [found[n]] });
   }
   if (holder && !wants) return as(holder);
   if (/^what should (i|we) (do|focus on|work on|look at|start with)\b(?!.*\bnext\b)/.test(said)) return who;

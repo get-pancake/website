@@ -5,10 +5,8 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 
-import { Reads } from "../Source";
 import { Answer } from "./Answer";
-import { answerTo, type Ask } from "./asks";
-import { Stack } from "./Drawings";
+import { answerTo, readsOf, type Ask } from "./asks";
 
 /** how long it reads before it answers: the time to see where it looks */
 const READS = 900;
@@ -29,27 +27,30 @@ export function Chat({ title, own, asks }: { title: string; own: string; asks: r
   /** the last one of the jobs that was picked: what comes after it is offered first */
   const [at, setAt] = useState(0);
   const thread = useRef<HTMLDivElement>(null);
+  const picks = useRef<HTMLUListElement>(null);
   const wait = useRef(0);
   const field = useId();
   const left = [1, 2, 3].map((step) => (at + step) % PICKS);
   useEffect(() => () => window.clearTimeout(wait.current), []);
   // the last thing said goes to the top of the window: its answer is read from its start. On a small screen
-  // the window is as high as the answer: it is the page that goes back up
+  // the window is as high as the answer: it is the page that goes back up, unless what was said is still in view
   useEffect(() => {
     if (said.length === 1) return;
     const box = thread.current!;
     const turn = box.lastElementChild as HTMLElement;
     const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-    if (getComputedStyle(box).overflowY === "visible") turn.scrollIntoView({ block: "start", behavior });
-    else box.scrollTo({ top: turn.offsetTop, behavior });
+    if (getComputedStyle(box).overflowY !== "visible") box.scrollTo({ top: turn.offsetTop, behavior });
+    else if (turn.getBoundingClientRect().top < parseFloat(getComputedStyle(turn).scrollMarginTop)) turn.scrollIntoView({ block: "start", behavior });
+    picks.current!.scrollLeft = 0;
   }, [said]);
 
-  const ask = (one: Ask) => {
+  /** `typed`: what somebody typed stays as they typed it, whichever line its answer comes from */
+  const ask = (one: Ask, typed?: string) => {
     window.clearTimeout(wait.current);
     if (asks.indexOf(one) >= 0 && asks.indexOf(one) < PICKS) setAt(asks.indexOf(one));
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const reads = !calm && one.reads.length > 0;
-    setSaid((all) => [...all, one]);
+    const reads = !calm && readsOf(one).length > 0;
+    setSaid((all) => [...all, typed ? { ...one, q: typed } : one]);
     setReading(reads);
     if (reads) wait.current = window.setTimeout(() => setReading(false), READS);
   };
@@ -60,7 +61,8 @@ export function Chat({ title, own, asks }: { title: string; own: string; asks: r
   };
   const send = (event: FormEvent) => {
     event.preventDefault();
-    if (words.trim()) ask(answerTo(words, asks));
+    const typed = words.trim();
+    if (typed) ask(answerTo(typed, asks), typed);
     setWords("");
     // the keyboard of a phone hides the answer
     if (window.matchMedia("(pointer: coarse)").matches) thread.current!.focus({ preventScroll: true });
@@ -75,24 +77,14 @@ export function Chat({ title, own, asks }: { title: string; own: string; asks: r
         <p className="uc-lede">Try it on an example.</p>
         <div className="uc-window">
           <div className="uc-thread" ref={thread} role="log" aria-label="What you say, and what your agent answers" tabIndex={0}>
-            {said.map((one, i) => {
-              const busy = reading && i === said.length - 1;
-              return (
-                <div key={i} className="uc-turn">
-                  <p className="uc-said">{one.q}</p>
-                  {busy ? (
-                    <Reads of={one.reads} className="uc-read" busy>
-                      <Stack />
-                      Reading your Pancake warehouse
-                    </Reads>
-                  ) : (
-                    <Answer of={one} />
-                  )}
-                </div>
-              );
-            })}
+            {said.map((one, i) => (
+              <div key={i} className="uc-turn">
+                <p className="uc-said">{one.q}</p>
+                <Answer of={one} busy={reading && i === said.length - 1} />
+              </div>
+            ))}
           </div>
-          <ul className="uc-picks">
+          <ul className="uc-picks" ref={picks}>
             {left.map((n) => (
               <li key={asks[n].q}>
                 <button type="button" onClick={() => pick(asks[n])}>

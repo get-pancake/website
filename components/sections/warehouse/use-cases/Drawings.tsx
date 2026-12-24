@@ -146,7 +146,7 @@ export function Crowd({ of, lit, people }: { of: number; lit: number; people?: b
 /** the warehouse, as a sign: its floors, one over the other */
 export const Stack = () => (
   <svg className="uc-stack" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-    {[12.6, 9.4, 6.2].map((top, i) => (
+    {[15.2, 12, 8.8].map((top, i) => (
       <path key={top} d={`M12 ${top - 4.6}l9 4.6-9 4.6-9-4.6z`} data-floor={i} />
     ))}
   </svg>
@@ -166,5 +166,6 @@ export const marked = (text: string) =>
   text.split(/[[\]]/).map((one, i) => {
     if (i % 2 === 0) return one;
     const [words] = one.split("|");
-    return <mark key={words}>{words}</mark>;
+    // "7 people" stays on one line
+    return <mark key={words}>{words.replace(/^(\S{1,2}) /, "$1\u00a0")}</mark>;
   });
