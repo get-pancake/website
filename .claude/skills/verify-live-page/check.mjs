@@ -41,6 +41,9 @@ const SCREENS = [
   { name: "phone", width: 390, height: 844, scale: 2, mobile: true, tile: 222 },
 ];
 
+/** How many screens to scroll through at most. The longest page, /blog on a phone, takes fewer. */
+const MAX_STOPS = 60;
+
 /**
  * The tags pancake.ai runs. `loads`: a file or a hit the page requests when the tag starts.
  * `sends`: where the tag reports, tried from inside the page, because several tags stay silent
@@ -250,15 +253,16 @@ async function visit(browser, address, screen, contextId, agent) {
   // the images and plays the animations that wait for the visitor. The pictures are taken on the second pass.
   await send("Input.dispatchMouseEvent", { type: "mouseWheel", x: screen.width / 2, y: screen.height / 2, deltaX: 0, deltaY: 120 });
   const goTo = (stop) => run(`(() => { const top = ${Math.round(stop * screen.height * 0.88)}; scrollTo({ top, behavior: "instant" }); return top + innerHeight >= document.documentElement.scrollHeight; })()`);
-  for (let stop = 0; stop < 30 && !(await goTo(stop)); stop += 1) await sleep(150);
+  for (let stop = 0; stop < MAX_STOPS && !(await goTo(stop)); stop += 1) await sleep(150);
   await sleep(1200);
-  for (let stop = 0; stop < 30; stop += 1) {
-    const last = await goTo(stop);
+  let end = false;
+  for (let stop = 0; stop < MAX_STOPS && !end; stop += 1) {
+    end = await goTo(stop);
     await sleep(200);
     const { data } = await send("Page.captureScreenshot", { format: "jpeg", quality: 60 });
     result.shots.push(data);
-    if (last) break;
   }
+  if (!end) result.problems.add(`longer than ${MAX_STOPS} screens: the end was not checked`);
 
   // Where the visitor ended up, not where the link pointed: /signup leads to the app, which has its own tags.
   const live = PRODUCTION_SITE_HOSTS.includes(await run("location.hostname"));
