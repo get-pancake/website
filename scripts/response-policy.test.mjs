@@ -144,9 +144,9 @@ test("the blog binds the bootstrap to one response and allows only the fixed lay
   }
 });
 
-test("Google Analytics reaches its tagging server from static pages and the blog", async () => {
+/** Checks the policy that three static pages and the blog really get, one source at a time. */
+async function assertAllowed(tag, lists) {
   const { attachPolicies } = await import("./static-policy.mjs");
-  const { GA4_SERVER_ORIGIN } = await import("../lib/analytics/google-tag-gateway.mjs");
   const manifest = { version: 3, headers: await nextConfig.headers() };
   const pages = ["/", "/pricing", "/demo"];
   const routes = Object.fromEntries(pages.map((p) => [p, { initialRevalidateSeconds: false }]));
@@ -157,11 +157,38 @@ test("Google Analytics reaches its tagging server from static pages and the blog
       .filter((rule) => rule.source === source)
       .flatMap((rule) => rule.headers)
       .find(({ key }) => key === "Content-Security-Policy");
-    // Google's list for a tagging server on a subdomain: the hits, their image fallback and
-    // the service worker's frame. Its scripts load from this site, so script-src stays as it is.
-    for (const type of ["connect", "img", "frame"]) {
+    for (const [type, hosts] of Object.entries(lists)) {
       const directive = policy.value.split("; ").find((d) => d.startsWith(type + "-src "));
-      assert.ok(directive.split(" ").includes(GA4_SERVER_ORIGIN), source + " " + type + "-src");
+      for (const host of hosts) {
+        assert.ok(directive.split(" ").includes(host), `${tag}: ${source} ${type}-src ${host}`);
+      }
     }
   }
+}
+
+test("Google Analytics reaches its tagging server from static pages and the blog", async () => {
+  const { GA4_SERVER_ORIGIN } = await import("../lib/analytics/google-tag-gateway.mjs");
+  // Google's list for a tagging server on a subdomain: the hits, their image fallback and
+  // the service worker's frame. Its scripts load from this site, so script-src stays as it is.
+  const server = [GA4_SERVER_ORIGIN];
+  await assertAllowed("Google Analytics", { connect: server, img: server, frame: server });
+});
+
+test("Google Ads, X and Reddit reach their servers from static pages and the blog", async () => {
+  const google = [
+    "https://www.google.com",
+    "https://ad.doubleclick.net",
+    "https://googleads.g.doubleclick.net",
+    "https://pagead2.googlesyndication.com",
+    "https://www.googleadservices.com",
+  ];
+  const x = ["https://t.co", "https://analytics.twitter.com"];
+  const reddit = ["https://alb.reddit.com"];
+  await assertAllowed("Google Ads", { connect: google, img: google });
+  await assertAllowed("X", { script: ["https://static.ads-twitter.com"], connect: x, img: x });
+  await assertAllowed("Reddit", { script: ["https://www.redditstatic.com"], connect: reddit, img: reddit });
+
+  // www.google.com also serves scripts that call any function the address names.
+  const scripts = blogPolicy(await blogSources([], kitchenStyle)).split("; ").find((d) => d.startsWith("script-src "));
+  for (const host of google) assert.ok(!scripts.split(" ").includes(host), "script-src " + host);
 });
