@@ -27,7 +27,7 @@
   color: var(--lp-subtle-text);
   display: inline-flex;
   font: 500 var(--lp-text-sm) / 20px var(--lp-font-sans);
-  gap: 4px;
+  gap: var(--lp-space-1);
 }
 .lp-wide .vs-side[data-warehouse] .vs-status {
   color: var(--lp-positive-text);
@@ -36,14 +36,14 @@
   margin-top: auto;
 }
 .lp-wide .vs-side ul {
-  margin-bottom: 12px;
+  margin-bottom: var(--lp-space-3);
 }
 .lp-cmp .vs-links {
   margin-inline: auto;
 }
 @media (max-width: 767px) {
   .lp-wide .vs-side li {
-    gap: 10px;
+    gap: var(--lp-space-2);
     grid-template-columns: 36px minmax(0, 1fr) auto;
   }
 }
