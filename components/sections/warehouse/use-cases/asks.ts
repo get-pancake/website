@@ -171,8 +171,8 @@ const TOOLS: Answer = {
     forecast", "who booked a demo" */
 const THEIRS = new RegExp(
   [
-    // it asks for people or companies, and not for a plan, a tool or a price
-    /^(who|which(?! (plan|tools?|agents?|integrations?|crms?)\b)|find|show(?! (me )?(the |your )?(pric|plan|demo))|list|rank|detect|spot|count|compare(?! (the |your )?plans)|group|match)\b(?!.*\b(it|this)\b(?! (much|week|month|quarter|year)\b))/,
+    // it asks for people or companies, and not for a plan, a demo or a tool
+    /^(who|which|find|show|list|rank|detect|spot|count|compare|group|match)\b(?!( me| us)?( a| an| the| all| all the| the right)? (how|pric\w*|plans?|demo|tools?|agents?|integrations?|crms?)\b)(?!.*\b(it|this)\b(?! (much|week|month|quarter|year)\b))/,
     // it is about what they sell
     /\b(our|my|the) (forecast|pipeline|revenue|deals?|customers?|accounts?|trials?|leads?|champions?|users?|market|quarter)\b/,
     /\b(churn|at risk|losing|upsell|expansion|pipeline|revenue|we close)\b/,
@@ -180,7 +180,7 @@ const THEIRS = new RegExp(
     .map(({ source }) => source)
     .join("|"),
 );
-const theirs = (said: string) => THEIRS.test(said) && !/\b(you|pancake|data)\b/.test(said);
+const theirs = (said: string) => THEIRS.test(said) && !/\b(you|your|pancake|data)\b/.test(said);
 
 /** about Pancake itself. `first`: read before the page's own, no line about an account has these words.
     "ours": one can have them, so it is read first only when the line is not about their accounts */
@@ -204,7 +204,7 @@ const ABOUT: readonly { first?: true | "ours"; when: RegExp; answer: Answer }[] 
   },
   {
     first: "ours",
-    when: /^how much$|\bhow much (is|does|do|would|will|for|are)\b|\bpric(e|es|ing) (of|for) (pancake|this|it)\b|\bpancake\b.*\b(cost|price|pricing)\b|\b(cost|costs|expensive|cheap(est)?|credits?|free plan|discount|seats?)\b|\bextra (money|charge|fees?)\b|^((show|give|tell)( me)? )?((the|your) )?(price|prices|pricing|plans)$|^(what|which) plans?\b/,
+    when: /^how much$|\bhow much (is|does|do|would|will|for|are)\b|\bpric(e|es|ing) (of|for) (pancake|this|it)\b|\bpancake\b.*\b(cost|price|pricing)\b|\b(cost|costs|expensive|cheap(est)?|credits?|free plan|discount|seats?)\b|\bextra (money|charge|fees?)\b|^((show|give|tell|see|find|compare)( me| us)? )?((the|your|all the|the right) )?(price|prices|pricing|plans?)$|^(what|which) plans?\b/,
     answer: {
       reads: [],
       say: `${payg.name} is ${payg.price} per credit, with no monthly subscription. ${growth.name} is ${growth.price} a month. Every plan has unlimited seats.`,
@@ -228,7 +228,7 @@ const ABOUT: readonly { first?: true | "ours"; when: RegExp; answer: Answer }[] 
   },
   {
     first: "ours",
-    when: /\b(safe|secure|privacy|gdpr|hosted|hosting)\b|\bwhere\b.*\b(data|warehouse)\b/,
+    when: /\b(safe|secure|security|privacy|gdpr|hosts?|hosted|hosting)\b|\bwhere\b.*\b(data|warehouse)\b/,
     answer: { reads: [], say: "Pancake hosts the warehouse, or runs it inside your own BigQuery, Snowflake or Supabase.", link: WORKS },
   },
   {
@@ -238,12 +238,12 @@ const ABOUT: readonly { first?: true | "ours"; when: RegExp; answer: Answer }[] 
   },
   {
     first: true,
-    when: /\b(what|who) (is|are|s) (pancake|this|you)\b|\bhow (does|do) (it|this|pancake|you) work\b|\bwhat (does|do) (pancake|you|it|this) do\b|\bis (this|it|pancake) (just|like|another|better|different)\b|\bhow is (this|it|pancake) (better|different)\b|\b(vs|versus|alternative to)\b/,
+    when: /\b(what|who) (is|are|s) (pancake|this|you)\b|\bhow (does|do) (it|this|pancake|you) work\b|\bhow (it|this|pancake) works\b|\bwhat (does|do) (pancake|you|it|this) do\b|\bis (this|it|pancake) (just|like|another|better|different)\b|\bhow is (this|it|pancake) (better|different)\b|\b(vs|versus|alternative to)\b/,
     answer: { reads: [], say: PRODUCT_LINE, link: WORKS },
   },
   {
     first: "ours",
-    when: /\b(connect|connects|integrate|integrates|integrations?|salesforce|attio|pipedrive|zoho|dynamics|snowflake|bigquery|amplitude|which tools|what tools|my crm|recordings?|transcripts?)\b/,
+    when: /\b(connect|connects|integrate|integrates|integrations?|salesforce|attio|pipedrive|zoho|dynamics|snowflake|bigquery|amplitude|(which|what|your|all the) (tools|crms?)|my crm|recordings?|transcripts?)\b/,
     answer: TOOLS,
   },
   {

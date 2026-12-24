@@ -158,6 +158,7 @@ export function Tour() {
         for (const { isIntersecting, target } of entries) if (isIntersecting) now = parts.indexOf(target as HTMLElement);
         go();
       },
+      // (browsers take the first and the third off the height of the screen)
       { rootMargin: "-50% 0px -50% 0px" },
     );
     parts.forEach((part) => line.observe(part));

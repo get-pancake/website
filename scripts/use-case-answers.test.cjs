@@ -241,8 +241,17 @@ test('about Pancake: the price is the one of the plans, and it says that it is a
     ['can you do renewals too', /^Nine jobs/],
   ])
     assert.match(answerTo(q, asks).say, says, q);
-  for (const q of ['show me the pricing', 'which plan is the cheapest', 'how much would it cost us', 'is there a free plan', 'how much for 10 people'])
-    assert.match(answerTo(q, asks).say, /per credit/, q);
+  // whatever the first word: some of them also start a line about their accounts
+  for (const [says, lines] of [
+    [/per credit/, ['show me the pricing', 'which plan is the cheapest', 'compare your plans', 'how much would it cost us', 'is there a free plan', 'how much for 10 people']],
+    [/minutes with/, ['show me a demo', 'book a demo', 'how long is the demo']],
+    [/^HubSpot, Salesforce/, ['show me your integrations', 'list integrations', 'which tools can I connect', 'show me how to connect HubSpot']],
+    [/^From your own tools/, ['which data providers', 'list your data sources']],
+    [/^Pancake hosts/, ['who hosts it', 'what about security', 'show me where the data is hosted']],
+    [/^Connect your tools/, ['how do I set it up', 'show me how to set it up']],
+    [/one warehouse/, ['show me how it works', 'who are you']],
+  ])
+    for (const q of lines) assert.match(answerTo(q, asks).say, says, q);
 });
 
 test('a line about their own accounts does not get the price or the demo of Pancake', () => {
