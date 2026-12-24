@@ -32,6 +32,13 @@ hedges, anaphora once per page) with the verbatim corpus for calibration.
   before shipping copy changes — it is the house style, Tristan-requested
   (2026-08-06).
 
+### /verify-live-page: the pages as a visitor sees them
+Opens pages on a computer and on a phone. Reports errors, missing pictures, content wider
+than the screen and tracking that the security header blocks, and saves a picture of each
+page to look at.
+- **When**: at the end of every website change, on a local copy before the merge and on
+  pancake.ai after it. Before a launch, on the main pages.
+
 ## Skills (installed in `~/.claude/skills/`)
 
 ### /impeccable — design review, polish, and anti-slop detection
