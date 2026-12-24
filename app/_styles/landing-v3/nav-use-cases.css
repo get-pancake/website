@@ -5,7 +5,7 @@
 .lp-nav-uc__panel {
   --lp-dd-x: calc(-50% - var(--lp-nav-shift, 0px));
   left: 50%;
-  width: min(1296px, calc(var(--lp-nav-w, 100vw) - 64px)); /* the content grid's */
+  width: min(1296px, calc(var(--lp-page-w, 100vw) - 64px)); /* the content grid's */
 }
 .lp-nav-uc__card {
   display: grid;
@@ -123,6 +123,13 @@
   .lp .lp-nav-uc__col img {
     height: 36px;
     width: 36px;
+  }
+}
+/* the narrowest tablets: the names at the size of the bar's own entries, so the longest fits its line */
+@media (max-width: 819px) {
+  .lp .lp-nav-uc__card b,
+  .lp .lp-nav-uc__more {
+    font-size: var(--lp-text-sm);
   }
 }
 

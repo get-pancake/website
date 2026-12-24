@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
  * Opens pages the way a visitor does, on a computer and on a phone, and says what is wrong:
- * a page that does not load, errors, missing pictures, content wider than the screen and, on
- * pancake.ai, analytics and ad tags that the security header blocks (lib/document-policy.mjs).
+ * a page that does not load, errors, missing pictures, content wider than the screen, words that
+ * do not fit in the menu and, on pancake.ai, analytics and ad tags that the security header blocks
+ * (lib/document-policy.mjs).
  *
  *   node .claude/skills/verify-live-page/check.mjs                    the main pages, live
  *   node .claude/skills/verify-live-page/check.mjs /pricing /demo     only these pages, live
@@ -189,6 +190,21 @@ const MEASURE = `(() => {
   };
 })()`;
 
+/** Opens each menu of the bar, which is small once the page has scrolled, and lists the links whose words do not fit. */
+const MENUS = `(async () => {
+  const tight = [];
+  for (const button of document.querySelectorAll("header button[aria-controls]")) {
+    const panel = document.getElementById(button.getAttribute("aria-controls"));
+    if (!panel || !button.offsetWidth) continue;
+    button.click();
+    await new Promise((done) => setTimeout(done, 300));
+    for (const link of panel.querySelectorAll("a")) if (link.scrollWidth > link.clientWidth + 1) tight.push(link.innerText.replace(/\\s+/g, " ").trim());
+    button.click();
+    await new Promise((done) => setTimeout(done, 300));
+  }
+  return tight;
+})()`;
+
 /** Tries to send to each address from inside the page. The security header decides; answerHit replies. */
 const trySending = (tags) => `Promise.all(${JSON.stringify(tags.map(({ name, sends }) => ({ name, sends })))}.map(async ({ name, sends }) => {
   const picture = (address) => new Promise((done) => {
@@ -262,6 +278,8 @@ async function visit(browser, address, screen, contextId, agent) {
     result.shots.push(data);
   }
   if (!end) result.problems.add(`longer than ${MAX_STOPS} screens: the end was not checked`);
+  const tight = screen.mobile ? [] : await run(MENUS);
+  if (tight.length) result.problems.add(`words that do not fit in the menu: ${tight.join(", ")}`);
 
   // Where the visitor ended up, not where the link pointed: /signup leads to the app, which has its own tags.
   const live = PRODUCTION_SITE_HOSTS.includes(await run("location.hostname"));
