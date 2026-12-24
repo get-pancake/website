@@ -48,7 +48,6 @@ const MAX_STOPS = 60;
  * The tags pancake.ai runs. `loads`: a file or a hit the page requests when the tag starts.
  * `sends`: where the tag reports, tried from inside the page, because several tags stay silent
  * when they notice a robot. `inline`: how to recognise the tag when its inline code is blocked.
- * `known`: already blocked when this check was written, and left that way in #452. Remove it with the fix.
  */
 const TAGS = [
   { name: "Google Tag Manager", loads: new RegExp(`${GOOGLE_TAG_GATEWAY_PATH}\\?id=GTM-`), sends: {} },
@@ -58,9 +57,9 @@ const TAGS = [
   { name: "LeadJourney", loads: new RegExp(`^${LEADJOURNEY_ORIGIN}/package/`), sends: { fetch: `${LEADJOURNEY_ORIGIN}/api/v1/track/lead/` } },
   { name: "Meta", loads: /\/\/connect\.facebook\.net\/.*fbevents\.js/, sends: { image: "https://www.facebook.com/tr/" }, inline: /fbq/ },
   { name: "LinkedIn", loads: /\/\/snap\.licdn\.com\//, sends: { image: "https://px.ads.linkedin.com/collect" }, inline: /lintrk|_linkedin/ },
-  { name: "Google Ads", loads: /\/ccm\/(s\/)?collect|\/pagead\//, sends: { fetch: "https://www.google.com/ccm/collect", image: "https://ad.doubleclick.net/ccm/s/collect" }, known: true },
-  { name: "X", loads: /\/\/static\.ads-twitter\.com\//, sends: { image: "https://t.co/i/adsct" }, inline: /twq/, known: true },
-  { name: "Reddit", loads: /\/\/www\.redditstatic\.com\//, sends: { image: "https://alb.reddit.com/rp.gif" }, inline: /rdt/, known: true },
+  { name: "Google Ads", loads: /\/ccm\/(s\/)?collect|\/pagead\//, sends: { fetch: "https://www.google.com/ccm/collect", image: "https://ad.doubleclick.net/ccm/s/collect" } },
+  { name: "X", loads: /\/\/static\.ads-twitter\.com\//, sends: { image: "https://t.co/i/adsct" }, inline: /twq/ },
+  { name: "Reddit", loads: /\/\/www\.redditstatic\.com\//, sends: { image: "https://alb.reddit.com/rp.gif" }, inline: /rdt/ },
 ];
 
 /** What this script answers itself instead of the real tools. */
@@ -356,14 +355,13 @@ async function main() {
     const tracked = paths.flatMap((path, row) => results[row].filter(({ tags }) => tags).map(({ tags }) => ({ path, tags })));
     if (tracked.length) {
       console.log("\nTracking");
-      TAGS.forEach(({ name, known }, index) => {
+      TAGS.forEach(({ name }, index) => {
         const failed = tracked.filter(({ tags }) => tags[index] !== "ok");
         const states = [...new Set(failed.map(({ tags }) => tags[index]))];
         const bad = [...new Set(failed.map(({ path }) => path))];
         const where = bad.length === new Set(tracked.map(({ path }) => path)).size ? "on every page checked" : `on ${bad.join(", ")}`;
-        const old = known && !states.includes("MISSING");
-        if (bad.length && !old) wrong += 1;
-        console.log(bad.length ? `${old ? "known" : "WRONG"} ${name}: ${states.join(" and ")} ${where}` : `ok    ${name}`);
+        if (bad.length) wrong += 1;
+        console.log(bad.length ? `WRONG ${name}: ${states.join(" and ")} ${where}` : `ok    ${name}`);
       });
     } else console.log("\nTracking is not checked here: the tags only run on pancake.ai.");
     console.log(`\nPictures to look at: ${out}`);

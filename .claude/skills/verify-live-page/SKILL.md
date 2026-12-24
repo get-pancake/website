@@ -23,7 +23,7 @@ Name the pages you changed. When a change reaches every page (layout, menu, foot
 
 ## Good to know
 
-- `WRONG` needs a fix. `known` is a tag that was already blocked when this check was written: Google Ads, X and Reddit. Letting them through changes analytics, so it needs Tristan's go and its own pull request.
+- `BLOCKED` is a tag the security header stops, `MISSING` one that never started. The fix changes analytics, so it needs Tristan's go and its own pull request.
 - A check never counts as a visit. The script answers what the tags send, so nothing reaches the reports.
 - Run it once, fix, then run it once more. Never loop it: Vercel challenges a network that loads too many pages, and the check then stops.
 - It needs Node 22 or later and Google Chrome. No packages.
