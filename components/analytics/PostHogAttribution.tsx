@@ -257,6 +257,8 @@ const ACQUISITION_PROPERTY_KEYS = new Set([
   "block_id",
   "tab_id",
   "step_id",
+  "video_id",
+  "percent",
 ]);
 
 function cleanAcquisitionProperties(detail: Record<string, unknown>) {
