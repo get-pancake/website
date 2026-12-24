@@ -14,20 +14,20 @@ import { TOP, VIEW, agent, dye, lap, logoFace, makeLetter, openCase, pop, smooth
 
 const DEG = Math.PI / 180;
 // in the order the letters go out: from side to side. x and z are on the pad. The scene comes in on the
-// last two (stills.json): what they say is over nothing but the pad. The customers do not exist: their
-// news would be a fact about a real one
+// last two (stills.json): what they say is over nothing but the pad. The customers are the ones of Case.tsx
 const BOXES = [
-  { co: "mark-0", x: -1.15, z: 3.75 },
-  { co: "mark-1", x: 3.05, z: -0.85 },
-  { co: "mark-2", x: 1.1, z: 3.25 },
-  { co: "mark-3", x: 1.25, z: -3.0 },
-  { co: "mark-4", x: 3.1, z: 1.4 },
-  { co: "mark-5", x: -0.95, z: 1.75 },
-  { co: "mark-6", x: 1.1, z: 1.0 },
+  { co: "Replit", x: -1.15, z: 3.75 },
+  { co: "Figma", x: 3.05, z: -0.85 },
+  { co: "Spotify", x: 1.1, z: 3.25 },
+  { co: "Discord", x: 1.25, z: -3.0 },
+  { co: "Coinbase", x: 3.1, z: 1.4 },
+  { co: "Instacart", x: 1.55, z: 1.5 },
+  { co: "Lovable", x: -0.95, z: 1.75 },
 ];
 const STEP = 6; // seconds between two letters
 const LOOP = STEP * BOXES.length;
 const HOME = [-2.2, -2.35]; // your agent
+const NAME = [3.2, TOP, 3.4]; // the name of the mailboxes
 const W = 1.06;
 
 function archShape(w, h) {
@@ -139,6 +139,9 @@ export async function createMarket(container, options) {
       stage.tag(`market-yes-${b.i}`, b.x, TOP + 1.95, b.z, Math.min(span(u, 3.6, 3.85), 1 - span(u, STEP - 0.15, STEP + 0.05)));
     }
     const [n, u] = lap(t, STEP);
+    stage.tag("market-agent", HOME[0], TOP + 2.15, HOME[1], Math.min(span(u, 1.0, 1.25), 1 - span(u, 3.3, 3.5)));
+    stage.tag("agent", HOME[0] + 0.95, TOP + 0.05, HOME[1] + 0.29); // on the right: the news of the mailbox on its left is as high
+    stage.tag("market-boxes", ...NAME);
     const [was, to] = [n - 1, n].map((k) => boxes[mod(k, boxes.length)].look);
     robot(t, { y: TOP + 0.3, face: AZ, look: lerp(was, to, soft(u, 0, 0.5)) });
   }

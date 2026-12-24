@@ -1,6 +1,4 @@
-/** where each tag stands, in % of the picture: crm, product, billing, market, ai, crm-out, apps */
+/** where each tag stands, in % of the picture: yellow, pink, purple and green for what goes in, then ai, crm-out, apps */
 export const SPOTS: Record<string, readonly [number, number]>;
-/** up to this many pixels wide the names are beside the layers, not on their plates */
+/** up to this many pixels wide the picture is a small one, a phone's */
 export const SMALL: number;
-/** the right corner of each layer, in % of the picture: crm, product, billing, market */
-export const CORNERS: Record<string, readonly [number, number]>;

@@ -12,12 +12,13 @@ const extra = "$0.0008";
 const paygSources = "Up to 3 data sources";
 const growthSources = "Up to 10 data sources";
 
+/** What the three plans share: said once, under them. */
 export const WAREHOUSE_FEATURES = [
-  "Unlimited seats",
-  "Access to market data",
-  "Unlimited identity resolution",
-  "No limit on automated Plays",
-  "API and MCP access",
+  { name: "Unlimited seats", line: "Your whole team, at no extra cost." },
+  { name: "Access to market data", line: "Job posts, funding, job changes and company news." },
+  { name: "Unlimited identity resolution", line: "One record per company, one per person." },
+  { name: "No limit on automated Plays", line: "Jobs your agents repeat on your schedule." },
+  { name: "API and MCP access", line: "Claude, ChatGPT, Codex and any agent with MCP." },
 ] as const;
 
 export const WAREHOUSE_PLANS = [
@@ -26,6 +27,7 @@ export const WAREHOUSE_PLANS = [
     description: "Perfect to get started",
     price: usage,
     unit: "per credit",
+    note: "No monthly subscription",
     action: "Book a demo",
     details: [paygSources, "Standard connectors", "$1 per 1,000 credits", "Credits valid for 12 months"],
     style: "standard",
@@ -35,6 +37,8 @@ export const WAREHOUSE_PLANS = [
     description: "Scale your GTM infrastructure",
     price: growth,
     unit: "per month",
+    // $995 buys 995,000 credits at the pay as you go rate
+    note: "Cheaper from 1 million credits a month",
     action: "Book a demo",
     details: [growthSources, "Custom connectors", `${included} per month`, `${extra} per extra credit`],
     style: "growth",
@@ -44,6 +48,7 @@ export const WAREHOUSE_PLANS = [
     description: "Create a self-driving GTM factory",
     price: "Custom",
     unit: "",
+    note: "Priced on your volume",
     action: "Talk to sales",
     details: ["Custom source limit", "Connectors by agreement", "Volume-based credit rates", "Custom support terms"],
     style: "enterprise",
@@ -65,7 +70,8 @@ export const OFFER = {
   title: "GTM warehouse pricing",
   cta: { label: "Book a demo", href: DEMO_PAGE_PATH },
   details: { label: "Compare plans", href: PRICING_PATH },
-  access: "Every plan includes the GTM warehouse and Brain.",
+  /** Over what the three plans share (Included.tsx). */
+  access: "Every plan includes the GTM warehouse and Brain",
   /** The three cards on the search landing page. */
   rows: [
     {

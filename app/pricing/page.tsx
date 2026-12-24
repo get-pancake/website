@@ -1,14 +1,17 @@
 import type { Metadata, Viewport } from "next";
 
+import { LpBento } from "@/components/sections/landing-v3/LpBento";
 import { LpCta } from "@/components/sections/landing-v3/LpCta";
 import { LpFitVars } from "@/components/sections/landing-v3/LpFitVars";
 import { LpFooter } from "@/components/sections/landing-v3/LpFooter";
 import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
+import { LpMarquee } from "@/components/sections/landing-v3/LpMarquee";
 import { LpNav } from "@/components/sections/landing-v3/LpNav";
+import { Included } from "@/components/sections/pricing/Included";
 import { PlanStack } from "@/components/sections/pricing/PlanStack";
 import { SelfServeBilling } from "@/components/sections/pricing/SelfServeBilling";
 import { serializeJsonLd } from "@/lib/json-ld";
-import { ENGINEERING_SERVICE, OFFER, OFFER_META, PRICING_PATH, WAREHOUSE_FEATURES, WAREHOUSE_PLANS } from "@/lib/offer";
+import { ENGINEERING_SERVICE, OFFER, OFFER_META, PRICING_PATH, WAREHOUSE_PLANS } from "@/lib/offer";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 import { social } from "@/lib/social-meta";
 import "@/app/_styles/landing-v3.css";
@@ -68,7 +71,8 @@ function PricingLink({ label, subject, tone }: { label: string; subject: string;
   );
 }
 
-function PlanFeatures({ items, label }: { items: readonly string[]; label: string }) {
+/** What sets a plan apart from the two others; what they share is under the three (Included.tsx). */
+function PlanTerms({ items, label }: { items: readonly string[]; label: string }) {
   return (
     <ul role="list" aria-label={label}>
       {items.map((item) => (
@@ -87,48 +91,59 @@ function PlanFeatures({ items, label }: { items: readonly string[]; label: strin
   );
 }
 
+/* The seven customer cards are on the homepage: here, one figure, one quote and one film in a row. */
+const SAID = ["kpiA", "quoteA", "videoLg"] as const;
+
 export default function PricingPage() {
   return (
     <main className="lp lp-pricing-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(pageJsonLd) }} />
       <LpFitVars />
       <LpNav />
-      <section className="pr-plans" id="main-content" tabIndex={-1} aria-labelledby="pr-title">
-        <header className="pr-header">
-          <h1 id="pr-title" className="lp-title-section">
-            {OFFER.title}
-          </h1>
-          <p>{OFFER.access}</p>
-        </header>
-        <div className="pr-grid">
-          {WAREHOUSE_PLANS.map((plan) => (
-            <article
-              key={plan.name}
-              className="pr-plan"
-              data-plan={plan.style}
-              aria-labelledby={`pr-${plan.style}`}
-            >
-              <PlanStack plan={plan.style} />
-              <h2 id={`pr-${plan.style}`}>{plan.name}</h2>
-              <p className="pr-description">{plan.description}</p>
-              <p className="pr-rate">
-                <strong>{plan.price}</strong> {plan.unit}
-              </p>
-              <PricingLink label={plan.action} subject={plan.name} tone={TONE[plan.style]} />
-              <PlanFeatures items={plan.details} label={`${plan.name} terms`} />
-              <PlanFeatures items={WAREHOUSE_FEATURES} label="Included in every plan" />
-            </article>
-          ))}
-        </div>
-      </section>
-      <section className="pr-engineer" aria-labelledby="pr-engineer-title">
-        <div>
-          <p className="pr-label">{ENGINEERING_SERVICE.label}</p>
-          <h2 id="pr-engineer-title">{ENGINEERING_SERVICE.name}</h2>
-          <p className="pr-description">{ENGINEERING_SERVICE.description}</p>
-        </div>
-        <PricingLink label={ENGINEERING_SERVICE.action} subject={ENGINEERING_SERVICE.name} tone="outline" />
-      </section>
+      <div className="pr-offer" id="main-content" tabIndex={-1}>
+        <section className="pr-plans" aria-labelledby="pr-title">
+          <header className="pr-header">
+            <h1 id="pr-title" className="lp-title-section">
+              {OFFER.title}
+            </h1>
+            <p>{OFFER.lede}</p>
+          </header>
+          <div className="pr-grid">
+            {WAREHOUSE_PLANS.map((plan) => (
+              <article key={plan.name} className="pr-plan" data-plan={plan.style} aria-labelledby={`pr-${plan.style}`}>
+                <PlanStack plan={plan.style} />
+                <h2 id={`pr-${plan.style}`}>{plan.name}</h2>
+                <p className="pr-description">{plan.description}</p>
+                <p className="pr-rate">
+                  <strong>{plan.price}</strong> {plan.unit}
+                </p>
+                <p className="pr-less">{plan.note}</p>
+                <PricingLink label={plan.action} subject={plan.name} tone={TONE[plan.style]} />
+                <PlanTerms items={plan.details} label={`${plan.name} terms`} />
+              </article>
+            ))}
+          </div>
+        </section>
+        <Included />
+        <LpMarquee labelled later />
+        <section className="pr-engineer" aria-labelledby="pr-engineer-title">
+          {/* agents, on top of the warehouse */}
+          <div className="pr-crew" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a small still */}
+            <img src="/lp-scheme/piece/floor-yellow.webp" alt="" width={240} height={240} loading="lazy" decoding="async" />
+            {[0, 1, 2].map((i) => (
+              // eslint-disable-next-line @next/next/no-img-element -- a small still
+              <img key={i} src="/lp-scheme/piece/robot.webp" alt="" width={104} height={104} loading="lazy" decoding="async" />
+            ))}
+          </div>
+          <div>
+            <p className="pr-label">{ENGINEERING_SERVICE.label}</p>
+            <h2 id="pr-engineer-title">{ENGINEERING_SERVICE.name}</h2>
+            <p className="pr-description">{ENGINEERING_SERVICE.description}</p>
+          </div>
+          <PricingLink label={ENGINEERING_SERVICE.action} subject={ENGINEERING_SERVICE.name} tone="outline" />
+        </section>
+      </div>
       <section className="pr-rows" aria-labelledby="pr-questions-title">
         <h2 id="pr-questions-title" className="lp-title-section pr-rows__title">
           Pricing questions
@@ -140,6 +155,7 @@ export default function PricingPage() {
           </div>
         ))}
       </section>
+      <LpBento slots={SAID} />
       <SelfServeBilling />
       {/* The site's closing card, as on every page without closing words of its own */}
       <LpCta />

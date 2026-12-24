@@ -55,7 +55,6 @@ export function LpCta({
   buttons,
   note = CLOSING.note,
   setup,
-  sky = false,
   level: Heading = "h2",
   id,
 }: {
@@ -67,81 +66,59 @@ export function LpCta({
   note?: string | null;
   /** one row under the buttons */
   setup?: ReactNode;
-  /** homepage only (V2 4911:739 "Transition from previous section", owner blue-band): the
-      blue sky of the deep dive ending on a cream hill, two clouds around the card, and the
-      card's r24. Off (the default), every other surface renders exactly as before. */
-  sky?: boolean;
   /** the title's rank in the page: "h1" where the card is the page's opening */
   level?: "h1" | "h2";
   id?: string;
 } = {}) {
-  const card = (
-    <div className="lp-cta__card">
-      <div aria-hidden="true" className="lp-cta__art lp-cta__art--left">
-        <div className="lp-anim-canvas lp-anim-canvas--cta-left">
-          <LpPancakes variant="ctaLeft" />
-        </div>
-        {/* desktop rotation on one WebGL canvas per sliver (LpRainbowGL) */}
-        <LpRainbowGL variant="ctaLeft" />
-      </div>
-      <div aria-hidden="true" className="lp-cta__art lp-cta__art--right">
-        <div className="lp-anim-canvas lp-anim-canvas--cta-right">
-          <LpPancakes variant="ctaRight" />
-        </div>
-        <LpRainbowGL variant="ctaRight" />
-        {/* inside an art wrapper: out of the card's flex flow */}
-        <noscript dangerouslySetInnerHTML={{ __html: NOSCRIPT_CSS }} />
-      </div>
-      <div className="lp-cta__content">
-        <div className="lp-cta__text">
-          <Heading className="lp-title-card lp-cta__title">{title}</Heading>
-          <p className="lp-cta__body">
-            {typeof body === "string" ? (
-              sentences(body)
-            ) : (
-              <>
-                {sentences(body[0])}
-                <br />
-                {sentences(body[1])}
-              </>
-            )}
-          </p>
-        </div>
-        {buttons ? (
-          <div className="lp-cta__btns">{buttons}</div>
-        ) : (
-          <div className="lp-cta__btns">
-            {/* A same-tab link to /demo (François, 2026-09-16; it opened the
-                Calendly sheet before), keeping the call_final id. 2026-12-01
-                (founders): the card's one button, as in the hero; Start free
-                is gone for now. */}
-            <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--demo" data-analytics-id="call_final">
-              Book a demo
-            </LpFxLink>
-          </div>
-        )}
-        {setup}
-        {note === null ? null : <p className="lp-cta__note">{note}</p>}
-      </div>
-    </div>
-  );
-  if (!sky) {
-    return (
-      <section id={id} tabIndex={id ? -1 : undefined} className="lp-cta">
-        {card}
-      </section>
-    );
-  }
-  /* DOM order = paint order: cloud B sits behind the card's right edge, cloud A over its
-     top-left corner (Figma 4939:3972 / 4939:3456). Phones show A only, over the card's
-     top-right corner (mobile artboard 5061:702). Both drift on scroll (LpSkyParallax,
-     mounted by LpDive, finds them by class; sky.css holds their depths). */
   return (
-    <section id={id} tabIndex={id ? -1 : undefined} className="lp-cta lp-cta--sky">
-      <div className="lp-cta__frame">
-        <span aria-hidden="true" className="lp-sky-cloud lp-sky-cloud--b" />
-        {card}
-        <span aria-hidden="true" className="lp-sky-cloud lp-sky-cloud--a" />
+    <section id={id} tabIndex={id ? -1 : undefined} className="lp-cta">
+      <div className="lp-cta__card">
+        <div aria-hidden="true" className="lp-cta__art lp-cta__art--left">
+          <div className="lp-anim-canvas lp-anim-canvas--cta-left">
+            <LpPancakes variant="ctaLeft" />
+          </div>
+          {/* desktop rotation on one WebGL canvas per sliver (LpRainbowGL) */}
+          <LpRainbowGL variant="ctaLeft" />
+        </div>
+        <div aria-hidden="true" className="lp-cta__art lp-cta__art--right">
+          <div className="lp-anim-canvas lp-anim-canvas--cta-right">
+            <LpPancakes variant="ctaRight" />
+          </div>
+          <LpRainbowGL variant="ctaRight" />
+          {/* inside an art wrapper: out of the card's flex flow */}
+          <noscript dangerouslySetInnerHTML={{ __html: NOSCRIPT_CSS }} />
+        </div>
+        <div className="lp-cta__content">
+          <div className="lp-cta__text">
+            <Heading className="lp-title-card lp-cta__title">{title}</Heading>
+            <p className="lp-cta__body">
+              {typeof body === "string" ? (
+                sentences(body)
+              ) : (
+                <>
+                  {sentences(body[0])}
+                  <br />
+                  {sentences(body[1])}
+                </>
+              )}
+            </p>
+          </div>
+          {buttons ? (
+            <div className="lp-cta__btns">{buttons}</div>
+          ) : (
+            <div className="lp-cta__btns">
+              {/* A same-tab link to /demo (François, 2026-09-16; it opened the
+                  Calendly sheet before), keeping the call_final id. 2026-12-01
+                  (founders): the card's one button, as in the hero; Start free
+                  is gone for now. */}
+              <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--demo" data-analytics-id="call_final">
+                Book a demo
+              </LpFxLink>
+            </div>
+          )}
+          {setup}
+          {note === null ? null : <p className="lp-cta__note">{note}</p>}
+        </div>
       </div>
     </section>
   );

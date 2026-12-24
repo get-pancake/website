@@ -1,5 +1,5 @@
 // The warehouse as a little base that runs by itself: an isometric scene in the kitchen's toy
-// finish. Your tools are the fields on the left, one for each kind of data. Astronauts pull the raw
+// finish. Your tools and the data providers are the fields on the left. Astronauts pull the raw
 // ore up to its layer (crew.js); every customer comes together on its way down, one layer after the
 // other (strata.js); and three pipes take the energy to your agents, your CRM and your own apps
 // (pipes.js). layout.js says where everything stands, and stage.js keeps it smooth.
@@ -10,27 +10,25 @@ import * as G from "@/components/sections/landing-v3/kitchen/geo.js";
 import * as M from "@/components/sections/landing-v3/kitchen/mats.js";
 import { mesh, group, softShadow } from "@/components/sections/landing-v3/kitchen/world.js";
 import { clamp, lerp, mod } from "@/components/sections/landing-v3/kitchen/util.js";
-import { BASE, EDGE, FIELD, LANE, LANE_X, LEVEL, OUT, ROAD, ROD_X, SMALL, VIEW, road, slope } from "./layout.js";
-import { PIPE, Route, pipeKit } from "./pipes.js";
+import { BASE, EDGE, FIELD, LANE, LANE_X, LEVEL, OUT, ROAD, ROD_X, VIEW, road, slope } from "./layout.js";
+import { PIPE, Route, pipeKit, socket } from "./pipes.js";
 import { AZ, createStage } from "./stage.js";
 import { DARK, buildStrata } from "./strata.js";
 import { buildCrew } from "./crew.js";
+import { HOLDS, shows, stopOn, zoomOf } from "./tour.js";
 import { TONE, crystal, makeAstronaut, makeRobot, panel, rock } from "./cast.js";
 import { blinks, smooth, soft } from "./time.js";
 
-const KINDS = [
-  { label: "CRM", tone: TONE.yellow },
-  { label: "Product", tone: TONE.pink },
-  { label: "Billing", tone: TONE.purple },
-  { label: "Market", tone: TONE.green },
-];
-const TONES = KINDS.map((k) => k.tone);
+/** the lanes from the left, and their layers from the top. They are colours, and nothing else */
+const TONES = [TONE.yellow, TONE.pink, TONE.purple, TONE.green];
 
 const STAGE = 0.24; // the height of an outpost's stage
 const ROUND_PAD = 3.2; // the pad under the layers
 const MOUTH = BASE.h + 1.14; // the top of the hub, where the customers go in
 const RUN = BASE.h + 0.6; // the pipes, over the base
 const GROUND = LEVEL + PIPE.r + 0.02; // and on the ground
+const TURN = OUT.z[0]; // the elbow of the first pipe, as far on x as on z: on the middle line
+const DOWN = 6.35; // where the last one goes into the floor
 
 /** the crystals of each field: x, z, height, radius, lean */
 const FIELDS = [
@@ -104,8 +102,12 @@ const cell = (c, k, up = 0) => [(c - 1) * 0.79, 1.82 - k * 0.46, 0.08 + up];
 const CRANE = [OUT.x - 1.16, LEVEL + 3.03, OUT.z[2] + 1.16]; // its top
 const HOOK = 2.12; // how far out it lifts
 
-/** builds the scene in `container`; `time` is the moment it starts at */
-export async function createBase(container, { font, still = false, time, signal }) {
+/** the window goes to the next step of the tour like a camera on a rail: it sets off softly and stops
+    without going past. `PULL` is how fast, in 1/s */
+const PULL = 4.6;
+/** builds the scene in `container`; `time` is the moment it starts at. With `tour`, the container says
+    which step it is at (`data-step`), and the picture and its tags go there (base/tour.js) */
+export async function createBase(container, { still = false, time, signal, tour = false }) {
   const stage = await createStage(container, { view: VIEW, still, signal, cover: [-7.3, 13.1, -9.95, 10.45], shadow: 1216 });
   const { root, tex, breath, fixed } = stage;
   const clock = { value: 0 };
@@ -136,7 +138,7 @@ export async function createBase(container, { font, still = false, time, signal 
   // the fields, and their lanes
   const lane = laneGeo();
   await breath();
-  for (const [i, { tone }] of KINDS.entries())
+  for (const [i, tone] of TONES.entries())
     await fixed((g) => {
       const x = LANE_X[i];
       softShadow(g, tex.rect, x + 0.1, (ROAD.from + EDGE) / 2, LANE + 1, ROAD.from - EDGE + 1, 0.2, 0.005);
@@ -153,7 +155,7 @@ export async function createBase(container, { font, still = false, time, signal 
       });
     });
 
-  const layers = await buildStrata(stage, kit, KINDS, { font, mouth: MOUTH, named: () => container.clientWidth > SMALL });
+  const layers = await buildStrata(stage, kit, TONES, MOUTH);
 
   // the hub at the foot of the rod, and the three pipes out of it
   const drop = EDGE + 0.95;
@@ -179,6 +181,17 @@ export async function createBase(container, { font, still = false, time, signal 
       [0.34, 0.74].forEach((k) => mesh(G.block(0.3, GROUND - 0.2, 0.86, 0.1, 0.05, 5), M.soft(C.ink10, 0.6), g, lerp(drop, end, k), 0, OUT.z[i]));
     });
   });
+  // and a fourth one, from the elbow of the first: over the front corner of the base and into the floor,
+  // on the middle line of the picture. The use cases under it take it from there (cases/kit.js)
+  const under = new Route([[TURN, RUN, TURN], [DOWN, RUN, DOWN], [DOWN, 0, DOWN]]);
+  await fixed((g) => {
+    mesh(G.puck(0.66, 1.06, 0.2, 52), M.soft(TONE.blue.c30, 0.5), g, TURN, RUN - 0.56, TURN);
+    mesh(G.puck(0.72, 0.2, 0.07, 52), M.soft(C.ink10, 0.5), g, TURN, RUN - 0.62, TURN);
+    kit.collar(g, under, 0.3, { band: TONE.blue.c30 });
+    softShadow(g, tex.blob, DOWN + 0.1, DOWN + 0.05, 2.6, 2.6, 0.34, 0.012);
+    socket(g, DOWN, 0.02, DOWN);
+  });
+  routes.push(under);
   const sparks = [];
   for (const route of routes) {
     kit.pipe(root, route);
@@ -207,12 +220,40 @@ export async function createBase(container, { font, still = false, time, signal 
   const block = mesh(panel(1.0, 0.48, 0.1, 0.12, 0.03), M.soft(TONE.pink.c30), hook, 0, -1.25, -0.06);
   await breath();
 
-  const crew = await buildCrew(stage, KINDS);
+  const crew = await buildCrew(stage, TONES);
   const engineer = makeAstronaut({ tone: TONE.blue, scale: 0.8, ground: tex.blob });
   root.add(engineer.root);
   await breath();
 
+  let eye = null;
+  let speed = [0, 0, 0, 0];
+  const on = {};
+  let was = time;
+  function look(t) {
+    const step = Number(container.dataset.step) || 0;
+    const aspect = container.clientWidth / Math.max(1, container.clientHeight);
+    const to = stopOn(step, aspect);
+    const dt = clamp(t - was, 0, 0.05);
+    const jump = still || !eye || t < was;
+    was = t;
+    if (jump) {
+      eye = to;
+      speed = [0, 0, 0, 0];
+    } else {
+      speed = speed.map((v, i) => v + (PULL * PULL * (to[i] - eye[i]) - 2 * PULL * v) * dt);
+      eye = eye.map((x, i) => x + speed[i] * dt);
+    }
+    stage.aim(eye);
+    container.style.setProperty("--zoom", zoomOf(eye, aspect).toFixed(3));
+    for (const [id, at] of Object.entries(HOLDS)) {
+      const want = shows(step, id) ? 1 : 0;
+      on[id] = jump ? want : clamp((on[id] ?? want) + Math.sign(want - (on[id] ?? want)) * dt * 4);
+      stage.tag(id, ...at, on[id]);
+    }
+  }
+
   function draw(t) {
+    if (tour) look(t);
     clock.value = t;
     layers(t);
     crew(t);

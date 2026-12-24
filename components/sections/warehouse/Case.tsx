@@ -1,219 +1,306 @@
 "use client";
 
-import { useRef, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useRef, type CSSProperties, type ReactNode } from "react";
 
 import { createCase } from "./cases";
-import { CO, type Company } from "./data";
-import { MadeUpMark, markPicture, SOURCES, type Mark } from "./Source";
+import { COMPANIES, type Company } from "./data";
+import { CompanyMark, companyPicture, sourcePicture, SOURCES } from "./Source";
 import stills from "./stills.json";
 import { useScene } from "./useScene";
 
 /**
  * A use case as a small scene of the base's world (cases/), over its still. The tags are text of the
- * page: the scene holds them over the thing they talk about.
+ * page: the scene holds them over the thing they talk about. Every scene tells its story in the same three
+ * beats, so a picture alone says what the use case is: what happened (white, with the company's mark),
+ * what your agent does about it (blue, from the robot), and what you get (green). The places of a scene
+ * have their name on them.
  */
 
 /** the stills (scripts/home-scheme-stills.mjs): the moment each one is the picture of, which is where
-    its scene starts, and its tags: how far across and down they are, and how much of them shows */
-const STILLS: Record<string, { at: number; tags?: Record<string, number[]> }> = stills;
-const SHOWN: Record<string, number[]> = Object.assign({}, ...Object.values(STILLS).map(({ tags }) => tags));
+    its scene starts, and its tags: how far across and down they are, how much of them shows, and the
+    words of the ones that count */
+type Tags = Record<string, (number | string)[]>;
+const STILLS: Record<string, { at: number; tags?: Tags }> = stills;
+/** the tags of the scene that is drawn: two scenes may have one of the same name, each in its own place */
+const Shown = createContext<Tags>({});
+/** words that go with the scene: its still has the ones of its moment */
+const Words = ({ of, children }: { of: string; children: string }) => <span data-words>{useContext(Shown)[of]?.[3] ?? children}</span>;
 
-/** marks of companies that do not exist: for the news that would be a fact about a real one, and for
-    the customers who go quiet or say no */
-const MADE_UP: readonly Mark[] = [
-  [["M24 5a19 19 0 1 0 19 19H24z", "--lp-green-30"]],
-  [
-    ["M4 24a13 13 0 1 0 26 0 13 13 0 1 0-26 0z", "--lp-pink-40"],
-    ["M21 24a11 11 0 1 0 22 0 11 11 0 1 0-22 0z", "--lp-brand-plum"],
-  ],
-  [["M10 8h28a4 4 0 0 1 0 8H10a4 4 0 0 1 0-8zM10 20h18a4 4 0 0 1 0 8H10a4 4 0 0 1 0-8zM10 32h8a4 4 0 0 1 0 8h-8a4 4 0 0 1 0-8z", "--lp-blue-40"]],
-  [["M24 4l10 10-10 10L14 14zM34 24l10 10-10 10-10-10zM14 24l10 10-10 10L4 34z", "--lp-purple-40"]],
-  [["M6 42V24a18 18 0 0 1 36 0v18H31V24a7 7 0 0 0-14 0v18z", "--lp-yellow-40"]],
-  [["M24 4l5.5 14.5L44 24l-14.5 5.5L24 44l-5.5-14.5L4 24l14.5-5.5z", "--lp-orange-30"]],
-  [["M5 24a19 19 0 0 1 38 0zM5 28h38a19 19 0 0 1-38 0z", "--lp-blue-30"]],
-];
-
-export function Tag({ id, co, icon, small, children }: { id: string; co?: Company; icon?: string | Mark; small?: "yes" | "no" | "say"; children: ReactNode }) {
-  const [x, y, on] = SHOWN[id] ?? [];
+function Tag({ id, co, icon, small, beside, children }: { id: string; co?: Company; icon?: string; small?: "yes" | "no" | "ask" | "agent" | "name"; beside?: boolean; children: ReactNode }) {
+  const [x, y, on] = useContext(Shown)[id] ?? [];
   return (
-    <div className="hs-note" data-tag={id} data-small={small} style={on ? ({ visibility: "visible", "--x": `${x}cqw`, "--y": `${y}cqh`, "--on": on } as CSSProperties) : undefined}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- the company's own mark */}
-      {co ? <img src={CO[co]} alt={co} /> : typeof icon === "string" ? <img src={icon} alt="" /> : icon ? <MadeUpMark of={icon} /> : null}
+    <div className="hs-note" data-tag={id} data-small={small} data-beside={beside ? "" : undefined} style={on ? ({ visibility: "visible", "--x": `${x}cqw`, "--y": `${y}cqh`, "--on": on } as CSSProperties) : undefined}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- the tool's own mark */}
+      {co ? <CompanyMark name={co} /> : icon ? <img src={icon} alt="" /> : null}
       <span>{children}</span>
     </div>
   );
 }
 
-/** the news at a customer, then what they answer. In the order of the mailboxes (cases/market.js) */
-const MARKET: readonly (readonly [news: string, yes: string])[] = [
-  ["Raised a Series B", "Good timing, yes"],
-  ["New VP of Sales", "Happy to talk"],
-  ["Hiring 12 reps", "Yes, for all 12"],
-  ["Opened a London office", "Yes, London too"],
-  ["Bought a competitor", "Let’s bring them in"],
-  ["Raised a Series C", "Good timing. Tuesday?"],
-  ["New CRO", "Let’s talk"],
+/** the news at a customer, with what you know about it, then what they take. In the order of the mailboxes
+    (cases/market.js) */
+const MARKET: readonly (readonly [who: Company, news: string, yes: string, more?: string])[] = [
+  ["Replit", "Raised a Series D", "Now on the Business plan"],
+  ["Figma", "New VP of Sales", "Added the sales team"],
+  ["Spotify", "Opened a Berlin office", "Added Berlin"],
+  ["Discord", "Opened a London office", "Added London"],
+  ["Coinbase", "Bought a competitor", "Added their team"],
+  ["Instacart", "New CRO", "Added the whole sales team", ", who used you at Twitch"],
+  ["Lovable", "Hiring 12 reps", "Added the new reps"],
 ];
-/** what comes next at each account (cases/account.js) */
-const NEXT = ["Send the security pack", "Offer the Berlin rollout"];
-/** the tools a story comes from, in the scene */
-const TOOLS = Object.fromEntries(Object.values(SOURCES).map(({ name, src }) => [name, src]));
+/** the account somebody asks about, and what comes next there (cases/account.js) */
+const NEXT = [
+  ["Catch me up on Spotify", "send the security pack"],
+  ["Catch me up on Airbnb", "offer the Berlin rollout"],
+];
+/** every logo a scene can ask for, by its name: the companies, and the tools a story comes from */
+const logosOf = (el: Element): Record<string, string> =>
+  Object.fromEntries([...Object.values(SOURCES).map((source) => [source.name, sourcePicture(source, el)]), ...(Object.keys(COMPANIES) as Company[]).map((name) => [name, companyPicture(name, el)])]);
 
-/** how somebody comes to you, in the order they come (cases/leads.js) */
-const LEADS: readonly [Company, string][] = [
-  ["Webflow", "Liked your post"],
-  ["Miro", "On your pricing page"],
-  ["Framer", "Started a trial"],
-  ["Supabase", "Read your docs twice"],
-  ["Notion", "Commented on your post"],
-  ["Figma", "Invited 2 teammates"],
-];
+/** the three ways in, and what somebody does there, in the order they come (cases/leads.js) */
+const WAYS = ["Your posts", "Your site", "Your trial"];
+const LEADS = ["A VP Sales liked your post", "A Head of Ops read your pricing", "A CTO started a trial", "A CMO read your docs twice", "A COO commented on your post", "A RevOps lead invited 2 people"];
 
-/** who is ready for more: three customers, then the next three; why, and what it becomes */
-const GROW: readonly (readonly Company[])[] = [["Notion", "Linear", "Figma"], ["Loom", "Miro", "Framer"]];
-const WHY = [
-  ["New team joined", "Bigger contract"],
-  ["Tried a paid feature", "Upgraded"],
-  ["Usage doubled", "Bigger plan"],
+/** who is ready for more: three customers, then the next three; and why (cases/upsell.js) */
+const GROW: readonly (readonly Company[])[] = [
+  ["Airbnb", "Dropbox", "Discord"],
+  ["Shopify", "Spotify", "Figma"],
 ];
+const WHY = ["A new team joined", "Tried a paid feature", "Usage doubled"];
+/** what a building with one floor, two, three, four is on */
+const PLANS = ["Starter", "Team", "Business", "Enterprise"];
 /** nine floors, three each: a customer never grows twice for the same reason */
-const FLOORS = Array.from({ length: 9 }, (_, n) => ({ who: n % 3, why: WHY[((n % 3) + Math.floor(n / 3)) % 3] }));
+const FLOORS = Array.from({ length: 9 }, (_, n) => ({ who: n % 3, why: WHY[((n % 3) + Math.floor(n / 3)) % 3], to: PLANS[Math.floor(n / 3) + 1] }));
 /** who goes quiet, then comes back */
-const QUIET: readonly [icon: Mark, line: string][] = [
-  [MADE_UP[0], "Logins down by half"],
-  [MADE_UP[2], "Your champion left"],
-  [MADE_UP[4], "Stopped using the API"],
+const QUIET: readonly (readonly [who: Company, line: string])[] = [
+  ["Blockbuster", "Logins down by half"],
+  ["Netscape", "Your champion left"],
+  ["Quibi", "Stopped using the API"],
 ];
 /** who goes up, and what it does for you then (cases/ambassadors.js) */
 const FANS = [
-  ["Your most active user", "Posted about you"],
-  ["Invited 3 teammates", "Brought 2 signups"],
-  ["Tried every feature", "Wrote a review"],
+  ["Active 27 days this month", "Posted about you"],
+  ["Invited 6 teammates", "Brought 2 new customers"],
+  ["Uses every feature", "Wrote you a review"],
 ];
 /** what is new, and where */
-const NEWS: readonly { co?: Company; icon?: string | Mark; line: string }[] = [
-  { icon: MADE_UP[1], line: "Raised a Series B" },
-  { icon: "/integrations/canva.svg", line: "On your pricing page" },
-  { co: "Webflow", line: "Back on your docs" },
-  { icon: MADE_UP[3], line: "Hiring 4 reps" },
-  { co: "Miro", line: "Opened your proposal" },
-  { icon: MADE_UP[5], line: "New office in Paris" },
+const NEWS: readonly (readonly [who: Company, line: string])[] = [
+  ["Lovable", "Raised a Series C"],
+  ["Spotify", "Read your pricing"],
+  ["Reddit", "Back on your docs"],
+  ["Airbnb", "Hiring 4 reps"],
+  ["Figma", "Opened your proposal"],
+  ["Coinbase", "New office in Paris"],
 ];
-/** who is missing at each account, then found (cases/contacts.js) */
+/** who you do not know yet at each account (cases/contacts.js) */
 const PLACES = [
-  [MADE_UP[3], ["No one in Finance yet", "CFO found"], ["No one in IT yet", "Head of IT found"]],
-  [MADE_UP[5], ["No one in Operations yet", "COO found"], ["No one in Security yet", "CISO found"]],
+  ["Airbnb", "CFO", "Head of IT"],
+  ["Reddit", "COO", "CISO"],
 ] as const;
 /** who comes in, who goes, and why (cases/tam.js) */
-const MOVES: readonly [icon: Mark, line: string, joins: boolean][] = [
-  [MADE_UP[1], "Raised a Series A", true],
-  [MADE_UP[0], "Got acquired", false],
-  [MADE_UP[3], "Now 50 people", true],
-  [MADE_UP[4], "Left your market", false],
+const MOVES: readonly (readonly [who: Company, line: string, joins: boolean])[] = [
+  ["Lovable", "Raised a Series C", true],
+  ["Netscape", "Got acquired", false],
+  ["Replit", "Opened a sales team", true],
+  ["Blockbuster", "Closed its stores", false],
 ];
+/** where the work lands */
+const [HUBSPOT, SLACK] = [SOURCES.hubspot.src!, SOURCES.slack.src!];
+
+/** the name of a place of the scene. The robot has its own in every one of them (CaseScene) */
+const Name = ({ id, children }: { id: string; children: ReactNode }) => (
+  <Tag id={id} small="name">
+    {children}
+  </Tag>
+);
+/** what your agent says it does, over the robot, or on its right */
+const Says = ({ id, beside, children }: { id: string; beside?: boolean; children: ReactNode }) => (
+  <Tag id={id} small="agent" beside={beside}>
+    {children}
+  </Tag>
+);
+
+/** words that only a large picture has room for: on a phone the rest says it (scheme.css) */
+const More = ({ children }: { children: ReactNode }) => <span data-more="">{children}</span>;
 
 const TAGS: Record<string, ReactNode> = {
   leads: (
     <>
-      <Tag id="leads-none" small="say">
-        0 leads missed
-      </Tag>
-      {LEADS.map(([co, line], i) => (
-        <Tag key={line} id={`lead-${i}`} co={co}>
+      {WAYS.map((way, i) => (
+        <Name key={way} id={`lead-way-${i}`}>
+          {way}
+        </Name>
+      ))}
+      {LEADS.map((line, i) => (
+        <Tag key={line} id={`lead-${i}`}>
           {line}
         </Tag>
       ))}
-      {LEADS.map(([co], i) => (
-        <Tag key={co} id={`lead-new-${i}`} small="yes">
-          New lead
+      <Name id="lead-place">Your leads</Name>
+      <Says id="lead-agent">
+        <More>New lead. </More>Adding them to HubSpot
+      </Says>
+      {LEADS.map((line, i) => (
+        <Tag key={line} id={`lead-new-${i}`} small="yes" icon={HUBSPOT}>
+          Added, with a task
         </Tag>
       ))}
     </>
   ),
   upsell: (
     <>
+      {[0, 1, 2].map((i) => (
+        <Name key={i} id={`up-plan-${i}`}>
+          <Words of={`up-plan-${i}`}>{PLANS[0]}</Words>
+          <More> plan</More>
+        </Name>
+      ))}
       {GROW.flatMap((three, round) =>
         FLOORS.map(({ who, why }, n) => (
           <Tag key={`${round}-${n}`} id={`up-full-${round}-${n}`} co={three[who]}>
-            {why[0]}
+            {why}
           </Tag>
         )),
       )}
-      {FLOORS.map(({ why }, n) => (
+      <Says id="up-agent">
+        <More>Ready for more. </More>Telling sales
+      </Says>
+      {FLOORS.map(({ to }, n) => (
         <Tag key={n} id={`up-more-${n}`} small="yes">
-          {why[1]}
+          Now on the {to} plan
         </Tag>
       ))}
     </>
   ),
   churn: (
     <>
-      {QUIET.map(([icon, line], i) => (
-        <Tag key={line} id={`churn-${i}`} icon={icon}>
+      <Name id="churn-pool">Your customers</Name>
+      <Name id="churn-edge">Churn</Name>
+      {QUIET.map(([who, line], i) => (
+        <Tag key={line} id={`churn-${i}`} co={who}>
           {line}
         </Tag>
       ))}
+      <Says id="churn-agent" beside>
+        <More>Churn risk. </More>Telling sales
+      </Says>
       <Tag id="churn-back" small="yes">
-        Back on track
+        Stays a customer
       </Tag>
     </>
   ),
-  ambassadors: FANS.flatMap(([why, does], i) => [
-    <Tag key={why} id={`fan-${i}`}>
-      {why}
-    </Tag>,
-    <Tag key={does} id={`fan-does-${i}`} small="yes">
-      {does}
-    </Tag>,
-  ]),
-  signals: NEWS.map(({ line, ...who }, i) => (
-    <Tag key={line} id={`signal-${i}`} {...who}>
-      {line}
-    </Tag>
-  )),
-  contacts: PLACES.flatMap(([icon, ...two], round) =>
-    two.flatMap(([none, found], k) => [
-      <Tag key={none} id={`contact-${round}-${k}`} icon={icon}>
-        {none}
-      </Tag>,
-      <Tag key={found} id={`contact-found-${round}-${k}`} small="yes">
-        {found}
-      </Tag>,
-    ]),
-  ),
-  tam: (
+  ambassadors: (
     <>
-      <Tag id="tam">
-        <b>Your TAM</b> <span data-words>4,212</span> companies
-      </Tag>
-      {MOVES.map(([icon, line, joins], i) => [
-        <Tag key={line} id={`tam-${i}`} icon={icon}>
-          {line}
+      <Name id="fan-users">Your users</Name>
+      <Name id="fan-stage">Your ambassador program</Name>
+      <Says id="fan-agent">
+        <More>A real fan. </More>Asking them to join
+      </Says>
+      {FANS.flatMap(([why, does], i) => [
+        <Tag key={why} id={`fan-${i}`}>
+          {why}
         </Tag>,
-        <Tag key={i} id={`tam-done-${i}`} small={joins ? "yes" : "no"}>
-          {joins ? "Added to your TAM" : "Out of your TAM"}
+        <Tag key={does} id={`fan-does-${i}`} small="yes">
+          {does}
         </Tag>,
       ])}
     </>
   ),
-  market: MARKET.flatMap(([news, yes], i) => [
-    <Tag key={news} id={`market-${i}`} icon={MADE_UP[i]}>
-      {news}
-    </Tag>,
-    <Tag key={yes} id={`market-yes-${i}`} small="yes">
-      {yes}
-    </Tag>,
-  ]),
+  signals: (
+    <>
+      <Name id="signal-board">Your target accounts</Name>
+      <Says id="signal-agent" beside>
+        Time to call
+      </Says>
+      {NEWS.flatMap(([who, line], i) => [
+        <Tag key={line} id={`signal-${i}`} co={who}>
+          {line}
+        </Tag>,
+        <Tag key={i} id={`signal-done-${i}`} small="yes" icon={SLACK}>
+          Posted in #sales
+        </Tag>,
+      ])}
+    </>
+  ),
+  contacts: (
+    <>
+      <Name id="contact-known">Your contacts</Name>
+      {PLACES.map(([account], round) => (
+        <Name key={account} id={`contact-board-${round}`}>
+          Everyone at {account}
+        </Name>
+      ))}
+      {PLACES.flatMap(([account, ...two], round) =>
+        two.flatMap((who, k) => [
+          <Tag key={who} id={`contact-${round}-${k}`} co={account}>
+            You’re missing their {who}
+          </Tag>,
+          <Says key={`${who} says`} id={`contact-agent-${round}-${k}`}>
+            Found their {who}
+          </Says>,
+          <Tag key={`${who} found`} id={`contact-found-${round}-${k}`} small="yes" icon={HUBSPOT}>
+            {who} added
+          </Tag>,
+        ]),
+      )}
+    </>
+  ),
+  tam: (
+    <>
+      <Tag id="tam">
+        <b>
+          <Words of="tam">4,212</Words>
+        </b>{" "}
+        companies you can sell to
+      </Tag>
+      <Says id="tam-agent-in">
+        <More>They fit now. </More>Adding them
+      </Says>
+      <Says id="tam-agent-out">
+        <More>They no longer fit. </More>Removing them
+      </Says>
+      {MOVES.map(([who, line, joins], i) => [
+        <Tag key={line} id={`tam-${i}`} co={who}>
+          {line}
+        </Tag>,
+        <Tag key={i} id={`tam-done-${i}`} small={joins ? "yes" : "no"}>
+          {joins ? "On your list" : "Off your list"}
+        </Tag>,
+      ])}
+    </>
+  ),
+  market: (
+    <>
+      <Name id="market-boxes">Your customers</Name>
+      <Says id="market-agent">
+        <More>Good time to offer more. </More>Draft ready
+      </Says>
+      {MARKET.flatMap(([who, news, yes, more], i) => [
+        <Tag key={news} id={`market-${i}`} co={who}>
+          {news}
+          {more ? <More>{more}</More> : null}
+        </Tag>,
+        <Tag key={yes} id={`market-yes-${i}`} small="yes">
+          {yes}
+        </Tag>,
+      ])}
+    </>
+  ),
   account: (
     <>
-      <Tag id="account-ask" small="say">
-        Catch me up
-      </Tag>
-      {NEXT.map((line, i) => (
-        <Tag key={line} id={`account-next-${i}`} small="yes">
-          {line}
-        </Tag>
-      ))}
+      <Name id="account-team">Your team</Name>
+      <Says id="account-agent">
+        Reading<More> calls, usage and news</More>
+      </Says>
+      {NEXT.flatMap(([ask, next], i) => [
+        <Tag key={ask} id={`account-ask-${i}`} small="ask">
+          {ask}
+        </Tag>,
+        <Says key={next} id={`account-next-${i}`}>
+          <More>Next step: </More>
+          {next}
+        </Says>,
+      ])}
     </>
   ),
 };
@@ -221,13 +308,16 @@ const TAGS: Record<string, ReactNode> = {
 /** `first`: the picture of the top of a page, so it loads at once */
 export function CaseScene({ id, time, label, wanted, first }: { id: string; time?: number; label: string; wanted?: boolean; first?: boolean }) {
   const stage = useRef<HTMLDivElement>(null);
-  useScene(stage, id, (el, options) => createCase(id, el, { logos: { ...CO, ...TOOLS }, marks: MADE_UP.map((of) => markPicture(of, el)), ...options, time: time ?? STILLS[id].at }), time, wanted);
+  useScene(stage, id, (el, options) => createCase(id, el, { logos: logosOf(el), ...options, time: time ?? STILLS[id].at }), time, wanted);
   return (
     <div className="hs-scene" data-scene={id} ref={stage} role="img" aria-label={label}>
       <span className="hs-face" aria-hidden="true" />
       {/* eslint-disable-next-line @next/next/no-img-element -- drawn at its own size from the scene */}
       <img className="hs-still" src={`/lp-scheme/still/${id}.webp`} srcSet={`/lp-scheme/still/${id}-1280.webp 1280w, /lp-scheme/still/${id}.webp 1920w`} sizes="(max-width: 900px) 108vw, 700px" alt="" decoding="async" {...(first ? { fetchPriority: "high" } : { loading: "lazy" })} />
-      {TAGS[id]}
+      <Shown.Provider value={STILLS[id].tags ?? {}}>
+        <Name id="agent">Your agent</Name>
+        {TAGS[id]}
+      </Shown.Provider>
     </div>
   );
 }

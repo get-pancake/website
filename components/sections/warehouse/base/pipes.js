@@ -113,6 +113,12 @@ void main() {
 
 const lin = (c) => new THREE.Color(c);
 
+/** where a pipe goes into the ground, or comes to a pad: a ring of the pad's, and a blue one */
+export function socket(g, x, y, z, r = PIPE.r) {
+  mesh(G.puck(r + 0.2, 0.2, 0.07, 48), M.soft(C.ink10, 0.55), g, x, y, z);
+  mesh(G.puck(r + 0.12, 0.22, 0.06, 48), M.soft(C.blue30, 0.5), g, x, y + 0.14, z);
+}
+
 /** `clear` is how much of the glass shows in its middle */
 export const glass = ({ edge = C.blue30, body = C.blue10, clear = 0.05 } = {}) =>
   new THREE.ShaderMaterial({
@@ -151,8 +157,9 @@ export function pipeKit(tones, clock) {
       },
     });
 
-  /** a pipe along `route`, with what runs in it; `bare` is the stream alone */
-  function pipe(parent, route, { r = PIPE.r, full = PIPE.flow / PIPE.r, bare = false, ...look } = {}) {
+  /** a pipe along `route`, with what runs in it; `bare` is the stream alone. `shade`: whether it throws a
+      shadow (one that comes from far over the picture does not: nobody would see what it is the shadow of) */
+  function pipe(parent, route, { r = PIPE.r, full = PIPE.flow / PIPE.r, bare = false, shade = true, ...look } = {}) {
     const len = route.getLength();
     const seg = Math.max(24, Math.round(len * 14));
     const tube = (radius, around = 28) => new THREE.TubeGeometry(route, seg, radius, around, false);
@@ -161,7 +168,7 @@ export function pipeKit(tones, clock) {
     if (bare) return { g, len };
     const shell = tube(r, 36);
     const front = new THREE.Mesh(shell, shellGlass);
-    front.castShadow = true;
+    front.castShadow = shade;
     front.renderOrder = 5;
     g.add(new THREE.Mesh(shell, inside), front);
     return { g, len };

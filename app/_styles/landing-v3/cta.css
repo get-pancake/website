@@ -185,3 +185,17 @@
      as in the hero and the menu's foot (135 + 16 + 135 = 286 in the card's 303 at 375); a card
      narrower than that (under ~362) stacks them, centred, through the base rule's wrap. */
 }
+/* On a phone held upright the whole card fits the screen with its words (2026-12-23; it was a screen by
+   itself, and the homepage's footer adds a rainbow right under it): the two bands stand 46k further out
+   than on the artboard, so each shows a third less, and the text comes 64px closer to both. */
+@media (max-width: 520px) {
+  .lp-cta__card {
+    padding-block: 160px;
+  }
+  .lp-cta__card .lp-cta__art--left {
+    transform: translate(85.1786%, -18.9815%) rotate(90deg);
+  }
+  .lp-cta__card .lp-cta__art--right {
+    transform: translate(90.1701%, -9.7222%) rotate(90deg);
+  }
+}

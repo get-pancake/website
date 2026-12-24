@@ -4,6 +4,7 @@ import Link from "next/link";
 import { LpFooter } from "@/components/sections/landing-v3/LpFooter";
 import { LpNav } from "@/components/sections/landing-v3/LpNav";
 import { SUPPORT_EMAIL, SUPPORT_EMAIL_URL } from "@/lib/contact";
+import { PRICING_PATH, SELF_SERVE } from "@/lib/offer";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 import { social } from "@/lib/social-meta";
 import "@/app/_styles/landing-v3.css";
@@ -80,6 +81,10 @@ export default function TermsOfServicePage() {
             our{" "}
             <Link href="/pricing" prefetch={false}>
               pricing page
+            </Link>
+            . Legacy research plan rates are{" "}
+            <Link href={`${PRICING_PATH}#${SELF_SERVE.anchor}`} prefetch={false}>
+              listed separately
             </Link>
             .
           </p>

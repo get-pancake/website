@@ -10,7 +10,7 @@ import { mesh, group, softShadow } from "@/components/sections/landing-v3/kitche
 import { clamp } from "@/components/sections/landing-v3/kitchen/util.js";
 import { bake } from "../base/bake.js";
 import { TONE, makeRobot, panel } from "../base/cast.js";
-import { PIPE, Route, pipeKit } from "../base/pipes.js";
+import { Route, pipeKit, socket } from "../base/pipes.js";
 import { createStage } from "../base/stage.js";
 import { blinks, lap, smooth, soft } from "../base/time.js";
 import { EL, windowOn } from "../base/view.js";
@@ -26,6 +26,9 @@ export const TOP = PAD.h + 0.03;
 const K = PAD.s / 2;
 export const VIEW = windowOn([[-K, 0, K], [K, 0, -K], [K, -0.5, K], [0, 5.1 / Math.cos(EL), 0]], 39 / 28, { axis: [0, 0, 0], pad: 1.04 });
 
+/** how high the pipe starts: over the top of the picture, at any place on the pad */
+const CEILING = 7.4;
+
 /** 0 to 1 from `a` to `b` */
 export const span = (t, a, b) => clamp((t - a) / (b - a));
 /** a piece comes in: it sets off softly, then it takes its time to stop */
@@ -35,39 +38,32 @@ export const pop = (u) => {
 };
 
 /** the pad, its pipe and the picture. `art(names)` loads the logos of those companies */
-export async function openCase(container, { logos, marks, tone, still, signal }) {
+export async function openCase(container, { logos, tone, still, signal }) {
   const stage = await createStage(container, { view: VIEW, still, signal, cover: [-5.6, 5.6, -5.2, 6], shadow: 608 });
   const { root, tex, breath, fixed } = stage;
   const s = PAD.s;
-  // the pipe comes up from the ground and goes down into the pad, so nothing is cut by the picture
+  // the pipe of the warehouse went into the floor (base/base.js): here it comes down from the ceiling,
+  // over the top of the picture, and plugs into the pad
   const foot = -K + 0.72;
-  const up = foot - 2.15;
-  const high = PAD.h + 1.5;
   const feed = 2.15;
   await fixed((g) => {
     softShadow(g, tex.slab, 0.2, 0.14, s + 1.7, s + 1.7, 0.27, 0.005);
     mesh(G.block(s, PAD.h, s, PAD.r, 0.12, 18), M.soft(C.ink10, 0.62), g);
     mesh(G.block(s - 0.52, 0.06, s - 0.52, PAD.r - 0.24, 0.022, 16), M.soft(tone.c10, 0.7), g, 0, PAD.h - 0.03, 0);
-    softShadow(g, tex.blob, up, feed, 1.9, 1.9, 0.36, 0.008); // it ends just before the picture's left edge
-    [
-      [up, 0],
-      [foot, PAD.h],
-    ].forEach(([x, h]) => {
-      mesh(G.puck(PIPE.r + 0.2, 0.2, 0.07, 48), M.soft(C.ink10, 0.55), g, x, h, feed);
-      mesh(G.puck(PIPE.r + 0.12, 0.22, 0.06, 48), M.soft(TONE.blue.c30, 0.5), g, x, h + 0.14, feed);
-    });
+    softShadow(g, tex.blob, foot + 0.1, feed - 0.05, 2, 2, 0.34, PAD.h + 0.045);
+    socket(g, foot, PAD.h, feed);
   });
 
   const clock = { value: 0 };
   const kit = pipeKit([TONE.yellow, TONE.pink, TONE.purple, TONE.green], clock);
-  const route = new Route([[up, 0.02, feed], [up, high, feed], [foot, high, feed], [foot, PAD.h, feed]], 0.8);
-  kit.pipe(root, route);
+  const route = new Route([[foot, CEILING, feed], [foot, PAD.h, feed]]);
+  kit.pipe(root, route, { shade: false });
   const run = kit.sparks(root, route);
   await breath();
   return {
     ...stage,
     kit,
-    art: (names) => loadLogos(names, (id) => (id.startsWith("mark-") ? marks[+id.slice(5)] : logos[id] || `/integrations/${id}.svg`), breath),
+    art: (names) => loadLogos(names, (id) => logos[id] || `/integrations/${id}.svg`, breath),
     /** what moves in every case; call it first */
     tick(t) {
       clock.value = t * CALM;

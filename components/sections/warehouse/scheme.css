@@ -107,10 +107,7 @@
 .lp .hs-base__tag b {
   font: 600 calc(var(--size) * 16) var(--lp-font-sans);
 }
-.hs-base__name {
-  display: none;
-}
-/* on a phone: the tags lower, to stay by the ore they name, and the names of the layers */
+/* on a phone: the tags lower, to stay by the ore they name */
 @container (max-width: 640px) { /* SMALL, in base/layout.js */
   .hs-base__tag {
     border-radius: 6px;
@@ -125,20 +122,6 @@
     height: max(13px, calc(var(--size) * 24));
     width: max(13px, calc(var(--size) * 24));
   }
-  .lp .hs-base__name {
-    border-radius: 5px;
-    color: var(--lp-ink-100);
-    display: block;
-    font: 600 max(12.5px, 2.9cqw) / 1 var(--lp-font-cond);
-    left: var(--x);
-    letter-spacing: -0.005em;
-    padding: max(2px, 0.55cqw) max(5px, 1.3cqw) max(3px, 0.75cqw);
-    position: absolute;
-    top: var(--y);
-    transform: translate(1cqw, -62%);
-    white-space: nowrap;
-    z-index: 1;
-  }
 }
 
 /* ── a use case: its scene (the block itself is in use-cases.css) ── */
@@ -151,7 +134,8 @@
 .hs-note {
   --on: 1;
   --up: 8px;
-  --left: clamp(4px, var(--x) - 50%, 100cqw - 100% - 4px); /* it stays in the picture */
+  --at: 50%; /* how far along it its tip is */
+  --left: clamp(4px, var(--x) - var(--at), 100cqw - 100% - 4px); /* it stays in the picture */
   align-items: center;
   background: #fff;
   border-radius: 11px;
@@ -189,9 +173,10 @@
   font-weight: 650;
   margin-right: 2px;
 }
-/* what your agent says of an account goes out to the left of it, clear of the window (cases/account.js) */
-.hs-note[data-tag^="account-next"] {
-  --left: clamp(4px, var(--x) - 86%, 100cqw - 100% - 4px);
+/* out to the left: what your agent says of an account, clear of the window (cases/account.js); what is new at
+   the customer beside your agent, and at the company that leaves, clear of what it says (upsell.js, tam.js) */
+.hs-note:is([data-tag^="account-next"], [data-tag^="up-full"]:is([data-tag$="-2"], [data-tag$="-5"], [data-tag$="-8"]), [data-tag="tam-3"]) {
+  --at: 86%;
 }
 .hs-note [data-words] {
   font-variant-numeric: tabular-nums;
@@ -217,28 +202,154 @@
 .hs-note[data-small="no"] {
   color: var(--lp-ink-90);
 }
-
-/* what a use case takes of the warehouse (Layers.tsx) */
-.lp .hs-from {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
+/* what your agent does about it, in the blue of its body */
+.hs-note[data-small="agent"] {
+  color: #fff;
+  z-index: 2;
 }
-.lp .hs-from > b {
-  border-radius: 6px;
-  color: var(--lp-ink-100);
-  font: 600 0.94em / 23px var(--lp-font-cond);
+.hs-note[data-small="agent"],
+.hs-note[data-small="agent"]::after {
+  background: var(--lp-blue-40);
+}
+/* what somebody asks it */
+.hs-note[data-small="ask"] {
+  color: var(--lp-text-on-inverted);
+}
+.hs-note[data-small="ask"],
+.hs-note[data-small="ask"]::after {
+  background: var(--lp-inverted-surface);
+}
+/* what a place is: its name, that never moves, and gives way to what is said over it */
+.hs-note[data-small="name"] {
+  --up: 0px;
+  background: color-mix(in srgb, #fff 72%, transparent);
+  border-radius: 7px;
+  box-shadow: none;
+  font-weight: 600;
   height: 24px;
-  letter-spacing: -0.005em;
-  padding: 0 7px;
+  padding: 0 8px;
+  transition: opacity 0.22s;
 }
-/* a very narrow phone has room for the layers, not for the words after them */
-@media (max-width: 359px) {
-  .lp .hs-from > span:last-child {
+.hs-note[data-small="name"]::after {
+  display: none;
+}
+/* beside the one who speaks, where there is no room over it */
+.hs-note[data-beside] {
+  --left: calc(var(--x) + 9px);
+  transform: translate(var(--left), calc(var(--y) - 50%));
+}
+.hs-note[data-beside]::after {
+  bottom: calc(50% - 5px);
+  left: -4px;
+}
+.lp .hs-note[data-small] :is(img, svg) {
+  height: 15px;
+  width: 15px;
+}
+/* the plan of the building beside your agent, clear of its name */
+@container (max-width: 640px) {
+  .hs-note[data-tag^="up-plan"] [data-more] {
     display: none;
   }
+}
+/* on a phone's small scene there is room for one thing at a time: what happened, what your agent does
+   (it is the only one with a bubble in blue, so it goes without its name), and what you get. The places go
+   without theirs where that tells it already */
+@container (max-width: 520px) {
+  .hs-note {
+    border-radius: 9px;
+    font-size: 12.5px;
+    height: 29px;
+    padding: 0 9px;
+  }
+  .hs-note[data-small] {
+    border-radius: 7px;
+    font-size: 12px;
+    height: 24px;
+    padding: 0 8px;
+  }
+  .hs-note[data-small="name"] {
+    border-radius: 6px;
+    font-size: 11.5px;
+    height: 20px;
+    padding: 0 6px;
+  }
+  .hs-note [data-more],
+  .hs-note:is([data-tag="agent"], [data-tag^="lead-way"], [data-tag^="contact-board"], [data-tag="contact-known"], [data-tag="churn-pool"], [data-tag="fan-stage"]) {
+    display: none;
+  }
+  .hs-note[data-small="agent"] > span::first-letter {
+    text-transform: uppercase;
+  }
+  /* clear of the robot, and of what it says */
+  .hs-note:is([data-tag^="market-"], [data-tag^="fan-"]):not([data-small="name"], [data-small="agent"]),
+  .hs-note:is([data-tag="lead-agent"], [data-tag="signal-3"]) {
+    --at: 78%;
+  }
+  .hs-note:is([data-tag^="up-full"], [data-tag="tam-3"]) {
+    --at: 92%;
+  }
+  .hs-note[data-tag="market-3"] {
+    --up: 1px;
+  }
+}
+
+/* the mark of a tool, or of a kind of news (Source.tsx) */
+.lp .hs-mark {
+  align-items: center;
+  aspect-ratio: 1;
+  display: inline-flex;
+  flex: none;
+  height: 20px;
+  justify-content: center;
+}
+.lp .hs-mark[data-from="posthog"] {
+  aspect-ratio: 1.6; /* it is much wider than it is high */
+}
+.lp .hs-mark :is(img, svg) {
+  display: block;
+  height: 100%;
+  object-fit: contain;
+  width: 100%;
+}
+.lp .hs-mark svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.3;
+}
+/* what the agent of a use case reads: one quiet line under its sentence, in one colour */
+.lp .hs-from {
+  align-items: center;
+  color: var(--lp-ink-90);
+  display: flex;
+  flex-wrap: wrap;
+  font: 400 15px / 20px var(--lp-font-sans);
+  gap: 6px 16px;
+  letter-spacing: -0.005em;
+  margin: 0;
+}
+.lp .hs-from > span {
+  flex-basis: 100%;
+  font-size: var(--lp-text-sm);
+}
+.lp .hs-from > b {
+  align-items: center;
+  color: var(--lp-text);
+  display: inline-flex;
+  font-weight: 500;
+  gap: 6px;
+  white-space: nowrap;
+}
+.lp .hs-from .hs-mark {
+  height: 17px;
+}
+.lp .hs-from img {
+  filter: grayscale(1) contrast(1.4);
+}
+.lp .hs-job .hs-from {
+  margin-top: 24px;
 }
 @media (max-width: 560px) {
   .hs-note {
@@ -277,42 +388,24 @@
   font-family: inherit;
 }
 
-/* ── the sections after the reasons ── the titles of the homepage are one size: the kitchen's, the
-   testimonials' and the offer's take the one of the use cases and of the sky (use-cases.css) */
-.lp :is(.lp-kitchen--sky .lp-kitchen__title, .lp-bento--sky .lp-bento__title, .lp-price--sky .lp-price-title) {
-  font-size: clamp(38px, 3.74vw, var(--lp-text-5xlg));
+/* ── the sections after the reasons ── the titles of the homepage are one size: the kitchen's and the
+   testimonials' take the one of the use cases and of the reasons (use-cases.css) */
+.lp :is(.lp-kitchen--sky .lp-kitchen__title, .lp-bento--sky .lp-bento__title) {
+  font-size: clamp(38px, 4.45vw, 64px);
   letter-spacing: -0.03em;
-  line-height: 1.1;
+  line-height: 1.05;
 }
 @media (max-width: 900px) {
-  .lp :is(.lp-kitchen--sky .lp-kitchen__title, .lp-bento--sky .lp-bento__title, .lp-price--sky .lp-price-title) {
-    font-size: clamp(27px, 8.5vw, 42px);
+  .lp :is(.lp-kitchen--sky .lp-kitchen__title, .lp-bento--sky .lp-bento__title) {
+    font-size: clamp(32px, 9.2vw, 52px);
   }
 }
-/* the testimonials after the kitchen: the same air over their title as over the others (the kitchen's
-   picture has some of its own under the board), and their height for when they are skipped (bento.css) */
 .lp-home .lp-bento--sky .lp-bento__title {
   margin-bottom: 56px;
-}
-.lp-home .lp-kitchen--sky + .lp-bento--sky > .lp-bento__inner {
-  padding-top: 16px;
-}
-@media (min-width: 1025px) {
-  .lp-home .lp-kitchen--sky + .lp-bento--sky > .lp-bento__inner {
-    padding-top: calc(var(--lp-air) - clamp(111px, 8.7vw, 146px)); /* rhythm.css, less what the picture leaves */
-  }
-  main.lp-home > .lp-kitchen--sky + .lp-bento--sky {
-    contain-intrinsic-size: auto calc(27px + var(--lp-air) + var(--lp-bento-grid-u, 1141) * min(1px, (100vw - 64px) / 1136));
-  }
 }
 @media (max-width: 900px) {
   .lp-home .lp-bento--sky .lp-bento__title {
     margin-bottom: 40px;
-  }
-}
-@media (max-width: 767px) {
-  .lp-home .lp-kitchen--sky + .lp-bento--sky > .lp-bento__inner {
-    padding-top: 64px;
   }
 }
 

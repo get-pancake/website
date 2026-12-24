@@ -193,8 +193,10 @@ Approved scheduler CTA IDs are:
 - `call_final`
 - `call_pricing_page`
 - `call_plays_hero` (2026-10-07, the /plays page)
-- `call_why` (2026-12-18, halfway down the homepage, under "What you get from one GTM warehouse")
-- `call_use_case_example` (2026-12-18, the use case pages, after the account example)
+- `call_why` (2026-12-18, halfway down the homepage, after the reasons)
+- `call_use_case_example` (2026-12-18, the use case pages, after the example)
+- `call_use_case_card` (2026-12-23, on each of the homepage's use case cards)
+- `call_product_start` (2026-12-23, the product page, after how to start)
 
 The old `trial_click`, `meeting_click`, onboarding, Slack, and subscription events are not part of the v2 funnel and must not be configured as v2 primary conversions.
 

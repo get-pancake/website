@@ -7,6 +7,7 @@ import { LpNewsletter } from "./LpNewsletter";
 import { CONNECT_PATHS } from "@/components/sections/guide-claude/connect-copy";
 import { GUIDE_PATH } from "@/components/sections/guide-claude/guide-copy";
 import { LpYcBadge } from "@/components/sections/landing-v3/LpYcBadge";
+import { PRODUCT_PATH } from "@/components/sections/warehouse/product/words";
 import { linksOfUseCases } from "@/components/sections/warehouse/use-cases/data";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { SUPPORT_PATH } from "@/lib/contact";
@@ -31,7 +32,7 @@ const COLUMNS: { id: string; title: string; links: FootLink[] }[] = [
     id: "product",
     title: "Product",
     links: [
-      { label: "How it works", href: "/#how-it-works" },
+      { label: "How it works", href: PRODUCT_PATH },
       { label: "Pricing", href: PRICING_PATH },
       { label: "Build vs. buy", href: COMPARE_PATH },
       // "Sign in" left on 2026-12-14 with every sign-in flow (LpNav)

@@ -1,6 +1,6 @@
 /**
- * The marks the homepage scheme shows. A named company carries only the visitor's own example data,
- * never a size, a date or a fact of theirs; nobody is named.
+ * The marks the pages about the warehouse show: the tools the data comes from, and the companies of the
+ * examples. Nobody is named: a person goes by their role.
  */
 
 const I = "/integrations";
@@ -12,6 +12,8 @@ export const MARKS = {
   hubspot: { name: "HubSpot", src: `${V}/hubspot.svg` },
   salesforce: { name: "Salesforce", src: `${I}/salesforce.svg` },
   attio: { name: "Attio", src: `${V}/attio.svg` },
+  gong: { name: "Gong", src: `${V}/gong.svg` },
+  intercom: { name: "Intercom", src: `${V}/intercom.svg` },
   posthog: { name: "PostHog", src: `${V}/posthog.svg` },
   analytics: { name: "Google Analytics", src: `${V}/google-analytics.svg` },
   stripe: { name: "Stripe", src: "/lp-scheme/stripe.svg" },
@@ -22,31 +24,36 @@ export const MARKS = {
 } as const;
 export type MarkId = keyof typeof MARKS;
 
-/** the companies' own marks */
-export const CO = {
-  Linear: `${I}/linear.svg`,
-  Notion: `${I}/notion.svg`,
-  Supabase: `${I}/supabase.svg`,
-  Webflow: `${I}/webflow.svg`,
-  Framer: `${I}/framer.svg`,
-  Brex: `${I}/brex.svg`,
-  Airtable: `${I}/airtable.svg`,
-  Miro: `${I}/miro.svg`,
-  Loom: `${I}/loom.svg`,
-  Perplexity: `${I}/perplexity.svg`,
+/**
+ * The companies of the examples, all of them here: the homepage's pictures, the use case pages, the Product
+ * page. Real ones that everybody knows, never an invented name (2026-12-23), a customer, or a tool Pancake
+ * connects. What an example says about them is made up, and the page says so; a funding round is a true one.
+ * What no company would want said of it (it goes quiet, it closes, it is sold) is about one that is gone. It
+ * has no logo to show: its letter stands for it, on one of the pastels, as in a CRM.
+ */
+const C = "/lp-scheme/co";
+export const COMPANIES = {
+  Airbnb: `${C}/airbnb.svg`,
+  Coinbase: `${C}/coinbase.svg`,
+  Discord: `${I}/discord.svg`,
+  Dropbox: `${I}/dropbox.svg`,
   Figma: `${I}/figma.svg`,
+  Instacart: `${C}/instacart.svg`,
+  Lovable: `${C}/lovable.svg`,
+  Netflix: `${C}/netflix.svg`,
+  Perplexity: `${I}/perplexity.svg`,
+  Reddit: `${I}/reddit.svg`,
+  Replit: `${C}/replit.svg`,
+  Shopify: `${I}/shopify.svg`,
+  Spotify: `${C}/spotify.svg`,
+  Twitch: `${C}/twitch.svg`,
   Vercel: `${I}/vercel.svg`,
-  Intercom: `${I}/intercom.svg`,
-  Mixpanel: `${I}/mixpanel.svg`,
-} as const;
-export type Company = keyof typeof CO;
-
-/** the layers of the warehouse, from the top: the names and the colours of its picture (Base.tsx), and
-    what each use case takes of them (UseCases.tsx) */
-export type Layer = "crm" | "product" | "billing" | "market";
-export const LAYERS: Record<Layer, { name: string; tone: string }> = {
-  crm: { name: "CRM", tone: "var(--lp-yellow-30)" },
-  product: { name: "Product", tone: "var(--lp-pink-30)" },
-  billing: { name: "Billing", tone: "var(--lp-purple-30)" },
-  market: { name: "Market data", tone: "var(--lp-green-20)" },
-};
+  /** the ones that are gone */
+  Blockbuster: ["B", "--lp-blue-20"],
+  Netscape: ["N", "--lp-green-20"],
+  Quibi: ["Q", "--lp-purple-20"],
+} as const satisfies Record<string, string | Letter>;
+/** `[letter, pastel]` */
+export type Letter = readonly [letter: string, pastel: string];
+export type Company = keyof typeof COMPANIES;
+export const isCompany = (name: string): name is Company => Object.prototype.hasOwnProperty.call(COMPANIES, name);

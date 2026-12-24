@@ -45,7 +45,7 @@ const config: GtmComparisonConfig = {
     { n: "03", title: "What to ask Pancake", body: "“Which new companies fit our target market and have no owner?”" },
   ],
   rows: [
-    { feature: "Core job", competitor: { text: "Live-web research, lists, and the plays you approve", mark: "yes" }, pancake: { text: "A revenue data warehouse that matches records and applies your sales rules", mark: "yes" } },
+    { feature: "Core job", competitor: { text: "Live-web research, lists and plays", mark: "yes" }, pancake: { text: "A revenue data warehouse that matches records and applies your sales rules", mark: "yes" } },
     { feature: "Live-web sources", competitor: { text: "Searches 50+ sources", mark: "yes" }, pancake: { text: "Eight ways a Play finds leads", mark: "yes" } },
     { feature: "Contact enrichment", competitor: { text: "Contact-data waterfalls", mark: "yes" }, pancake: { text: "Each search discovers, enriches, and qualifies leads", mark: "yes" } },
     { feature: "Content", competitor: { text: "Drafts posts and visuals on Pro and up", mark: "yes" }, pancake: { text: "Focused on outbound" } },

@@ -18,6 +18,6 @@ export const PROMPTS: readonly { id: string; text: string }[] = [
 export const STEP_ASK = {
   num: "03",
   title: "Ask",
-  intro: "Copy one, replace what's in brackets, send. Nothing changes until you approve it.",
+  intro: "Copy one, replace what's in brackets, send.",
   more: { href: USE_CASES_PATH, label: "All use cases" },
 } as const;

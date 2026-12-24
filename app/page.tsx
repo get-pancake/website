@@ -12,6 +12,7 @@ import { LpKitchen } from "@/components/sections/landing-v3/LpKitchen";
 import { LpMarquee } from "@/components/sections/landing-v3/LpMarquee";
 import { LpNav } from "@/components/sections/landing-v3/LpNav";
 import { LpTabTitle } from "@/components/sections/landing-v3/LpTabTitle";
+import { LpWave } from "@/components/sections/landing-v3/LpWave";
 import { VISION_BOTTLE } from "@/components/sections/landing-v3/lp-vision-data";
 import { Base } from "@/components/sections/warehouse/Base";
 import { USE_CASES_PATH } from "@/components/sections/warehouse/use-cases/data";
@@ -72,8 +73,8 @@ const softwareApplicationJsonLd = {
   url: SITE_ORIGIN,
   description: SITE_DESCRIPTION,
   featureList: [
-    "One live GTM warehouse for CRM, product, billing and market data, with one history per account",
-    "Matching across CRM records, product activity and market signals",
+    "One live GTM warehouse for your tools and 50+ data providers, with one history per account",
+    "Every record matched to one company and one person",
     "An account priority from fit, product activity and signals, with its reasons",
     "Plays that start when a signal fires or run on your schedule",
     "A shared Brain with your ICP, business rules and definitions",
@@ -91,9 +92,9 @@ const softwareApplicationJsonLd = {
 };
 
 // The warehouse homepage (2026-12-16): one picture of what Pancake does (the data comes in, is put
-// together in layers, and feeds your agents, your CRM and your apps), six use cases shown one at a
-// time, the bottle (what we believe), the four reasons to have a warehouse, then the kitchen, what
-// customers say and the offer.
+// together in layers, and feeds your agents, your CRM and your apps), five use cases on cards that go
+// over one another, the bottle (what we believe), the five reasons to have a warehouse, then the
+// kitchen, what customers say and the offer.
 // Static: no searchParams prop. Off this page, their files kept: the window under the hero
 // (LpVisionCurtain), the 1-2-3 (LpVisionSteps) and the four features (LpVision).
 export default function Home() {
@@ -121,15 +122,14 @@ export default function Home() {
       {/* what we believe, on either side of a bottle's neck: a lot goes in, a drop comes out. The
           clouds answer it. It opens the sky */}
       <LpBanner id="manifesto" left={VISION_BOTTLE.left} right={VISION_BOTTLE.right} />
-      {/* the sky: why a warehouse, a kitchen that runs by itself against one without it, what
-          customers say, and the pricing in the closing card on the sky's cream hill */}
+      {/* the sky: why a warehouse, a kitchen that runs by itself against one without it, and what
+          customers say: it ends behind their first cards */}
       <Why sky />
       <LpKitchen sky />
       <LpBento sky />
-      {/* the card with a rainbow on each side (2026-12-21, in place of the wave): what the price
-          covers, how you pay, the demo and the plans */}
+      {/* the card with a rainbow on each side: what the price covers, how you pay, the demo and the
+          plans. Then the rainbow upside down, over the footer */}
       <LpCta
-        sky
         id="pricing"
         title={CLOSING.homeTitle}
         body={OFFER.lede}
@@ -145,6 +145,7 @@ export default function Home() {
           </>
         }
       />
+      <LpWave />
       <LpFooter />
     </main>
   );

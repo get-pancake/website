@@ -1,6 +1,6 @@
 // Never miss a lead. Three ways in: your posts, your site, your trial. One person at a time comes
-// through a gate and walks down its lane. Your agent sees every one of them: the place under that
-// person turns green. The places fill up, then the next round starts.
+// through a gate and walks down its lane. Your agent sees every one of them and adds them to your CRM: the
+// place under that person turns green. The places fill up, then the next round starts.
 
 import * as THREE from "three";
 import { C } from "@/components/sections/landing-v3/kitchen/palette.js";
@@ -101,7 +101,7 @@ export async function createLeads(container, options) {
   const leads = LEADS.map((lead, i) => {
     const z = ROWS[lead.row];
     const place = mesh(G.puck(0.6, 0.1, 0.04, 44), M.soft(C.ink0, 0.55), root, lead.x, TOP + 0.04, z);
-    const who = makePerson({ tone: lead.tone, scale: 0.94, az: AZ }, tex);
+    const who = makePerson({ scale: 0.94, az: AZ }, tex);
     root.add(who.root);
     const far = z - BACK - 0.2;
     return { ...lead, ...who, i, z, far, long: 0.55 + far * 0.24, skin: dye(place), look: clamp(Math.atan2(lead.x - HOST[0], z - HOST[1]) - AZ, -0.5, 0.55) };
@@ -133,14 +133,17 @@ export async function createLeads(container, options) {
       g.scale.setScalar(0.94 * Math.max(size, 0.01));
       skin(C.ink0, TONE.green.c30, seen);
       const at = [x, TOP + 1.22, g.position.z];
-      stage.tag(`lead-${i}`, ...at, Math.min(span(a, 1.1, 1.35), 1 - span(a, 3.1, 3.3)));
+      stage.tag(`lead-${i}`, ...at, Math.min(span(a, 0.9, 1.15), 1 - span(a, 3.1, 3.3)));
       stage.tag(`lead-new-${i}`, ...at, Math.min(span(a, 3.45, 3.7), 1 - span(a, STEP - 0.2, STEP)));
     }
     // it turns to the one who comes
     const n = clamp(Math.floor(v / STEP), 0, leads.length - 1);
     const u = v - n * STEP;
     robot(t, { y: TOP + 0.2, face: AZ, look: lerp(n ? leads[n - 1].look : 0.3, leads[n].look, soft(u, 0.1, 0.8)) });
-    stage.tag("leads-none", HOST[0], TOP + 2.0, HOST[1]);
+    stage.tag("lead-agent", HOST[0], TOP + 2.0, HOST[1], Math.min(span(u, 1.7, 1.95), 1 - span(u, 4.2, 4.4)));
+    stage.tag("agent", HOST[0] + 0.62, TOP + 0.05, HOST[1] + 0.62);
+    stage.tag("lead-place", 0.55, TOP, 4.35);
+    LANES.forEach(({ x }, i) => stage.tag(`lead-way-${i}`, x + 0.1, TOP + 1.62, BACK + 0.02));
   }
   return stage.play(draw, { ...options, round: (t) => Math.floor(t / LOOP) });
 }

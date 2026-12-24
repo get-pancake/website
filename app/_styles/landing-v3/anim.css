@@ -91,6 +91,11 @@
   transform: scale(var(--lp-fit, tan(atan2(100cqw, 1654px))));
   width: 1654px;
 }
+.lp-anim-canvas--wave {
+  height: 480px;
+  transform: scale(var(--lp-fit, tan(atan2(100cqw, 1253px))));
+  width: 1253px;
+}
 .lp-anim-canvas--cta-left {
   height: 432px;
   transform: scale(var(--lp-fit, tan(atan2(100cqw, 560px))));
@@ -119,6 +124,12 @@
   left: -272px;
   top: 0;
   width: 2622px;
+}
+.lp-anim-box--wave {
+  height: 480px;
+  left: 0;
+  top: 0;
+  width: 1253px;
 }
 .lp-anim-box--cta-right {
   height: 2622px;
@@ -188,6 +199,8 @@
 .lp-cta__art .lp-anim-spin--ccw,
 .lp-price-art .lp-anim-spin--cw,
 .lp-price-art .lp-anim-spin--ccw,
+.lp-wave .lp-anim-spin--cw,
+.lp-wave .lp-anim-spin--ccw,
 .lp-hero-art .lp-anim-spin--cw,
 .lp-hero-art .lp-anim-spin--ccw {
   animation: none;
@@ -395,7 +408,8 @@
    without JavaScript, who never gets a canvas, gets the artboard from a
    <noscript> style (LpPricing, LpCta). */
 .lp-cta__art .lp-anim-box,
-.lp-price-art .lp-anim-box {
+.lp-price-art .lp-anim-box,
+.lp-wave .lp-anim-box {
   visibility: hidden;
 }
 [data-lp-gl-off] .lp-anim-box {

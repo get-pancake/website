@@ -7,6 +7,7 @@ import { useEffect, useRef } from "react";
 const HOVER_RATE = 0.3;
 const SLOW_MS = 450;
 const RESUME_MS = 700;
+const NEAR = "600px";
 
 /**
  * The logo strip's hover slow-down. It used to be the strip's pause button too
@@ -20,10 +21,25 @@ const RESUME_MS = 700;
  * up on every pointer event: the freeze drops and recreates them on phones,
  * and a recreated one starts back at full speed.
  *
+ * It also tells a strip that comes far below the first screen (LpMarquee's
+ * `later`) when to load its logos: NEAR ahead of the screen.
+ *
  * Renders a hidden hook, only to find its strip. (The name stays: one import.)
  */
 export function LpMarqueePause() {
   const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const far = ref.current?.closest<HTMLElement>(".lp-marquee[data-far]");
+    if (!far) return;
+    const near = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      far.removeAttribute("data-far");
+      near.disconnect();
+    }, { rootMargin: NEAR });
+    near.observe(far);
+    return () => near.disconnect();
+  }, []);
 
   useEffect(() => {
     const strip = ref.current?.closest<HTMLElement>(".lp-marquee");

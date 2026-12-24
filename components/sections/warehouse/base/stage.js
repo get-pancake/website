@@ -275,6 +275,12 @@ export async function createStage(container, { view, still = false, signal, ligh
 
   const [left, right, bottom, top] = view;
   const camera = new THREE.OrthographicCamera(left, right, top, bottom, 1, 220);
+  /** the picture shows another part of the scene: its tags follow (base/tour.js) */
+  const aim = (next) => {
+    view = next;
+    [camera.left, camera.right, camera.bottom, camera.top] = next;
+    camera.updateProjectionMatrix();
+  };
   camera.position.set(Math.sin(AZ) * Math.cos(EL), Math.sin(EL), Math.cos(AZ) * Math.cos(EL)).multiplyScalar(90);
   camera.lookAt(0, 0, 0);
   camera.updateMatrixWorld();
@@ -323,25 +329,32 @@ export async function createStage(container, { view, still = false, signal, ligh
       scheme.css keeps it inside the picture */
   const tags = new Map();
   ends.push(() => tags.forEach((q) => q && (q.el.style.cssText = q.css)));
+  const set = (q, key, value) => {
+    if (q[key] === value) return;
+    q[key] = value;
+    q.el.style.setProperty(key, value);
+  };
   function tag(name, x, y, z, on = 1) {
     if (!tags.has(name)) {
       const el = container.querySelector(`[data-tag="${name}"]`);
-      tags.set(name, el && { el, css: el.style.cssText });
+      tags.set(name, el && { el, css: el.style.cssText, name: el.dataset.small === "name" });
     }
     const q = tags.get(name);
     if (!q) return;
-    const set = (key, value) => {
-      if (q[key] === value) return;
-      q[key] = value;
-      q.el.style.setProperty(key, value);
-    };
-    const show = on > 0.01;
-    set("visibility", show ? "visible" : "hidden");
-    if (!show) return;
+    q.on = on > 0.01 ? +on.toFixed(3) : 0;
+    set(q, "visibility", q.on ? "visible" : "hidden");
+    if (!q.on) return;
     const [a, b] = inWindow([x, y, z], view);
-    set("--x", `${(a * 100).toFixed(3)}cqw`);
-    set("--y", `${(b * 100).toFixed(3)}cqh`);
-    set("--on", `${+on.toFixed(3)}`);
+    set(q, "--x", `${(a * 100).toFixed(3)}cqw`);
+    set(q, "--y", `${(b * 100).toFixed(3)}cqh`);
+    if (!q.name) set(q, "--on", `${q.on}`);
+  }
+  /** the name of a place gives way to what is said over it, a little before they touch (scheme.css fades it) */
+  function giveWay() {
+    const here = [...tags.values()].filter((q) => q?.on);
+    const said = here.filter((q) => !q.name && q.on > 0.1).map((q) => q.el.getBoundingClientRect());
+    const boxes = here.filter((q) => q.name).map((q) => [q, q.el.getBoundingClientRect()]);
+    for (const [q, a] of boxes) set(q, "--on", said.some((b) => a.left < b.right + 2 && b.left < a.right + 2 && a.top < b.bottom + 2 && b.top < a.bottom + 2) ? "0" : `${q.on}`);
   }
 
   /** the words of a tag that go with the scene (`data-words`) */
@@ -361,6 +374,7 @@ export async function createStage(container, { view, still = false, signal, ligh
   async function play(draw, { time = 0, round = () => 0 } = {}) {
     let now = time;
     let going = 0; // it sets off softly from its still
+    let beat = 0;
     let size = "";
     const render = (eye = camera) => renderer.render(scene, eye);
     function fit() {
@@ -454,12 +468,14 @@ export async function createStage(container, { view, still = false, signal, ligh
         now = next;
         draw(now);
         render();
+        if ((beat += dt) > 0.1) giveWay(beat = 0);
       },
       seek(t) {
         now = t;
         fit();
         draw(now);
         render();
+        giveWay();
       },
       /** back to its first moment, for the next time it is in front */
       rewind() {
@@ -518,5 +534,5 @@ export async function createStage(container, { view, still = false, signal, ligh
     await drawn(renderer); // the next scene finds the card free
     return api;
   }
-  return { root, tex: shades, breath: pause, fixed, tag, say, play };
+  return { root, tex: shades, breath: pause, fixed, tag, say, play, aim };
 }

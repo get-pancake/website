@@ -7,18 +7,20 @@ Added September 15, 2026 for the founder-requested carousel below the homepage h
 
 The visual reference is [brain.getpancake.ai](https://brain.getpancake.ai/): solid plum (`--lp-ink-100`), alpha masks, 14px optical letter bodies, 48px gaps, 0.85 mobile scale, continuous linear leftward movement, and 10% edge fades. The twelve-logo sequence is approximately 2049.0px on desktop and 1820.9px on mobile (eleven logos: 1857.2 / 1657.9, before Vector Legal on October 13, 2026: a 143.8px mark and its 48px gap). Its 59.7s / 43.7s durations preserve the reference's approximately 34.3 / 41.7px per second. Reduced motion displays all twelve marks in a static wrapping row.
 
+The strip is on more pages since December 23, 2026, so its heaviest files were made lighter that day, same drawing and same shape: `praxis`, `vector-legal` and `requesty` were four to eleven times wider than they are shown and are now about three times, and the paths of `kinro.svg` have one decimal. The PNG files of the first two stay in the folder for places outside the site that may point to them. The boxes below are the originals'.
+
 ## Sources
 
 | File | Official source / acquisition | Artwork box |
 | --- | --- | --- |
 | kong.svg | [Kong](https://konghq.com), the konghq.com header SVG (gorilla mark + wordmark), paths unchanged, fill set to black for the mask; added September 30, 2026 (paying customer). Body bounds = the lowercase "ong" (14.2–31.17 of 40) | 126 × 40 |
 | hyperspell.svg | [Hyperspell](https://hyperspell.com), copied from the current brain landing | 577 × 91 |
-| vector-legal.png | [Vector Legal](https://www.vectorlegal.com): their site has no wordmark file, its header draws a 96px "VL" icon (`/assets/logo-96-…webp`) next to the name set as live text in Timeless Serif Light. Composed October 13, 2026 from those two (founder: "do it"), at the header's own proportions (icon 24, gap 10, name 18.5, 1 lower), without the trademark sign, as one alpha mask. The font file is not in this repository. Replace with their official artwork if they send one. Body bounds = the capital V | 1111 × 151 |
+| vector-legal.webp | [Vector Legal](https://www.vectorlegal.com): their site has no wordmark file, its header draws a 96px "VL" icon (`/assets/logo-96-…webp`) next to the name set as live text in Timeless Serif Light. Composed October 13, 2026 from those two (founder: "do it"), at the header's own proportions (icon 24, gap 10, name 18.5, 1 lower), without the trademark sign, as one alpha mask. The font file is not in this repository. Replace with their official artwork if they send one. Body bounds = the capital V | 1111 × 151 |
 | agentmail.svg | Current [brain landing](https://brain.getpancake.ai/logos/agentmail.svg) | 1986 × 363 |
 | fleet.png | [Fleet](https://fleet.co/en), [official CDN asset](https://res.cloudinary.com/fleet-co/image/upload/c_scale,w_240/fleet_newLogo_wdsjyf?_a=ATRSRkS0), exported with Codex Browser | 240 × 91 |
 | requesty.avif | [Requesty](https://www.requesty.ai/), header logo_requesty_dark.png served as AVIF through its Next image endpoint, exported with Codex Browser | 1515 × 463 |
 | alpic.svg | [Alpic](https://alpic.ai/), official footer SVG background; vector path retained, transparent bounding path omitted | 266.246 × 52.146 |
-| praxis.png | [Praxis](https://runpraxis.ai), alpha asset copied from the current brain landing | 1392 × 370 |
+| praxis.webp | [Praxis](https://runpraxis.ai), alpha asset copied from the current brain landing | 1392 × 370 |
 | kinro.svg | [Kinro brand logos](https://kinro.com/brand/logos), current jaguar and caps mark copied from the brain landing | 1308 × 356 |
 | covera.png | Covera's YC profile alpha asset, copied from the current brain landing | 188 × 40 |
 | spacefill.svg | [Spacefill](https://spacefill.com/fr/a-propos/), official footer SVG with unchanged paths, exported with Codex Browser | 192 × 33 |

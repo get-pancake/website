@@ -1,0 +1,35 @@
+/* ── the warehouse in small (House.tsx): how wide it is (--side) and how far each floor stands under the
+   one before it (--step) come from the block it is in ── */
+.lp .uc-house {
+  height: calc(var(--side) * 0.54 + var(--step) * 3);
+  position: relative;
+  width: var(--side);
+}
+.lp .uc-house > img {
+  display: block;
+  height: var(--side);
+  left: 0;
+  max-width: none;
+  position: absolute;
+  top: calc(var(--side) * -0.23 + var(--step) * var(--from-top));
+  width: var(--side);
+  z-index: calc(4 - var(--from-top));
+}
+/* what lies on its top floor: a mark on each block, flat, as the block is seen */
+.lp .uc-house > span {
+  align-items: center;
+  aspect-ratio: 1;
+  border-radius: 20%;
+  display: flex;
+  justify-content: center;
+  left: calc(var(--x) * 100%);
+  position: absolute;
+  top: calc(var(--side) * (var(--y) - 0.23));
+  transform: translate(-50%, -50%) matrix(0.7071, 0.4082, -0.7071, 0.4082, 0, 0);
+  width: 23.7%;
+  z-index: 5;
+}
+.lp .uc-house .hs-mark {
+  height: 64%;
+  width: 64%;
+}

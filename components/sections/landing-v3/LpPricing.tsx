@@ -12,7 +12,7 @@ import { OFFER } from "@/lib/offer";
  * The title, the sentence and the two buttons (the demo, then the plans) come from lib/offer.ts.
  *
  * `sky`: the section above ends in the blue sky, so this one opens on the sky's cream hill. The
- * homepage used it from 2026-12-15 to 2026-12-21; it now ends on the closing card (LpCta sky).
+ * homepage used it from 2026-12-15 to 2026-12-21; it now ends on the closing card.
  */
 
 /** No JS: no canvas will ever draw the rainbow and nothing sets [data-lp-gl-off],

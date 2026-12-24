@@ -19,7 +19,7 @@ const SEAT = 2.36; // how far from the middle of it they stand
 /** the places, round the table: those you know, and the two that are empty, in the order they fill */
 const KNOWN = [72, 144, 216];
 const MISSING = [288, 0];
-const ACCOUNTS = ["mark-3", "mark-5"];
+const ACCOUNTS = ["Airbnb", "Reddit"];
 const LOOP = STEP * MISSING.length + 1.4; // an account
 const BOARD = { x: 1.62, z: -3.15, w: 4.6, h: 2.86, d: 0.3 };
 const [COLS, LINES] = [4, 2];
@@ -30,6 +30,7 @@ const FOUND = [
   [1, 6],
 ];
 const HOST = [-2.15, -2.6];
+const KNOWS = [-1.5, TOP, 4.3]; // the name of those you know
 const FACES = [TONE.yellow, TONE.pink, TONE.purple, TONE.blue, TONE.pink, TONE.yellow, TONE.blue, TONE.purple];
 
 const at = (deg) => [TABLE.x + Math.cos(deg * DEG) * SEAT, TABLE.z + Math.sin(deg * DEG) * SEAT];
@@ -80,14 +81,14 @@ export async function createContacts(container, options) {
     const [x, z] = at(deg);
     return dye(mesh(G.puck(0.64, 0.1, 0.04, 44), M.soft(C.ink0, 0.55), root, x, TOP, z));
   };
-  const person = (tone, scale = 0.94) => {
-    const who = makePerson({ tone, scale, az: AZ }, tex);
+  const person = (scale = 0.94) => {
+    const who = makePerson({ scale, az: AZ }, tex);
     root.add(who.root);
     return who;
   };
   KNOWN.forEach((deg) => place(deg)(C.ink0, TONE.green.c30, 1));
-  const known = KNOWN.map((deg) => ({ ...person(TONE.yellow), spot: at(deg) }));
-  const missing = MISSING.map((deg) => ({ ...person(TONE.pink), spot: at(deg), skin: place(deg) }));
+  const known = KNOWN.map((deg) => ({ ...person(), spot: at(deg) }));
+  const missing = MISSING.map((deg) => ({ ...person(), spot: at(deg), skin: place(deg) }));
   await breath();
   const robot = agent(root, tex, HOST, C.yellow30, 1.16);
 
@@ -124,13 +125,17 @@ export async function createContacts(container, options) {
       skin(C.ink0, TONE.green.c30, done);
       const id = `${round}-${k}`;
       stage.tag(`contact-${id}`, spot[0], TOP + 0.5, spot[1], Math.min(span(u, 0.25, 0.5), 1 - span(u, there - 0.75, there - 0.55)));
+      stage.tag(`contact-agent-${id}`, HOST[0], TOP + 2.02, HOST[1], Math.min(span(u, 1.5, 1.75), 1 - span(u, there + 0.6, there + 0.8)));
       stage.tag(`contact-found-${id}`, spot[0], TOP + 1.2, spot[1], Math.min(span(u, there + 0.15, there + 0.4), k ? 1 : 1 - span(u, STEP - 0.2, STEP)));
     });
     // those of the other account are away
-    ACCOUNTS.forEach((_, r) => r !== round && missing.forEach((_, k) => ["contact", "contact-found"].forEach((name) => stage.tag(`${name}-${r}-${k}`, 0, 0, 0, 0))));
+    ACCOUNTS.forEach((_, r) => r !== round && missing.forEach((_, k) => ["contact", "contact-agent", "contact-found"].forEach((name) => stage.tag(`${name}-${r}-${k}`, 0, 0, 0, 0))));
     tiles.forEach((tint, i) => (lit[i][1] > 0 ? tint(TONE.pink.c30, TONE.green.c30, lit[i][1]) : tint(C.ink20, TONE.pink.c30, lit[i][0])));
+    stage.tag("agent", HOST[0] + 0.62, TOP + 0.05, HOST[1] + 0.62);
+    stage.tag("contact-known", ...KNOWS);
     const n = Math.min(Math.floor(v / STEP), MISSING.length - 1);
     const u = v - n * STEP;
+    ACCOUNTS.forEach((_, r) => stage.tag(`contact-board-${r}`, BOARD.x + 0.25, TOP + BOARD.h + 0.5, BOARD.z, r === round ? 1 : 0));
     robot(t, { y: TOP + 0.22, face: AZ, look: lerp(0.05, 0.62, soft(u, 0.9, 1.4) * (1 - soft(u, 2.3, 2.9))) });
   }
   return stage.play(draw, { ...options, round: (t) => Math.floor(t / LOOP) });

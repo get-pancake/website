@@ -25,11 +25,11 @@ const LOGOS: CustomerLogo[] = [
   { name: "Fleet", file: "fleet.png", ratio: 240 / 91, body: [35 / 91, 70 / 91] },
   { name: "Requesty", file: "requesty.avif", ratio: 1515 / 463, body: [144 / 463, 297 / 463] },
   { name: "Alpic", file: "alpic.svg", ratio: 266.246 / 52.146, body: [0.14, 0.86] },
-  { name: "Praxis", file: "praxis.png", ratio: 1392 / 370, body: [0.24, 0.755], yc: true },
+  { name: "Praxis", file: "praxis.webp", ratio: 1392 / 370, body: [0.24, 0.755], yc: true },
   { name: "Kinro", file: "kinro.svg", ratio: 1308 / 356, body: [0.25, 0.75], yc: true },
   // Vector Legal (vectorlegal.com, YC W26), founder 2026-10-13. Their header lockup, composed:
   // the site has no wordmark file (docs/public-assets/logos/customers/README.md); body = the capital V.
-  { name: "Vector Legal", file: "vector-legal.png", ratio: 1111 / 151, body: [0.079, 0.795], yc: true },
+  { name: "Vector Legal", file: "vector-legal.webp", ratio: 1111 / 151, body: [0.079, 0.795], yc: true },
   { name: "Covera", file: "covera.png", ratio: 188 / 40, body: [0.32, 0.995], yc: true },
   { name: "Spacefill", file: "spacefill.svg", ratio: 192 / 33, body: [0.2411, 0.7591] },
   { name: "Kardinal", file: "kardinal.svg", ratio: 152 / 24, body: [0.23, 0.83] },
@@ -65,17 +65,20 @@ const COPY_COUNT = 4;
 const LABEL = "Trusted by 390+ companies";
 
 /**
- * `labelled` (homepage only, Figma V2 4911:371): the strip moves under the demo window and
+ * `labelled` (the homepage, and /pricing since 2026-12-23, Figma V2 4911:371): the strip moves under the demo window and
  * gains the "Trusted by many" line, in a vertical frame (pad 8, gap 8, label 16 + slot 90 =
  * 130). Opt-in: /for (VxPage) keeps the bare strip, and /demo shows a still set of its own
  * (DemoTrustBand, 2026-12-16). The `.lp-marquee__slot` wrapper is rendered for every consumer:
  * it is the pause button's containing block (its top: 50% stays the logo row's centre whether
  * or not a label sits above) and an unlabelled slot is a plain relative block, so their layout
  * is unchanged.
+ *
+ * `later` (/pricing and /product, 2026-12-23): the strip comes well below the first screen there, so
+ * its logos wait until it gets near (LpMarqueePause takes `data-far` off), as a lazy picture does.
  */
-export function LpMarquee({ labelled = false }: { labelled?: boolean } = {}) {
+export function LpMarquee({ labelled = false, later = false }: { labelled?: boolean; later?: boolean } = {}) {
   return (
-    <section className={labelled ? "lp-marquee lp-marquee--labelled" : "lp-marquee"} aria-label="Customers">
+    <section className={labelled ? "lp-marquee lp-marquee--labelled" : "lp-marquee"} aria-label="Customers" data-far={later ? "" : undefined}>
       {labelled && <p className="lp-marquee__label">{LABEL}</p>}
       <div className="lp-marquee__slot">
         <div className="lp-marquee__band">
@@ -98,7 +101,7 @@ export function LpMarquee({ labelled = false }: { labelled?: boolean } = {}) {
       </div>
       <ul className="lp-sr-only">
         {LOGOS.map((logo) => (
-          <li key={logo.name}>{logo.name}{logo.yc ? " — Y Combinator" : ""}</li>
+          <li key={logo.name}>{logo.name}{logo.yc ? " (Y Combinator)" : ""}</li>
         ))}
       </ul>
     </section>

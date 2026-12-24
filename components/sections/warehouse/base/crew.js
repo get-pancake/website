@@ -77,10 +77,10 @@ const AWAY = [1.8, 2.7]; // it pulls the cart off the layer
 const LEAVE = 2.3; // and goes down
 
 /** builds the four porters; returns their `draw(t)` */
-export async function buildCrew({ root, tex, breath }, kinds) {
+export async function buildCrew({ root, tex, breath }, tones) {
   const line = M.soft(C.plum, 0.5);
   const porters = [];
-  for (const [i, { tone }] of kinds.entries()) {
+  for (const [i, tone] of tones.entries()) {
     const who = makeAstronaut({ tone, scale: WHO });
     const cart = makeCart(tone);
     cart.root.scale.setScalar(CART);

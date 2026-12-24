@@ -7,7 +7,7 @@
  *   node scripts/home-scheme-stills.mjs            # every still
  *   node scripts/home-scheme-stills.mjs churn      # only that one
  *   node scripts/home-scheme-stills.mjs pieces     # the small things alone (public/lp-scheme/piece)
- *   node scripts/home-scheme-stills.mjs pieces robot person-pink   # only those, new ones too
+ *   node scripts/home-scheme-stills.mjs pieces robot floor-pink   # only those, new ones too
  *
  * Run it after a change to a scene, with the site running (npm run dev). ORIGIN says where, if it
  * is not http://localhost:3000. A still is the picture of one moment (`at`, in stills.json), and the
@@ -33,9 +33,14 @@ const PIECES = join(ROOT, "public/lp-scheme/piece");
 const NOTES = join(ROOT, "components/sections/warehouse/stills.json");
 const ORIGIN = process.env.ORIGIN || "http://localhost:3000";
 const QUALITY = 0.82;
-/** the main scene for a sharp screen, for a plain one and for a phone (where it has no name plates:
-    SMALL, in base/layout.js); the use cases for a computer and for a phone */
-const SIZES = (id) => (id === "base" ? [["base", 1280, 2], ["base-1280", 1280, 1], ["base-small", 640, 2]] : [[id, 960, 2], [`${id}-1280`, 640, 2]]);
+/** the main scene for a sharp screen, for a plain one and for a phone; the steps of the product page's tour (base/tour.js) and the use cases for a
+    computer and for a phone */
+const TOUR = /^tour-(\d)$/;
+const SIZES = (id) =>
+  id === "base" ? [["base", 1280, 2], ["base-1280", 1280, 1], ["base-small", 640, 2]] : TOUR.test(id) ? [[id, 760, 2], [`${id}-small`, 400, 2]] : [[id, 960, 2], [`${id}-1280`, 640, 2]];
+/** the scene that draws it, and how the page that shows it alone calls it */
+const sceneOf = (id) => (TOUR.test(id) ? "tour" : id);
+const asked = (id) => (id === "base" ? "" : TOUR.test(id) ? `tour=${id.match(TOUR)[1]}&` : `case=${id}&`);
 
 const fail = (message) => {
   console.error(`home-scheme-stills: ${message}`);
@@ -68,9 +73,9 @@ for (const id of wanted) {
     const problems = [];
     page.on("pageerror", (error) => problems.push(error.message));
     try {
-      await page.goto(`${ORIGIN}/lp-dev/home-scheme?${id === "base" ? "" : `case=${id}&`}t=${notes[id].at}`, { timeout: 120_000 });
+      await page.goto(`${ORIGIN}/lp-dev/home-scheme?${asked(id)}t=${notes[id].at}`, { timeout: 120_000 });
       await page.addStyleTag({ content: `:is(.hs-base__stage, .hs-scene) { width: ${width}px !important }` });
-      await page.waitForFunction((scene) => window.__scenes?.[scene], id, { timeout: 180_000 });
+      await page.waitForFunction((scene) => window.__scenes?.[scene], sceneOf(id), { timeout: 180_000 });
       const { webp, tags } = await page.evaluate(
         async ([scene, at, quality]) => {
           window.__scenes[scene].seek(at);
@@ -78,15 +83,15 @@ for (const id of wanted) {
           const shown = [...box.querySelectorAll("[data-tag]")].filter((tag) => tag.style.visibility === "visible");
           return {
             webp: box.querySelector("canvas").toDataURL("image/webp", quality).split(",")[1],
-            tags: Object.fromEntries(shown.map(({ dataset, style }) => [dataset.tag, ["--x", "--y", "--on"].map((key) => parseFloat(style.getPropertyValue(key)))])),
+            tags: Object.fromEntries(shown.map((tag) => [tag.dataset.tag, [...["--x", "--y", "--on"].map((key) => parseFloat(tag.style.getPropertyValue(key))), ...[...tag.querySelectorAll("[data-words]")].map((words) => words.textContent)]])),
           };
         },
-        [id, notes[id].at, QUALITY],
+        [sceneOf(id), notes[id].at, QUALITY],
       );
       if (problems.length) throw new Error(problems[0]);
       const bytes = Buffer.from(webp, "base64");
       writeFileSync(join(OUT, `${name}.webp`), bytes);
-      if (id !== "base") notes[id].tags = tags;
+      if (id !== "base" && !TOUR.test(id)) notes[id].tags = tags;
       console.log(`${`${name}.webp`.padEnd(18)} ${width * scale} px  ${Math.round(bytes.length / 1024)} kB  ${Object.keys(tags).join(", ")}`);
     } catch (error) {
       errors++;
@@ -97,16 +102,16 @@ for (const id of wanted) {
 }
 const pieces = process.argv.slice(3).length ? process.argv.slice(3) : readdirSync(PIECES).map((file) => file.replace(".webp", ""));
 for (const name of alone ? pieces : []) {
-  const context = await browser.newContext({ viewport: { width: 700, height: 600 }, deviceScaleFactor: name === "robot" ? 1.2 : 0.8 });
+  const context = await browser.newContext({ viewport: { width: 700, height: 600 }, deviceScaleFactor: name.startsWith("floor-") ? 1.4 : name === "robot" ? 1.2 : 0.8 });
   await context.route((url) => url.origin !== new URL(ORIGIN).origin, (route) => route.abort());
   const page = await context.newPage();
   try {
     await page.goto(`${ORIGIN}/lp-dev/home-scheme?piece=${name}`, { timeout: 120_000 });
     await page.waitForFunction(() => document.querySelector(".hs-piece[data-live] canvas"), undefined, { timeout: 180_000 });
-    const webp = await page.evaluate(async () => {
+    const webp = await page.evaluate(async (quality) => {
       await new Promise((drawn) => setTimeout(drawn, 400));
-      return document.querySelector(".hs-piece canvas").toDataURL("image/webp", 0.9).split(",")[1];
-    });
+      return document.querySelector(".hs-piece canvas").toDataURL("image/webp", quality).split(",")[1];
+    }, QUALITY);
     writeFileSync(join(PIECES, `${name}.webp`), Buffer.from(webp, "base64"));
     console.log(`${name}.webp`);
   } catch (error) {
@@ -116,6 +121,8 @@ for (const name of alone ? pieces : []) {
   await context.close();
 }
 await browser.close();
-writeFileSync(NOTES, `${JSON.stringify(notes, null, 2).replace(/\[\s+([^\]]*?)\s+\]/g, (_, list) => `[${list.replace(/\s+/g, " ")}]`)}\n`);
+// only the ones drawn here change: two runs at the same time do not undo each other
+const all = { ...JSON.parse(readFileSync(NOTES, "utf8")), ...Object.fromEntries(wanted.map((id) => [id, notes[id]])) };
+writeFileSync(NOTES, `${JSON.stringify(all, null, 2).replace(/\[\s+([^\]]*?)\s+\]/g, (_, list) => `[${list.replace(/\s+/g, " ")}]`)}\n`);
 console.log(`home-scheme-stills: done, ${errors} error(s)`);
 process.exit(errors ? 1 : 0);

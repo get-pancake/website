@@ -5,15 +5,15 @@
    selectors: the order of the stylesheets between pages is not guaranteed. */
 .lp.uc {
   --uc-wide: min(1296px, calc(100% - 64px));
-  --uc-gap: 120px; /* from the last thing of a block to the first of the next (rhythm.css) */
-  /* the line of the three moments: four stripes of 4px, so each one stays sharp, and its rings */
+  --uc-gap: clamp(120px, 16vw, 164px); /* from the last thing of a block to the first of the next: the homepage's (rhythm.css) */
+  /* the line that goes from one thing to the next: four stripes of 4px, so each one stays sharp, and its rings */
   --uc-stripes: var(--lp-yellow-30) 0 25%, var(--lp-pink-30) 0 50%, var(--lp-purple-30) 0 75%, var(--lp-blue-30) 0;
   --uc-line: 16px;
   --uc-ring: 26px;
 }
 @media (min-width: 1025px) {
   .lp.uc {
-    --uc-gap: clamp(168px, 13.9vw, 216px);
+    --uc-gap: clamp(196px, 18.9vw, 288px);
   }
 }
 :where(.lp.uc) :where(h1, h2, h3, p, ul, ol, blockquote) {
@@ -43,13 +43,6 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.6;
-}
-.lp .uc-card {
-  background: var(--lp-ink-0);
-  border: 1px solid var(--lp-ink-tr-10);
-  border-radius: var(--lp-r-m);
-  color: var(--lp-text);
-  font: 400 var(--lp-text-md) / 1.4 var(--lp-font-sans);
 }
 
 /* ── the opening: the text on the left, the scene on the right ── */
@@ -100,524 +93,19 @@
   margin-left: -2.9%;
   width: 111.48%;
 }
-.lp .uc-hero__pic .hs-note:not([data-tag^="account-next"]) {
+.lp .uc-hero__pic .hs-note:not([data-tag^="account-next"], [data-beside]) {
   --left: clamp(2.6cqw, var(--x) - 50%, 92.3cqw - 100%);
 }
+.lp .uc-hero__pic .hs-note[data-beside] {
+  --left: min(var(--x) + 9px, 92.3cqw - 100%);
+}
 
-/* ── how it goes (Board.tsx) ── */
-.lp .uc-board {
-  margin-inline: auto;
-  padding-top: calc(var(--uc-gap) - 32px); /* the logos have some of it */
-  width: var(--uc-wide);
-}
-.lp .uc-board > h2 {
-  margin-inline: auto;
-  max-width: 20em;
-}
-.lp .uc-panel {
-  background: var(--lp-card-cream);
-  border: 1px solid var(--lp-ink-tr-10);
-  border-radius: var(--lp-r-xlg);
-  margin-top: 48px;
-  overflow: hidden;
-  padding: 32px 32px 36px;
-  position: relative;
-}
-/* you ask once */
-.lp .uc-ask {
-  align-items: center;
-  display: flex;
-  gap: 16px;
-}
-.lp .uc-ask > img {
-  flex: none;
-  height: 88px;
-  margin-left: -20px; /* its body, not its shadow, level with the first column */
-  width: 88px;
-}
-.lp .uc-ask__where {
-  align-items: center;
-  color: var(--lp-ink-90);
-  display: flex;
-  font: 500 var(--lp-text-sm) / 20px var(--lp-font-sans);
-  gap: 10px;
-}
-.lp .uc-ask__where > span {
-  display: inline-flex;
-  gap: 8px;
-}
-.lp .uc-ask__where svg {
-  height: 16px;
-  width: 16px;
-}
-/* what somebody tells their agent */
-.lp :is(.uc-ask, .uc-role__ask) blockquote {
-  background: var(--lp-inverted-surface);
-  border-radius: var(--lp-r-m) var(--lp-r-m) var(--lp-r-m) var(--lp-r-2xsm);
-  color: var(--lp-text-on-inverted);
-  font: 500 var(--lp-text-lg) / 1.4 var(--lp-font-sans);
-  letter-spacing: -0.01em;
-  margin-top: 8px;
-  padding: 14px 20px;
-  text-wrap: pretty;
-}
-/* the line comes in from the left of the panel and ends in the last of the three rings */
+/* the line of stripes that goes from one thing to the next: the product page has it too */
 .lp .uc-pipe {
   background: linear-gradient(var(--uc-stripes));
   display: block;
   height: var(--uc-line);
-  margin: 34px 0 0 -32px;
   transform-origin: 0 50%;
-  width: calc(32px + (100% - 48px) * 0.71 + 48px + var(--uc-ring) / 2);
-}
-.lp .uc-steps {
-  column-gap: 24px;
-  display: grid;
-  grid-template-columns: 21fr 50fr 29fr;
-}
-.lp .uc-steps > li {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  position: relative;
-}
-/* its ring, in the middle of the line and level with the column */
-.lp .uc-steps > li::before {
-  background: var(--lp-ink-0);
-  border: 6px solid var(--lp-text);
-  border-radius: 50%;
-  box-sizing: border-box;
-  content: "";
-  height: var(--uc-ring);
-  left: 0;
-  position: absolute;
-  top: calc((var(--uc-line) + var(--uc-ring)) / -2);
-  width: var(--uc-ring);
-}
-.lp .uc-steps h3 {
-  color: var(--lp-text);
-  font: 600 var(--lp-text-2xlg) / 1.1 var(--lp-font-cond);
-  letter-spacing: -0.02em;
-  margin-top: 22px;
-}
-.lp .uc-steps__line {
-  color: var(--lp-ink-90);
-  font: 400 var(--lp-text-md) / 1.4 var(--lp-font-sans);
-  margin-top: 4px;
-  text-wrap: pretty;
-}
-/* the three cards start level, under the longest of the three lines */
-@media (min-width: 1141px) {
-  .lp .uc-steps {
-    grid-template-rows: auto auto 1fr;
-  }
-  .lp .uc-steps > li {
-    display: grid;
-    grid-row: span 3;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: subgrid;
-  }
-}
-.lp .uc-steps .uc-card {
-  flex: 1;
-  margin-top: 14px;
-}
-.lp .uc-card__head {
-  align-items: center;
-  color: var(--lp-ink-90);
-  display: flex;
-  font: 500 var(--lp-text-sm) / 20px var(--lp-font-sans);
-  gap: 8px;
-}
-/* your rule, and how it changes */
-.lp .uc-rule {
-  display: flex;
-  flex-direction: column;
-  padding: 14px 16px 16px;
-}
-.lp .uc-rule__text {
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  margin-top: 6px;
-  text-wrap: pretty;
-}
-.lp .uc-rule__how {
-  color: var(--lp-ink-90);
-  font: 500 var(--lp-text-sm) / 20px var(--lp-font-sans);
-  margin-top: auto;
-  padding-top: 20px;
-}
-.lp .uc-rule__ask {
-  background: var(--lp-ink-30);
-  border-radius: var(--lp-r-sm) var(--lp-r-sm) var(--lp-r-sm) var(--lp-r-2xsm);
-  font-size: 14.5px;
-  margin-top: 6px;
-  padding: 9px 12px;
-  text-wrap: pretty;
-}
-/* what it finds */
-.lp .uc-find {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-.lp .uc-find table {
-  border-collapse: collapse;
-  flex: 1;
-  width: 100%;
-}
-.lp .uc-find :is(th, td) {
-  border-bottom: 1px solid var(--lp-ink-tr-10);
-  font-weight: 400;
-  height: 64px;
-  padding: 10px 8px;
-  text-align: left;
-  vertical-align: middle;
-}
-.lp .uc-find :is(th, td):first-child {
-  padding-left: 16px;
-}
-.lp .uc-find td {
-  white-space: nowrap;
-}
-.lp .uc-find thead th {
-  background: var(--lp-ink-30);
-  border: 0;
-  color: var(--lp-ink-90);
-  font: 500 var(--lp-text-sm) / 20px var(--lp-font-sans);
-  height: auto;
-}
-.lp .uc-who {
-  align-items: center;
-  display: flex;
-  font-weight: 600;
-  gap: 10px;
-  letter-spacing: -0.01em;
-  line-height: 1.3;
-}
-.lp :is(.uc-who, .uc-facts) small {
-  color: var(--lp-ink-80);
-  display: block;
-  font: 400 var(--lp-text-sm) / 1.35 var(--lp-font-sans);
-  letter-spacing: 0;
-}
-.lp .uc-who .hs-co {
-  flex: none;
-  height: 22px;
-  width: 22px;
-}
-.lp .uc-person {
-  align-items: center;
-  background: var(--lp-pink-10);
-  border-radius: 50%;
-  color: var(--lp-text);
-  display: inline-flex;
-  flex: none;
-  height: 30px;
-  justify-content: center;
-  width: 30px;
-}
-.lp .uc-person svg {
-  fill: currentColor;
-}
-.lp .uc-person[data-tone="1"] {
-  background: var(--lp-yellow-10);
-}
-.lp .uc-person[data-tone="2"] {
-  background: var(--lp-purple-10);
-}
-/* what just changed */
-.lp.uc mark {
-  background: var(--lp-green-10);
-  border-radius: var(--lp-r-xsm);
-  color: var(--lp-green-40);
-  display: inline-block;
-  font-weight: 500;
-}
-.lp .uc-find mark {
-  margin-left: -8px;
-  padding: 3px 8px;
-}
-.lp .uc-find td > span {
-  display: inline-block;
-  padding-block: 3px;
-}
-.lp .uc-find__rest {
-  color: var(--lp-ink-80);
-  font-size: 14.5px;
-  padding: 12px 16px;
-}
-/* what it does */
-.lp .uc-do {
-  overflow: hidden;
-}
-.lp .uc-do > .uc-card__head {
-  background: var(--lp-ink-30);
-  padding: 10px 16px;
-}
-.lp .uc-do li {
-  border-bottom: 1px solid var(--lp-ink-tr-10);
-  padding: 14px 16px 14px 46px;
-  position: relative;
-}
-.lp .uc-do li:last-child {
-  border: 0;
-}
-.lp .uc-do li::before {
-  border: 1.5px solid var(--lp-ink-60);
-  border-radius: 6px;
-  content: "";
-  height: 18px;
-  left: 16px;
-  position: absolute;
-  top: 16px;
-  width: 18px;
-}
-.lp .uc-do [data-done] li::before {
-  background: var(--lp-green-30);
-  border-color: var(--lp-green-30);
-}
-.lp .uc-do [data-done] li::after {
-  border: solid var(--lp-ink-0);
-  border-width: 0 2px 2px 0;
-  content: "";
-  height: 9px;
-  left: 22px;
-  position: absolute;
-  top: 19px;
-  transform: rotate(45deg);
-  width: 6px;
-}
-.lp .uc-do b {
-  display: block;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.lp .uc-do li > span {
-  color: var(--lp-ink-90);
-  display: block;
-  font-size: 14.5px;
-  margin-top: 2px;
-  text-wrap: pretty;
-}
-/* the tool a fact comes from */
-.lp .hs-mark {
-  align-items: center;
-  display: inline-flex;
-  flex: none;
-  height: 20px;
-  justify-content: center;
-  width: 20px;
-}
-.lp .hs-mark img {
-  display: block;
-  height: 100%;
-  object-fit: contain;
-  width: 100%;
-}
-
-/* ── one of them, up close, in the sky: the layers of the warehouse in their colours, each with what it
-   knows, and what to do next beside them ── */
-.lp .uc-story {
-  margin-inline: auto;
-  padding-top: var(--uc-gap);
-  width: var(--uc-wide);
-}
-.lp .uc-sky {
-  background: var(--lp-sky);
-  border-radius: var(--lp-r-2xlg);
-  padding: 72px 32px 64px;
-}
-.lp .uc-sky > .uc-lede {
-  color: var(--lp-text);
-  margin: 16px auto 0;
-  max-width: 40em;
-  text-align: center;
-  text-wrap: balance;
-}
-.lp .uc-know {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
-  margin-top: 44px;
-}
-.lp .uc-layers {
-  display: grid;
-  gap: 8px;
-  grid-auto-rows: 1fr;
-}
-.lp .uc-layer {
-  align-items: center;
-  background: var(--tone);
-  border-radius: var(--lp-r-lg);
-  color: var(--lp-ink-100);
-  display: grid;
-  grid-template-columns: 172px minmax(0, 1fr);
-  padding: 8px;
-}
-.lp .uc-sky h3 {
-  font: 600 var(--lp-text-xlg) / 1.2 var(--lp-font-cond);
-  letter-spacing: -0.02em;
-}
-.lp .uc-layer > h3 {
-  padding-left: 16px;
-}
-.lp .uc-layer > h3 > small {
-  display: block;
-  font: 400 var(--lp-text-sm) / 1.35 var(--lp-font-sans);
-  letter-spacing: 0;
-  margin-top: 3px;
-}
-.lp .uc-facts {
-  align-self: stretch;
-  display: grid;
-  gap: 8px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.lp .uc-facts > li {
-  align-items: center;
-  background: var(--lp-ink-0);
-  border-radius: var(--lp-r-m);
-  color: var(--lp-text);
-  display: flex;
-  font: 400 var(--lp-text-md) / 1.35 var(--lp-font-sans);
-  gap: 12px;
-  padding: 12px 14px 12px 12px;
-}
-.lp .uc-facts .hs-mark {
-  background: var(--lp-ink-30);
-  border-radius: var(--lp-r-xsm);
-  height: 36px;
-  padding: 8px;
-  width: 36px;
-}
-/* our own 3D mark has air around it */
-.lp .uc-facts .hs-mark[data-from="market"] {
-  padding: 2px;
-}
-.lp .uc-facts > li > span:last-child {
-  letter-spacing: -0.01em;
-  text-wrap: pretty;
-}
-.lp .uc-facts small {
-  margin-top: 2px;
-}
-.lp .uc-facts mark {
-  font-weight: 600;
-  line-height: 18px;
-  margin-left: 7px;
-  padding: 0 6px;
-}
-.lp .uc-sky .uc-card--plum {
-  background: var(--lp-inverted-surface);
-  border: 0;
-  border-radius: var(--lp-r-lg);
-  color: var(--lp-text-on-inverted);
-  display: flex;
-  flex-direction: column;
-  padding: 24px 24px 6px;
-}
-/* as tall as the layers beside it, shared by the three */
-.lp .uc-card--plum ol {
-  counter-reset: step;
-  display: grid;
-  flex: 1;
-  grid-auto-rows: 1fr;
-  margin-top: 18px;
-}
-.lp .uc-card--plum li {
-  align-items: center;
-  border-top: 1px solid color-mix(in srgb, var(--lp-text-on-inverted) 16%, transparent);
-  counter-increment: step;
-  display: flex;
-  font-size: var(--lp-text-lg);
-  font-weight: 500;
-  gap: 14px;
-  letter-spacing: -0.01em;
-  line-height: 1.3;
-  padding-block: 12px;
-  text-wrap: pretty;
-}
-.lp .uc-card--plum li::before {
-  align-items: center;
-  background: var(--lp-yellow-30);
-  border-radius: 50%;
-  color: var(--lp-text);
-  content: counter(step);
-  display: inline-flex;
-  flex: none;
-  font: 600 var(--lp-text-sm) / 1 var(--lp-font-sans);
-  height: 24px;
-  justify-content: center;
-  width: 24px;
-}
-.lp .uc-own {
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  margin-top: 56px;
-  text-align: center;
-}
-.lp .uc-own > p {
-  color: var(--lp-text);
-  font: 600 var(--lp-text-2xlg) / 1.15 var(--lp-font-cond);
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-.lp .uc-note {
-  color: var(--lp-ink-80);
-  font: 400 var(--lp-text-sm) / 20px var(--lp-font-sans);
-  padding: 14px 16px 0;
-  text-align: center;
-  text-wrap: balance;
-}
-
-/* ── the rest of the team ── */
-.lp .uc-roles {
-  margin-inline: auto;
-  padding-top: var(--uc-gap);
-  width: var(--uc-wide);
-}
-.lp .uc-team > ul {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 48px;
-}
-.lp .uc-role {
-  border-radius: var(--lp-r-lg);
-  display: flex;
-  flex-direction: column;
-  padding: 28px 28px 24px;
-}
-.lp .uc-role > h3 {
-  font: 600 var(--lp-text-2xlg) / 1.15 var(--lp-font-cond);
-  letter-spacing: -0.02em;
-}
-.lp .uc-role > p {
-  color: var(--lp-ink-90);
-  margin-top: 6px;
-  text-wrap: pretty;
-}
-/* they ask: the three stand on one line */
-.lp .uc-role__ask {
-  align-items: flex-end;
-  display: flex;
-  gap: 4px;
-  margin: auto 0 0 -12px;
-  padding-top: 28px;
-}
-.lp .uc-role__ask > img {
-  flex: none;
-  height: 72px;
-  width: 72px;
-}
-.lp .uc-role__ask > blockquote {
-  flex: 1;
-  font-size: var(--lp-text-md);
-  margin: 0 0 14px;
-  padding: 12px 16px;
 }
 
 /* ── what customers say: the homepage's cards, three of them in one row (LpBento.tsx) ── */
@@ -647,39 +135,26 @@
 }
 .lp .uc-tiles {
   display: grid;
-  gap: 16px;
+  gap: 32px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-top: 48px;
 }
 .lp .uc-tiles > li {
   display: flex;
 }
+/* a picture and its title, on the page itself: one quiet ground for all, the scenes bring the colours */
 .lp .uc-tile {
-  background: var(--lp-card-cream);
-  border: 1px solid var(--lp-ink-tr-10);
-  border-radius: var(--lp-r-lg);
-  color: var(--lp-ink-90);
+  color: var(--lp-text);
   display: flex;
-  flex-direction: column;
   flex: 1;
-  font: 400 var(--lp-text-md) / 1.4 var(--lp-font-sans);
-  overflow: hidden;
-  padding: 8px 8px 24px;
-  text-wrap: pretty;
+  flex-direction: column;
 }
 .lp .uc-tile__art {
-  --tone: var(--lp-pink-10);
-  background: var(--tone);
-  border-radius: var(--lp-r-m);
-  margin-bottom: 20px;
+  background: var(--lp-ink-30);
+  border-radius: var(--lp-r-lg);
+  margin-bottom: 16px;
   overflow: hidden;
   padding: 10px 0 0;
-}
-.lp .uc-tile[data-group="sales"] .uc-tile__art {
-  --tone: var(--lp-yellow-10);
-}
-.lp .uc-tile[data-group="account"] .uc-tile__art {
-  --tone: var(--lp-sky);
 }
 /* the same part of the scene as at the top of its page */
 .lp .uc-tile__art img {
@@ -691,15 +166,17 @@
   width: 102%;
 }
 .lp .uc-tile b {
-  color: var(--lp-text);
   font: 600 var(--lp-text-lg) / 1.3 var(--lp-font-sans);
   letter-spacing: -0.015em;
-}
-.lp .uc-tile > :not(.uc-tile__art) {
-  padding-inline: 16px;
+  text-wrap: balance;
 }
 .lp .uc-tile b + span {
+  color: var(--lp-ink-90);
+  font: 400 var(--lp-text-md) / 1.4 var(--lp-font-sans);
+  letter-spacing: -0.01em;
   margin-top: 4px;
+  max-width: 24em;
+  text-wrap: pretty;
 }
 /* the way to all of them, as on the homepage */
 .lp .uc-all {
@@ -783,96 +260,14 @@
   width: var(--uc-wide);
 }
 
-/* ── how a block comes in (Reveal.tsx): its pieces one after the other, the pipe with them ── */
-[data-seen] :is(.uc-ask, .uc-steps > li, .uc-steps > li > *, .uc-layer, .uc-card--plum, .uc-role) {
-  transition:
-    opacity 0.5s ease,
-    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(var(--turn, 0) * 0.25s);
-}
+/* how the line comes in (Reveal.tsx) */
 [data-seen] .uc-pipe {
   transition: transform 0.8s cubic-bezier(0.4, 0, 0.3, 1) 0.1s;
-}
-[data-seen="no"] :is(.uc-ask, .uc-steps > li, .uc-layer, .uc-card--plum, .uc-role) {
-  opacity: 0;
-}
-/* a ring never leaves its line: only the words and the cards slide */
-[data-seen="no"] :is(.uc-ask, .uc-steps > li > *, .uc-layer, .uc-card--plum, .uc-role) {
-  transform: translateY(14px);
 }
 [data-seen="no"] .uc-pipe {
   transform: scaleX(0);
 }
 
-/* ── tablets: the three moments one under the other, and what to do next under the layers ── */
-@media (max-width: 1140px) {
-  .lp .uc-panel {
-    --uc-x: 26px; /* the middle of the line, and of the robot */
-  }
-  .lp .uc-pipe {
-    display: none;
-  }
-  .lp .uc-steps {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  /* the line goes down from under the robot, along the words, and into each card */
-  .lp .uc-ask {
-    align-items: flex-end;
-    position: relative;
-    z-index: 1;
-  }
-  .lp .uc-ask > img {
-    margin-left: calc(var(--uc-x) - 44px);
-  }
-  .lp .uc-steps > li {
-    isolation: isolate;
-    padding-top: 28px;
-  }
-  .lp .uc-steps > li::before {
-    left: calc(var(--uc-x) - var(--uc-ring) / 2);
-    top: calc(28px + (1.1 * var(--lp-text-2xlg) - var(--uc-ring)) / 2);
-  }
-  .lp .uc-steps > li::after {
-    background: linear-gradient(90deg, var(--uc-stripes));
-    bottom: 40px; /* behind the card */
-    content: "";
-    left: calc(var(--uc-x) - var(--uc-line) / 2);
-    position: absolute;
-    top: 0;
-    width: var(--uc-line);
-    z-index: -1;
-  }
-  .lp .uc-steps > li:first-child::after {
-    top: -24px; /* from behind the robot */
-  }
-  .lp .uc-steps h3 {
-    margin-top: 0;
-  }
-  .lp .uc-steps > li > :is(h3, p) {
-    padding-left: calc(var(--uc-x) + var(--uc-ring) / 2 + 11px);
-  }
-  .lp .uc-know {
-    gap: 8px;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .lp .uc-team > ul {
-    gap: 12px;
-  }
-  .lp .uc-role {
-    padding: 24px 20px 20px;
-  }
-}
-@media (min-width: 661px) and (max-width: 1140px) {
-  .lp .uc-card--plum ol {
-    column-gap: 20px;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: 10px;
-  }
-  .lp .uc-card--plum li {
-    border: 0;
-    font-size: var(--lp-text-md);
-  }
-}
 @media (max-width: 900px) {
   .lp.uc h2.lp-title-section {
     font-size: clamp(27px, 8.5vw, 42px);
@@ -891,40 +286,18 @@
     margin: 14px 0 18px;
   }
   .lp.uc .uc-hero .hs-from {
-    flex-wrap: nowrap;
     font-size: clamp(13px, 3.75vw, 16px);
-    gap: 5px;
+    gap: 6px 14px;
     margin-bottom: 24px;
-    white-space: nowrap;
-  }
-  .lp.uc .uc-hero .hs-from > b {
-    padding: 0 6px;
   }
   .lp .uc-hero__pic {
     margin: 16px 0 0;
   }
-  .lp .uc-panel,
-  .lp .uc-tiles,
-  .lp .uc-team > ul {
+  .lp .uc-tiles {
     margin-top: 28px;
   }
   .lp.uc .lp-bento__title {
     margin-bottom: 28px;
-  }
-  .lp .uc-sky {
-    padding: 48px 24px 48px;
-  }
-  .lp .uc-know {
-    margin-top: 28px;
-  }
-  .lp .uc-team > ul {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .lp .uc-role__ask {
-    padding-top: 16px;
-  }
-  .lp .uc-own {
-    margin-top: 40px;
   }
   .lp .uc-group {
     padding-top: 64px;
@@ -935,7 +308,6 @@
 }
 @media (max-width: 767px) {
   .lp.uc {
-    --uc-gap: 96px;
     --uc-wide: calc(100% - 32px);
   }
   .lp.uc > .lp-bento {
@@ -949,151 +321,44 @@
     margin-left: -3px;
     width: calc(100% + 30px);
   }
-  .lp .uc-hero__pic .hs-note:not([data-tag^="account-next"]) {
+  .lp .uc-hero__pic .hs-note:not([data-tag^="account-next"], [data-beside]) {
     --left: clamp(11px, var(--x) - 50%, 100cqw - 100% - 35px);
+  }
+  .lp .uc-hero__pic .hs-note[data-beside] {
+    --left: min(var(--x) + 9px, 100cqw - 100% - 35px);
   }
   .lp .uc-hero__pic .hs-note[data-tag^="account-next"] {
     --left: max(11px, var(--x) - 86%);
   }
-  .lp .uc-board,
-  .lp .uc-story {
-    width: auto;
-  }
-  .lp .uc-board > h2 {
-    max-width: none;
-    padding-inline: 16px;
-  }
-  .lp .uc-panel {
-    border-inline: 0;
-    border-radius: 0;
-    padding: 20px 16px 24px;
-  }
-  .lp .uc-ask {
-    align-items: flex-end;
-    gap: 8px;
-  }
-  .lp .uc-ask > img {
-    height: 64px;
-    margin-left: calc(var(--uc-x) - 32px);
-    width: 64px;
-  }
-  .lp .uc-ask blockquote {
-    font-size: 17px;
-    padding: 12px 16px;
-  }
-  .lp .uc-sky {
-    border-radius: 0;
-    padding: 48px 16px;
-  }
 }
-/* phones: a row of the table is a card of its own, the name of a layer is over its facts, and a tile is
-   a line */
+/* phones: a tile is a line */
 @media (max-width: 660px) {
-  .lp .uc-find table {
-    display: block;
-  }
-  /* the values stand in line from one row to the next, each column as wide as it needs */
-  .lp .uc-find tbody {
-    display: grid;
-    grid-template-columns: repeat(var(--cells), auto);
-  }
-  .lp .uc-find thead {
-    clip-path: inset(50%);
-    height: 1px;
-    overflow: hidden;
-    position: absolute;
-    width: 1px;
-  }
-  .lp .uc-find tr {
-    border-bottom: 1px solid var(--lp-ink-tr-10);
-    display: grid;
-    gap: 8px 12px;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    padding: 14px 16px;
-  }
-  .lp .uc-find :is(th, td),
-  .lp .uc-find :is(th, td):first-child {
-    border: 0;
-    height: auto;
-    padding: 0;
-  }
-  .lp .uc-find tbody th {
-    grid-column: 1 / -1;
-  }
-  .lp .uc-find td {
-    white-space: normal;
-  }
-  .lp .uc-find td::before {
-    color: var(--lp-ink-80);
-    content: attr(data-label);
-    display: block;
-    font-size: var(--lp-text-sm);
-    margin-bottom: 2px;
-  }
-  .lp .uc-find mark {
-    margin-left: 0;
-  }
-  .lp .uc-layers {
-    grid-auto-rows: auto;
-  }
-  .lp .uc-layer {
-    border-radius: var(--lp-r-m);
-    grid-template-columns: minmax(0, 1fr);
-    padding: 6px;
-  }
-  .lp .uc-layer > h3 {
-    align-items: baseline;
-    display: flex;
-    gap: 8px;
-    justify-content: space-between;
-    padding: 6px 10px 10px;
-  }
-  .lp .uc-layer > h3 > small {
-    margin: 0;
-  }
-  .lp .uc-facts {
-    gap: 4px;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .lp .uc-facts > li {
-    border-radius: 12px;
-    padding: 10px 12px 10px 10px;
-  }
-  .lp .uc-sky .uc-card--plum {
-    border-radius: var(--lp-r-m);
-    padding: 20px 20px 4px;
-  }
-  .lp .uc-card--plum ol {
-    margin-top: 14px;
-  }
-  .lp .uc-card--plum li {
-    font-size: var(--lp-text-md);
-  }
   .lp .uc-tiles {
-    gap: 8px;
+    gap: 12px;
     grid-template-columns: minmax(0, 1fr);
   }
   .lp .uc-tile {
+    align-content: center;
     column-gap: 16px;
     display: grid;
     grid-template-columns: 132px minmax(0, 1fr);
-    padding: 8px 16px 8px 8px;
   }
   .lp .uc-tile__art {
+    align-self: center;
+    border-radius: var(--lp-r-m);
     grid-row: 1 / 3;
     margin: 0;
     padding-top: 4px;
   }
-  .lp .uc-tile > :not(.uc-tile__art) {
-    padding: 0;
-  }
   .lp .uc-tile b {
     align-self: end;
   }
+  .lp .uc-tile b:last-child {
+    align-self: center;
+    grid-row: 1 / 3;
+  }
   .lp .uc-tile b + span {
     font-size: 15px;
-    margin-top: 0;
-    text-wrap: balance;
+    margin-top: 2px;
   }
 }

@@ -136,9 +136,11 @@ interface ArcSpec {
 //   pricing  [[-1, -s], [0, -1]]  — hero pose y-flipped       (det +1)
 //   ctaRight [[ 0,  1], [1,  s]]  — hero pose rotated −90°    (det −1)
 //   ctaLeft  [[ 0, -1], [1,  s]]  — ctaRight pose x-mirrored  (det +1)
+//   wave     the pricing pose, over the footer
 const POSE: Record<Variant, (s: number) => string> = {
   hero: (s) => `matrix(-1, 0, ${-s}, 1, 0, 0)`,
   pricing: (s) => `matrix(-1, 0, ${-s}, -1, 0, 0)`,
+  wave: (s) => `matrix(-1, 0, ${-s}, -1, 0, 0)`,
   ctaRight: (s) => `matrix(0, 1, 1, ${s}, 0, 0)`,
   ctaLeft: (s) => `matrix(0, 1, -1, ${s}, 0, 0)`,
 };
@@ -165,6 +167,17 @@ const ARCS: Record<Variant, ArcSpec[]> = {
     { ring: "green", x: -373.13, y: -1627.18, w: 2410.47, h: 2410.47, spin: "cw", hole: 1104 },
     { ring: "cream", x: -373.12, y: -1627.18, w: 2409.81, h: 2330.97, spin: "ccw", pop: true },
   ],
+  // over the footer (LpWave, 2026-12-23): the pricing group, its middle moved to (580, -850) of a
+  // 1253×480 canvas, which holds every ring at every angle: the outermost comes down to 1326.6
+  // from the middle, and the cream stays 1110 at least, wider than the canvas's top edge
+  wave: [
+    { ring: "yellow", x: -731.04, y: -2161.01, w: 2622.07, h: 2622.02, spin: "cw", hole: 1200 },
+    { ring: "pink", x: -708.57, y: -2138.57, w: 2577.15, h: 2577.15, spin: "ccw", hole: 1183 },
+    { ring: "purple", x: -679.71, y: -2109.72, w: 2519.45, h: 2519.45, spin: "cw", hole: 1132 },
+    { ring: "blue", x: -625.23, y: -2055.23, w: 2410.47, h: 2410.47, spin: "ccw", hole: 1125 },
+    { ring: "green", x: -625.23, y: -2055.23, w: 2410.47, h: 2410.47, spin: "cw", hole: 1104 },
+    { ring: "cream", x: -625.22, y: -2055.23, w: 2409.81, h: 2330.97, spin: "ccw", pop: true },
+  ],
   // CTA right group container 1478×2622 (nodes 4389:4531–4535)
   ctaRight: [
     { ring: "yellow", x: 357.64, y: 0.19, w: 2622.02, h: 2622.07, spin: "cw", hole: 1200 },
@@ -186,11 +199,12 @@ const ARCS: Record<Variant, ArcSpec[]> = {
 const BOX_CLASS: Record<Variant, string> = {
   hero: "lp-anim-box--hero",
   pricing: "lp-anim-box--pricing",
+  wave: "lp-anim-box--wave",
   ctaRight: "lp-anim-box--cta-right",
   ctaLeft: "lp-anim-box--cta-left",
 };
 
-export type Variant = "hero" | "pricing" | "ctaRight" | "ctaLeft";
+export type Variant = "hero" | "pricing" | "wave" | "ctaRight" | "ctaLeft";
 
 /** ring path + concentric circular cutout (see ArcSpec.hole) */
 function withHole(ring: RingAsset, r: number): string {

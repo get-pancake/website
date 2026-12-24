@@ -6,6 +6,7 @@ import { LpNavScroll } from "@/components/sections/landing-v3/LpNavScroll";
 import { LpNavUseCases } from "@/components/sections/landing-v3/LpNavUseCases";
 import { LpProductHunt } from "@/components/sections/landing-v3/LpProductHunt";
 import { menuOfUseCases } from "@/components/sections/warehouse/use-cases/data";
+import { PRODUCT_PATH } from "@/components/sections/warehouse/product/words";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { PRICING_PATH } from "@/lib/offer";
 
@@ -40,9 +41,9 @@ import { PRICING_PATH } from "@/lib/offer";
  * launch-day bar can come back here.
  * 2026-10-13 (founder: "Enleve les sous elements au hover de la navbar
  * Product, ils servent a rien", "Pas de hover + click sur les autres!"):
- * Product is a plain link again, to the homepage's How it works; the Claude
- * guide is linked from the footer. Use cases and Resources open on
- * a click, never on hover.
+ * Product is a plain link again, to the product's own page since 2026-12-23
+ * (it went to the homepage's picture before); the Claude guide is linked from
+ * the footer. Use cases and Resources open on a click, never on hover.
  *
  * Every ▾ entry is the same disclosure (LpNavDisclosure, born as "Industries",
  * founder 2026-09-22, "do like Origami"): one button, the label and its
@@ -64,7 +65,7 @@ export function LpNav() {
         <img alt="" src="/lp/lp-nav-logo.svg" width={114.956} height={56} />
       </a>
       <nav className="lp-nav-links" aria-label="Primary">
-        <a href="/#how-it-works">Product</a>
+        <a href={PRODUCT_PATH}>Product</a>
         <LpNavDisclosure name="use-cases" label="Use cases" panelClassName="lp-nav-uc__panel" cardClassName="lp-nav-uc__card">
           <LpNavUseCases menu={USE_CASES_MENU} />
         </LpNavDisclosure>

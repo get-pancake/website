@@ -323,3 +323,6 @@
 /use-cases/account-story
 /use-cases/hot-accounts
 /use-cases/missing-roles
+
+# The product, on its own page (2026-12-23)
+/product

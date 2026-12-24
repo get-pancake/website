@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode, type Syntheti
 
 import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
 import { LpNavUseCasesRows, type UseCaseMenu } from "@/components/sections/landing-v3/LpNavUseCases";
+import { PRODUCT_PATH } from "@/components/sections/warehouse/product/words";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { PRICING_PATH } from "@/lib/offer";
 
@@ -210,10 +211,8 @@ export function LpNavMenu({ resources, useCases }: { resources: LpNavItem[]; use
         {/* Same entries, labels and hrefs as the desktop bar (LpNav): one source of nav truth. */}
         <nav aria-label="Menu" className="lp-nav-menu-list">
           <ul>
-            {/* same-page hash (/#how-it-works on the homepage): close()
-                shuts the sheet first, then LpNavScroll scrolls */}
             <li>
-              <a className="lp-nav-menu-row" href="/#how-it-works" onClick={close}>
+              <a className="lp-nav-menu-row" href={PRODUCT_PATH} onClick={close}>
                 Product
               </a>
             </li>

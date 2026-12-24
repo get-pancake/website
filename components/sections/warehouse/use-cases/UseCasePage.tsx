@@ -8,9 +8,10 @@ import { LpNav } from "@/components/sections/landing-v3/LpNav";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 
 import { CaseScene } from "../Case";
-import { Layers } from "../Layers";
+import { Reads } from "../Source";
 import { jobOf } from "../use-cases";
-import { Board, Roles, Story } from "./Board";
+import { Board, Team } from "./Board";
+import { Chat } from "./Chat";
 import { USE_CASES_PATH, nextTo, type UseCasePage as Page } from "./data";
 import { Tiles } from "./Tiles";
 
@@ -28,11 +29,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * One use case: what you get, on the scene it has on the homepage, and what it takes of the warehouse. Then
- * how it goes, one account up close, what each role asks, what customers say, and what to read next.
+ * One use case: what you get, on the scene it has on the homepage, and what your agent reads for it. Then
+ * how it goes on one account, an agent to try, what the rest of the team does with it, what customers say, and
+ * what to read next.
  */
 export function UseCasePage({ page }: { page: Page }) {
-  const { id, title, layers, label } = jobOf(page.slug);
+  const { id, title, reads, label } = jobOf(page.slug);
   return (
     <Shell>
       <section className="uc-hero" id="main-content" tabIndex={-1}>
@@ -45,7 +47,9 @@ export function UseCasePage({ page }: { page: Page }) {
           </a>
           <h1 className="lp-title-section">{title}</h1>
           <p className="uc-lede">{page.lede}</p>
-          <Layers of={layers} />
+          <Reads of={reads} className="hs-from" first>
+            Your agent reads
+          </Reads>
           <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--demo" data-analytics-id="call_hero">
             Book a demo
           </LpFxLink>
@@ -56,14 +60,14 @@ export function UseCasePage({ page }: { page: Page }) {
       </section>
       <LpMarquee labelled />
       <Board page={page} />
-      <Story page={page} />
-      <Roles page={page} />
+      <Chat title={page.chat.title} own={page.chat.own} asks={[...page.chat.asks, ...page.chat.more, ...page.roles]} />
+      <Team roles={page.roles} />
       <LpBento slots={page.proof} />
       <section className="uc-more" aria-labelledby="uc-more-title">
         <h2 id="uc-more-title" className="lp-title-section">
           More use cases
         </h2>
-        <Tiles pages={nextTo(page)} />
+        <Tiles pages={nextTo(page)} short />
         <a className="uc-all" href={USE_CASES_PATH}>
           All use cases
           <svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true" focusable="false">

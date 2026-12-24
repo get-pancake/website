@@ -32,6 +32,31 @@
   color: #fff;
   position: relative;
 }
+/* ── the rainbow over the footer (LpWave.tsx, 2026-12-23) ── one drawing at every width: a canvas of
+   1253×480 that takes the page's. Its cream is deepest at 46 % of the page and rises a little more to the right.
+   Until the canvas is drawn the box shows that cream as a plain disc on the footer's black, a little
+   smaller than the rings at any angle (they turn about 580, -850): what is under the title never
+   changes. The card above stays over it, and the drawing starts a little under the card's lower
+   edge on wide screens, where its ends are far from it. */
+.lp-wave {
+  aspect-ratio: 1253 / 480;
+  background:
+    radial-gradient(
+      ellipse 97.366% 254.1667% at 46.2889% -177.0833%,
+      var(--lp-page-bg) 99.9%,
+      transparent 100%
+    ),
+    #000;
+  container-type: inline-size;
+  margin-top: clamp(-120px, 180px - 13vw, 48px);
+  pointer-events: none;
+  position: relative;
+}
+.lp-cta:has(+ .lp-wave) {
+  padding-bottom: 0;
+  position: relative;
+  z-index: 1;
+}
 .lp-foot-frame {
   align-items: flex-start;
   display: flex;

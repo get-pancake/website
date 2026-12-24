@@ -24,13 +24,13 @@ const SEAT = 1.0;
 // the three that go quiet first, then the ones that are fine
 const GUESTS = [
   // the first three take turns at the edge
-  { co: "mark-0", x: 0.1, z: 0.35, tone: TONE.yellow },
-  { co: "mark-2", x: 1.9, z: 0.75, tone: TONE.pink },
-  { co: "mark-4", x: 2.7, z: 2.45, tone: TONE.purple },
-  { co: "Notion", x: 0.95, z: -1.6, tone: TONE.green },
+  { co: "Blockbuster", x: 0.1, z: 0.35, tone: TONE.yellow },
+  { co: "Netscape", x: 1.9, z: 0.75, tone: TONE.pink },
+  { co: "Quibi", x: 2.7, z: 2.45, tone: TONE.purple },
+  { co: "Airbnb", x: 0.95, z: -1.6, tone: TONE.green },
   { co: "Figma", x: 2.65, z: -1.2, tone: TONE.yellow },
-  { co: "Linear", x: -1.78, z: 0.02, tone: TONE.pink },
-  { co: "Vercel", x: -0.72, z: -1.72, tone: TONE.purple },
+  { co: "Spotify", x: -1.78, z: 0.02, tone: TONE.pink },
+  { co: "Discord", x: -0.72, z: -1.72, tone: TONE.purple },
 ];
 
 /** a wall round a hole, with round corners */
@@ -223,6 +223,10 @@ export async function createChurn(container, options) {
     robot(t, { y: TOP + SEAT + 0.08 + 0.06 * pull * pull, face: AZ + 0.06 * pull, look: lerp(aim(guests[mod(n - 1, 3)]), aim(guests[n]), soft(u, 0, 0.6)) });
     [0, 1, 2].forEach((i) => stage.tag(`churn-${i}`, gone.x, gone.y + 0.55, gone.z, i === n ? Math.min(span(u, 0.45, 0.7), 1 - span(u, 3.3, 3.5)) : 0));
     stage.tag("churn-back", gone.x, gone.y + 0.55, gone.z, Math.min(span(u, 3.65, 3.9), 1 - span(u, 6.15, 6.35)));
+    stage.tag("churn-agent", CHAIR[0] + 0.42, TOP + SEAT + 1.02, CHAIR[1] - 0.42, Math.min(span(u, 1.25, 1.5), 1 - span(u, 3.9, 4.1)));
+    stage.tag("agent", CHAIR[0] + 1.02, TOP + SEAT - 0.2, CHAIR[1] - 1.02);
+    stage.tag("churn-pool", POOL.x + POOL.s / 2 - 0.1, TOP + POOL.h, POOL.z - 0.2);
+    stage.tag("churn-edge", FALL.x, TOP - 0.5, rim + 0.7);
   }
   return stage.play(draw, options);
 }

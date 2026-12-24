@@ -14,24 +14,25 @@ import { TOP, agent, lap, logoFace, makeToken, openCase, pop, soft, span } from 
 const N = 6;
 const PITCH = 1.05;
 const MID = 0.78; // the middle of the board, on x and z
-const STEP = 4.5; // seconds between two waves
+const STEP = 6; // seconds between two waves
 const DISH = [-2.98, -2.98];
+const NAME = [0.7, TOP, 4.9]; // the name of the board: in front of it, nothing is said there
 // row by row, from the back; the ones in `NEWS` are where they are on purpose
 const BOARD = [
-  ["zoom", "Brex", "mark-2", "Intercom", "asana", "Loom"],
-  ["Miro", "mark-0", "shopify", "sentry", "Figma", "quickbooks"],
-  ["trello", "Mixpanel", "Notion", "mark-3", "dropbox", "Framer"],
-  ["mark-4", "canva", "jira", "Vercel", "mark-1", "discord"],
-  ["Airtable", "clickup", "mark-5", "zendesk", "Linear", "docker"],
-  ["Perplexity", "cloudflare", "Webflow", "calendly", "Supabase", "mark-6"],
+  ["zoom", "brex", "Twitch", "framer", "asana", "loom"],
+  ["Figma", "Dropbox", "Shopify", "sentry", "miro", "quickbooks"],
+  ["trello", "mixpanel", "webflow", "Airbnb", "Instacart", "tiktok"],
+  ["Replit", "Spotify", "jira", "Vercel", "Lovable", "Discord"],
+  ["airtable", "clickup", "Coinbase", "zendesk", "Netflix", "docker"],
+  ["Perplexity", "cloudflare", "Reddit", "calendly", "paypal", "instagram"],
 ];
 const NEWS = [
-  { id: "mark-1", tone: TONE.pink },
-  { id: "canva", tone: TONE.yellow },
-  { id: "Webflow", tone: TONE.green },
-  { id: "mark-3", tone: TONE.purple },
-  { id: "Miro", tone: TONE.yellow },
-  { id: "mark-5", tone: TONE.pink },
+  { id: "Lovable", tone: TONE.pink },
+  { id: "Spotify", tone: TONE.yellow },
+  { id: "Reddit", tone: TONE.green },
+  { id: "Airbnb", tone: TONE.purple },
+  { id: "Figma", tone: TONE.yellow },
+  { id: "Coinbase", tone: TONE.pink },
 ];
 
 export async function createSignals(container, options) {
@@ -110,6 +111,7 @@ export async function createSignals(container, options) {
     });
     tiles.instanceMatrix.needsUpdate = true;
     tiles.instanceColor.needsUpdate = true;
+    let says = 0;
     for (const { i, cell, late, token, base, tile, c30, pillar, sign } of news) {
       // seconds since the wave was on it, for the one time out of six it has news
       const a = mod(t - i * STEP, STEP * news.length) - late;
@@ -135,8 +137,14 @@ export async function createSignals(container, options) {
       sign.position.set(cell.x, y0 + 2.05, cell.z);
       // what it is, until the next wave sets off
       const end = STEP + 0.15 - late;
-      stage.tag(`signal-${i}`, cell.x, y0 + up + 0.55, cell.z, Math.min(span(a, 0.6, 0.82), 1 - span(a, end - 0.2, end)));
+      const over = [cell.x, y0 + up + 0.55, cell.z];
+      stage.tag(`signal-${i}`, ...over, Math.min(span(a, 0.6, 0.82), 1 - span(a, 3.1, 3.3)));
+      stage.tag(`signal-done-${i}`, ...over, Math.min(span(a, 3.4, 3.62), 1 - span(a, end - 0.2, end)));
+      if (a > 0 && a < STEP) says = Math.min(span(a, 1.5, 1.75), 1 - span(a, 3.7, 3.9));
     }
+    stage.tag("signal-agent", -0.95 + 0.42, TOP + 1.02, -3.2 - 0.42, says);
+    stage.tag("agent", -0.95 + 0.98, TOP + 0.05, -3.2 - 0.72);
+    stage.tag("signal-board", ...NAME);
     // the dish looks where the news came from, and listens again
     const to = news[mod(n, news.length)].cell;
     const was = news[mod(n - 1, news.length)].cell;

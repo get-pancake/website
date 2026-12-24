@@ -233,10 +233,6 @@ export const FAQ = {
     /** /compare's own answer */
     COMPARE_FAQ.tools,
     {
-      q: "Can Claude change my CRM without me?",
-      a: "No. Claude shows you the change first, and nothing runs until you approve it.",
-    },
-    {
       q: "What does it cost?",
       a: `${OFFER_LINES.sentence} ${OFFER_LINES.start}`,
       /** the campaign copy's answer (GUIDE_OFFER_PATH): the plan its code is for */
