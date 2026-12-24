@@ -1,6 +1,6 @@
 ---
 name: verify-live-page
-description: Check website pages as a visitor sees them, on a computer and on a phone, for errors, missing pictures, content wider than the screen, and tracking that the security header blocks. Use at the end of every website change, on a local copy before the merge and on pancake.ai after it, and on the main pages before a launch.
+description: Check website pages as a visitor sees them, on a computer and on a phone, for errors, missing pictures, content wider than the screen, words that do not fit in the menu, and tracking that the security header blocks. Use at the end of every website change, on a local copy before the merge and on pancake.ai after it, and on the main pages before a launch.
 ---
 
 # Check the pages as a visitor sees them
