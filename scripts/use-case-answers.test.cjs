@@ -243,18 +243,20 @@ test('about Pancake: the price is the one of the plans, and it says that it is a
     assert.match(answerTo(q, asks).say, says, q);
   // whatever the first word: some of them also start a line about their accounts
   for (const [says, lines] of [
-    [/per credit/, ['show me the pricing', 'which plan is the cheapest', 'compare your plans', 'how much would it cost us', 'is there a free plan', 'how much for 10 people']],
-    [/minutes with/, ['show me a demo', 'book a demo', 'how long is the demo']],
-    [/^HubSpot, Salesforce/, ['show me your integrations', 'list integrations', 'which tools can I connect', 'show me how to connect HubSpot']],
+    [/per credit/, ['show me the pricing', 'which plan is the cheapest', 'compare your plans', 'how much would it cost us', 'is there a free plan', 'how much for 10 people', 'how are you priced', 'price for a team of eight', 'how does pricing work']],
+    [/minutes with/, ['show me a demo', 'book a demo', 'how long is the demo', 'can someone from your team call me', 'can you show it on our own numbers']],
+    [/^HubSpot, Salesforce/, ['show me your integrations', 'list integrations', 'which tools can I connect', 'show me how to connect HubSpot', 'show me how it works with Salesforce', 'does it work with our CRM']],
+    [/^Claude, ChatGPT/, ['which AI assistants can read it', 'how does it work with Claude']],
+    [/privacy page/, ['who can see the contacts we upload', 'how is my data protected']],
     [/^From your own tools/, ['which data providers', 'list your data sources']],
-    [/^Pancake hosts/, ['who hosts it', 'what about security', 'show me where the data is hosted']],
-    [/^Connect your tools/, ['how do I set it up', 'show me how to set it up']],
-    [/one warehouse/, ['show me how it works', 'who are you']],
+    [/^Pancake hosts/, ['who hosts the warehouse', 'what about security', 'is our customer data safe', 'show me where the data is hosted']],
+    [/^Connect your tools/, ['how do I set it up', 'show me how to set it up', 'how fast can we be up and running']],
+    [/one warehouse/, ['show me how it works', 'who are you', 'compare this to just asking Claude', 'what makes this different from a CRM']],
   ])
     for (const q of lines) assert.match(answerTo(q, asks).say, says, q);
 });
 
-test('a line about their own accounts does not get the price or the demo of Pancake', () => {
+test('a line about their own accounts never gets an answer about Pancake', () => {
   assert.equal(answerTo('How much is our forecast?', asksOf('account-story')).q, 'Check our forecast against our calls.');
   for (const [slug, q] of [
     ['market-upsell', 'how much upsell is in here'],
@@ -268,8 +270,26 @@ test('a line about their own accounts does not get the price or the demo of Panc
     ['warm-contacts', 'who set up their account'],
     ['churn-alerts', 'how much does churn cost us'],
     ['hot-accounts', 'who said we cost too much'],
+    ['hot-accounts', 'schedule follow ups for accounts flagged hot'],
+    ['missing-roles', 'what security contacts are we missing?'],
+    ['missing-roles', 'deals where only one person saw the demo'],
+    ['missing-roles', 'write to the IT lead about data privacy'],
+    ['churn-alerts', 'which CRM did Netscape switch to?'],
+    ['churn-alerts', 'how often do they log in'],
+    ['churn-alerts', 'can you tell me what tools they use'],
+    ['account-story', 'prepare my next demo'],
+    ['fresh-tam', 'companies using Snowflake'],
+    ['bigger-plans', 'draft an offer to Netflix, no discount'],
+    ['account-story', 'is our december forecast safe to share with the board'],
+    ['ambassadors', 'do any referrers get a credits reward'],
   ])
-    assert.doesNotMatch(answerTo(q, asksOf(slug)).say, /per credit|minutes with|^Pancake hosts|^Connect your tools/, `${slug}: ${q}`);
+    assert.doesNotMatch(
+      answerTo(q, asksOf(slug)).say,
+      /per credit|minutes with|^Pancake hosts|^Connect your tools|^HubSpot, Salesforce|^Claude, ChatGPT|schedule you pick|sends no email|does not train/,
+      `${slug}: ${q}`,
+    );
+  // and a company that is on the page, in a table: the answer that has it
+  assert.equal(answerTo('does anyone know the Dropbox CFO', asksOf('missing-roles')).rows.kind, 'links');
 });
 
 test('it does not make up an answer', () => {
