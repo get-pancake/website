@@ -236,7 +236,7 @@ type BentoEntries = { [K in BentoSlotId]: readonly BentoSlotCard[K][] };
 /* ── the customers ────────────────────────────────────────────────────────────────────────── */
 
 /* All four are in the marquee with the YC badge (docs/public-assets/logos/customers/README.md). */
-const PRAXIS: BentoLogo = { name: "Praxis", src: "/logos/customers/praxis.png", ratio: 1392 / 370, body: [0.24, 0.755], yc: true };
+const PRAXIS: BentoLogo = { name: "Praxis", src: "/logos/customers/praxis.webp", ratio: 1392 / 370, body: [0.24, 0.755], yc: true };
 const KINRO: BentoLogo = { name: "Kinro", src: "/logos/customers/kinro.svg", ratio: 1308 / 356, body: [0.25, 0.75], yc: true };
 
 /* Names and titles exactly as the films' lower thirds show them ("Diana Khramina / CEO, PRAXIS",
@@ -249,7 +249,7 @@ const AGENTMAIL: BentoLogo = { name: "AgentMail", src: "/logos/customers/agentma
 const ADI = { name: "Adi Singh", role: "Co-founder", company: "AgentMail" };
 /* Vector Legal (YC W26): the marquee's composed lockup and numbers. Its figure came from
    "Aurelie, Head of GTM" (the founder's words, first name only); a figure card names no person. */
-const VECTOR_LEGAL: BentoLogo = { name: "Vector Legal", src: "/logos/customers/vector-legal.png", ratio: 1111 / 151, body: [0.079, 0.795], yc: true };
+const VECTOR_LEGAL: BentoLogo = { name: "Vector Legal", src: "/logos/customers/vector-legal.webp", ratio: 1111 / 151, body: [0.079, 0.795], yc: true };
 const BENTO_ENTRIES: BentoEntries = {
   /* Kinro, Pierre's individual cut ("Pierre Testimonial 12.mov", the cut locked on 2026-09-22;
      48.2 s, 4:3). He is on screen from frame 0. His name title is burned in at x 54–790 of 1440,

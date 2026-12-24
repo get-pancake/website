@@ -1,6 +1,6 @@
 // The full account story, and the next step. Somebody on the team asks, your agent and its crane put the
-// story of the account together block by block, one from each part of the warehouse and in its colour,
-// then your agent says what comes next.
+// story of the account together block by block, one from each tool, then your agent says what comes next.
+// Who asks wears nothing on the head (2026-12-23: no more headsets).
 
 import { C } from "@/components/sections/landing-v3/kitchen/palette.js";
 import * as G from "@/components/sections/landing-v3/kitchen/geo.js";
@@ -12,34 +12,36 @@ import { AZ } from "../base/view.js";
 import { TOP, agent, blinks, lap, logoFace, openCase, pop, smooth, soft, span, word } from "./kit.js";
 
 const DEG = Math.PI / 180;
-const WIN = { x: 0.7, z: -0.3, w: 5.1, h: 3.15, d: 0.3 };
+/** the window and its crane are straight in front of whoever looks: what is written there is read at once */
+const YARD = [0.35, -0.95];
+const WIN = { x: 0, z: 0, w: 5.1, h: 3.15, d: 0.3 };
 const ROW = { w: 4.66, h: 0.68 };
 const SLOT = [2.06, 1.28, 0.5]; // the middle of each row
 // each account: its name, then what happened there and the tool that knows it
 const STORIES = [
   [
-    "Meridian Bank",
+    "Spotify",
     [
-      ["HubSpot", "Security is stuck", TONE.yellow],
-      ["PostHog", "7 people active", TONE.pink],
-      ["The market", "New CIO since Monday", TONE.green],
+      ["HubSpot", "Security review open", TONE.yellow],
+      ["PostHog", "7 people use it", TONE.pink],
+      ["Job changes", "New CIO since Monday", TONE.green],
     ],
   ],
   [
-    "Atlas Mobility",
+    "Airbnb",
     [
       ["Gong", "Budget approved", TONE.yellow],
       ["RB2B", "Back on pricing", TONE.pink],
-      ["The market", "Opened a Berlin office", TONE.green],
+      ["Company news", "Opened a Berlin office", TONE.green],
     ],
   ],
 ];
 /** when somebody asks, when the crane picks each row up, when it sets it, and when your agent answers */
-const ASK = [0.2, 2.2];
-const PICK = [0.9, 2.25, 3.6];
+const ASK = [0.2, 2.4];
+const PICK = [1.1, 2.35, 3.6]; // the name of the account is read first
 const SET = PICK.map((a) => a + 1.2);
-const NEXT = [5.0, 8.1];
-const LOOP = 9.2;
+const NEXT = [5, 8.65];
+const LOOP = 9.45;
 const [ASKS, LOOKS] = [Math.atan2(-0.95, -0.3), Math.atan2(-0.35, -0.94)]; // which way the team looks
 
 export async function createAccount(container, options) {
@@ -50,9 +52,15 @@ export async function createAccount(container, options) {
 
   // the story: a window with three places to fill; and the mast and the arm of the crane over it
   const face = WIN.d;
-  const mast = [-2.9, 0.1];
+  const mast = [-3.35, 0.35];
   const high = 3.78;
-  await stage.fixed((g) => {
+  const yard = (parent) => {
+    const g = group(parent, YARD[0], 0, YARD[1]);
+    g.rotation.y = AZ;
+    return g;
+  };
+  await stage.fixed((all) => {
+    const g = yard(all);
     softShadow(g, tex.rect, WIN.x + 0.05, WIN.z + 0.1, WIN.w + 0.7, 1.5, 0.3, TOP + 0.012);
     const frame = group(g, WIN.x, TOP, WIN.z);
     mesh(panel(WIN.w, WIN.h, 0.3, WIN.d, 0.08), M.soft(C.ink0, 0.5), frame, 0, WIN.h / 2, 0);
@@ -65,13 +73,14 @@ export async function createAccount(container, options) {
     mesh(G.block(5.96, 0.28, 0.28, 0.08, 0.04), M.soft(C.yellow30, 0.55), crane, 2.72, high - 0.04, 0);
     [0.9, 1.8, 2.7, 3.6, 4.5, 5.4].forEach((x) => mesh(G.block(0.1, 0.3, 0.3, 0.04, 0.02), M.soft(C.yellow40, 0.55), crane, x, high - 0.05, 0));
   });
-  const win = group(root, WIN.x, TOP, WIN.z);
+  const live = yard(root);
+  const win = group(live, WIN.x, TOP, WIN.z);
   const makeRow = ([tool, line, tone]) => {
     const g = group(win);
     mesh(panel(ROW.w, ROW.h, 0.18, 0.14, 0.04), M.soft(tone.c20, 0.6), g);
     const left = -ROW.w / 2 + 0.42;
     mesh(panel(0.48, 0.48, 0.14, 0.06, 0.02), M.soft(C.ink0, 0.5), g, left, 0, 0.12, false);
-    logoFace(g, art[tool], tool === "The market" ? 0.42 : 0.3, left, 0, 0.186, { standing: true });
+    logoFace(g, art[tool], 0.3, left, 0, 0.186, { standing: true });
     word(g, line, font, 0.44, left + 0.42, 0, 0.146);
     return g;
   };
@@ -79,22 +88,22 @@ export async function createAccount(container, options) {
   await breath();
 
   // what runs along the arm
-  const trolley = group(root, 0, TOP + high - 0.1, mast[1]);
+  const trolley = group(live, 0, TOP + high - 0.1, mast[1]);
   mesh(G.block(0.5, 0.18, 0.44, 0.08, 0.04), M.soft(C.plum, 0.6), trolley, 0, -0.06, 0);
   const cable = mesh(G.cylinder(0.026, 0.026, 1, 8), M.soft(C.plum), trolley, 0, -1, 0, false);
   const hook = mesh(G.block(0.34, 0.16, 0.2, 0.06, 0.03), M.soft(C.plum, 0.6), trolley);
 
   // the people it is for
   const team = [
-    [0.85, 3.4, TONE.pink],
-    [2.2, 2.95, TONE.blue],
-    [3.4, 2.25, TONE.yellow],
-  ].map(([x, z, tone], i) => {
-    const m = makePerson({ tone, scale: 0.84, az: AZ, headset: true }, tex);
+    [1.25, 3.45],
+    [2.35, 2.75],
+    [3.4, 1.85],
+  ].map(([x, z], i) => {
+    const m = makePerson({ scale: 0.9, az: AZ }, tex);
     root.add(m.root);
     return { ...m, x, z, i };
   });
-  const home = [-2.3, 1.55];
+  const home = [-0.95, 3.0];
   const robot = agent(root, tex, home, C.pink30, 1.12);
   await breath();
 
@@ -135,8 +144,13 @@ export async function createAccount(container, options) {
       pose({ x, y: TOP, z, face: lerp(LOOKS, ASKS, asks), hop: hops(NEXT[0] + 0.15, NEXT[0] + 1.23) + (i ? 0 : hops(0.2, 1.64)), blink: blinks(t, i) });
     });
     const shows = ([from, to]) => Math.min(span(u, from, from + 0.25), 1 - span(u, to - 0.2, to));
-    stage.tag("account-ask", team[0].x, TOP + 1.3, team[0].z, shows(ASK));
-    STORIES.forEach((_, s) => stage.tag(`account-next-${s}`, home[0], TOP + 2.05, home[1], s === n ? shows(NEXT) : 0));
+    STORIES.forEach((_, s) => {
+      stage.tag(`account-ask-${s}`, team[0].x, TOP + 1.3, team[0].z, s === n ? shows(ASK) : 0);
+      stage.tag(`account-next-${s}`, home[0], TOP + 2.05, home[1], s === n ? shows(NEXT) : 0);
+    });
+    stage.tag("agent", home[0] + 0.4, TOP, home[1] + 0.4);
+    stage.tag("account-team", team[1].x + 0.55, TOP, team[1].z + 0.55);
+    stage.tag("account-agent", home[0], TOP + 2.05, home[1], shows([ASK[1] - 0.5, NEXT[0] - 0.1]));
     const work = smooth(span(u, PICK[0] - 0.2, PICK[0] + 0.3)) * (1 - smooth(span(u, SET[2], SET[2] + 0.5)));
     robot(t, { face: 40 * DEG, look: lerp(0.2 * Math.sin(t * 0.7), 0.5 * Math.sin(t * 1.3), work) + 0.1 });
   }

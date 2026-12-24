@@ -124,7 +124,7 @@ function Builds() {
   const lefts: readonly Point[] = [anchors.left0, anchors.left1, anchors.left2];
   return (
     <>
-      {["Research task", "Enrichment", "Interaction"].map((word, k) => (
+      {["Claude finds a phone number", "Codex reads it", "Grok Bot too"].map((word, k) => (
         <span key={word} className="hs-step">
           <Art set="builds" name={`step${k}`} window={k > 0} />
           <Word point={[lefts[k][0] + 22, lefts[k][1] - 2]} m={`word${k}`}>
@@ -134,7 +134,7 @@ function Builds() {
         </span>
       ))}
       <Art set="builds" name="account" moves />
-      <Result point={[anchors.right1[0] - 14, anchors.right1[1] - 2]} side="right">
+      <Result point={[anchors.right0[0] - 14, anchors.right0[1] - 2]} side="right">
         Paid once
       </Result>
     </>
@@ -222,7 +222,7 @@ const PICTURES: Record<string, { Set: () => ReactNode; label: string }> = {
     Set: Story,
     label: "One person walks along a road, from an ad to an event, a post and an email, and ends at a new company. Every stop stays on the road behind them.",
   },
-  builds: { Set: Builds, label: "A research task, an enrichment and an interaction are steps, one on the other. Each one lifts the account, and is paid once." },
+  builds: { Set: Builds, label: "Three steps, one on the other: Claude finds a phone number, Codex reads it, and Grok Bot too. It is paid once." },
   dots: {
     Set: Dots,
     label:

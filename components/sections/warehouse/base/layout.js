@@ -6,7 +6,7 @@ export const LEVEL = 0.3; // the top of the pads on the ground
 export const BASE = { s: 11, h: 1.3, r: 1.25 };
 export const EDGE = BASE.s / 2;
 
-/** the lanes, from the left: one for each kind of data. Its field is at the end, on a pad `w` wide and
+/** the lanes, from the left, one for each colour. Its field is at the end, on a pad `w` wide and
     `d` deep, with the crystals round `z` */
 export const LANE_X = [-3.9, -1.3, 1.3, 3.9];
 export const LANE = 1.5;
@@ -45,14 +45,11 @@ export const VIEW = windowOn(
   { axis: [0, 0, 0] },
 );
 const spot = (...p) => inWindow(p, VIEW).map((k) => k * 100);
-/** up to this many pixels wide the picture is a small one, a phone's (scheme.css has the same): the
-    names on the plates could not be read, so the page says them beside the layers, and the plates go */
+/** up to this many pixels wide the picture is a small one, a phone's (scheme.css has the same) */
 export const SMALL = 640;
-/** the layers, from the top: the name of each stands at its right corner on a small picture (Base.tsx) */
-export const LAYERS = ["crm", "product", "billing", "market"];
-export const CORNERS = Object.fromEntries(LAYERS.map((id, i) => [id, spot(STRATA.half, level(i) + STRATA.h / 2, -STRATA.half)]));
-/** where each tag stands, in % of the picture */
+/** where each tag stands, in % of the picture (Base.tsx): `IN` is what goes in, a lane each, by its colour */
+export const IN = ["yellow", "pink", "purple", "green"];
 export const SPOTS = {
-  ...Object.fromEntries(LAYERS.map((id, i) => [id, spot(LANE_X[i], 0.1, FIELD.front + 0.1)])),
+  ...Object.fromEntries(IN.map((id, i) => [id, spot(LANE_X[i], 0.1, FIELD.front + 0.1)])),
   ...Object.fromEntries(OUT.ids.map((id, i) => [id, spot(OUT.x + OUT.s / 2 + 0.1, 0.1, OUT.z[i])])),
 };

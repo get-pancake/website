@@ -121,7 +121,7 @@ const nextConfig = {
       { source: "/security", destination: "/privacy", permanent: false },
       { source: "/guides", destination: "/claude", statusCode: 301 },
       { source: "/mcp", destination: "/claude", statusCode: 301 },
-      { source: "/how-it-works", destination: "/#how-it-works", statusCode: 301 },
+      { source: "/how-it-works", destination: "/product", statusCode: 301 },
       // The app's "Contact sales" (credit plan, pancake-cmo PR #1220:
       // ENTERPRISE_CONTACT_URL = pancake.ai/contact-sales) answered 404. /demo
       // takes sales conversations today, and /pricing's "Talk to sales" goes

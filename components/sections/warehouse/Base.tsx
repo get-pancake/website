@@ -5,8 +5,8 @@ import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "rea
 
 import { ClaudeMark, CodexMark, GrokBotMark, MuseMark } from "@/components/sections/landing-v3/LpAgentMarks";
 
-import { CORNERS, SMALL, SPOTS } from "./base/layout";
-import { LAYERS, MARKS, type MarkId } from "./data";
+import { SMALL, SPOTS } from "./base/layout";
+import { MARKS, type MarkId } from "./data";
 import stills from "./stills.json";
 import { useScene } from "./useScene";
 
@@ -18,22 +18,14 @@ import { useScene } from "./useScene";
 
 const logos = (ids: readonly MarkId[]) => ids.map((id) => <img key={id} src={MARKS[id].src} alt={MARKS[id].name} />);
 
-/** `out`: what the warehouse feeds, on the right. On the left a tool's own marks say what it is; the
-    market is not a tool of the visitor's, so its sign says its name, and how much there is */
-const TAGS: readonly { id: string; label?: string; out?: boolean; things: ReactNode }[] = [
-  { id: "crm", things: logos(["hubspot", "salesforce", "attio"]) },
-  { id: "product", things: logos(["posthog", "analytics"]) },
-  { id: "billing", things: logos(["stripe"]) },
-  {
-    id: "market",
-    label: "Market data",
-    things: (
-      <>
-        {logos(["crunchbase", "indeed", "g2", "similarweb"])}
-        <b>50+</b>
-      </>
-    ),
-  },
+/** `out`: what the warehouse feeds, on the right. On the left, what goes in: the visitor's tools, by their
+    own marks, and the data providers that come with it. The floors have no name (2026-12-23): they are a
+    picture, and what a team puts in goes well past four kinds of data */
+export const TAGS: readonly { id: string; label?: string; out?: boolean; things: ReactNode }[] = [
+  { id: "yellow", things: logos(["hubspot", "salesforce", "attio"]) },
+  { id: "pink", things: logos(["gong", "intercom"]) },
+  { id: "purple", things: logos(["posthog", "analytics", "stripe"]) },
+  { id: "green", label: "50+ data providers", things: logos(["crunchbase", "indeed", "g2", "similarweb"]) },
   {
     id: "ai",
     label: "AI agents",
@@ -50,10 +42,6 @@ const TAGS: readonly { id: string; label?: string; out?: boolean; things: ReactN
   { id: "crm-out", label: "CRM", out: true, things: logos(["hubspot", "salesforce", "attio"]) },
   { id: "apps", label: "Custom apps", out: true, things: null },
 ];
-
-/** the names of the layers are on their plates, in the scene. On a phone they would be too small to
-    read there: the plates go, and the page says them beside the layers, in the same colours */
-const NAMES = Object.entries(LAYERS);
 
 export function Base({ time }: { time?: number }) {
   const stage = useRef<HTMLDivElement>(null);
@@ -88,18 +76,13 @@ export function Base({ time }: { time?: number }) {
     return () => watch.disconnect();
   }, []);
   return (
-    <section className="hs-base" id="how-it-works" aria-label="CRM, product, billing and market data in one warehouse, for your AI agents, your CRM and your own apps">
+    <section className="hs-base" id="how-it-works" aria-label="Your tools and 50+ data providers in one warehouse, for your AI agents, your CRM and your own apps">
       <div className="hs-base__stage" ref={stage}>
         <span className="hs-face" aria-hidden="true" />
         <picture className="hs-still">
           <source media={`(max-width: ${SMALL}px)`} srcSet="/lp-scheme/still/base-small.webp" />
           <img src="/lp-scheme/still/base.webp" srcSet="/lp-scheme/still/base-1280.webp 1280w, /lp-scheme/still/base.webp 2560w" sizes="min(100vw, 1280px)" alt="" />
         </picture>
-        {NAMES.map(([id, { name, tone }]) => (
-          <span key={id} className="hs-base__name" aria-hidden="true" style={{ "--x": `${CORNERS[id][0]}cqw`, "--y": `${CORNERS[id][1]}cqh`, background: tone } as CSSProperties}>
-            {name}
-          </span>
-        ))}
         {TAGS.map((t) => (
           <div key={t.id} className="hs-base__tag" data-out={t.out ? "" : undefined} data-tag-id={t.id} style={{ "--x": `${SPOTS[t.id][0]}cqw`, "--y": `${SPOTS[t.id][1]}cqh` } as CSSProperties}>
             {t.label ? <strong>{t.label}</strong> : null}

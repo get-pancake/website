@@ -117,10 +117,10 @@ const PERSON_EYES = [
 ];
 
 /**
- * A person: the kitchen's little stack (chef.js), with a headset in its `tone` if it is in sales.
+ * A person: the kitchen's little stack (chef.js).
  * The eyes are on the top pancake, so the face shows from above whichever way it walks.
  */
-export function makePerson({ tone, scale = 1, az, headset = false }, tex) {
+export function makePerson({ scale = 1, az }, tex) {
   const tones = [TONE.pink, TONE.purple, TONE.yellow];
   const root = new THREE.Group();
   root.scale.setScalar(scale);
@@ -147,13 +147,6 @@ export function makePerson({ tone, scale = 1, az, headset = false }, tex) {
     return m;
   });
   head.g.rotation.y = az;
-  if (headset) {
-    const set = group(head.inner, 0, -0.02, -0.1);
-    set.rotation.x = -0.5;
-    mesh(new THREE.TorusGeometry(0.5, 0.045, 12, 40, Math.PI), M.soft(C.plum, 0.5), set);
-    [-1, 1].forEach((s) => (mesh(G.puck(0.15, 0.12, 0.04, 24), M.soft(tone.c30, 0.5), set, s * 0.5 + (s > 0 ? -0.04 : 0.04), 0, 0).rotation.z = (-s * Math.PI) / 2));
-    bake(set);
-  }
 
   const glove = M.soft(C.ink0, 0.6);
   const hands = [-1, 1].map(() => mesh(G.sphere(0.105, 18, 12), glove, root, 0, 0.4, 0));

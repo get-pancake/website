@@ -1,8 +1,9 @@
-// The warehouse itself: four layers that float one over the other, one for each kind of data. They
-// never move; what comes through them does. On a layer, the ore a porter tips out (crew.js) is cut
-// into slabs, and the slabs wait in line along the front edge. A customer comes together on its way
-// down: it leaves the top layer as one slab, goes down the rod at one steady pace, and takes one more
-// slab at each layer. At the foot it is whole, and it goes into the hub, where the energy starts.
+// The warehouse itself: four layers that float one over the other. They have no name: they are a picture
+// of a place where everything is kept together. They never move; what comes through them does. On a layer,
+// the ore a porter tips out (crew.js) is cut into slabs, and the slabs wait in line along the front edge.
+// A customer comes together on its way down: it leaves the top layer as one slab, goes down the rod at one
+// steady pace, and takes one more slab at each layer. At the foot it is whole, and it goes into the hub,
+// where the energy starts.
 
 import * as THREE from "three";
 import { C } from "@/components/sections/landing-v3/kitchen/palette.js";
@@ -12,7 +13,6 @@ import { mesh, group } from "@/components/sections/landing-v3/kitchen/world.js";
 import { hash, lerp, mod } from "@/components/sections/landing-v3/kitchen/util.js";
 import { INTAKE, ROD_X, STRATA, level, slot } from "./layout.js";
 import { Route } from "./pipes.js";
-import { panel } from "./cast.js";
 import { gone, smooth } from "./time.js";
 
 export const BEAT = 5.5; // seconds between two customers
@@ -76,7 +76,7 @@ export function left(u) {
 /* ── the pieces ── */
 
 /** a square ring with round corners */
-function ringGeo(s, wide, high, round, bevel) {
+export function ringGeo(s, wide, high, round, bevel) {
   const shape = G.roundedRectShape(s, s, round, 12);
   shape.holes.push(new THREE.Path(G.roundedRectShape(s - 2 * wide, s - 2 * wide, Math.max(0.12, round - wide), 12).getPoints().reverse()));
   const g = new THREE.ExtrudeGeometry(shape, { depth: high - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 4, curveSegments: 1 });
@@ -87,13 +87,13 @@ function ringGeo(s, wide, high, round, bevel) {
 
 const FAR = 2; // how far the rails go on behind a layer
 /** at the back, the rails go on past the frames and fade */
-function beyond(kinds) {
+function beyond(tones) {
   const pos = [];
   const col = [];
   const idx = [];
   const edge = half + 0.02;
   const t = 0.028;
-  kinds.forEach(({ tone }, i) => {
+  tones.forEach((tone, i) => {
     const c = new THREE.Color(tone.c30);
     const y = level(i) + h - 0.05;
     const add = (x0, z0, x1, z1, wx, wz) => {
@@ -117,24 +117,6 @@ function beyond(kinds) {
   return m;
 }
 
-/** a word in the page's display face, on a clear ground: one unit high, `wide` units long */
-function wordFace(text, font, wide) {
-  const k = 256;
-  const cv = document.createElement("canvas");
-  cv.width = Math.round(wide * k);
-  cv.height = k;
-  const g = cv.getContext("2d");
-  g.font = `600 ${k * 0.92}px ${font}`;
-  g.letterSpacing = `${-0.018 * k}px`;
-  g.fillStyle = C.plum;
-  g.textBaseline = "alphabetic";
-  g.fillText(text, 0, k * 0.78);
-  const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  return t;
-}
-
 /** the slabs at rest: what a layer already holds, out of the way of its line */
 function stored(i) {
   const all = [];
@@ -143,15 +125,12 @@ function stored(i) {
   return all.map(([a, b]) => slot(a, b));
 }
 
-const PLATE = { h: 0.68, w: 2.3, z: 2.62 }; // a name plate, and its left end on the side of a layer
-
-/** builds the layers; `mouth` is the height of the hub's, and `named()` says whether the picture is big
-    enough for the name plates. Returns their `draw(t)` */
-export async function buildStrata({ root, fixed }, kit, kinds, { font, mouth, named }) {
+/** builds the layers, in `tones` from the top; `mouth` is the height of the hub's. Returns their `draw(t)` */
+export async function buildStrata({ root, fixed }, kit, tones, mouth) {
   const s = half * 2;
   const frame = ringGeo(s, w, h, r, 0.07);
   const sheet = new THREE.ShapeGeometry(G.roundedRectShape(s - 2 * w + 0.04, s - 2 * w + 0.04, Math.max(0.12, r - w), 12)).rotateX(-Math.PI / 2);
-  for (const [i, { tone }] of kinds.entries()) {
+  for (const [i, tone] of tones.entries()) {
     await fixed((g) => {
       g.position.y = level(i);
       mesh(frame, M.soft(tone.c30, 0.5), g);
@@ -165,22 +144,6 @@ export async function buildStrata({ root, fixed }, kit, kinds, { font, mouth, na
       g.add(glassy);
     });
   }
-  // their names, each on a plate that hangs beside the rod
-  const size = PLATE.h * 0.86;
-  let plates;
-  await fixed((g) => {
-    plates = g;
-    kinds.forEach(({ label, tone }, i) => {
-      const board = group(g, half - 0.02, level(i) + h - PLATE.h / 2 + 0.07, PLATE.z - PLATE.w / 2);
-      board.rotation.y = Math.PI / 2;
-      mesh(panel(PLATE.w, PLATE.h, 0.15, 0.14, 0.04), M.soft(tone.c30, 0.5), board);
-      const word = new THREE.Mesh(G.plane(4.2 * size, size), new THREE.MeshBasicMaterial({ map: wordFace(label, font, 4.2), transparent: true, depthWrite: false, toneMapped: false }));
-      word.position.set(4.2 * size * 0.5 - PLATE.w / 2 + 0.2, 0, 0.146);
-      word.renderOrder = 3;
-      board.add(word);
-    });
-  });
-
   // the rails, and the slabs at rest
   const m4 = new THREE.Matrix4();
   const turned = new THREE.Matrix4().makeRotationY(Math.PI / 2);
@@ -196,32 +159,31 @@ export async function buildStrata({ root, fixed }, kit, kinds, { font, mouth, na
   still(
     G.block(s - 2 * w + 0.1, 0.06, 0.07, 0.03, 0.02, 2, 1),
     0.5,
-    kinds.flatMap(({ tone }, i) => Array.from({ length: n }, (_, k) => slot(k, 0)[0]).flatMap((at) => [[0, level(i) + h - 0.05, at, tone.c20], [at, level(i) + h - 0.05, 0, tone.c20, true]])),
+    tones.flatMap((tone, i) => Array.from({ length: n }, (_, k) => slot(k, 0)[0]).flatMap((at) => [[0, level(i) + h - 0.05, at, tone.c20], [at, level(i) + h - 0.05, 0, tone.c20, true]])),
   );
-  root.add(beyond(kinds));
+  root.add(beyond(tones));
   const slab = G.block(SLAB.s, SLAB.d, SLAB.s, SLAB.r, 0.065, 6);
-  still(slab, 0.5, kinds.flatMap(({ tone }, i) => stored(i).map(([x, z]) => [x, bed(i), z, tone.c20])));
+  still(slab, 0.5, tones.flatMap((tone, i) => stored(i).map(([x, z]) => [x, bed(i), z, tone.c20])));
 
   // the rod: a thin stream that has one more colour under each layer
   const head = bed(0) + SLAB.d + 0.34;
-  kit.pipe(root, new Route([[ROD_X, head, 0], [ROD_X, mouth - 0.1, 0]]), { r: 0.1, full: 1, bare: true, tip: 0.16, swell: 0.014, twist: 0.5, gap: 0.1, from: kinds.map((_, i) => (i ? head - bed(i) : 0)) });
+  kit.pipe(root, new Route([[ROD_X, head, 0], [ROD_X, mouth - 0.1, 0]]), { r: 0.1, full: 1, bare: true, tip: 0.16, swell: 0.014, twist: 0.5, gap: 0.1, from: tones.map((_, i) => (i ? head - bed(i) : 0)) });
 
   // the slabs on their way, from the ore to the hub
-  const life = kinds.map((_, i) => SOFT / 2 + (bed(0) - (i - 1) * SLAB.d - mouth) / FALL - (starts(i, 0) - GROW));
+  const life = tones.map((_, i) => SOFT / 2 + (bed(0) - (i - 1) * SLAB.d - mouth) / FALL - (starts(i, 0) - GROW));
   const count = life.map((k) => Math.ceil(k / BEAT) + 1);
   const slabs = new THREE.InstancedMesh(slab, M.soft("#ffffff", 0.45), count.reduce((a, b) => a + b));
   slabs.castShadow = slabs.receiveShadow = true;
   slabs.frustumCulled = false;
   root.add(slabs);
-  const tint = kinds.map(({ tone }) => new THREE.Color(tone.c30));
+  const tint = tones.map((tone) => new THREE.Color(tone.c30));
   const dark = new THREE.Color(DARK);
   const color = new THREE.Color();
   for (let k = 0; k < slabs.count; k++) slabs.setColorAt(k, dark);
 
   return (t) => {
-    plates.visible = named();
     let at = 0;
-    kinds.forEach((_, i) => {
+    tones.forEach((_, i) => {
       const last = Math.floor((t - starts(i, 0) + GROW) / BEAT); // the one that comes out of the ore now
       for (let q = 0; q < count[i]; q++) {
         const j = last - mod(last - q, count[i]); // each piece goes with one customer, to the end

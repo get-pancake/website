@@ -2,8 +2,9 @@
 
 /**
  * The use cases in the menus: the panel of the bar's "Use cases", and the same pages in the phone's
- * sheet. Each page has its small 3D mark and the title it has everywhere; they are grouped by the way a
- * company sells. The page that lists them all closes both, and the bar's panel ends on one picture.
+ * sheet. Each page has its small 3D mark and its short name, on one line; they are grouped by the way a
+ * company sells. The page that lists them all closes both, and the bar's panel ends on one picture: the
+ * product.
  */
 export type UseCaseMenu = {
   /** the page that lists them all */

@@ -1,0 +1,516 @@
+/* ── the product page (/product: ProductPage.tsx, Tour.tsx) ──
+   Its frame, its headings and its air are the use case pages' (use-cases/pages.css), and its picture is
+   the homepage's warehouse (scheme.css). Two-class selectors, as there. */
+
+/* ── the tour: the words go by, and the picture beside them goes to what they are about ── */
+.lp .pr-tour {
+  --gap: clamp(40px, 5vw, 80px);
+  /* the picture is as large as its column, or as the screen under the bar, and it stays in the middle of
+     what is under the bar */
+  --pic: min((min(1296px, 100vw - 64px) - var(--gap)) * 7 / 12, (100svh - 136px) * 10 / 9);
+  column-gap: var(--gap);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  margin-inline: auto;
+  outline: none; /* the skip link's target */
+  padding-bottom: 88px;
+  width: var(--uc-wide);
+}
+.lp :is(.pr-open, .pr-step) {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1;
+  justify-content: center;
+}
+.lp .pr-open {
+  min-height: min(calc(100svh - 160px), 760px);
+}
+.lp .pr-step {
+  min-height: 84svh;
+}
+.lp .pr-open h1 {
+  color: var(--lp-text);
+  font-size: clamp(40px, 4.2vw, 60px);
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.lp .pr-open .uc-lede {
+  margin: 20px 0 30px;
+  max-width: 27em;
+}
+.lp .pr-open__row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+}
+.lp .pr-step h2 {
+  color: var(--lp-text);
+  font: 600 clamp(32px, 3.05vw, 44px) / 1.08 var(--lp-font-cond);
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+.lp .pr-step h2 > span {
+  align-items: center;
+  background: var(--tone);
+  border-radius: 50%;
+  display: flex;
+  font: 600 var(--lp-text-lg) / 1 var(--lp-font-cond);
+  height: 44px;
+  justify-content: center;
+  letter-spacing: 0;
+  margin-bottom: 18px;
+  width: 44px;
+}
+.lp .pr-step > p {
+  color: var(--lp-ink-90);
+  font: 400 var(--lp-text-lg) / 1.5 var(--lp-font-sans);
+  margin-top: 16px;
+  max-width: 27em;
+  text-wrap: pretty;
+}
+.lp .pr-step__pic {
+  display: none;
+}
+.lp .pr-stage {
+  align-self: start;
+  grid-column: 2;
+  grid-row: 1 / span 5;
+  justify-self: end;
+  position: sticky;
+  top: calc(80px + (100svh - 80px - var(--pic) * 9 / 10) / 2);
+  width: var(--pic);
+}
+.lp .pr-pic {
+  aspect-ratio: 10 / 9;
+  background: var(--lp-sky);
+  border-radius: var(--lp-r-xlg);
+  transition: background-color 0.6s ease;
+}
+.lp .pr-pic[data-step="1"] {
+  background: var(--lp-yellow-10);
+}
+.lp .pr-pic[data-step="2"] {
+  background: var(--lp-pink-10);
+}
+.lp .pr-pic[data-step="3"] {
+  background: var(--lp-blue-10);
+}
+.lp .pr-pic[data-step="4"] {
+  background: var(--lp-green-10);
+}
+/* the names of the fields and of what comes out: they grow as the picture comes closer (base/tour.js) */
+.lp .pr-tag {
+  --size: clamp(0.5px, 0.078cqw * var(--zoom, 1), 0.86px);
+  height: calc(var(--size) * 38);
+  left: 0;
+  opacity: var(--on, 1);
+  top: 0;
+  transform: translate(max(8px, calc(var(--x) - 74%)), calc(var(--y) + var(--size) * 4));
+}
+.lp .pr-tag[data-out] {
+  transform: translate(min(calc(var(--x) - var(--size) * 40), calc(100cqw - 100% - 8px)), calc(var(--y) + var(--size) * 4));
+}
+/* what a step says of one account, over the picture */
+.lp .pr-over {
+  bottom: 4.5cqw;
+  opacity: 0;
+  position: absolute;
+  right: 4.5cqw;
+  transform: translateY(16px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s 0.3s;
+  visibility: hidden;
+  width: min(360px, 91cqw);
+  z-index: 2;
+}
+/* the history of one account stands beside the layers it comes from, and hides nothing */
+.lp .pr-over[data-for="2"] {
+  bottom: auto;
+  right: clamp(12px, calc(15cqw - 75px), 4.5cqw);
+  top: 25cqw;
+  width: 232px;
+}
+:is([data-step="2"] > .pr-over[data-for="2"], [data-step="3"] > .pr-over[data-for="3"], [data-step="4"] > .pr-over[data-for="4"]) {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.45s, 0.45s, 0s;
+  visibility: visible;
+}
+.lp :is(.pr-card, .pr-talk__says, .pr-done > li) {
+  background: var(--lp-ink-0);
+  border-radius: var(--lp-r-m);
+  box-shadow: 0 1px 2px rgba(44, 0, 42, 0.08), 0 10px 30px rgba(44, 0, 42, 0.12);
+  color: var(--lp-text);
+  font: 400 var(--lp-text-md) / 1.4 var(--lp-font-sans);
+}
+.lp .pr-card__head {
+  align-items: center;
+  border-bottom: 1px solid var(--lp-ink-tr-10);
+  display: flex;
+  font-weight: 600;
+  gap: 10px;
+  letter-spacing: -0.01em;
+  padding: 14px 18px;
+}
+.lp .pr-card__head .hs-co {
+  height: 22px;
+  width: 22px;
+}
+.lp .pr-card__head small {
+  color: var(--lp-ink-80);
+  font: 400 var(--lp-text-sm) / 1 var(--lp-font-sans);
+  letter-spacing: 0;
+  margin-left: auto;
+}
+.lp .pr-facts {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px 18px;
+}
+.lp .pr-facts > li {
+  align-items: center;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 24px minmax(0, 1fr);
+}
+/* one of the marks is wider than high: the words still start on one line */
+.lp .pr-facts .hs-mark {
+  justify-self: center;
+  max-width: 100%;
+}
+.lp .pr-talk {
+  display: grid;
+  gap: 10px;
+}
+.lp .pr-talk__ask {
+  background: var(--lp-inverted-surface);
+  border-radius: var(--lp-r-m) var(--lp-r-m) var(--lp-r-2xsm) var(--lp-r-m);
+  color: var(--lp-text-on-inverted);
+  font: 500 var(--lp-text-md) / 1.4 var(--lp-font-sans);
+  justify-self: end;
+  padding: 12px 16px;
+}
+.lp .pr-talk__says {
+  border-radius: var(--lp-r-m) var(--lp-r-m) var(--lp-r-m) var(--lp-r-2xsm);
+  padding: 14px 18px;
+  text-wrap: pretty;
+}
+.lp :is(.pr-talk__says, .pr-done) b {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.lp .pr-done {
+  display: grid;
+  gap: 8px;
+}
+.lp .pr-done > li {
+  display: flex;
+  gap: 12px;
+  padding: 14px 18px;
+}
+.lp .pr-done b {
+  display: block;
+  line-height: 1.35;
+}
+.lp .pr-done small {
+  color: var(--lp-ink-90);
+  display: block;
+  font: 400 var(--lp-text-sm) / 1.4 var(--lp-font-sans);
+  margin-top: 2px;
+}
+
+/* ── what comes with it ── */
+.lp :is(.pr-parts, .pr-start) {
+  margin-inline: auto;
+  padding-top: var(--uc-gap);
+  width: var(--uc-wide);
+}
+/* ── what comes with it: six examples on the same quiet ground, each with its words under it. Nothing on
+   that ground is in a box of its own, but the one thing that comes out ── */
+.lp .pr-parts > ul {
+  display: grid;
+  gap: 56px 32px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 56px;
+}
+.lp .pr-note {
+  color: var(--lp-ink-90);
+  font: 400 var(--lp-text-sm) / 20px var(--lp-font-sans);
+  margin-top: 40px;
+  text-align: center;
+}
+.lp .pr-art {
+  align-items: center;
+  background: var(--lp-ink-30);
+  border-radius: var(--lp-r-lg);
+  color: var(--lp-text);
+  display: flex;
+  font: 500 var(--lp-text-md) / 1.3 var(--lp-font-sans);
+  height: 208px;
+  justify-content: center;
+  letter-spacing: -0.01em;
+  margin-bottom: 16px;
+  padding: 16px;
+}
+.lp :is(.pr-parts, .pr-start) h3 {
+  color: var(--lp-text);
+  font: 600 var(--lp-text-2xlg) / 1.15 var(--lp-font-cond);
+  letter-spacing: -0.02em;
+}
+.lp :is(.pr-parts, .pr-start) li > p {
+  color: var(--lp-ink-90);
+  font: 400 var(--lp-text-md) / 1.45 var(--lp-font-sans);
+  margin-top: 6px;
+  max-width: 25em;
+  text-wrap: pretty;
+}
+.lp .pr-marks {
+  align-items: center;
+  display: flex;
+  gap: 24px;
+}
+.lp .pr-marks :is(img, svg) {
+  display: block;
+  height: 36px;
+  object-fit: contain;
+  width: 36px;
+}
+.lp .pr-marks b {
+  font: 600 var(--lp-text-2xlg) / 1 var(--lp-font-cond);
+}
+/* words, a hairline between them */
+.lp .pr-lines {
+  width: min(100%, 312px);
+}
+.lp .pr-lines > li {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  min-height: 48px;
+}
+.lp .pr-lines > li + li {
+  border-top: 1px solid var(--lp-ink-tr-10);
+}
+.lp .pr-lines b {
+  flex: none;
+  font-weight: 650;
+  width: 46px;
+}
+.lp .pr-lines .hs-mark {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: 28px;
+}
+.lp .pr-match {
+  align-items: center;
+  display: flex;
+}
+.lp .pr-match .pr-lines {
+  white-space: nowrap;
+  width: 164px;
+}
+/* three lines that become one */
+.lp .pr-match__pipe {
+  border: 2px solid var(--lp-ink-60);
+  border-left: 0;
+  border-radius: 0 var(--lp-r-sm) var(--lp-r-sm) 0;
+  flex: none;
+  height: 98px;
+  position: relative;
+  width: 16px;
+}
+.lp .pr-match__pipe::after {
+  background: var(--lp-ink-60);
+  content: "";
+  height: 2px;
+  left: 14px;
+  position: absolute;
+  top: calc(50% - 1px);
+  width: 22px;
+}
+.lp .pr-match > b {
+  background: var(--lp-inverted-surface);
+  border-radius: var(--lp-r-sm);
+  color: var(--lp-text-on-inverted);
+  font: 600 var(--lp-text-lg) / 1 var(--lp-font-cond);
+  margin-left: 22px;
+  padding: 13px 14px;
+  white-space: nowrap;
+}
+/* yes, yes, no */
+.lp .pr-rules > li::before {
+  color: var(--lp-pink-40);
+  content: "×";
+  flex: none;
+  font: 600 20px / 20px var(--lp-font-sans);
+  text-align: center;
+  width: 20px;
+}
+.lp .pr-rules > li[data-ok]::before {
+  color: var(--lp-green-40);
+  content: "✓";
+  font-size: 16px;
+}
+
+/* ── how to start: the same line as in the use cases, with its three rings ── */
+.lp .pr-start {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+}
+.lp .pr-start__line {
+  margin: 72px 0 48px;
+  position: relative;
+  width: 100%;
+}
+.lp .pr-start .uc-pipe {
+  margin: 0;
+  width: calc((100% - 64px) * 2 / 3 + 64px + var(--uc-ring) / 2);
+}
+.lp .pr-start ol {
+  column-gap: 32px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.lp .pr-start li {
+  padding: 30px 24px 0 0;
+  position: relative;
+}
+.lp .pr-start li::before {
+  background: var(--lp-ink-0);
+  border: 6px solid var(--lp-text);
+  border-radius: 50%;
+  box-sizing: border-box;
+  content: "";
+  height: var(--uc-ring);
+  left: 0;
+  position: absolute;
+  top: calc((var(--uc-line) + var(--uc-ring)) / -2);
+  width: var(--uc-ring);
+}
+
+@media (max-width: 1024px) {
+  .lp .pr-tour {
+    display: block;
+  }
+  .lp :is(.pr-open, .pr-step) {
+    min-height: 0;
+  }
+  .lp .pr-open {
+    padding-top: 8px;
+  }
+  .lp .pr-stage {
+    margin-top: 32px;
+    position: static;
+    width: 100%;
+  }
+  .lp .pr-step {
+    padding-top: 88px;
+  }
+  .lp .pr-step__pic {
+    display: block;
+    margin-top: 28px;
+  }
+  .lp .pr-step__pic > :not(.pr-pic) {
+    margin: -56px auto 0;
+    position: relative;
+    width: min(420px, calc(100% - 32px));
+    z-index: 2;
+  }
+  .lp .pr-parts > ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+  .lp .pr-pic {
+    aspect-ratio: 10 / 9;
+  }
+}
+@media (max-width: 900px) {
+  .lp .pr-open h1 {
+    font-size: clamp(36px, 10.6vw, 56px);
+  }
+  .lp .pr-step h2 {
+    font-size: clamp(30px, 8.4vw, 44px);
+  }
+  .lp .pr-step > p {
+    font-size: 17px;
+  }
+  .lp .pr-parts > ul {
+    margin-top: 32px;
+  }
+}
+/* the whole picture on a phone: one name for each kind of thing, the steps have the others */
+@container (max-width: 640px) {
+  .pr-tag[data-tag]:is([data-tag="pink"], [data-tag="purple"], [data-tag="crm-out"]) {
+    display: var(--few, flex);
+  }
+}
+@media (max-width: 767px) {
+  .lp .pr-pic[data-step="0"] {
+    --few: none;
+  }
+  .lp .pr-step {
+    padding-top: 72px;
+  }
+  .lp .pr-pic {
+    border-radius: var(--lp-r-lg);
+  }
+  .lp .pr-parts > ul {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 36px;
+  }
+  .lp .pr-art {
+    height: 172px;
+    margin-bottom: 16px;
+  }
+  /* the line goes down along the three */
+  .lp .pr-start__line {
+    margin: 40px 0 36px;
+  }
+  .lp .pr-start .uc-pipe {
+    display: none;
+  }
+  .lp .pr-start ol {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 28px;
+  }
+  .lp .pr-start li {
+    padding: 0 0 0 44px;
+  }
+  .lp .pr-start li::before {
+    top: 1px;
+  }
+  .lp .pr-start li::after {
+    background: linear-gradient(90deg, var(--uc-stripes));
+    bottom: -30px;
+    content: "";
+    left: calc((var(--uc-ring) - var(--uc-line)) / 2);
+    position: absolute;
+    top: 8px;
+    width: var(--uc-line);
+    z-index: -1;
+  }
+  .lp .pr-start li:last-child::after {
+    display: none;
+  }
+  .lp .pr-start__line {
+    isolation: isolate;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp :is(.pr-pic, .pr-over) {
+    transition: none;
+  }
+}
+/* narrower than any phone, the page in a side panel */
+@media (max-width: 319px) {
+  .lp .pr-art > * {
+    zoom: 0.8;
+  }
+}

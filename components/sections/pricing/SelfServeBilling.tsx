@@ -1,39 +1,45 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { SUPPORT_PATH } from "@/lib/contact";
 import { SELF_SERVE } from "@/lib/offer";
 import { CREDIT_LEVELS, EXTRA_SENDER_DOLLARS, PHONE_CREDITS, WORK_EMAIL_CREDITS, formatCredits, formatDollars } from "@/lib/pricing";
 
 /**
- * /pricing, after the offer: the billing details of the credit plan, for the workspaces already on
- * it (2026-12-15). Closed, and left out of search snippets (data-nosnippet, which search engines
- * read on a section, not on <details>): these rates belong only to legacy research plans.
- * The Terms (§4) send customers here for their prices, so the block stays on the page.
- * Figures: lib/pricing.ts. Words: SELF_SERVE, lib/offer.ts.
+ * /pricing#self-serve: the billing details of the credit plan, for the workspaces already on it
+ * (2026-12-15). These rates belong only to legacy research plans, so nobody else sees them: the block
+ * shows on that address alone (pricing.css), the one the Terms (§4), the text version of this page and
+ * our emails give, and it stays out of search snippets (data-nosnippet, which search engines read on a
+ * section, not on <details>). Figures: lib/pricing.ts. Words: SELF_SERVE, lib/offer.ts.
  *
- * #self-serve opens the block and puts the focus on it, on arrival and on a change of hash (a
- * fragment never reaches the server).
+ * That address opens the block and puts the focus on it, on arrival and on a change of hash (a
+ * fragment never reaches the server). Without a script, `:target` shows it, closed.
  */
 export function SelfServeBilling() {
   const block = useRef<HTMLDetailsElement>(null);
+  const [asked, setAsked] = useState(false);
 
   useEffect(() => {
     const follow = () => {
-      const details = block.current;
-      if (window.location.hash !== `#${SELF_SERVE.anchor}` || !details) return;
-      details.open = true;
-      details.querySelector("summary")?.focus({ preventScroll: true });
-      details.scrollIntoView({ block: "start" });
+      if (window.location.hash === `#${SELF_SERVE.anchor}`) setAsked(true);
     };
     follow();
     window.addEventListener("hashchange", follow);
     return () => window.removeEventListener("hashchange", follow);
   }, []);
 
+  // once it is on the page
+  useEffect(() => {
+    const details = block.current;
+    if (!asked || !details) return;
+    details.open = true;
+    details.querySelector("summary")?.focus({ preventScroll: true });
+    details.scrollIntoView({ block: "start" });
+  }, [asked]);
+
   return (
-    <section className="pr-billing" aria-label="Billing details for legacy research plans" data-nosnippet="">
+    <section className="pr-billing" aria-label="Billing details for legacy research plans" data-nosnippet="" data-asked={asked ? "" : undefined}>
       <details ref={block} id={SELF_SERVE.anchor}>
         <summary>
           <span>{SELF_SERVE.summary}</span>

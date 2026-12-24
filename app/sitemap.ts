@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { COMPARE_PATH } from "@/components/sections/compare/compare-data";
 import { CONNECT_PATHS } from "@/components/sections/guide-claude/connect-copy";
+import { PRODUCT_PATH } from "@/components/sections/warehouse/product/words";
 import { hrefOf, USE_CASE_PAGES, USE_CASES_PATH } from "@/components/sections/warehouse/use-cases/data";
 import { getAllPosts } from "@/lib/posts";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
@@ -23,8 +24,11 @@ function safeDate(value: string | undefined): Date {
  *  their hub. */
 const OFFER_CHANGED = "2026-12-17";
 
+/** The product page (warehouse/product) and the pricing page's layout: move it when they change. */
+const PRODUCT_CHANGED = "2026-12-23";
+
 /** The use cases (warehouse/use-cases/data.ts): move it when their words change. */
-const USE_CASES_CHANGED = "2026-12-21";
+const USE_CASES_CHANGED = "2026-12-23";
 
 /** The pages about AI assistants, and Build vs. buy: rewritten around the warehouse. */
 const AGENT_PAGES_CHANGED = "2026-12-21";
@@ -79,12 +83,16 @@ function newestPostDate(): Date {
  * 2026-12-21: the use cases took their final order and titles, and /claude, /chatgpt, /codex and /compare
  * were rewritten around the warehouse (AGENT_PAGES_CHANGED). The example Plays left the site
  * (lib/retired-pages.mjs).
+ *
+ * 2026-12-23: /product is new (PRODUCT_CHANGED). The homepage's use cases and reasons were laid out again,
+ * the nine pages have an example chat, and /pricing shows customers (USE_CASES_CHANGED, PRODUCT_CHANGED).
  */
 const STATIC_PAGES: { path: string; updated: string; priority: number }[] = [
   { path: "", updated: USE_CASES_CHANGED, priority: 1.0 },
+  { path: PRODUCT_PATH, updated: PRODUCT_CHANGED, priority: 0.8 },
   { path: USE_CASES_PATH, updated: USE_CASES_CHANGED, priority: 0.8 },
   ...USE_CASE_PAGES.map((page) => ({ path: hrefOf(page), updated: USE_CASES_CHANGED, priority: 0.8 })),
-  { path: "/pricing", updated: OFFER_CHANGED, priority: 0.8 },
+  { path: "/pricing", updated: PRODUCT_CHANGED, priority: 0.8 },
   { path: "/careers", updated: "2026-10-13", priority: 0.5 },
   { path: "/research", updated: "2026-11-05", priority: 0.7 },
   { path: "/research/marketing-memory", updated: "2026-11-05", priority: 0.7 },

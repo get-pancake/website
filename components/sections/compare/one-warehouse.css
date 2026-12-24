@@ -71,7 +71,7 @@
   gap: 6px;
   margin-left: -6px;
 }
-.lp-wide .ow-who img {
+.lp-wide .ow-who svg {
   height: 44px;
   width: 44px;
 }
@@ -177,7 +177,7 @@
   .lp-wide .ow-who {
     gap: 4px;
   }
-  .lp-wide .ow-who img {
+  .lp-wide .ow-who svg {
     height: 36px;
     width: 36px;
   }
@@ -222,7 +222,7 @@
   .lp-wide .ow-side li {
     grid-template-columns: 86px minmax(0, 1fr) auto;
   }
-  .lp-wide .ow-who img {
+  .lp-wide .ow-who svg {
     height: 28px;
     width: 28px;
   }

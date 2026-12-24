@@ -1,66 +1,105 @@
-/** Where a fact comes from: the tool's own mark, and the layer of the warehouse it lands in (data.ts).
- *  Only tools the product connects, and only for what it reads there: who read a page is RB2B (Google
- *  Analytics gives totals by day, never people). */
-export const SOURCES = {
-  hubspot: { name: "HubSpot", src: "/lp/vendor-logos/hubspot.svg", layer: "crm" },
-  gong: { name: "Gong", src: "/lp/vendor-logos/gong.svg", layer: "crm" },
-  intercom: { name: "Intercom", src: "/lp/vendor-logos/intercom.svg", layer: "crm" },
-  mailchimp: { name: "Mailchimp", src: "/lp/vendor-logos/mailchimp.svg", layer: "crm" },
-  posthog: { name: "PostHog", src: "/lp/vendor-logos/posthog.svg", layer: "product" },
-  rb2b: { name: "RB2B", src: "/lp/vendor-logos/rb2b.svg", layer: "product" },
-  stripe: { name: "Stripe", src: "/lp-scheme/stripe.svg", layer: "billing" },
-  market: { name: "The market", src: "/lp-scheme/piece/fresh-tam.webp", layer: "market" },
-  /** where your agent works, and nothing comes from */
-  lemlist: { name: "lemlist", src: "/lp/vendor-logos/lemlist.svg", layer: null },
-  slack: { name: "Slack", src: "/integrations/slack.svg", layer: null },
-} as const;
-export type SourceId = keyof typeof SOURCES;
+import type { ReactNode } from "react";
 
-export function SourceMark({ from }: { from: SourceId }) {
-  const { name, src } = SOURCES[from];
+import { COMPANIES, isCompany, type Company, type Letter } from "./data";
+
+/** What an agent reads, by the name a team has for it: a tool, with its own mark, or a kind of news, with a
+ *  small drawing. Only what the product connects or brings, and only for what it reads there: who read a
+ *  page is RB2B (Google Analytics gives totals by day, never people). */
+const ALL = {
+  hubspot: { name: "HubSpot", src: "/lp/vendor-logos/hubspot.svg" },
+  gong: { name: "Gong", src: "/lp/vendor-logos/gong.svg" },
+  intercom: { name: "Intercom", src: "/lp/vendor-logos/intercom.svg" },
+  mailchimp: { name: "Mailchimp", src: "/lp/vendor-logos/mailchimp.svg" },
+  posthog: { name: "PostHog", src: "/lp/vendor-logos/posthog.svg" },
+  rb2b: { name: "RB2B", src: "/lp/vendor-logos/rb2b.svg" },
+  stripe: { name: "Stripe", src: "/lp-scheme/stripe.svg" },
+  luma: { name: "Luma", src: "/lp/vendor-logos/luma.svg" },
+  /** the news, from the data providers that come with Pancake. Somebody and an arrow, a briefcase, a bank
+      note, a paper, two people, a heart */
+  changes: { name: "Job changes", line: "M5.6 7.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4M1.8 13.2a3.9 3.9 0 0 1 7.6 0M10.4 7h4.2M12.7 5l2 2-2 2" },
+  hiring: { name: "Job posts", line: "M3.2 5h9.6A1.2 1.2 0 0 1 14 6.2v5.6a1.2 1.2 0 0 1-1.2 1.2H3.2A1.2 1.2 0 0 1 2 11.8V6.2A1.2 1.2 0 0 1 3.2 5M5.8 5V3.8A.8.8 0 0 1 6.6 3h2.8a.8.8 0 0 1 .8.8V5M2 8.8h12" },
+  funding: { name: "Funding news", line: "M2.8 4h10.4a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H2.8a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1M8 9.7a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4M4.2 8h.1M11.7 8h.1" },
+  news: { name: "Company news", line: "M2 3.2h9.4v8.6a1.2 1.2 0 0 0 1.2 1.2H3.2A1.2 1.2 0 0 1 2 11.8zM11.4 6H14v5.8a1.3 1.3 0 0 1-2.6 0M4.4 5.8h4.6M4.4 8.2h4.6M4.4 10.6h2.8" },
+  size: { name: "Headcount", line: "M5.8 7.4a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4M1.8 13.2a4 4 0 0 1 8 0M10.4 3.2a2.1 2.1 0 0 1 0 4M12 9.5a4 4 0 0 1 2.3 3.7" },
+  posts: { name: "Social posts", line: "M8 13.3C4.6 11 2 8.8 2 6.2a3.1 3.1 0 0 1 6-1.1 3.1 3.1 0 0 1 6 1.1C14 8.8 11.4 11 8 13.3z" },
+  /** where your agent works, and nothing comes from */
+  lemlist: { name: "lemlist", src: "/lp/vendor-logos/lemlist.svg" },
+  slack: { name: "Slack", src: "/integrations/slack.svg" },
+} satisfies Record<string, Source>;
+type Source = { name: string } & ({ src: string; line?: undefined } | { line: string; src?: undefined });
+export type SourceId = keyof typeof ALL;
+export const SOURCES: Record<SourceId, Source> = ALL;
+
+/** `named`: its name is written beside it. `first`: it is on the first screen, so it loads with the page */
+export function SourceMark({ from, named, first }: { from: SourceId; named?: boolean; first?: boolean }) {
+  const { name, src, line } = SOURCES[from];
   return (
     <span className="hs-mark" data-from={from}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- the tool's own mark */}
-      <img src={src} alt={name} width={20} height={20} />
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element -- the tool's own mark
+        <img src={src} alt={named ? "" : name} width={20} height={20} loading={first ? undefined : "lazy"} />
+      ) : (
+        <svg viewBox="0 0 16 16" {...(named ? { "aria-hidden": true } : { role: "img", "aria-label": name })} focusable="false">
+          <path d={line} />
+        </svg>
+      )}
     </span>
   );
 }
 
-/** The mark of a company that does not exist: its shapes, each in one of the page's colours. */
-export type Mark = readonly (readonly [shape: string, ink: string])[];
-export function MadeUpMark({ of }: { of: Mark }) {
+/** What an agent reads for a job, each by its name, after the words of the sentence it ends */
+export function Reads({ of, className, busy, first, children }: { of: readonly SourceId[]; className: string; busy?: boolean; first?: boolean; children: ReactNode }) {
   return (
-    <svg className="hs-co" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-      {of.map(([shape, ink]) => (
-        <path key={shape} d={shape} fill={`var(${ink})`} />
+    <p className={className} data-busy={busy ? "" : undefined}>
+      <span>{children}</span>
+      {of.map((from) => (
+        <b key={from}>
+          <SourceMark from={from} named first={first} />
+          {SOURCES[from].name}
+        </b>
       ))}
+    </p>
+  );
+}
+
+/** a drawing as a picture, for the scenes: `on` is an element of the page, which has the colours */
+const picture = (view: number, inside: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 ${view} ${view}">${inside}</svg>`)}`;
+const inkOf = (on: Element, name: string) => getComputedStyle(on).getPropertyValue(name).trim();
+export const sourcePicture = ({ src, line }: Source, on: Element) =>
+  src ?? picture(16, `<path d="${line}" fill="none" stroke="${inkOf(on, "--lp-text")}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`);
+
+const letter = ([word, pastel]: Letter, ink: (name: string) => string) => ({
+  tile: { x: 2, y: 2, width: 44, height: 44, rx: 13, fill: ink(pastel) },
+  word: { x: 24, y: 34, textAnchor: "middle" as const, fontSize: 29, fill: ink("--lp-text") },
+  text: word,
+});
+/** the letter of a company that is gone, on its tile: what goes in an svg of 48 by 48. Its weight is in scheme.css */
+export const LetterTile = ({ of }: { of: Letter }) => {
+  const { tile, word, text } = letter(of, (name) => `var(${name})`);
+  return (
+    <>
+      <rect {...tile} />
+      <text {...word}>{text}</text>
+    </>
+  );
+};
+/** a company of the examples, by its own mark. Its name is written beside it */
+export function CompanyMark({ name }: { name: string }) {
+  const mark = isCompany(name) ? COMPANIES[name] : undefined;
+  if (!mark) return null;
+  return typeof mark === "string" ? (
+    // eslint-disable-next-line @next/next/no-img-element -- the company's own mark
+    <img className="hs-co" src={mark} alt="" width={48} height={48} loading="lazy" decoding="async" />
+  ) : (
+    <svg className="hs-co" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <LetterTile of={mark} />
     </svg>
   );
 }
-/** the same as a picture, for the scenes: `on` is an element of the page, which has the colours */
-export function markPicture(of: Mark, on: Element) {
-  const colours = getComputedStyle(on);
-  const paths = of.map(([shape, ink]) => `<path d="${shape}" fill="${colours.getPropertyValue(ink).trim()}"/>`).join("");
-  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">${paths}</svg>`)}`;
-}
-
-/** the example companies of the use case pages: one shape each, in one colour */
-const SHAPES = [
-  "M24 5a19 19 0 1 0 19 19H24z",
-  "M24 4l10 10-10 10L14 14zM34 24l10 10-10 10-10-10zM14 24l10 10-10 10L4 34z",
-  "M6 42V24a18 18 0 0 1 36 0v18H31V24a7 7 0 0 0-14 0v18z",
-  "M24 4l5.5 14.5L44 24l-14.5 5.5L24 44l-5.5-14.5L4 24l14.5-5.5z",
-  "M5 24a19 19 0 0 1 38 0zM5 28h38a19 19 0 0 1-38 0z",
-  "M9 8h12v32H9a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3zM27 8h12a3 3 0 0 1 3 3v10H27zM27 27h15v10a3 3 0 0 1-3 3H27z",
-];
-const INKS = ["--lp-green-30", "--lp-purple-40", "--lp-yellow-40", "--lp-pink-40", "--lp-blue-40"];
-/** in this order, the ones that stand together never look the same */
-const COMPANIES = [
-  ...["Northwind Labs", "Orbit Freight", "Kestrel AI", "Harborline", "Oakfield Group", "Pinecrest Bio", "Altamar Bank", "Ironbridge", "Bluepeak"],
-  ...["Larkfield Systems", "Thornbury Labs", "Redwater Cloud", "Meridian Bank", "Solara Retail", "Atlas Mobility"],
-];
-const markOf = (name: string): Mark => {
-  const n = Math.max(0, COMPANIES.indexOf(name));
-  return [[SHAPES[n % SHAPES.length], INKS[n % INKS.length]]];
+/** the same, as a picture for the scenes: the faces of the page do not reach it */
+export const companyPicture = (name: Company, on: Element) => {
+  const mark: string | Letter = COMPANIES[name];
+  if (typeof mark === "string") return mark;
+  const { tile, word, text } = letter(mark, (ink) => inkOf(on, ink));
+  return picture(48, `<rect x="${tile.x}" y="${tile.y}" width="${tile.width}" height="${tile.height}" rx="${tile.rx}" fill="${tile.fill}"/><text x="${word.x}" y="${word.y}" text-anchor="middle" font-size="${word.fontSize}" font-weight="bold" font-family="Arial, Helvetica, sans-serif" fill="${word.fill}">${text}</text>`);
 };
-export const CompanyMark = ({ name }: { name: string }) => <MadeUpMark of={markOf(name)} />;

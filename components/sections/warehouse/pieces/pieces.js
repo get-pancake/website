@@ -1,6 +1,6 @@
 // Small things, one function each. Each one alone is a small picture (public/lp-scheme/piece), drawn from
 // here by `node scripts/home-scheme-stills.mjs pieces`: the marks of the use cases in the menu of the bar,
-// and the robot and the three of the team on their pages. Some of them are in the scenes too (cases/).
+// the robot, and the floors of the warehouse in small (House.tsx). Some of them are in the scenes too (cases/).
 
 import * as THREE from "three";
 import { C } from "@/components/sections/landing-v3/kitchen/palette.js";
@@ -8,8 +8,10 @@ import * as G from "@/components/sections/landing-v3/kitchen/geo.js";
 import * as M from "@/components/sections/landing-v3/kitchen/mats.js";
 import { mesh, group } from "@/components/sections/landing-v3/kitchen/world.js";
 import { TONE, makePerson, makeRobot, panel } from "../base/cast.js";
+import { ringGeo } from "../base/strata.js";
 import { createStage } from "../base/stage.js";
 import { AZ, EL, flat } from "../base/view.js";
+import { BLOCK, PICTURE, PLACES } from "./top.js";
 
 const DEG = Math.PI / 180;
 /** turns a thing to the picture: 0 is upright, 1 is flat on the picture's plane */
@@ -94,7 +96,7 @@ export function heart(parent, size = 1) {
   return g;
 }
 function fan(g, tex) {
-  const who = makePerson({ tone: TONE.pink, scale: 1.28, az: AZ }, tex);
+  const who = makePerson({ scale: 1.28, az: AZ }, tex);
   g.add(who.root);
   who.pose({ x: 0, z: 0, face: AZ });
   const love = heart(g, 0.62);
@@ -209,6 +211,22 @@ function puzzle(g) {
   mesh(slab(puzzleShape(1.24), 0.42, 0.07), M.soft(C.green20, 0.42), g);
 }
 
+/** a floor of the warehouse, with what it holds. The pages pile up the four (use-cases/House.tsx) */
+const floor = (deep, light, fill) => (g) => {
+  const [s, w, h, r] = [3.5, 0.24, 0.24, 0.5];
+  mesh(ringGeo(s, w, h, r, 0.05), M.soft(deep, 0.5), g);
+  const sheet = new THREE.ShapeGeometry(G.roundedRectShape(s - 2 * w + 0.04, s - 2 * w + 0.04, r - w, 12)).rotateX(-Math.PI / 2);
+  const glass = new THREE.Mesh(sheet, new THREE.MeshStandardMaterial({ color: light, roughness: 0.35, transparent: true, opacity: 0.8 }));
+  glass.position.y = h * 0.5;
+  glass.receiveShadow = true;
+  g.add(glass);
+  fill(g);
+};
+/** small blocks of its own colour, on some of its sixteen places */
+const held = (deep, places) => (g) => places.forEach((at) => mesh(G.block(0.62, 0.26, 0.62, 0.14, 0.06, 6), M.soft(deep, 0.5), g, ((at % 4) - 1.5) * 0.74, BLOCK.foot, (Math.floor(at / 4) - 1.5) * 0.74));
+/** and white ones on the top floor, for the marks */
+const blank = (g) => PLACES.forEach(([x, z]) => mesh(G.block(BLOCK.side, BLOCK.high, BLOCK.side, 0.18, 0.06, 8), M.soft(C.ink0, 0.5), g, x, BLOCK.foot, z));
+
 /* ── the pictures ── */
 
 function robot(g, tex) {
@@ -216,12 +234,6 @@ function robot(g, tex) {
   g.add(r.root);
   r.pose({ x: 0, z: 0, face: AZ, look: 0 });
 }
-/** somebody of the team, in the colour of their headset: they look at what they say, on their right */
-const someone = (tone) => (g, tex) => {
-  const who = makePerson({ tone, scale: 1.3, az: AZ, headset: true }, tex);
-  g.add(who.root);
-  who.pose({ x: 0, z: 0, face: AZ + 0.5 });
-};
 /** each one: what it is, and the square of the picture that holds it: how wide, and round which point */
 const PIECES = {
   "churn-alerts": [lifebuoy, 2.5, [0, 0, 0]],
@@ -234,9 +246,10 @@ const PIECES = {
   "hot-accounts": [flames, 2.8, [0, 0.86, 0]],
   "missing-roles": [puzzle, 3, [0.1, 0.16, -0.1]],
   robot: [robot, 2.6, [0, 0.82, 0]],
-  "person-pink": [someone(TONE.pink), 2.2, [0, 0.66, 0]],
-  "person-yellow": [someone(TONE.yellow), 2.2, [0, 0.66, 0]],
-  "person-blue": [someone(TONE.blue), 2.2, [0, 0.66, 0]],
+  "floor-yellow": [floor(C.yellow30, C.yellow20, blank), ...PICTURE],
+  "floor-pink": [floor(C.pink30, C.pink20, held(C.pink30, [1, 2, 5, 7, 8, 10, 13, 15])), ...PICTURE],
+  "floor-purple": [floor(C.purple30, C.purple20, held(C.purple30, [0, 2, 3, 6, 9, 11, 12])), ...PICTURE],
+  "floor-green": [floor(C.green20, C.green10, held(C.green20, [1, 3, 4, 6, 7, 9, 10, 14, 15])), ...PICTURE],
 };
 
 /** draws one of them in `container`, once */

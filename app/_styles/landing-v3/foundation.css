@@ -342,10 +342,12 @@ body:has(main.lp) {
    end slid a cream slab up under the black footer. Reproduced on the 17 Pro
    simulator; a black body turns the island band black, a fixed slab / a
    footer shadow / an html background are all ignored there. This is the
-   only variant that holds (device-verified). Reversible in one line. */
+   only variant that holds (device-verified). Reversible in one line.
+   Up and down only (2026-12-23): on both axes it also took away the two-finger swipe that goes back
+   a page on a Mac. */
 html:has(main.lp),
 body:has(main.lp) {
-  overscroll-behavior: none;
+  overscroll-behavior-y: none;
 }
 .lp {
   background: var(--lp-page-bg);

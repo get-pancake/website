@@ -52,6 +52,9 @@ export const BANNED: [RegExp, string][] = [
   [/\b\d+\+|\bhiring (at least |more than |over )?\d+\b|\b(at least|more than|over) \d+ (open )?(roles|jobs|openings|positions|hires)\b/i, "job-count threshold"],
   [/\b(already shopping|ready to buy|in-market|looking to buy|actively (looking|searching))\b/i, "intent overclaim"],
   [/\bwithout your (approval|ok)\b|\bnothing (goes out|is sent|sends) without\b/i, "unscoped approval claim"],
+  // 2026-12-23: no line that reassures the reader about who approves. (The steps of a guide that name the
+  // button of a sign-in window, "pick your workspace and approve", are not one.)
+  [/\b(you|customers?) (can |always )?approves?\b|\bapprove (it|them|the (plan|job|people|leads?))\b|\byour go-ahead\b|\b(stay|always) in control\b/i, "approval line"],
   [/\b(industry|vertical)[- ]specific (AI|model)\b|\btrained on\b/i, "vertical AI claim"],
   [/\b(candidates?|people) (free up|on (our|the) bench)\b/i, "private-fact claim in outreach"],
 ];

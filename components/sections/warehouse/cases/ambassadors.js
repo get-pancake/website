@@ -37,6 +37,9 @@ const DOORS = [
 ];
 const LOOP = STEP * PODIUMS.length + 1.4;
 const HOST = [-3.15, -1.15];
+/** the names of the two places */
+const USERS = [3.2, TOP, 3.2];
+const STAGE = [4.7, TOP, -0.9]; // in front of them: nothing is said there
 const SIZE = 0.94;
 
 export async function createAmbassadors(container, options) {
@@ -64,14 +67,14 @@ export async function createAmbassadors(container, options) {
   });
   await breath();
 
-  const person = (tone) => {
-    const who = makePerson({ tone, scale: SIZE, az: AZ }, tex);
+  const person = () => {
+    const who = makePerson({ scale: SIZE, az: AZ }, tex);
     root.add(who.root);
     return who;
   };
-  const users = CROWD.map((spot, i) => ({ ...person(TONE.blue), spot, i }));
+  const users = CROWD.map((spot, i) => ({ ...person(), spot, i }));
   await breath();
-  const fresh = PODIUMS.map((_, i) => ({ ...person(TONE.blue), door: DOORS[i], spot: CROWD[i], i }));
+  const fresh = PODIUMS.map((_, i) => ({ ...person(), door: DOORS[i], spot: CROWD[i], i }));
   await breath();
   const robot = agent(root, tex, HOST, C.yellow30, 1.16);
 
@@ -132,6 +135,10 @@ export async function createAmbassadors(container, options) {
     });
     const n = clamp(Math.floor(v / STEP), 0, PODIUMS.length - 1);
     const u = v - n * STEP;
+    stage.tag("fan-agent", HOST[0], TOP + 2.02, HOST[1], Math.min(span(u, 1.3, 1.55), 1 - span(u, 3.9, 4.1)));
+    stage.tag("agent", HOST[0] + 0.62, TOP + 0.05, HOST[1] + 0.62);
+    stage.tag("fan-users", ...USERS);
+    stage.tag("fan-stage", ...STAGE);
     robot(t, { y: TOP + 0.2, face: AZ, look: lerp(0.35 - 0.2 * n, 0.62, soft(u, 2.7, 3.4) * (1 - soft(u, STEP - 0.4, STEP))) });
   }
   return stage.play(draw, { ...options, round: (t) => Math.floor(t / LOOP) });

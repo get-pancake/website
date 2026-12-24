@@ -34,10 +34,13 @@ export const CALL_CTA_IDS = [
   "call_pricing_card",
   "call_guide_claude_hero",
   "call_guide_claude_final",
-  // 2026-12-18: a Book a demo halfway down the homepage ("What you get from one GTM warehouse")
-  // and the use case pages (after the account example).
+  // 2026-12-18: a Book a demo halfway down the homepage (after the reasons) and the use case pages
+  // (after the example).
   "call_why",
   "call_use_case_example",
+  // 2026-12-23: on each of the homepage's use case cards, and at the end of the product page.
+  "call_use_case_card",
+  "call_product_start",
 ] as const;
 
 /** The "Get started" links to app.getpancake.ai (waitlist retired 2026-08-24). */

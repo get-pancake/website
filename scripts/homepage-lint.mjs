@@ -122,18 +122,28 @@ const FILES = [
   // the warehouse homepage and the use case pages (2026-12-16)
   "components/sections/warehouse/Base.tsx",
   "components/sections/warehouse/Case.tsx",
-  "components/sections/warehouse/Layers.tsx",
+  "components/sections/warehouse/Source.tsx",
   "components/sections/warehouse/UseCases.tsx",
   "components/sections/warehouse/Why.tsx",
   "components/sections/warehouse/data.ts",
   "components/sections/warehouse/use-cases.ts",
   "components/sections/warehouse/why/Pictures.tsx",
   "components/sections/warehouse/use-cases/Board.tsx",
+  "components/sections/warehouse/use-cases/Drawings.tsx",
+  "components/sections/warehouse/use-cases/Answer.tsx",
+  "components/sections/warehouse/use-cases/Chat.tsx",
+  "components/sections/warehouse/use-cases/House.tsx",
+  "components/sections/warehouse/use-cases/asks.ts",
   "components/sections/warehouse/use-cases/Tiles.tsx",
   "components/sections/warehouse/use-cases/UseCasePage.tsx",
   "components/sections/warehouse/use-cases/data.ts",
   "app/use-cases/page.tsx",
   "app/use-cases/[slug]/page.tsx",
+  // the product page (2026-12-23)
+  "app/product/page.tsx",
+  "components/sections/warehouse/product/ProductPage.tsx",
+  "components/sections/warehouse/product/Tour.tsx",
+  "components/sections/warehouse/product/words.ts",
   "components/sections/landing-v3/LpNavUseCases.tsx",
   "components/sections/landing-v3/LpNavMenu.tsx",
   // the kitchen under the clouds (2026-11-12)
@@ -180,7 +190,12 @@ const ALLOW = [
   // three example accounts are hiring (a fact on each, not a threshold to search with)
   [SEQUENCE, /\binvited \d+ (teammates|people)\b|\bteammates invited\b|^\d+ invited$|\b\d+ invites\b|^Invites$|\binvites? (them )?to (the|your) (ambassador )?program\b|\bbecomes a power user, and your agent invites them\b|^Invite the COO to the workshop$/gi],
   [BANNED.find(([, label]) => label === "fundraising/job-change/news signal")[0], /^Job changes$/g],
+  // what the market data is made of, in a list (the product page, as in public/llms.txt)
+  [BANNED.find(([, label]) => label === "fundraising/job-change/news signal")[0], /\bjob posts, funding, job changes and company news\b/gi],
   [BANNED.find(([, label]) => label === "job-count threshold")[0], /\bhiring (4 reps|12 reps|12 people in IT)\b/gi],
+  // the jobs of the use case pages (2026-12-23): a campaign there is the customer's own, that their agent schedules
+  // in lemlist from what the warehouse knows, and not a feature of the app, where the word is Sequence
+  [CAMPAIGN, /\bschedule (a campaign|campaigns that get replies)\b/gi],
 ];
 /** Rules a negated sentence may cross (the product's boundaries, said as boundaries). */
 const NEGATABLE = new Set(["email outreach", "calls", "CRM sync", "website visitors", "local/consumer leads"]);

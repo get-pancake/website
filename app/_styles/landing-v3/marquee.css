@@ -13,7 +13,7 @@
 
 /* the pause button's containing block (LpMarquee renders it for every
    consumer): its top: 50% stays the logo row's centre whether or not a label
-   sits above the strip. Unlabelled (/demo, /pricing), it is a plain block around the band. */
+   sits above the strip. Unlabelled (/demo), it is a plain block around the band. */
 .lp-marquee__slot {
   position: relative;
 }
@@ -107,6 +107,16 @@
   mask-size: contain;
   -webkit-mask-position: center;
   mask-position: center;
+}
+
+/* A strip well below the first screen (LpMarquee's `later`) fetches its logos when it gets near. Without
+   scripts, or in a browser that does not know this query, they load at once. */
+@media (scripting: enabled) {
+  .lp-marquee[data-far] :is(.lp-marquee__logo, .lp-marquee__yc) {
+    background: none;
+    -webkit-mask-image: none !important; /* the logo's own file is set on the element */
+    mask-image: none !important;
+  }
 }
 
 /* No pause button since 2026-10-13 (founder). A pointer resting on the band

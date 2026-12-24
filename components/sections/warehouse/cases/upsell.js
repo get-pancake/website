@@ -20,10 +20,12 @@ const MORE = 3; // floors each one gets
 const GAP = 1.15; // how high the roof jumps
 const PLOTS = [
   // where it stands, and where its people come from
-  { x: -0.75, z: 2.5, tone: TONE.yellow, co: ["Notion", "Loom"], from: [2.6, 3.72] },
-  { x: 0.95, z: 0.8, tone: TONE.pink, co: ["Linear", "Miro"], from: [3.3, 3.1] },
-  { x: 2.65, z: -0.9, tone: TONE.purple, co: ["Figma", "Framer"], from: [3.3, 3.1] },
+  { x: -0.75, z: 2.5, tone: TONE.yellow, co: ["Airbnb", "Shopify"], from: [2.6, 3.72] },
+  { x: 0.95, z: 0.8, tone: TONE.pink, co: ["Dropbox", "Spotify"], from: [3.3, 3.1] },
+  { x: 2.65, z: -0.9, tone: TONE.purple, co: ["Discord", "Figma"], from: [3.3, 3.1] },
 ];
+/** what a building is on, by its floors: the name at its foot (Case.tsx has the same ones) */
+const PLANS = ["Starter", "Team", "Business", "Enterprise"];
 const PANES = [-0.42, 0, 0.42];
 const WAIT = Math.atan2(-0.55, -0.83); // which way they look in the line
 const WORK = PLOTS.length * MORE; // steps with a floor to add, then one of rest
@@ -90,7 +92,7 @@ export async function createUpsell(container, options) {
   // two groups of three, who take turns
   const crews = [0, 1].map((c) =>
     [0, 1, 2].map((k) => {
-      const m = makePerson({ tone: TONE.blue, scale: 0.6, az: AZ }, tex);
+      const m = makePerson({ scale: 0.6, az: AZ }, tex);
       root.add(m.root);
       return { ...m, k, seed: c * 3 + k };
     }),
@@ -156,6 +158,8 @@ export async function createUpsell(container, options) {
       p.high = (base + made) * F.h + jump * GAP;
       p.roof.position.set(p.x, TOP + p.high - 0.02, p.z);
       p.marks.forEach((m, k) => (m.visible = k === mod(turn, 2)));
+      stage.say(`up-plan-${p.i}`, PLANS[base - 1 + (made > 0.5 ? 1 : 0)]);
+      stage.tag(`up-plan-${p.i}`, p.x + F.s / 2, TOP + 0.24, p.z - 0.04);
     }
     // what happened there, then what it became: one building at a time
     const by = plots[works ? step % PLOTS.length : 1];
@@ -168,6 +172,8 @@ export async function createUpsell(container, options) {
     for (const [id] of shown) if (!now.some(([n]) => n === id)) stage.tag(id, 0, 0, 0, 0);
     for (const [id, on] of now) stage.tag(id, by.x, TOP + by.high + 0.5, by.z, on);
     shown = now;
+    stage.tag("agent", 3.36 + 1, TOP, -3.55 + 1);
+    stage.tag("up-agent", 3.36, TOP + 1.9, -3.55, works ? Math.min(span(pull, 1.5, 1.75), 1 - span(pull, 3.7, 3.9)) : 0);
     // who waits, and where: each group comes while the other goes in
     crews.forEach((crew, c) => {
       const n = Math.floor((t + 1.6) / STEP);

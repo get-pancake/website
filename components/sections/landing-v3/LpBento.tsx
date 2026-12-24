@@ -72,7 +72,6 @@ export function LpBento({
         <>
           <span aria-hidden="true" className="lp-sky-cloud lp-sky-cloud--b" />
           <span aria-hidden="true" className="lp-sky-cloud lp-sky-cloud--a" />
-          <span aria-hidden="true" className="lp-sky-cloud lp-sky-cloud--c" />
         </>
       ) : null}
       {/* the paddings live on this wrapper, not the section: the section is content-visibility:auto

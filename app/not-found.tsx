@@ -6,6 +6,7 @@ import { LpNav } from "@/components/sections/landing-v3/LpNav";
 import { COMPARE_PATH } from "@/components/sections/compare/compare-data";
 import { VxHead } from "@/components/sections/verticals/VxHead";
 import { VxArrow } from "@/components/sections/verticals/VxArrow";
+import { PRODUCT_PATH } from "@/components/sections/warehouse/product/words";
 import { USE_CASES_PATH } from "@/components/sections/warehouse/use-cases/data";
 import { DEMO_PAGE_PATH } from "@/lib/booking";
 import { SUPPORT_PATH } from "@/lib/contact";
@@ -18,8 +19,8 @@ import "@/app/_styles/verticals-hub.css";
  * system-ui box with the homepage's title, no link and a skip link to
  * nothing. Five ways back in, then the CTA pair (founder 2026-09-03: "Start
  * free" then "Book a demo"). Next adds the noindex itself.
- * Six cards fill two rows of three: the pages of the menu, the blog and the
- * support page (2026-12-16: Use cases; 2026-12-21: Build vs. buy).
+ * Six cards fill two rows of three: the pages of the menu and the support page
+ * (2026-12-16: Use cases; 2026-12-21: Build vs. buy; 2026-12-23: Product).
  */
 
 export const metadata: Metadata = {
@@ -28,10 +29,10 @@ export const metadata: Metadata = {
 
 const WAYS_BACK = [
   { name: "Home", href: "/", line: "The revenue data warehouse for agents." },
+  { name: "Product", href: PRODUCT_PATH, line: "What goes in, what comes out, how to start." },
   { name: "Pricing", href: "/pricing", line: "Compare the GTM warehouse plans." },
   { name: "Use cases", href: USE_CASES_PATH, line: "Nine jobs to hand to your agent." },
   { name: "Build vs. buy", href: COMPARE_PATH, line: "Pancake, connectors or your own database." },
-  { name: "Blog", href: "/blog", line: "Guides and comparisons for GTM teams." },
   { name: "Support", href: SUPPORT_PATH, line: "Questions about your account, billing or a connection." },
 ] as const;
 

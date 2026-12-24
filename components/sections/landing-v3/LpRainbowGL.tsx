@@ -115,11 +115,12 @@ import { useEffect, useRef } from "react";
  *  ring-less section a fast scroll used to meet (WARM_MARGIN).
  */
 
-type Variant = "hero" | "pricing" | "ctaLeft" | "ctaRight";
+type Variant = "hero" | "pricing" | "wave" | "ctaLeft" | "ctaRight";
 
 const SEL: Record<Variant, { canvas: string; box: string }> = {
   hero: { canvas: ".lp-anim-canvas--hero", box: ".lp-anim-box--hero" },
   pricing: { canvas: ".lp-anim-canvas--pricing", box: ".lp-anim-box--pricing" },
+  wave: { canvas: ".lp-anim-canvas--wave", box: ".lp-anim-box--wave" },
   ctaLeft: { canvas: ".lp-anim-canvas--cta-left", box: ".lp-anim-box--cta-left" },
   ctaRight: { canvas: ".lp-anim-canvas--cta-right", box: ".lp-anim-box--cta-right" },
 };
@@ -682,7 +683,7 @@ export function LpRainbowGL({ variant }: { variant: Variant }) {
       const bx0 = Math.min(bp0.x, bp1.x), bx1 = Math.max(bp0.x, bp1.x);
       const by0 = Math.min(bp0.y, bp1.y), by1 = Math.max(bp0.y, bp1.y);
 
-      // Canvas placement in art space. Hero / pricing: the art rect itself
+      // Canvas placement in art space. Hero / pricing / wave: the art rect itself
       // (CSS: inset 0, hero 61.96%). CTA slivers: the box spills far outside
       // the art rect and the CARD (overflow:hidden) is the real clip — on
       // desktop the card cuts exactly at the art, but on phones the arts are

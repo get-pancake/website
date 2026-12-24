@@ -1,115 +1,70 @@
 import type { CSSProperties } from "react";
 
-import { ClaudeMark, CodexMark, GrokBotMark } from "@/components/sections/landing-v3/LpAgentMarks";
 import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
-import { DEMO_PAGE_PATH } from "@/lib/booking";
 
-import { LAYERS, type Layer } from "../data";
-import { CompanyMark, SourceMark, SOURCES } from "../Source";
-import { jobOf } from "../use-cases";
+import { PRODUCT_PATH } from "../product/words";
+import { PERSON } from "../person";
+import { CompanyMark, SourceMark } from "../Source";
+import type { UseCasePage } from "./data";
+import { Crowd, Drawing, Sign } from "./Drawings";
+import { House } from "./House";
 import { Reveal } from "./Reveal";
-import type { Cell, UseCasePage } from "./data";
 
-/** its turn when the block comes in */
-const turn = (n: number) => ({ "--turn": n }) as CSSProperties;
+/** when it lands, in seconds from the moment the block is on the screen */
+const at = (seconds: number) => ({ "--at": `${seconds}s` }) as CSSProperties;
 
 /**
- * How it goes: you ask once, then a candy pipe runs through the three moments. When something happens,
- * your agent finds the accounts it is about, and does what you asked for.
+ * How it goes: you say it once, then when something happens, your agent finds who it is about, over everyone you
+ * have, and does what you asked for each of them. Three moments, each a sentence and one picture: what
+ * happened, a field of dots with as many lit as were found, and the first thing done, in the tool your team works
+ * in, over all the others. A candy pipe goes from one moment to the next.
  */
-export function Board({ page }: { page: UseCasePage }) {
-  const { prompt, when, rule, change, find, act } = page;
+export function Board({ page: { today, prompt, people, when, find, act } }: { page: UseCasePage }) {
   return (
     <section className="uc-board" aria-labelledby="uc-board-title">
       <h2 id="uc-board-title" className="lp-title-section">
-        {page.today}
+        {today}
       </h2>
-      <Reveal className="uc-panel">
-        <div className="uc-ask" style={turn(0)}>
+      <Reveal className="uc-flow">
+        <div className="uc-ask">
           {/* eslint-disable-next-line @next/next/no-img-element -- a small still */}
-          <img src="/lp-scheme/piece/robot.webp" alt="" width={88} height={88} loading="lazy" decoding="async" />
+          <img src="/lp-scheme/piece/robot.webp" alt="" width={104} height={104} loading="lazy" decoding="async" />
           <div>
-            <p className="uc-ask__where">
-              You ask your agent once
-              <span aria-hidden="true">
-                <ClaudeMark />
-                <CodexMark />
-                <GrokBotMark />
-              </span>
-            </p>
-            <blockquote>{prompt}</blockquote>
+            <p>You tell your agent once</p>
+            <blockquote className="uc-said">{prompt}</blockquote>
           </div>
         </div>
-        <span className="uc-pipe" aria-hidden="true" />
         <ol className="uc-steps">
-          <li style={turn(1)}>
+          <li data-step="when">
             <h3>When</h3>
-            <p className="uc-steps__line">{when}</p>
-            <div className="uc-card uc-rule">
-              <p className="uc-card__head">Your rule</p>
-              <p className="uc-rule__text">{rule}</p>
-              <p className="uc-rule__how">Change it by asking</p>
-              {change.map((ask) => (
-                <p key={ask} className="uc-rule__ask">
-                  {ask}
-                </p>
-              ))}
+            <p>{when.line}</p>
+            <div data-in="" style={at(0.2)}>
+              <Drawing of={when.pic} />
             </div>
           </li>
-          <li style={turn(2)}>
+          <li data-step="find" style={at(0.7)}>
             <h3>Find</h3>
-            <p className="uc-steps__line">{find.what}</p>
-            <div className="uc-card uc-find">
-              <table style={{ "--cells": find.columns.length - 1 } as CSSProperties}>
-                <thead>
-                  <tr>
-                    {find.columns.map((name) => (
-                      <th key={name} scope="col">
-                        {name}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {find.rows.map(({ name, who, cells }, row) => (
-                    <tr key={name}>
-                      <th scope="row">
-                        <span className="uc-who">
-                          {page.people ? <Person tone={row % 3} /> : <CompanyMark name={name} />}
-                          <span>
-                            {name}
-                            {who ? <small>{who}</small> : null}
-                          </span>
-                        </span>
-                      </th>
-                      {cells.map((cell, i) => (
-                        <td key={find.columns[i + 1]} data-label={find.columns[i + 1]}>
-                          <Value cell={cell} />
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="uc-find__rest">{find.rest}</p>
+            <p>{find.line}</p>
+            <div className="uc-find" data-in="" style={at(0.9)}>
+              <p>
+                <b>{find.many}</b> {find.of}
+              </p>
+              <Crowd of={Number(find.of.replace(/\D/g, ""))} lit={find.many} people={people} />
             </div>
           </li>
-          <li style={turn(3)}>
+          <li data-step="do" style={at(1.4)}>
             <h3>Do</h3>
-            <p className="uc-steps__line">{act.what}</p>
-            <div className="uc-card uc-do">
-              <p className="uc-card__head">
-                <SourceMark from={act.where} />
-                {act.place}
-              </p>
-              <ul data-done={act.done ? "" : undefined}>
-                {act.items.map(({ title, note }) => (
-                  <li key={title}>
-                    <b>{title}</b>
-                    <span>{note}</span>
-                  </li>
-                ))}
-              </ul>
+            <p>{act.line}</p>
+            <div data-in="" style={at(1.6)}>
+              <div className="uc-task">
+                <p>
+                  <SourceMark from={act.where} named />
+                  {act.place}
+                </p>
+                {act.on ? <CompanyMark name={act.on} /> : <Sign shape={PERSON} />}
+                <b>{act.title}</b>
+                <span className="uc-done">{act.done}</span>
+              </div>
             </div>
           </li>
         </ol>
@@ -118,113 +73,43 @@ export function Board({ page }: { page: UseCasePage }) {
   );
 }
 
-/** what just changed is marked */
-const Value = ({ cell }: { cell: Cell }) => (typeof cell === "string" ? <span>{cell}</span> : <mark>{cell[0]}</mark>);
+/** the pipes from the warehouse to the three lines beside it, in a frame of 150 by 368: up, straight on and down.
+ *  Four stripes each, round the same corners */
+const PIPES = [-6, -2, 2, 6].map((d, i) => ({
+  ink: `var(--lp-${["yellow", "pink", "purple", "blue"][i]}-30)`,
+  path: `M0 ${150 + d}H30A${36 + d} ${36 + d} 0 0 0 ${66 + d} 114V92A${36 - d} ${36 - d} 0 0 1 102 ${56 + d}H150M0 ${184 + d}H150M0 ${218 + d}H30A${36 - d} ${36 - d} 0 0 1 ${66 - d} 254V276A${36 + d} ${36 + d} 0 0 0 102 ${312 + d}H150`,
+}));
 
-/** somebody, on one of the pastels: a person goes by their role, so no initials */
-const Person = ({ tone }: { tone: number }) => (
-  <span className="uc-person" data-tone={tone} aria-hidden="true">
-    <svg viewBox="0 0 16 16" width="16" height="16" focusable="false">
-      <circle cx="8" cy="5" r="3" />
-      <path d="M2.4 14a5.6 5 0 0 1 11.2 0z" />
-    </svg>
-  </span>
-);
-
-/** what a layer of the warehouse holds */
-const HOLDS: Record<Layer, string> = {
-  crm: "Deals, calls, emails",
-  product: "Who does what",
-  billing: "Plans, payments",
-  market: "News, jobs, funding",
-};
-
-/**
- * One of them, up close: what each layer of the warehouse knows, in its colour, and so what to do. None of
- * them has the answer alone, and that is what the sentence under the title says.
- */
-export function Story({ page }: { page: UseCasePage }) {
-  const { name, why, facts, next } = page.story;
+/** The rest of the team, on the same warehouse: what each one says, and what comes back, in one number */
+export function Team({ roles }: { roles: UseCasePage["roles"] }) {
   return (
-    <section className="uc-story" aria-labelledby="uc-story-title">
-      <Reveal className="uc-sky">
-        <h2 id="uc-story-title" className="lp-title-section">
-          What your agent knows about {name}
-        </h2>
-        <p className="uc-lede">{why}</p>
-        <div className="uc-know">
-          <ul className="uc-layers">
-            {jobOf(page.slug).layers.map((layer, i) => (
-              <li key={layer} className="uc-layer" style={{ ...turn(i), "--tone": LAYERS[layer].tone } as CSSProperties}>
-                <h3>
-                  {LAYERS[layer].name}
-                  <small>{HOLDS[layer]}</small>
-                </h3>
-                <ul className="uc-facts">
-                  {facts
-                    .filter(({ from }) => SOURCES[from].layer === layer)
-                    .map(({ from, text, at, now }) => (
-                      <li key={text}>
-                        <SourceMark from={from} />
-                        <span>
-                          {text}
-                          <small>
-                            {at ?? SOURCES[from].name}
-                            {now ? <mark>New</mark> : null}
-                          </small>
-                        </span>
-                      </li>
-                    ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
-          <div className="uc-card uc-card--plum" style={turn(3)}>
-            <h3>What to do next</h3>
-            <ol>
-              {next.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-          </div>
-        </div>
-        <div className="uc-own">
-          <p>See it on one of your own accounts.</p>
-          <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--demo" data-analytics-id="call_use_case_example">
-            Book a demo
-          </LpFxLink>
-        </div>
-      </Reveal>
-      <p className="uc-note">The accounts and numbers are examples.</p>
-    </section>
-  );
-}
-
-/** the headsets of the three who ask */
-const TEAM = ["pink", "yellow", "blue"] as const;
-
-/** The same warehouse, asked by the rest of the team: what each role gets, and what they say to get it */
-export function Roles({ page }: { page: UseCasePage }) {
-  return (
-    <section className="uc-roles" aria-labelledby="uc-roles-title">
-      <h2 id="uc-roles-title" className="lp-title-section">
-        Your whole team asks the same warehouse
+    <section className="uc-team" aria-labelledby="uc-team-title">
+      <h2 id="uc-team-title" className="lp-title-section">
+        Your whole team works from one warehouse
       </h2>
-      <Reveal className="uc-team">
+      <div className="uc-share">
+        <House />
+        <svg className="uc-share__pipes" viewBox="0 0 150 368" aria-hidden="true" focusable="false">
+          {PIPES.map(({ ink, path }) => (
+            <path key={ink} d={path} stroke={ink} />
+          ))}
+          <path d="M145 43v26M145 171v26M145 299v26" />
+        </svg>
         <ul>
-          {page.roles.map(({ who, gets, asks }, i) => (
-            <li key={who} className="uc-card uc-role" style={turn(i)}>
+          {roles.map(({ who, q, tally }) => (
+            <li key={who}>
               <h3>{who}</h3>
-              <p>{gets}</p>
-              <div className="uc-role__ask">
-                {/* eslint-disable-next-line @next/next/no-img-element -- a small still */}
-                <img src={`/lp-scheme/piece/person-${TEAM[i]}.webp`} alt="" width={72} height={72} loading="lazy" decoding="async" />
-                <blockquote>{asks}</blockquote>
-              </div>
+              <p>{q}</p>
+              <p>
+                <b>{tally[0]}</b> {tally[1]}
+              </p>
             </li>
           ))}
         </ul>
-      </Reveal>
+      </div>
+      <LpFxLink href={PRODUCT_PATH} className="lp-btn--tinted lp-btn--fit uc-team__go">
+        See how the warehouse works
+      </LpFxLink>
     </section>
   );
 }

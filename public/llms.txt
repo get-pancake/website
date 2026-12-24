@@ -1,6 +1,6 @@
 # Pancake
 
-> Pancake is the revenue data warehouse for agents: a plug-and-play data warehouse with 50+ data providers built in. It unifies and maintains a company's CRM, product, billing and market data, with a GTM Brain on top that holds who fits and who to skip. AI agents such as Claude, ChatGPT and Codex work from both to find new deals, spot upsell opportunities and prevent churn.
+> Pancake is the revenue data warehouse for agents: a plug-and-play data warehouse with 50+ data providers built in. It brings a company's GTM tools and market data together and keeps one history per account, with a GTM Brain on top that holds who fits and who to skip. AI agents such as Claude, ChatGPT and Codex work from both to find new deals, spot upsell opportunities and prevent churn.
 
 Pancake works from Claude, Claude Code, ChatGPT, Codex and other MCP clients with browser sign-in, and from its own web app.
 
@@ -17,7 +17,7 @@ AI agents like Claude and Codex can plan a company's GTM, but they don't know th
 - Answer a question that takes several tools: which lost deals just hired an old champion, then came back to the pricing page.
 - Read one account from start to finish: deals, calls, usage, invoices, visits and news, each with its date and its source.
 - Rank accounts and give the reasons, in plain words or with read-only SQL.
-- Act where the team works: contacts, companies, deals, tasks and notes in HubSpot, a message in Slack. The customer approves first.
+- Act where the team works: contacts, companies, deals, tasks and notes in HubSpot, a message in Slack.
 - Do the same job again on the schedule the customer picks. That is a Play.
 
 ## Build vs. buy
@@ -40,9 +40,9 @@ The customer keeps their CRM, their outreach tools and their agent. The full com
 
 ## Plays
 
-A Play is a job the agent repeats. The customer describes it in plain words, from their agent or in the app: what to watch, what counts, what to do. The agent shows the plan before anything runs, each Play keeps an activity log, and any Play can be paused.
+A Play is a job the agent repeats. The customer describes it in plain words, from their agent or in the app: what to watch, what counts, what to do. Each Play keeps an activity log, and any Play can be paused.
 
-A Play can also bring in new people who fit, from a job post, a funding round or a post they liked, and write to them from the customer's own account. The customer approves the people and can edit every message. A reply stops the sequence: Pancake never replies on its own.
+A Play can also bring in new people who fit, from a job post, a funding round or a post they liked, and write to them from the customer's own account. The customer can edit every message. A reply stops the sequence: Pancake never replies on its own.
 
 ## Connect an agent
 
@@ -57,7 +57,7 @@ B2B teams that want their agents to work from one history per account, without b
 All three plans include the GTM warehouse and Brain, unlimited seats, access to market data, and API and MCP access. There are no limits on identity resolution or automated Plays. Usage consumes credits. Prices are in USD.
 
 - Pay as you go supports up to 3 data sources with standard connectors. It costs $0.001 per credit without a subscription. Credits last 12 months.
-- Growth supports up to 10 data sources and includes custom connectors. It costs $995 per month for 1,250,000 credits, then $0.0008 per additional credit.
+- Growth supports up to 10 data sources and includes custom connectors. It costs $995 per month for 1,250,000 credits, then $0.0008 per additional credit. From 1 million credits a month, it is cheaper than Pay as you go.
 - Enterprise has custom pricing. Contact sales to agree on source limits, connectors, credit volume, rates and support.
 
 Optional service: Forward deployed GTM engineer. A Pancake engineer sets up custom agents on top of the GTM warehouse. Pancake quotes this work separately. [Request a custom quote](https://pancake.ai/demo).
@@ -78,6 +78,7 @@ Pancake maintains a company's GTM data and lets its agents act on it. It is not 
 ## Key pages
 
 - [Homepage](https://pancake.ai/): what Pancake is, how it works, use cases and pricing
+- [Product](https://pancake.ai/product): what goes into the warehouse, what an agent reads and does with it, what comes with Pancake and how to start
 - [Build vs. buy](https://pancake.ai/compare): Pancake beside one connector per tool and a database of your own, the questions teams ask before they choose, and the comparisons with GTM tools (Clay, Apollo, ZoomInfo, Origami, Unify, Octave, Instantly, Lemlist, HeyReach, Smartlead, 11x, Alta)
 - [Use cases](https://pancake.ai/use-cases): nine jobs to hand to your agent, for product-led, sales-led and account-based teams
 - [Never miss a lead](https://pancake.ai/use-cases/warm-contacts): the customer's agent catches everyone who likes a post, visits their site or starts a trial, and says who to write to first

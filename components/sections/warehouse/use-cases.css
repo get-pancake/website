@@ -1,466 +1,222 @@
-/* ── the use cases: their names, and one stage for their scenes ──
-   The sizes are the steps of foundation.css nearest to what the best software homepages use for such a
-   block (12 measured, 2026-12-15): names 16 to 30 on a desktop and 14 to 24 on a phone, sentences 14
-   to 16 on both, headings 32 to 64 (middle 46) and 32.
-   Next to a text, the same pages give a picture 39 to 48% of the block (measured again on 2026-12-18; it
-   had two thirds here): the names lead and the picture shows what they say. This block and the clouds
-   (why.css) share that grid */
-:is(.hs-uc__in, .hs-why__in) {
-  column-gap: clamp(36px, 6vw, 88px);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 48%;
-  margin-inline: auto;
-  width: min(1296px, calc(100% - 64px)); /* as the bar of the menu */
-}
+/* ── the use cases (UseCases.tsx): a card each, one over the other ──
+   A card is as wide as the bar of the menu, and it fits under it on one screen. It holds still there while
+   the next one comes up and goes over it: the top edges of the ones before stay in view, like a deck.
+   Where a card does not fit, and for who asked for less motion, they simply follow each other. */
 .hs-uc {
-  padding: 40px 0 98px;
+  padding: 40px 0 96px; /* on the homepage: rhythm.css */
 }
-/* the homepage's air (rhythm.css): the logos hold 102 of it over the heading */
-@media (min-width: 1025px) {
-  .lp-home .hs-uc {
-    padding: calc(var(--lp-air) - 102px) 0 calc(var(--lp-air) - 33px); /* the bottle has some of it too */
-  }
-}
-/* the heading over both, then the names on the left and the stage on the right */
-.hs-uc__in {
-  --say: min(5vw, 72px);
-  --under: 40px;
-  --row: calc(1.1 * var(--say) + var(--under)); /* the heading and the air under it */
-}
-.hs-uc__text {
-  align-self: center;
-  grid-area: 2 / 1;
-}
-.lp :is(.hs-uc__in, .hs-why) > h2 {
+.lp .hs-uc > h2 {
   color: var(--lp-text);
-  font-size: clamp(38px, 3.74vw, var(--lp-text-5xlg));
+  font-size: clamp(38px, 4.45vw, 64px);
   letter-spacing: -0.03em;
-  line-height: 1.1;
-  margin: 0;
+  line-height: 1.05;
+  margin: 0 auto;
+  max-width: 1100px;
+  padding-inline: 16px;
   text-align: center;
+  text-wrap: balance;
 }
-/* This one is the claim of the page: a step of its own between the H1 and the headings (96, 72 and 48 on
-   a 1440 window), and a row to itself, on one line over the whole block (80% of the window). The best
-   software homepages set the line over a list and its picture that way, and say the rest of a sentence
-   in a lighter ink where one part has to lead (2026-12-16) */
-.lp .hs-uc__in > h2 {
-  font-size: var(--say);
-  grid-area: 1 / 1 / auto / -1;
-  margin-bottom: var(--under);
-  white-space: nowrap;
+.hs-jobs {
+  --rest: 96px; /* where a card stops: 16 under the bar */
+  --peek: 12px; /* what stays in view of the one before */
+  --pause: 24px; /* from one card to the next */
+  --tall: clamp(440px, min(100svh - 200px, 47.2vw), 620px);
+  margin: 56px auto 0;
+  width: min(1296px, calc(100% - 64px));
 }
-.lp .hs-uc__in > h2 > span {
-  color: var(--lp-muted-text); /* 3.3:1 on the cream: large text needs 3 */
-  font-family: inherit;
+.hs-job__at {
+  scroll-margin-top: var(--stop, var(--rest));
 }
-.hs-names {
-  --lines: 2; /* a sentence keeps the room of that many */
+.hs-job + .hs-job__at {
+  margin-top: var(--pause);
 }
-.lp .hs-names {
-  display: flex;
-  flex-direction: column;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.hs-names > li {
-  border-bottom: 1px solid var(--lp-ink-tr-10);
+.hs-job__card {
+  --tone: var(--lp-yellow-10);
+  background: var(--tone);
+  border-radius: var(--lp-r-2xlg);
+  color: var(--lp-text);
+  display: grid;
+  grid-template-columns: 37.5% minmax(0, 1fr);
+  height: var(--tall);
+  overflow: hidden;
   position: relative;
 }
-.lp .hs-names button {
-  appearance: none;
-  background: none;
-  border: 0;
-  border-radius: 0;
-  color: var(--lp-text);
-  cursor: pointer;
-  display: block;
-  margin: 0;
-  padding: var(--pad, 14px) 0;
-  text-align: left;
-  width: 100%;
+.hs-job__card[data-job="contacts"] {
+  --tone: var(--lp-pink-10);
 }
-.lp :is(.hs-names button, .hs-names a, .hs-uc__all):focus-visible {
-  border-radius: 4px;
-  outline: 2px solid var(--lp-text);
-  outline-offset: 2px;
+.hs-job__card[data-job="upsell"] {
+  --tone: var(--lp-purple-10);
 }
-.hs-names__name {
-  color: var(--lp-ink-80);
-  display: block;
-  font: 500 clamp(var(--lp-text-lg), 1.6vw, var(--lp-text-xlg)) / 1.35 var(--lp-font-sans);
-  letter-spacing: -0.018em;
-  transition: color 0.2s ease;
+.hs-job__card[data-job="churn"] {
+  --tone: var(--lp-green-10);
 }
-[data-on] > button > .hs-names__name {
-  color: var(--lp-text);
-  font-weight: 600;
+.hs-job__card[data-job="ambassadors"] {
+  --tone: var(--lp-blue-10);
 }
-@media (hover: hover) {
-  .hs-names button:hover :is(.hs-names__name, .hs-names__short) {
-    color: var(--lp-text);
+/* every card has the room of the edges over it and under it, so the whole deck leaves in one go. On a
+   screen that is shorter than a card, it stops later: once its buttons are in view */
+@media (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .hs-jobs {
+    --pause: 120px;
+    --stop: min(var(--rest), 100svh - var(--tall) - (var(--n) - 1) * var(--peek) - 8px);
+  }
+  .hs-job {
+    padding-block: calc(var(--i) * var(--peek)) calc((var(--n) - 1 - var(--i)) * var(--peek));
+    pointer-events: none;
+    position: sticky;
+    top: var(--stop);
+  }
+  .hs-job__card {
+    pointer-events: auto;
+  }
+  .hs-job:not(:last-child) .hs-job__card {
+    box-shadow: 0 -1px 0 var(--lp-ink-tr-10);
   }
 }
-/* the text folds under its name. Every one has the same height, so one opens by as much as the other
-   closes and the list never moves */
-.hs-names__fold {
-  color: var(--lp-ink-90);
-  display: grid;
-  font: 400 var(--lp-text-md) / 1.4 var(--lp-font-sans);
-  grid-template-rows: 0fr;
-  transition:
-    grid-template-rows 0.4s cubic-bezier(0.455, 0.03, 0.515, 0.955),
-    visibility 0s linear 0.4s;
-  visibility: hidden;
-}
-[data-on] > .hs-names__fold {
-  grid-template-rows: 1fr;
-  transition: grid-template-rows 0.4s cubic-bezier(0.455, 0.03, 0.515, 0.955);
-  visibility: visible;
-}
-.hs-names__in {
-  margin-inline: -4px; /* room for the ring of the link */
-  min-height: 0;
-  overflow: hidden;
-  padding-inline: 4px;
+.hs-job__text {
+  align-self: center;
+  padding: 0 0 8px clamp(28px, 4.4vw, 64px);
   position: relative;
-  top: -8px; /* nearer to its name than two names are to each other */
+  z-index: 1;
 }
-.lp .hs-names__line {
-  margin: 0 0 var(--pad, 14px);
-  max-width: 460px;
-  min-height: calc(var(--lines) * 1.4em);
+.lp .hs-job h3 {
+  color: var(--lp-text);
+  font: 600 clamp(32px, 3.34vw, 48px) / 1.05 var(--lp-font-cond);
+  letter-spacing: -0.03em;
+  margin: 0;
+  text-wrap: balance;
+}
+.lp .hs-job__text > p {
+  margin: 0;
+}
+.lp .hs-job__text > h3 + p {
+  color: var(--lp-ink-100);
+  font: 400 clamp(17px, 1.39vw, 20px) / 1.4 var(--lp-font-sans);
+  letter-spacing: -0.01em;
+  margin-top: 16px;
+  max-width: 21em;
   text-wrap: pretty;
 }
-/* the short names are for the tabs of the small screens */
-.hs-names__tab {
-  display: contents;
+.hs-job__go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 32px;
 }
-.hs-names__short {
-  display: none;
+/* the second button reads on every pastel */
+.lp .hs-job__go .lp-btn--tinted {
+  background: var(--lp-ink-0);
 }
-/* how far the one in front is: the strip of the list of the homepage (dive.css), on the hairline */
-.hs-names__bar {
-  background: linear-gradient(90deg, var(--lp-yellow-30) 0 19.537%, var(--lp-pink-30) 0 42.032%, var(--lp-purple-30) 0 87.627%, var(--lp-blue-30) 0);
-  bottom: -1.5px;
-  height: 2px;
-  left: 0;
-  position: absolute;
-  transform-origin: 0 50%;
-  width: 100%;
-}
-.hs-names__bar[data-run] {
-  animation: hs-names-bar var(--stay) linear both;
-}
-.hs-names__bar[data-run="held"],
-.hs-names:focus-within .hs-names__bar[data-run] {
-  animation-play-state: paused;
-}
-/* who goes to a link finds it still there */
-@media (hover: hover) {
-  .hs-names > [data-on]:hover .hs-names__bar[data-run] {
-    animation-play-state: paused;
-  }
-}
-@keyframes hs-names-bar {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-/* the two ways on: to the page of the one in front, and to all of them */
-.lp :is(.hs-uc__go, .hs-uc__all) {
-  align-items: center;
-  color: var(--lp-text);
-  display: inline-flex;
-  font: 600 var(--lp-text-md) / 24px var(--lp-font-sans);
-  gap: 7px;
-  letter-spacing: -0.01em;
-}
-.lp .hs-uc__go {
-  margin: 10px 0 8px;
-}
-.lp .hs-uc__all {
-  color: var(--lp-ink-80);
-  font-weight: 500;
-  margin-top: 10px;
-  padding-block: 10px;
-  transition: color 0.2s ease;
-}
-:is(.hs-uc__go, .hs-uc__all) > svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.6;
-  transition: transform 0.2s ease;
-}
-@media (hover: hover) {
-  .lp .hs-uc__all:hover {
-    color: var(--lp-text);
-  }
-  :is(.hs-uc__go, .hs-uc__all):hover > svg {
-    transform: translateX(3px);
-  }
-}
-
-/* a scene has some air over it and 10% of it is empty under its pad: the stage leaves both out, so that
-   the pad is on the middle of the list */
-.hs-uc__stage {
-  align-self: center;
-  display: grid;
-  grid-area: 2 / 2;
-  isolation: isolate;
-  margin: -2% 0 -6%;
+/* The scene starts at the top edge of the card, where its pipe comes in. The pipe is 19.5% into the
+   picture: with this width and this place it comes down on the middle line of the page, right over the
+   one that goes into the floor under the warehouse */
+.hs-job__pic {
   min-width: 0;
-  touch-action: pan-y pinch-zoom;
 }
-/* what a scene draws is 2.6% to 92.3% of its width: that part is as wide as the stage.
-   The scenes lie on the same spot. The new one comes over the old one, which goes a little later and
-   is gone when the new one is there: their pads are the same, so the pad never fades. It stops by
-   itself then (base/stage.js) */
-.hs-uc__scene {
-  grid-area: 1 / 1;
-  margin-left: -2.9%;
-  min-width: 0;
-  opacity: 0;
-  position: relative;
-  transition:
-    opacity 0.25s linear 0.15s,
-    visibility 0s linear 0.4s;
-  visibility: hidden;
-  width: 111.48%;
+.hs-job__pic > div {
+  width: 102.5%;
 }
-/* its tags go first: two scenes never talk at once */
-.hs-uc__scene:not([data-on]) .hs-note {
-  opacity: 0;
-  transition: opacity 0.12s linear;
-}
-/* a link to a use case lands with the heading in view, clear of the bar */
-.lp .hs-uc__scene {
-  scroll-margin-top: calc(var(--lp-nav-reserve, 0px) + 80px + var(--row));
-}
-/* the list is much taller than the picture in the middle of it there */
-@media (min-width: 901px) and (max-width: 1024px) {
-  .lp .hs-uc__scene {
-    scroll-margin-top: calc(var(--lp-nav-reserve, 0px) + 140px + var(--row));
-  }
-}
-/* as long as the fold of the list: the picture and its sentence change together */
-.hs-uc__scene[data-on] {
-  opacity: 1;
-  transition: opacity 0.4s ease;
-  visibility: visible;
-}
-/* a scene is wider than the stage: its tags stay on the stage, so none is cut by a phone's edge */
-.hs-uc__scene .hs-note {
+/* a scene is wider than what it draws: its tags stay on the card */
+.hs-job__pic .hs-note {
   --left: clamp(2.6cqw, var(--x) - 50%, 92.3cqw - 100%);
 }
-@media (prefers-reduced-motion: reduce) {
-  .hs-names__bar[data-run] {
-    animation: none;
-  }
-  .hs-names__fold,
-  [data-on] > .hs-names__fold,
-  .hs-names__name {
-    transition: none;
-  }
-  /* no fade: the new one is there at once, and the old one goes when it is covered */
-  .hs-uc__scene {
-    transition-duration: 0s;
-    transition-delay: 0.4s;
-  }
-  .hs-uc__scene[data-on] {
-    transition: none;
-  }
+.hs-job__pic .hs-note[data-beside] {
+  --left: min(var(--x) + 9px, 92.3cqw - 100%);
+}
+.hs-uc__all {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 40px;
+}
+.lp .hs-uc__all > p {
+  color: var(--lp-ink-90);
+  font: 400 var(--lp-text-sm) / 20px var(--lp-font-sans);
 }
 
-/* a low laptop: the heading, the list and the stage stay on one screen */
-@media (min-width: 901px) and (max-height: 800px) {
-  .hs-uc__in {
-    --pad: 10px;
-    --under: 20px;
-  }
-}
-
-/* tablets and phones: the heading, the stage out to both edges of the screen, the names as a row of
-   tabs right under it, then the title and the sentence of the one in front */
+/* ── tablets and phones: the picture first, from edge to edge of the card, and its text under it ── */
 @media (max-width: 900px) {
-  .hs-uc {
-    padding: 40px 0 96px;
+  .lp .hs-uc > h2 {
+    font-size: clamp(32px, 9.2vw, 52px);
   }
-  .hs-uc__in {
-    --say: calc((100vw - 64px) / 16.3); /* a tablet: the line is 16.06em, 32px of air on each side */
-    --under: 8px; /* every scene starts with some air */
+  .hs-jobs {
+    --rest: calc(var(--lp-nav-compact-height, 64px) + 8px);
+    --peek: 8px;
+    --wide: min(640px, 100vw - 32px);
+    --tall: calc(var(--wide) * 0.69 + 284px); /* the picture, and the text at its longest: all are as tall */
+    margin-top: 32px;
+    width: var(--wide);
+  }
+  .hs-job__card {
+    border-radius: var(--lp-r-xlg);
     display: flex;
     flex-direction: column;
-    width: auto;
   }
-  .hs-uc__text {
-    display: contents;
+  .hs-job__pic {
+    order: -1;
   }
-  .lp .hs-why > h2 {
-    font-size: clamp(27px, 8.5vw, 42px);
-    margin-inline: 16px;
+  .hs-job__pic > div {
+    margin: 0 0 -7% -1%;
+    width: 106%;
   }
-  .lp .hs-uc__scene {
-    scroll-margin-top: calc(var(--lp-nav-compact-height, 64px) + 24px + var(--row));
-  }
-  .hs-uc__stage {
+  .hs-job__text {
     align-self: stretch;
-    margin: 0 8px -5.4%;
-    order: 1;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 0 20px 20px;
   }
-  /* the room under the tabs is for the title, the sentence, the layers and the link of the one in
-     front: the others lie there too, one over the other */
-  .lp .hs-names {
-    --title: 28px;
-    --text: 22px;
-    --tabs: 44px;
-    --more: 82px; /* the layers (24) and the link (32), each with its air */
-    flex-direction: row;
-    justify-content: space-between;
-    margin: 0 16px;
-    order: 2;
-    padding-bottom: calc(16px + var(--title) + 4px + var(--lines) * var(--text) + var(--more));
-    position: relative;
-    z-index: 2;
+  .lp .hs-job h3 {
+    font-size: clamp(26px, 7.4vw, 36px);
   }
-  .hs-names::before {
-    background: var(--lp-ink-tr-10);
-    content: "";
-    height: 1px;
-    inset: calc(var(--tabs) - 1px) 0 auto;
-    position: absolute;
+  .lp .hs-job__text > h3 + p {
+    font-size: 16px;
+    margin-top: 8px;
   }
-  .hs-names > li {
-    border: 0;
-    position: static;
+  .lp .hs-job .hs-from {
+    font-size: clamp(12.5px, 3.6vw, 15px);
+    gap: 4px clamp(8px, 3vw, 16px);
+    margin-top: 16px;
   }
-  .lp .hs-names button {
-    padding: 0;
+  .hs-job__go {
+    margin-top: auto;
+    padding-top: 20px;
+  }
+  .hs-uc__all {
+    margin-top: 28px;
+  }
+}
+/* under 375 px both buttons still stand on one row, and a card has room for one more line */
+@media (max-width: 374px) {
+  .hs-jobs {
+    --tall: calc(var(--wide) * 0.69 + 308px);
+  }
+  .hs-job__text {
+    padding-inline: 16px;
+  }
+  .hs-job__go {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .lp .hs-job__go > * {
+    flex: 1 1 auto;
+    font-size: var(--lp-text-sm);
+    justify-content: center;
+    min-width: 0;
+    padding-inline: 8px;
     width: auto;
   }
-  .hs-names__tab {
-    align-items: center;
-    display: flex;
-    height: var(--tabs);
-    position: relative;
-  }
-  /* a short name is as easy to hit as a long one */
-  .hs-names__tab::after {
-    content: "";
-    inset: 0 max(-7px, -1.8vw);
-    position: absolute;
-  }
-  .hs-names__short {
-    color: var(--lp-ink-80);
-    display: block;
-    font: 500 clamp(12.5px, 3.7vw, 17px) / 1 var(--lp-font-sans);
-    letter-spacing: -0.015em;
-    transition: color 0.2s ease;
-  }
-  [data-on] > button .hs-names__short {
-    color: var(--lp-text);
-  }
-  .hs-names__bar {
-    bottom: 0;
-  }
-  .hs-names__name,
-  .hs-names__fold {
-    inset: calc(var(--tabs) + 16px) 0 auto;
-    opacity: 0;
-    position: absolute;
-    transition:
-      opacity 0.16s linear,
-      visibility 0s linear 0.16s;
-    visibility: hidden;
-  }
-  /* the longest name (16.4em) stays on one line, over its sentence */
-  .hs-names__name {
-    font-size: min(20px, calc((100vw - 32px) / 16.8));
-    line-height: var(--title);
-  }
-  .hs-names__fold {
-    display: block;
-    font-size: 16px;
-    line-height: var(--text);
-    margin-top: calc(var(--title) + 4px);
-  }
-  .hs-names__in {
-    top: 0;
-  }
-  .lp .hs-names__line {
-    margin: 0;
-    max-width: none;
-    min-height: calc(var(--lines) * var(--text));
-  }
-  /* on one line down to 360px */
-  .lp .hs-uc .hs-from {
-    flex-wrap: nowrap;
-    font-size: clamp(13px, 3.75vw, 16px);
-    gap: 5px;
-    line-height: 24px;
-    margin-top: 14px;
-    white-space: nowrap;
-  }
-  .lp .hs-uc .hs-from > b {
-    padding: 0 6px;
-  }
-  [data-on] > button > .hs-names__name,
-  [data-on] > .hs-names__fold {
-    opacity: 1;
-    transition: opacity 0.32s ease 0.08s;
-    visibility: visible;
-  }
-  /* both links on one row, at the two ends of it */
-  .lp .hs-uc__go {
-    margin: 12px 0 0;
-    padding-block: 4px;
-  }
-  .lp .hs-uc__all {
-    align-self: flex-end;
-    margin: -32px 16px 0 0;
-    order: 3;
-    padding-block: 4px;
-    position: relative;
-    z-index: 3;
-  }
 }
-/* a phone: the lighter end of the sentence is a line of its own, under a first line as wide as the text
-   (9.92em, and 2% more where Safari draws it wider) */
-@media (max-width: 767px) {
-  .hs-uc {
-    padding-bottom: 64px;
+/* narrower than any phone, the page in a side panel */
+@media (max-width: 319px) {
+  .hs-jobs {
+    --tall: calc(var(--wide) * 0.69 + 360px);
   }
-  .hs-uc__in {
-    --say: min(calc((100vw - 32px) / 10.15), var(--lp-text-5xlg));
-    --row: calc(2.1 * var(--say) + var(--under));
+  .hs-job__pic .hs-note {
+    --up: 3px;
   }
-  .lp .hs-uc__in > h2 {
-    line-height: 1.05;
-  }
-  .lp .hs-uc__in > h2 > span {
-    display: block;
-  }
-}
-@media (max-width: 367px) {
-  .lp .hs-names {
-    --lines: 3;
-  }
-}
-@media (min-width: 661px) and (max-width: 900px) {
-  .lp .hs-names {
-    --lines: 1;
-  }
-}
-/* a tablet: on the line of the hero's text */
-@media (min-width: 768px) and (max-width: 900px) {
-  .lp .hs-why > h2,
-  .lp .hs-names {
-    margin-inline: 48px;
-  }
-  .lp .hs-uc__all {
-    margin-right: 48px;
+  .hs-job__go {
+    flex-wrap: wrap;
   }
 }

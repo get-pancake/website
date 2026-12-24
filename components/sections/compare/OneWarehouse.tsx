@@ -1,4 +1,5 @@
 import { SAME_QUESTION, type Way } from "@/components/sections/compare/one-warehouse";
+import { PERSON } from "@/components/sections/warehouse/person";
 import { SourceMark } from "@/components/sections/warehouse/Source";
 import "./one-warehouse.css";
 
@@ -35,7 +36,10 @@ function Side({ way: { title, runs, result }, ai, warehouse }: { way: Way; ai: s
         {runs.map(({ who, face, reads, answer }) => (
           <li key={who}>
             <span className="ow-who">
-              <img src={`/lp-scheme/piece/person-${face}.webp`} alt="" width={44} height={44} loading="lazy" />
+              <svg viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+                <circle cx="22" cy="22" r="18" fill={`var(--lp-${face}-20)`} />
+                <path d={PERSON} transform="translate(12.4 12) scale(0.4)" fill="var(--lp-text)" />
+              </svg>
               {who}
             </span>
             <span className="ow-route">

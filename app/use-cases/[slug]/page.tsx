@@ -9,6 +9,7 @@ import { social } from "@/lib/social-meta";
 import "@/app/_styles/landing-v3.css";
 import "@/components/sections/warehouse/scheme.css";
 import "@/components/sections/warehouse/use-cases/pages.css";
+import "@/components/sections/warehouse/use-cases/blocks.css";
 
 /** /use-cases/<slug>: one use case of the menu. The words are in warehouse/use-cases/data.ts. */
 type Props = { params: { slug: string } };

@@ -12,6 +12,8 @@
    nuages"). The testimonials have three clouds of their own since that day
    ("on peut rajouter 2 ou 3 nuages aussi à ce niveau-là"). Imported after
    cta.css so its modifiers win ties with the base banner/CTA rules.
+   Since 2026-12-23 it ends sooner, on a horizon behind the first row of the
+   testimonials (lp-sky-horizon.svg): the closing card is on the page's cream.
 
    Both cream shapes are the same Figma blob (a copied rainbow-ring vector,
    relativeTransform −90°), exported in section coordinates and stretched to
@@ -28,24 +30,35 @@
 .lp-banner--sky {
   background: url("/lp/lp-sky-banner-top.svg") 0 0 / 100% 100% no-repeat, var(--lp-sky);
 }
-.lp-cta--sky {
-  background: url("/lp/lp-sky-cta-hill.svg") 0 0 / 100% 100% no-repeat, var(--lp-sky);
-}
-/* the testimonials between the dive and the CTA: plain sky, their #fffbf6
-   cards on it as the dive's stage card is */
+/* the testimonials: the sky ends here since 2026-12-23. The cream hill rises behind the first row of
+   cards, half way up it (its top at 140 of the row's 369, its left end at 234, its right end at 218:
+   the curve of the artboard's closing card, lp-sky-horizon.svg), and the page goes on on cream. The
+   hill hangs on the cards' grid, so it follows them at every width; the section cuts it. */
 .lp-bento--sky {
   background: var(--lp-sky);
+  overflow: clip;
 }
-/* the card and its clouds share one 1296 frame (clouds are card-relative) */
-.lp-cta--sky .lp-cta__frame {
-  max-width: 1296px;
+.lp-bento--sky .lp-bento__grid {
+  --hill-at: calc(140 * var(--u));
+  --hill: calc(96 * var(--u));
+  isolation: isolate;
   position: relative;
-  width: 100%;
 }
-/* V2 4911:740: r48 → r24 at every width (homepage only, decision §5; phones
-   were r32). 0,2,0 beats cta.css's ≤767 rule. */
-.lp-cta--sky .lp-cta__card {
-  border-radius: var(--lp-r-lg);
+.lp-bento--sky .lp-bento__grid::before {
+  background:
+    url("/lp/lp-sky-horizon.svg") 0 0 / 100% var(--hill) no-repeat,
+    linear-gradient(transparent calc(var(--hill) - 1px), var(--lp-page-bg) 0);
+  bottom: -100vh;
+  content: "";
+  left: calc(50% - 50vw);
+  position: absolute;
+  top: var(--hill-at);
+  width: 100vw;
+  z-index: -1;
+}
+/* half of each card's ground is cream too: a thin line holds them, as on the use case pages */
+.lp-bento--sky .lp-bento__card:not(.lp-bento__card--video) {
+  border: 1px solid var(--lp-ink-tr-10);
 }
 
 /* ── clouds: one white shape, three cuts (Figma vectorPaths, #fff) ──
@@ -89,7 +102,7 @@
   background-image: url("/lp/lp-sky-cloud-c.svg");
 }
 
-/* The deep dive's three and the CTA's two, at their Figma places. Speeds: the
+/* The deep dive's three (and the two the closing card had), at their Figma places. Speeds: the
    two large clouds in front (the dive's A beside the title, the CTA's A over
    its card) are near, about ±50 px over a 900 px screen; the dive's B and the
    CTA's B are far, about ±30; C, behind the stage card, is in between.
@@ -120,26 +133,14 @@
   top: 20.7348%;
   width: 42.6774%;
 }
-/* card-relative (Figma: A x −138.996 y 30.494 over the card, B x 1262.457 y 77.484 behind it) */
-.lp-cta__frame > .lp-sky-cloud--a {
-  --lp-sky-kx: -0.11;
-  left: -138.996px;
-  top: 30.494px;
-}
-.lp-cta__frame > .lp-sky-cloud--b {
-  --lp-sky-kx: -0.06;
-  right: -121.504px;
-  top: 77.484px;
-}
 
-/* ── the testimonials' clouds (2026-11-12): three in the blue round the cards ──
-   B beside the title, on its right (65 px from its last letter at 1025, 272
-   at 1440: it may come 48 px nearer); A in the left margin, half behind the
-   first rows of cards; C, the large one, low in the right margin, behind the
-   cards' edge. The cards are the section's content and paint over them.
+/* ── the testimonials' clouds: two, in the blue that is left ──
+   B beside the title, on its right (it may come 48 px nearer to it); A in the left margin, half behind
+   the first card, over the hill. The cards are the section's content and paint over them.
    Every cloud rests inside the section's box (it is content-visibility:
-   auto: paint containment). */
+   auto: paint containment). `--top` is where the title starts (rhythm.css). */
 .lp-bento--sky {
+  --top: 93px;
   position: relative;
 }
 .lp-bento--sky > .lp-bento__inner {
@@ -149,18 +150,12 @@
   --lp-sky-kx: -0.09;
   --lp-sky-left: -48px;
   right: 104px;
-  top: 72px;
+  top: calc(var(--top) - 6px);
 }
 .lp-bento > .lp-sky-cloud--a {
   --lp-sky-kx: -0.11;
   left: -46px;
-  top: 548px;
-}
-.lp-bento > .lp-sky-cloud--c {
-  --lp-sky-kx: -0.06;
-  right: -92px;
-  top: 1006px;
-  width: 252px;
+  top: calc(var(--top) + 178px);
 }
 
 /* ≤1024 the title fills most of the width (57px down to 768, two lines on
@@ -168,10 +163,9 @@
    scale: over the title, never beside it, so they are free sideways. Phones
    place the pair as the mobile artboard draws it (the ≤767 block at the end). */
 @media (max-width: 1024px) {
-  /* the testimonials' cards take the whole width: the two margin clouds have nowhere to show;
+  /* the testimonials' cards take the whole width: the margin's cloud has nowhere to show;
      the title's cloud moves into the band above it, at 0.6 */
-  .lp-bento > .lp-sky-cloud--a,
-  .lp-bento > .lp-sky-cloud--c {
+  .lp-bento > .lp-sky-cloud--a {
     display: none;
   }
   .lp-bento > .lp-sky-cloud--b {
@@ -227,17 +221,9 @@
       url("/lp/lp-sky-banner-top-phone.svg") 0 calc(24px + 499.589 * var(--lp-sky-u)) / 100% calc(40 * var(--lp-sky-u)) no-repeat,
       linear-gradient(to bottom, transparent calc(24px + 539 * var(--lp-sky-u)), var(--lp-sky) 0);
   }
-  .lp-cta--sky {
-    /* the card's 224px inset is fixed px on phones (cta.css): fixed offsets
-       from the section top (56 = its padding) */
-    background:
-      url("/lp/lp-sky-cta-hill-phone.svg") 0 calc(56px + 264.411px) / 100% 44px no-repeat,
-      linear-gradient(to bottom, var(--lp-sky) calc(56px + 265px), transparent 0);
-  }
-  /* F5: the mobile artboard's CTA card (5024:9150) is r32, like production's
-     phone card and the banner card above it; r24 is the desktop drawing */
-  .lp-cta--sky .lp-cta__card {
-    border-radius: var(--lp-r-xlg);
+  /* the first card of the stack is the tall film (750): the hill crosses it half way too */
+  .lp-bento--sky .lp-bento__grid {
+    --hill-at: calc(340 * var(--u));
   }
 
   /* ── THE PHONE CLOUD SWITCH (decision 2026-10-11 §9 F4) ──
@@ -268,8 +254,7 @@
      Sideways on phones (a cloud is at most 437 px from the middle of an 874
      tall screen): A and CTA A ±22 px; B comes in from the edge to its rest
      and stops there (the title's second line starts where it ends). */
-  .lp-dive-stagewrap > .lp-sky-cloud--c,
-  .lp-cta__frame > .lp-sky-cloud--b {
+  .lp-dive-stagewrap > .lp-sky-cloud--c {
     display: none;
   }
   /* Room for cloud A above the section. .lp-dive is content-visibility: auto
@@ -302,32 +287,14 @@
     top: calc(var(--lp-sky-room) + 106.589px);
     width: 120.23px;
   }
-  /* card-relative (269, 26.411) of the 370-wide card, at the desktop size */
-  .lp-cta__frame > .lp-sky-cloud--a {
-    --lp-sky-kx: -0.05;
-    left: auto;
-    right: -100.77px;
-    top: 26.411px;
-  }
-  /* The testimonials' clouds on phones (2026-11-12): the cards take the whole width, so two
-     clouds only, in the two bands of blue the section has: B at the right edge in the band
-     above the title (it ends 16 px above it), A at the left edge in the band under the last
-     card. C stays hidden (the ≤ 1024 block). */
+  /* The testimonials' cloud on phones: the cards take the whole width, so one cloud only, B, at the
+     right edge in the band of blue above the title. A stays hidden (the ≤ 1024 block). */
   .lp-bento > .lp-sky-cloud--b {
     --lp-sky-kx: -0.05;
     height: 41.123px;
     right: -34px;
     top: 16px;
     width: 120.23px;
-  }
-  .lp-bento > .lp-sky-cloud--a {
-    --lp-sky-kx: -0.04;
-    bottom: 6px;
-    display: block;
-    height: 47.884px;
-    left: -44px;
-    top: auto;
-    width: 140px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

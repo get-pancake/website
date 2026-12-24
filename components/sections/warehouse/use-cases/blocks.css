@@ -1,0 +1,1814 @@
+/* ── the three blocks in the middle of a use case page: how it goes (Board.tsx), an agent to try
+   (Chat.tsx) and what the team does with it (Board.tsx) ──
+   Each of them has one idea and one thing to look at, and what is said once is not drawn a second time: when in
+   doubt, a thing stays out (2026-12-23). */
+
+/* ── what they share ── */
+.lp :is(.uc-board, .uc-team) {
+  margin-inline: auto;
+  padding-top: var(--uc-gap);
+  width: var(--uc-wide);
+}
+.lp .uc-board {
+  padding-top: calc(var(--uc-gap) - 32px); /* the logos have some of it */
+}
+.lp :is(.uc-board, .uc-team) > h2 {
+  margin-inline: auto;
+  max-width: 20em;
+}
+/* what somebody tells their agent */
+.lp .uc-said {
+  background: var(--lp-inverted-surface);
+  border-radius: var(--lp-r-m) var(--lp-r-m) var(--lp-r-m) var(--lp-r-2xsm);
+  color: var(--lp-text-on-inverted);
+  font: 500 var(--lp-text-lg) / 1.4 var(--lp-font-sans);
+  letter-spacing: -0.015em;
+  margin: 0;
+  padding: 14px 22px;
+  text-wrap: pretty;
+}
+/* the mark of a company */
+.lp :is(.uc-steps, .uc-answer) .hs-co {
+  flex: none;
+  height: 28px;
+  object-fit: contain;
+  width: 28px;
+}
+
+/* ── how it goes ── */
+.lp .uc-flow {
+  margin-top: 56px;
+}
+.lp .uc-ask {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  margin-bottom: 40px;
+  position: relative;
+  z-index: 1; /* its collar is in front of the first moment */
+}
+.lp .uc-ask > img {
+  flex: none;
+  height: 104px;
+  position: relative;
+  width: 104px;
+  z-index: 2;
+}
+.lp .uc-ask p {
+  color: var(--lp-ink-90);
+  font: 500 var(--lp-text-md) / 24px var(--lp-font-sans);
+}
+.lp .uc-ask .uc-said {
+  margin-top: 8px;
+}
+.lp .uc-steps {
+  display: grid;
+  gap: 32px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.lp .uc-steps > li {
+  background: var(--ground);
+  border-radius: var(--lp-r-xlg);
+  color: var(--lp-text);
+  display: flex;
+  flex-direction: column;
+  min-height: 420px;
+  min-width: 0;
+  padding: 32px;
+  position: relative;
+}
+.lp [data-step="when"] {
+  --ground: var(--lp-yellow-10);
+}
+.lp [data-step="find"] {
+  --ground: var(--lp-blue-10);
+}
+.lp [data-step="do"] {
+  --ground: var(--lp-green-10);
+}
+.lp .uc-steps h3 {
+  font: 600 var(--lp-text-5xlg) / 1 var(--lp-font-cond);
+  letter-spacing: -0.035em;
+}
+.lp .uc-steps h3 + p {
+  font: 500 var(--lp-text-lg) / 1.3 var(--lp-font-sans);
+  letter-spacing: -0.015em;
+  margin-top: 8px;
+  text-wrap: balance;
+}
+.lp .uc-steps h3 + p + div {
+  align-content: center;
+  display: grid;
+  flex: 1;
+  margin-top: 16px;
+}
+/* the pipe, from your agent into the first moment, and from each one into the next: a piece of the
+   stripes, with a collar where it goes in */
+.lp .uc-ask::after,
+.lp .uc-steps > li + li::before {
+  --collar: var(--lp-text) 0 7px, transparent 0 calc(100% - 7px), var(--lp-text) 0;
+  background:
+    linear-gradient(90deg, var(--collar)),
+    linear-gradient(var(--uc-stripes)) 50% / 100% 16px no-repeat;
+  border-radius: 3px;
+  content: "";
+  height: 24px;
+  left: -39px;
+  position: absolute;
+  top: 44px;
+  transform-origin: 0 50%;
+  width: 46px;
+  z-index: 1;
+}
+.lp .uc-ask::after {
+  background:
+    linear-gradient(transparent calc(100% - 7px), var(--lp-text) 0),
+    linear-gradient(90deg, var(--uc-stripes)) 50% / 16px 100% no-repeat;
+  height: 64px;
+  left: 40px;
+  top: calc(100% - 17px);
+  transform-origin: 50% 0;
+  width: 24px;
+}
+
+/* when: one drawing, on the ground of its moment */
+.lp .uc-steps b {
+  font: 600 var(--lp-text-6xlg) / 0.9 var(--lp-font-cond);
+  letter-spacing: -0.04em;
+}
+.lp .uc-page {
+  align-items: center;
+  display: flex;
+  gap: 20px;
+}
+.lp .uc-page svg {
+  flex: 1;
+  min-width: 0;
+  overflow: visible;
+}
+.lp .uc-page text {
+  fill: var(--lp-text);
+  font: 600 17px / 1 var(--lp-font-cond);
+  letter-spacing: -0.02em;
+}
+.lp .uc-arrow {
+  align-self: center;
+  fill: none;
+  flex: none;
+  height: 24px;
+  stroke: var(--lp-text);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+  width: 28px;
+}
+.lp .uc-moves {
+  align-items: flex-start;
+  display: flex;
+  justify-content: center;
+}
+.lp .uc-moves > :is(i, span) {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 96px;
+}
+.lp .uc-moves > i > .hs-co,
+.lp .uc-moves > span > svg {
+  background: var(--lp-ink-0);
+  border-radius: var(--lp-r-lg);
+  box-sizing: border-box;
+  height: 84px;
+  padding: 18px;
+  width: 84px;
+}
+.lp .uc-moves > span > svg {
+  background: var(--lp-text);
+  border-radius: 50%;
+  fill: var(--lp-yellow-10);
+  padding: 22px;
+}
+.lp .uc-moves > .uc-arrow {
+  align-self: flex-start;
+  margin-block: 30px;
+}
+.lp :is(.uc-moves small, .uc-seats) {
+  font: 500 var(--lp-text-md) / 20px var(--lp-font-sans);
+  letter-spacing: -0.01em;
+}
+.lp .uc-moves small {
+  max-width: 84px;
+  text-align: center;
+}
+.lp .uc-seats,
+.lp .uc-moves > span > small {
+  max-width: none;
+  white-space: nowrap;
+}
+.lp .uc-seats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.lp .uc-seats > span {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lp .uc-seats i {
+  align-items: center;
+  background: var(--lp-yellow-30);
+  border-radius: 50%;
+  display: flex;
+  font: 600 var(--lp-text-4xlg) / 1 var(--lp-font-cond);
+  height: 76px;
+  justify-content: center;
+  width: 76px;
+}
+.lp .uc-seats [data-empty] i {
+  background: none;
+  box-shadow: inset 0 0 0 3px var(--lp-text);
+}
+.lp .uc-seats svg {
+  fill: var(--lp-text);
+  height: 36px;
+  width: 36px;
+}
+.lp .uc-week {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.lp .uc-week > i {
+  align-items: center;
+  background: var(--lp-yellow-20);
+  border-radius: var(--lp-r-sm);
+  display: flex;
+  flex-direction: column;
+  font: 600 var(--lp-text-2xlg) / 1 var(--lp-font-cond);
+  gap: 12px;
+  height: 112px;
+  justify-content: center;
+}
+.lp .uc-week > i[data-on] {
+  background: var(--lp-text);
+  color: var(--lp-yellow-10);
+}
+.lp .uc-week svg {
+  fill: currentColor;
+  height: 26px;
+  width: 26px;
+}
+/* a line that falls or grows, and where it goes: the number is at its end */
+.lp .uc-line {
+  display: grid;
+  position: relative;
+}
+.lp .uc-line svg {
+  fill: none;
+  overflow: visible;
+  stroke: var(--lp-text);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 5;
+  width: 100%;
+}
+.lp .uc-line path + path {
+  stroke: var(--lp-pink-40);
+}
+.lp .uc-line[data-to="grows"] path + path {
+  stroke: var(--lp-green-30);
+}
+.lp .uc-line path:last-child {
+  stroke-width: 16;
+}
+.lp .uc-line > b {
+  bottom: 0;
+  color: var(--lp-pink-40);
+  left: 0;
+  position: absolute;
+}
+.lp .uc-line[data-to="grows"] > b {
+  bottom: auto;
+  color: var(--lp-green-30);
+  top: 0;
+}
+.lp .uc-days {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+.lp .uc-days > b {
+  grid-column: 1 / -1;
+  margin-bottom: 12px;
+}
+.lp .uc-days i {
+  aspect-ratio: 1;
+  background: var(--lp-text);
+  border-radius: 7px;
+}
+.lp .uc-days i[data-off] {
+  background: var(--lp-yellow-20);
+}
+
+/* find: a few of them, among everyone */
+.lp .uc-find {
+  gap: 28px;
+}
+.lp .uc-find p {
+  align-items: baseline;
+  display: flex;
+  font: 500 var(--lp-text-lg) / 1.2 var(--lp-font-sans);
+  gap: 10px;
+  letter-spacing: -0.015em;
+}
+.lp .uc-find b {
+  font-size: 88px;
+}
+.lp .uc-crowd {
+  display: block;
+  fill: var(--lp-blue-20);
+  width: 100%;
+}
+.lp .uc-crowd [data-lit] {
+  fill: var(--lp-text);
+}
+
+/* do: the first one, over all the others */
+.lp .uc-task {
+  align-items: center;
+  background: var(--lp-ink-0);
+  border-radius: var(--lp-r-lg);
+  box-shadow:
+    0 18px 0 -8px color-mix(in srgb, var(--lp-ink-0) 65%, var(--lp-green-10)),
+    0 36px 0 -16px color-mix(in srgb, var(--lp-ink-0) 35%, var(--lp-green-10));
+  display: grid;
+  gap: 16px 14px;
+  grid-template-columns: auto minmax(0, 1fr);
+  margin-bottom: 20px;
+  padding: 22px 24px 24px;
+}
+.lp .uc-task p {
+  align-items: center;
+  display: flex;
+  font: 500 var(--lp-text-md) / 20px var(--lp-font-sans);
+  gap: 8px;
+  grid-column: 1 / -1;
+}
+.lp .uc-task > :is(.hs-co, svg) {
+  height: 48px;
+  width: 48px;
+}
+.lp .uc-task > svg:not(.hs-co) {
+  background: var(--lp-text);
+  border-radius: 50%;
+  fill: var(--lp-yellow-10);
+  padding: 12px;
+}
+.lp .uc-task b {
+  font-size: var(--lp-text-2xlg);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+/* a check, and how many */
+.lp .uc-done {
+  align-items: center;
+  color: var(--lp-green-30);
+  display: flex;
+  font: 600 var(--lp-text-md) / 20px var(--lp-font-sans);
+  gap: 10px;
+  grid-column: 1 / -1;
+  letter-spacing: -0.01em;
+}
+.lp .uc-done::before {
+  border: solid currentColor;
+  border-width: 0 3px 3px 0;
+  content: "";
+  height: 11px;
+  margin: -4px 2px 0 4px;
+  transform: rotate(45deg);
+  width: 5px;
+}
+
+/* ── an agent to try ── */
+.lp .uc-chat {
+  margin-inline: auto;
+  scroll-margin-top: calc(110px - var(--uc-gap)); /* its title comes under the bar */
+  padding-top: var(--uc-gap);
+  width: var(--uc-wide);
+}
+.lp .uc-sky {
+  background: var(--lp-sky);
+  border-radius: var(--lp-r-2xlg);
+  padding: 72px 48px 64px;
+}
+.lp .uc-sky > .uc-lede {
+  color: var(--lp-text);
+  margin-top: 12px;
+  text-align: center;
+}
+.lp .uc-window {
+  background: var(--lp-ink-0);
+  border-radius: var(--lp-r-xlg);
+  color: var(--lp-text);
+  display: grid;
+  font: 400 var(--lp-text-md) / 1.4 var(--lp-font-sans);
+  grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
+  height: 656px;
+  margin: 40px auto 0;
+  max-width: 960px;
+  overflow: hidden;
+}
+.lp .uc-thread {
+  min-height: 0;
+  outline-offset: -4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  position: relative; /* the place of a line is measured in it */
+}
+.lp .uc-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 100%; /* it can go up to the top of the window, however short its answer is */
+  padding: 28px 40px 16px;
+}
+.lp .uc-turn > .uc-said {
+  align-self: flex-end;
+  border-radius: var(--lp-r-m) var(--lp-r-m) var(--lp-r-2xsm) var(--lp-r-m);
+  font-size: var(--lp-text-md);
+  max-width: 85%;
+  padding: 12px 18px;
+}
+/* what it reads, for as long as it reads: the tools and the news, by their names */
+.lp .uc-read {
+  align-items: center;
+  color: var(--lp-ink-90);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.lp .uc-read > :is(span, b) {
+  align-items: center;
+  display: inline-flex;
+  gap: 8px;
+}
+.lp .uc-read > b {
+  animation: uc-read 0.9s ease infinite;
+  color: var(--lp-text);
+  font-weight: 500;
+}
+.lp .uc-read > b:nth-child(3) {
+  animation-delay: 0.16s;
+}
+.lp .uc-read > b:nth-child(n + 4) {
+  animation-delay: 0.32s;
+}
+@keyframes uc-read {
+  50% {
+    opacity: 0.35;
+  }
+}
+/* the warehouse, as a sign */
+.lp .uc-stack {
+  height: 20px;
+  width: 20px;
+}
+.lp .uc-stack path {
+  fill: var(--lp-purple-30);
+}
+.lp .uc-stack [data-floor="1"] {
+  fill: var(--lp-pink-30);
+}
+.lp .uc-stack [data-floor="2"] {
+  fill: var(--lp-yellow-30);
+}
+/* what to tell it next, on small buttons: the answer is what there is to see, not them */
+.lp .uc-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 40px 0;
+}
+.lp .uc-picks button {
+  background: none;
+  border: 1px solid var(--lp-ink-50);
+  border-radius: 20px;
+  color: var(--lp-ink-90);
+  cursor: pointer;
+  font: 400 var(--lp-text-md) / 20px var(--lp-font-sans);
+  letter-spacing: -0.01em;
+  min-height: 40px;
+  padding: 9px 15px;
+  position: relative;
+}
+/* a finger has room up to the next one */
+.lp .uc-picks button::after {
+  content: "";
+  inset: -4px 0;
+  position: absolute;
+}
+/* the button that sends is in the field, and grey until something is typed */
+.lp .uc-type {
+  display: grid;
+  padding: 12px 40px 32px;
+}
+.lp .uc-type > :is(input, button) {
+  grid-area: 1 / 1;
+}
+.lp .uc-type input {
+  background: var(--lp-ink-0);
+  border: 1px solid var(--lp-ink-70);
+  border-radius: 24px;
+  color: var(--lp-text);
+  font: 400 var(--lp-text-md) / 24px var(--lp-font-sans);
+  height: 48px;
+  min-width: 0;
+  padding: 0 52px 0 18px;
+}
+.lp .uc-type input::placeholder {
+  color: var(--lp-ink-80);
+  opacity: 1;
+}
+.lp .uc-type button {
+  align-items: center;
+  align-self: center;
+  background: var(--lp-inverted-surface);
+  border: 0;
+  border-radius: 50%;
+  color: var(--lp-text-on-inverted);
+  cursor: pointer;
+  display: flex;
+  height: 40px;
+  justify-content: center;
+  justify-self: end;
+  margin-right: 4px;
+  width: 40px;
+}
+.lp .uc-type input:placeholder-shown + button {
+  background: var(--lp-ink-30);
+  color: var(--lp-ink-90);
+}
+.lp .uc-type svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+.lp.uc .uc-window :is(input, button, .uc-thread):focus-visible {
+  outline: 2px solid var(--lp-text);
+}
+.lp.uc .uc-window button:focus-visible {
+  outline-offset: 2px;
+}
+/* a field has its ring at the click too: it is drawn on the line that is already there, never a second one round it */
+.lp.uc .uc-window input:focus-visible {
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .lp .uc-letters button:hover:not(:focus-visible) {
+    box-shadow: inset 0 0 0 1.5px var(--lp-text);
+  }
+  .lp .uc-picks button:hover {
+    border-color: var(--lp-text);
+    color: var(--lp-text);
+  }
+}
+.lp .uc-own {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 28px;
+  justify-content: center;
+  margin-top: 40px;
+  text-align: center;
+}
+.lp .uc-own > p {
+  color: var(--lp-text);
+  font: 600 var(--lp-text-2xlg) / 1.15 var(--lp-font-cond);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.lp .uc-note {
+  color: var(--lp-ink-90);
+  font: 400 var(--lp-text-sm) / 20px var(--lp-font-sans);
+  padding: 14px 16px 0;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ── an answer (Answer.tsx): a sentence, and one thing under it ── */
+.lp .uc-answer {
+  display: grid;
+  gap: 20px;
+}
+.lp .uc-answer > p {
+  font-size: var(--lp-text-lg);
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+.lp .uc-answer small {
+  align-items: center;
+  color: var(--lp-ink-90);
+  display: flex;
+  font: 400 var(--lp-text-sm) / 20px var(--lp-font-sans);
+  gap: 6px;
+}
+.lp .uc-answer .hs-mark {
+  height: 15px;
+}
+/* somebody, by their role, and their company */
+.lp .uc-whom {
+  align-items: center;
+  display: inline-flex;
+  font-weight: 400;
+  gap: 10px;
+}
+.lp .uc-whom > b {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.lp .uc-whom > span {
+  color: var(--lp-ink-90);
+}
+/* who to talk to: a table, from everyone to the few who are left */
+.lp .uc-cross {
+  --fewer: var(--lp-text-2xlg);
+  --many: var(--lp-text-4xlg);
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+  width: 100%;
+}
+.lp .uc-cross :is(th, td) {
+  padding: 0 16px 0 0;
+}
+.lp .uc-cross thead th {
+  font-weight: 400;
+  line-height: 1.3;
+  padding-block: 8px 10px;
+  text-wrap: balance;
+  vertical-align: top;
+}
+/* the ones who are left, and why */
+.lp .uc-cross tr > :last-child {
+  background: var(--lp-yellow-10);
+  padding-left: 16px;
+}
+.lp .uc-cross thead th:last-child {
+  border-radius: var(--lp-r-m) var(--lp-r-m) 0 0;
+}
+.lp .uc-cross tbody tr:last-child > :last-child {
+  border-radius: 0 0 var(--lp-r-m) var(--lp-r-m);
+}
+.lp .uc-cross col + col {
+  width: 23%;
+}
+.lp .uc-cross .uc-whom {
+  display: grid;
+  gap: 0 12px;
+  grid-template-columns: auto minmax(0, 1fr);
+  line-height: 1.25;
+}
+.lp .uc-cross .uc-whom > .hs-co {
+  grid-row: span 2;
+}
+.lp .uc-cross thead b {
+  display: block;
+  font: 600 var(--many) / 1 var(--lp-font-cond);
+  letter-spacing: -0.035em;
+  margin-bottom: 4px;
+}
+/* one number stands out, the ones who are left: the counts before it say how they were found. All of them
+   stand on the same line */
+.lp .uc-cross thead th:not(:last-child) {
+  color: var(--lp-ink-90);
+}
+.lp .uc-cross thead th:not(:last-child) b {
+  font-size: var(--fewer);
+  font-weight: 500;
+  margin: calc((var(--many) - var(--fewer)) * 0.85) 0 calc(4px + (var(--many) - var(--fewer)) * 0.15);
+}
+.lp .uc-cross thead small {
+  margin-top: 4px;
+}
+.lp .uc-cross tbody tr {
+  border-top: 1px solid var(--lp-ink-40);
+}
+.lp .uc-cross tbody :is(th, td) {
+  height: 44px;
+  vertical-align: middle;
+}
+.lp .uc-cross tbody td:last-child {
+  font-weight: 500;
+}
+.lp .uc-cross + .uc-from {
+  margin-top: -8px;
+}
+/* what they have in common: the share of them, as the part of the row that is coloured */
+.lp .uc-signs {
+  display: grid;
+  gap: 8px;
+}
+.lp .uc-signs li {
+  align-items: center;
+  background: linear-gradient(to right, var(--fill, var(--lp-yellow-20)) var(--share), var(--lp-ink-20) 0);
+  border-radius: var(--lp-r-m);
+  display: grid;
+  gap: 0 16px;
+  grid-template-columns: 5.5em minmax(0, 1fr) auto;
+  min-height: 68px;
+  padding-inline: 20px;
+}
+.lp .uc-signs li:nth-child(2) {
+  --fill: var(--lp-pink-20);
+}
+.lp .uc-signs li:nth-child(3) {
+  --fill: var(--lp-purple-20);
+}
+.lp .uc-signs b {
+  font: 600 var(--lp-text-4xlg) / 1 var(--lp-font-cond);
+  letter-spacing: -0.035em;
+}
+.lp .uc-signs li > span {
+  font-size: var(--lp-text-lg);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.lp .uc-signs small {
+  font-size: var(--lp-text-md);
+}
+/* a ranking: the longest bar first, each with its number at its end */
+.lp .uc-bars {
+  display: grid;
+  gap: 12px;
+}
+.lp .uc-bars li {
+  align-items: center;
+  display: grid;
+  gap: 6px 20px;
+  grid-template-columns: 17.5em minmax(0, 1fr);
+}
+.lp .uc-bars li > span {
+  font-size: var(--lp-text-lg);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.lp .uc-bars b {
+  align-items: center;
+  display: flex;
+  font: 600 var(--lp-text-2xlg) / 1 var(--lp-font-cond);
+  gap: 14px;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+.lp .uc-bars b::before {
+  animation: uc-bar 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  background: var(--lp-ink-30);
+  border-radius: var(--lp-r-sm);
+  content: "";
+  height: 56px;
+  transform-origin: 0 50%;
+  width: calc(var(--share) * (100% - 6.5em));
+}
+.lp .uc-bars li:first-child b::before {
+  background: var(--lp-yellow-30);
+}
+@keyframes uc-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* two groups side by side: a column each */
+.lp .uc-versus {
+  --good: var(--lp-green-10);
+  --bad: var(--lp-pink-10);
+
+  border-collapse: separate;
+  border-spacing: 12px 0;
+  margin-inline: -12px;
+  table-layout: fixed;
+  text-align: left;
+  width: calc(100% + 24px);
+}
+.lp .uc-versus :is(th, td) {
+  padding: 10px 24px;
+  vertical-align: middle;
+}
+.lp .uc-versus tr > :first-child {
+  padding-left: 0;
+}
+.lp .uc-versus tr > :nth-child(2) {
+  background: var(--good);
+}
+.lp .uc-versus tr > :last-child {
+  background: var(--bad);
+}
+.lp .uc-versus thead tr > :nth-child(n + 2) {
+  border-radius: var(--lp-r-m) var(--lp-r-m) 0 0;
+  font-weight: 500;
+  padding-top: 16px;
+}
+.lp .uc-versus tbody tr:last-child > :nth-child(n + 2) {
+  border-radius: 0 0 var(--lp-r-m) var(--lp-r-m);
+  padding-bottom: 16px;
+}
+.lp .uc-versus tbody th {
+  font-size: var(--lp-text-lg);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.lp .uc-versus tbody td {
+  font: 600 var(--lp-text-4xlg) / 1 var(--lp-font-cond);
+  letter-spacing: -0.035em;
+}
+/* two lines that are one, until the second one falls */
+.lp .uc-split {
+  padding-bottom: 32px;
+  position: relative;
+}
+.lp .uc-split svg {
+  display: block;
+  fill: none;
+  height: 172px;
+  overflow: visible;
+  stroke-linecap: round;
+  stroke-width: 5;
+  width: 100%;
+}
+.lp .uc-split path {
+  vector-effect: non-scaling-stroke;
+}
+.lp .uc-split path:first-child {
+  stroke: var(--lp-ink-60);
+  stroke-dasharray: 1 7;
+  stroke-width: 2;
+}
+.lp .uc-split path:nth-child(2) {
+  stroke: var(--lp-green-30);
+}
+.lp .uc-split path:last-child {
+  stroke: var(--lp-pink-40);
+}
+.lp .uc-split > span {
+  color: var(--lp-ink-90);
+  left: 0;
+  position: absolute;
+  top: 0;
+}
+.lp .uc-split > b {
+  color: var(--lp-green-30);
+  font-size: var(--lp-text-lg);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+.lp .uc-split > b + b {
+  color: var(--lp-pink-40);
+  top: 112px;
+}
+.lp .uc-split figcaption {
+  bottom: 0;
+  color: var(--lp-ink-90);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  inset-inline: 0;
+  position: absolute;
+}
+.lp .uc-split figcaption > :nth-child(2) {
+  text-align: center;
+}
+.lp .uc-split figcaption > :nth-child(3) {
+  text-align: right;
+}
+/* a few rows, a finding each. How wide the columns are goes with what is in them */
+.lp .uc-rows {
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+  width: 100%;
+}
+.lp .uc-rows :is(th, td) {
+  padding: 0 24px 0 0;
+}
+.lp .uc-rows thead th {
+  color: var(--lp-ink-90);
+  font-weight: 400;
+  padding-bottom: 10px;
+}
+.lp .uc-rows tbody :is(th, td) {
+  border-top: 1px solid var(--lp-ink-40);
+  font-size: var(--lp-text-lg);
+  font-weight: 500;
+  height: 57px;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  vertical-align: middle;
+}
+.lp .uc-rows .uc-whom {
+  display: grid;
+  font-size: var(--lp-text-md);
+  gap: 0 12px;
+  grid-template-columns: auto minmax(0, 1fr);
+  line-height: 1.25;
+}
+.lp .uc-rows .uc-whom > .hs-co {
+  grid-row: span 2;
+}
+.lp .uc-answer .uc-co {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+}
+.lp .uc-rows:is([data-kind="news"], [data-kind="changed"], [data-kind="said"]) th:first-child {
+  width: 24%;
+}
+.lp .uc-rows[data-kind="news"] th:nth-child(2) {
+  width: 41%;
+}
+.lp .uc-rows[data-kind="changed"] th:nth-child(2) {
+  width: 36%;
+}
+.lp .uc-rows[data-kind="said"] th:nth-child(2) {
+  width: 31%;
+}
+.lp .uc-rows:is([data-kind="changed"], [data-kind="news"], [data-kind="said"]) tbody td:nth-child(2),
+.lp .uc-rows[data-kind="day"] tbody td:nth-child(3) {
+  color: var(--lp-ink-90);
+  font-weight: 400;
+}
+.lp .uc-rows[data-kind="reps"] th:first-child {
+  width: 20%;
+}
+.lp .uc-rows[data-kind="reps"] th:nth-child(2) {
+  width: 26%;
+}
+/* when it is, in the largest type */
+.lp .uc-rows[data-kind="day"] th:first-child {
+  width: 15%;
+}
+.lp .uc-rows[data-kind="day"] th:nth-child(2) {
+  width: 21%;
+}
+.lp .uc-rows[data-kind="day"] th:nth-child(3) {
+  width: 33%;
+}
+.lp .uc-rows[data-kind="day"] tbody th,
+.lp .uc-rows:is([data-kind="owed"], [data-kind="parts"], [data-kind="brings"]) tbody td:last-child {
+  font: 600 var(--lp-text-2xlg) / 1.1 var(--lp-font-cond);
+  letter-spacing: -0.025em;
+}
+.lp .uc-rows[data-kind="owed"] th:first-child {
+  width: 34%;
+}
+.lp .uc-rows[data-kind="owed"] th:nth-child(2) {
+  width: 44%;
+}
+/* from one company to the other */
+.lp .uc-to {
+  align-items: center;
+  display: flex;
+  gap: 24px;
+}
+.lp .uc-to > .uc-arrow {
+  height: 20px;
+  stroke-width: 3.5;
+}
+.lp .uc-rows:is([data-kind="moves"], [data-kind="links"]) thead th:nth-child(2),
+.lp .uc-rows[data-kind="moves"] thead th:nth-child(3) {
+  padding-left: 52px;
+}
+.lp .uc-rows[data-kind="moves"] th:first-child {
+  width: 28%;
+}
+.lp .uc-rows[data-kind="links"] th:nth-child(3) {
+  width: 27%;
+}
+/* yes: a check, nothing round it. Not yet: the words, in the colour of what is left to do, the only one there */
+.lp .uc-rows:is([data-kind="met"], [data-kind="teams"]) th:first-child {
+  width: 26%;
+}
+.lp .uc-yes {
+  display: block;
+  height: 36px;
+  position: relative;
+  width: 36px;
+}
+.lp .uc-yes::before {
+  border: solid var(--lp-green-30);
+  border-width: 0 2.5px 2.5px 0;
+  content: "";
+  height: 14px;
+  left: 4px;
+  position: absolute;
+  top: 8px;
+  transform: rotate(45deg);
+  width: 7px;
+}
+.lp .uc-tag {
+  background: var(--lp-pink-10);
+  border-radius: 18px;
+  display: inline-block;
+  font-size: var(--lp-text-md);
+  font-style: normal;
+  font-weight: 600;
+  line-height: 36px;
+  padding-inline: 14px;
+  white-space: nowrap;
+}
+.lp .uc-tag[data-hires] {
+  background: var(--lp-yellow-20);
+}
+.lp .uc-tag[data-uses] {
+  background: var(--lp-green-10);
+  font-weight: 500;
+}
+/* the small accounts that make a big one */
+.lp .uc-parts {
+  align-items: center;
+  display: flex;
+  gap: 14px;
+}
+.lp .uc-parts > span {
+  display: flex;
+  gap: 5px;
+  width: 159px;
+}
+.lp .uc-parts i {
+  background: var(--lp-purple-20);
+  border-radius: 6px;
+  height: 24px;
+  width: 22px;
+}
+.lp .uc-rows[data-kind="parts"] th:first-child {
+  width: 28%;
+}
+.lp .uc-rows[data-kind="parts"] th:nth-child(3) {
+  width: 24%;
+}
+/* the one of them that needs you */
+.lp .uc-rows[data-kind="top"] th:first-child {
+  width: 34%;
+}
+.lp .uc-rows [data-lit] > * {
+  background: var(--lp-pink-10);
+  border-color: transparent;
+  font-weight: 600;
+}
+.lp .uc-rows [data-lit] + tr > * {
+  border-color: transparent;
+}
+.lp .uc-rows:is([data-kind="top"], [data-kind="said"]) :is(thead, tbody) tr > :first-child {
+  padding-left: 16px;
+}
+.lp .uc-rows [data-lit] > :first-child {
+  border-radius: var(--lp-r-m) 0 0 var(--lp-r-m);
+}
+.lp .uc-rows [data-lit] > :last-child {
+  border-radius: 0 var(--lp-r-m) var(--lp-r-m) 0;
+}
+/* the companies somebody brought */
+.lp .uc-all-of {
+  align-items: center;
+  display: flex;
+  gap: 14px;
+}
+.lp .uc-all-of > span {
+  display: flex;
+  gap: 10px;
+}
+.lp .uc-rows[data-kind="brings"] th:first-child {
+  width: 29%;
+}
+.lp .uc-rows[data-kind="brings"] th:nth-child(3) {
+  width: 24%;
+}
+/* how many there are after these, and where it was read */
+.lp .uc-answer > .uc-from {
+  align-items: center;
+  color: var(--lp-ink-90);
+  display: flex;
+  flex-wrap: wrap;
+  font: 400 var(--lp-text-sm) / 20px var(--lp-font-sans);
+  gap: 4px 16px;
+  letter-spacing: 0;
+}
+.lp .uc-from > span {
+  font-size: var(--lp-text-md);
+  margin-right: auto;
+}
+/* a message for each of them, and the one that is open */
+.lp .uc-letters {
+  display: grid;
+  gap: 14px;
+}
+.lp .uc-letters > p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lp .uc-letters button {
+  background: none;
+  border: 0;
+  border-radius: 22px;
+  color: var(--lp-text);
+  cursor: pointer;
+  font: 400 var(--lp-text-md) / 20px var(--lp-font-sans);
+  min-height: 44px;
+  padding: 8px 18px 8px 10px;
+}
+.lp .uc-letters [aria-pressed="true"] {
+  background: var(--lp-sky);
+}
+.lp .uc-letters blockquote {
+  background: var(--lp-ink-20);
+  border-radius: var(--lp-r-lg);
+  font-size: var(--lp-text-lg);
+  line-height: 1.65;
+  padding: 22px 28px 24px;
+  text-wrap: pretty;
+}
+/* what comes from the warehouse */
+.lp.uc .uc-letters mark {
+  -webkit-box-decoration-break: clone;
+  background: var(--lp-yellow-20);
+  border-radius: 5px;
+  box-decoration-break: clone;
+  color: inherit;
+  padding: 3px 4px;
+}
+/* what to know before a call, from the oldest to the newest */
+.lp .uc-story > :is(.uc-whom, .uc-co) {
+  font-size: var(--lp-text-lg);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.lp .uc-story li {
+  align-items: baseline;
+  border-top: 1px solid var(--lp-ink-40);
+  display: grid;
+  gap: 4px 20px;
+  grid-template-columns: 7em minmax(0, 1fr) auto;
+  padding-block: 14px;
+}
+.lp .uc-story li > span {
+  color: var(--lp-ink-90);
+}
+.lp .uc-story li > b {
+  font-size: var(--lp-text-lg);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+/* what it comes down to */
+.lp .uc-last {
+  background: var(--lp-green-10);
+  border-radius: var(--lp-r-m);
+  display: grid;
+  gap: 4px 20px;
+  grid-template-columns: minmax(5.5em, auto) 1fr;
+  padding: 18px 20px;
+}
+.lp .uc-last b {
+  font-size: var(--lp-text-lg);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+.lp .uc-todo {
+  counter-reset: todo;
+  display: grid;
+  gap: 12px;
+}
+.lp .uc-todo > li {
+  counter-increment: todo;
+  display: flex;
+  font-size: var(--lp-text-lg);
+  gap: 12px;
+  letter-spacing: -0.015em;
+}
+.lp .uc-todo > li::before {
+  color: var(--lp-ink-80);
+  content: counter(todo);
+}
+.lp .uc-answer > a {
+  color: var(--lp-text);
+  font-weight: 500;
+  justify-self: start;
+  padding-block: 8px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ── the rest of the team: three pipes from the same warehouse, a line for each ── */
+.lp .uc-share {
+  --side: 312px;
+  --step: 30px;
+  align-items: center;
+  display: grid;
+  grid-template-columns: var(--side) 102px minmax(0, 1fr);
+  margin-top: 56px;
+}
+.lp .uc-share > .uc-house {
+  z-index: 1;
+}
+.lp .uc-share__pipes {
+  fill: none;
+  height: 368px;
+  margin-left: -48px;
+  max-width: none;
+  stroke: var(--lp-text);
+  stroke-linecap: round;
+  stroke-width: 7;
+  width: 150px;
+}
+.lp .uc-share__pipes [stroke] {
+  stroke-linecap: butt;
+  stroke-width: 4.2;
+}
+.lp .uc-share ul {
+  display: grid;
+  gap: 16px;
+}
+.lp .uc-share li {
+  align-items: center;
+  background: var(--lp-ink-0);
+  border-radius: var(--lp-r-lg);
+  color: var(--lp-text);
+  display: grid;
+  font: 400 var(--lp-text-lg) / 1.35 var(--lp-font-sans);
+  gap: 24px;
+  grid-template-columns: 168px minmax(0, 1fr) 224px;
+  height: 112px;
+  letter-spacing: -0.015em;
+  padding-inline: 32px;
+}
+.lp .uc-share h3 {
+  font: 600 var(--lp-text-2xlg) / 1 var(--lp-font-cond);
+  letter-spacing: -0.03em;
+}
+.lp .uc-share h3 + p {
+  text-wrap: balance;
+}
+.lp .uc-share h3 + p + p {
+  align-items: center;
+  display: grid;
+  font-size: var(--lp-text-md);
+  gap: 14px;
+  grid-template-columns: 64px minmax(0, 1fr);
+  text-wrap: balance;
+}
+.lp .uc-share b {
+  font: 600 var(--lp-text-5xlg) / 1 var(--lp-font-cond);
+  letter-spacing: -0.035em;
+}
+.lp .uc-team__go {
+  display: flex;
+  margin: 48px auto 0;
+  width: fit-content;
+}
+
+/* ── how they come in (Reveal.tsx): each thing lands at its moment, then stays ── */
+[data-seen] [data-in] {
+  transition:
+    opacity 0.3s ease var(--at, 0s),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) var(--at, 0s);
+}
+[data-seen="no"] [data-in] {
+  opacity: 0;
+  transform: translateY(10px);
+}
+[data-seen] .uc-crowd [data-lit] {
+  transition: fill 0.25s ease 1.4s;
+}
+[data-seen="no"] .uc-crowd [data-lit] {
+  fill: var(--lp-blue-20);
+}
+[data-seen] .uc-line svg {
+  clip-path: inset(-12px);
+  transition: clip-path 0.65s linear 0.4s;
+}
+[data-seen="no"] .uc-line svg {
+  clip-path: inset(-12px 100% -12px -12px);
+}
+[data-seen] .uc-steps > li + li::before {
+  transition: transform 0.25s ease-out var(--at);
+}
+[data-seen="no"] .uc-steps > li + li::before {
+  transform: scaleX(0);
+}
+
+/* a small laptop */
+@media (max-width: 1360px) {
+  .lp .uc-steps > li {
+    padding: 28px;
+  }
+  .lp .uc-share {
+    --side: 264px;
+    --step: 26px;
+  }
+  .lp .uc-share li {
+    gap: 20px;
+    grid-template-columns: 136px minmax(0, 1fr) 196px;
+    padding-inline: 28px;
+  }
+}
+/* ── tablets: the three moments, and the three of the team, one under the other ── */
+@media (max-width: 1140px) {
+  .lp .uc-steps {
+    gap: 40px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lp .uc-steps > li {
+    min-height: 0;
+  }
+  .lp .uc-steps > li + li::before {
+    background:
+      linear-gradient(var(--collar)),
+      linear-gradient(90deg, var(--uc-stripes)) 50% / 16px 100% no-repeat;
+    height: 54px;
+    left: 40px;
+    top: -47px;
+    transform-origin: 50% 0;
+    width: 24px;
+  }
+  [data-seen="no"] .uc-steps > li + li::before {
+    transform: scaleY(0);
+  }
+  .lp .uc-steps h3 + p + div {
+    margin-top: 28px;
+  }
+  /* as high as its answer, and only the last one: nothing to scroll in it */
+  .lp .uc-window {
+    grid-template-rows: minmax(420px, auto) auto auto;
+    height: auto;
+  }
+  .lp .uc-thread {
+    overflow: visible;
+  }
+  .lp .uc-turn {
+    scroll-margin-top: 96px;
+  }
+  .lp .uc-turn:not(:last-child) {
+    display: none;
+  }
+  /* the warehouse over them, and one pipe */
+  .lp .uc-share {
+    --side: 208px;
+    --step: 20px;
+    justify-items: center;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 40px;
+  }
+  .lp .uc-share__pipes {
+    display: none;
+  }
+  .lp .uc-share ul {
+    margin-top: 40px;
+    position: relative;
+    width: 100%;
+  }
+  .lp .uc-share ul::before {
+    background:
+      linear-gradient(transparent calc(100% - 7px), var(--lp-text) 0),
+      linear-gradient(90deg, var(--uc-stripes)) 50% / 16px 100% no-repeat;
+    border-radius: 3px;
+    content: "";
+    height: 64px;
+    left: calc(50% - 12px);
+    position: absolute;
+    top: -60px;
+    width: 24px;
+  }
+}
+/* wide enough for the words of a moment beside its picture */
+@media (min-width: 700px) and (max-width: 1140px) {
+  .lp .uc-steps > li {
+    column-gap: 40px;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: auto 1fr;
+    min-height: 260px;
+  }
+  .lp .uc-steps h3 + p + div {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    margin: 0;
+  }
+}
+@media (max-width: 900px) {
+  .lp :is(.uc-board, .uc-team) > h2 {
+    max-width: 17em;
+  }
+  .lp .uc-flow {
+    margin-top: 32px;
+  }
+  .lp .uc-sky {
+    padding: 48px 24px;
+  }
+  .lp .uc-window {
+    margin-top: 28px;
+  }
+  .lp .uc-turn {
+    padding: 24px 28px 12px;
+  }
+  .lp .uc-picks {
+    padding-inline: 28px;
+  }
+  .lp .uc-type {
+    padding: 12px 28px 28px;
+  }
+}
+@media (max-width: 767px) {
+  .lp .uc-ask {
+    align-items: flex-end;
+    gap: 6px;
+    margin-bottom: 32px;
+  }
+  .lp .uc-ask > img {
+    height: 72px;
+    margin-left: -6px;
+    width: 72px;
+  }
+  .lp .uc-ask::after {
+    height: 50px;
+    left: 18px;
+    top: calc(100% - 11px);
+  }
+  .lp .uc-ask .uc-said {
+    font-size: var(--lp-text-md);
+    padding: 12px 16px;
+  }
+  .lp .uc-steps {
+    gap: 32px;
+  }
+  .lp .uc-steps > li {
+    border-radius: var(--lp-r-lg);
+    padding: 24px 20px 28px;
+  }
+  .lp .uc-steps h3 {
+    font-size: var(--lp-text-4xlg);
+  }
+  .lp .uc-steps > li + li::before {
+    height: 46px;
+    left: 18px;
+    top: -39px;
+  }
+  .lp .uc-moves > :is(i, span) {
+    width: 78px;
+  }
+  .lp .uc-moves > i > .hs-co,
+  .lp .uc-moves > span > svg {
+    border-radius: 20px;
+    height: 72px;
+    padding: 15px;
+    width: 72px;
+  }
+  .lp .uc-moves > span > svg {
+    border-radius: 50%;
+    padding: 18px;
+  }
+  .lp .uc-moves > .uc-arrow {
+    margin-block: 24px;
+  }
+  .lp .uc-moves small {
+    font-size: 14px;
+  }
+  .lp .uc-seats i {
+    height: 68px;
+    width: 68px;
+  }
+  .lp .uc-find {
+    gap: 20px;
+  }
+  .lp .uc-find b {
+    font-size: 72px;
+  }
+  /* as wide as the screen */
+  .lp .uc-chat {
+    width: auto;
+  }
+  .lp .uc-sky {
+    border-radius: 0;
+    padding: 48px 12px;
+  }
+  .lp .uc-window {
+    border-radius: var(--lp-r-lg);
+  }
+  .lp .uc-turn {
+    padding: 16px 16px 8px;
+  }
+  .lp .uc-answer {
+    gap: 16px;
+  }
+  .lp .uc-answer > p {
+    font-size: 17px;
+  }
+  .lp .uc-picks {
+    padding: 8px 16px 0;
+  }
+  .lp .uc-picks button {
+    padding-inline: 13px;
+  }
+  .lp .uc-type {
+    padding: 10px 16px 16px;
+  }
+  /* the table stays one, its columns as wide as a short value */
+  .lp .uc-cross :is(th, td) {
+    padding-right: 6px;
+  }
+  .lp .uc-cross thead th {
+    font-size: var(--lp-text-sm);
+    text-wrap: wrap;
+  }
+  .lp .uc-cross {
+    --fewer: var(--lp-text-lg);
+    --many: var(--lp-text-2xlg);
+  }
+  .lp .uc-cross thead .hs-mark {
+    display: none;
+  }
+  .lp .uc-cross tbody :is(th, td) {
+    font-size: 14px;
+    height: 56px;
+    line-height: 1.25;
+  }
+  .lp .uc-cross .uc-whom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lp .uc-cross .uc-whom > .hs-co {
+    display: none;
+  }
+  .lp .uc-bars {
+    gap: 16px;
+  }
+  .lp .uc-bars li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lp .uc-bars li > span {
+    font-size: 17px;
+  }
+  .lp .uc-bars b {
+    font-size: var(--lp-text-xlg);
+    gap: 10px;
+  }
+  .lp .uc-bars b::before {
+    height: 40px;
+  }
+  .lp .uc-versus :is(th, td) {
+    padding: 10px 12px;
+  }
+  .lp .uc-from > span {
+    font-size: 15px;
+    width: 100%;
+  }
+  .lp .uc-versus {
+    border-spacing: 6px 0;
+    margin-inline: -6px;
+    width: calc(100% + 12px);
+  }
+  .lp .uc-versus tbody th {
+    font-size: var(--lp-text-md);
+  }
+  .lp .uc-versus tbody td {
+    font-size: var(--lp-text-2xlg);
+  }
+  .lp .uc-split svg {
+    height: 170px;
+  }
+  .lp .uc-split > :is(b, span) {
+    font-size: 14px;
+  }
+  .lp .uc-split > b + b {
+    right: 53%;
+    top: 122px;
+  }
+  .lp .uc-split figcaption {
+    font-size: 14px;
+  }
+  /* a mark goes over its name, and a role over its company */
+  .lp .uc-rows :is(th, td) {
+    padding-right: 10px;
+  }
+  .lp .uc-rows thead th {
+    font-size: var(--lp-text-sm);
+  }
+  .lp .uc-rows tbody :is(th, td) {
+    font-size: 15px;
+    height: 68px;
+  }
+  .lp .uc-rows .uc-co {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .lp .uc-rows .uc-whom {
+    font-size: 14px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lp .uc-rows .uc-whom > .hs-co {
+    display: none;
+  }
+  .lp .uc-rows .hs-co {
+    height: 22px;
+    width: 22px;
+  }
+  .lp .uc-to {
+    gap: 8px;
+  }
+  .lp .uc-to > .uc-arrow {
+    height: 16px;
+    width: 19px;
+  }
+  .lp .uc-rows:is([data-kind="moves"], [data-kind="links"]) thead th:nth-child(2),
+  .lp .uc-rows[data-kind="moves"] thead th:nth-child(3) {
+    padding-left: 27px;
+  }
+  .lp .uc-rows[data-kind="links"] th:nth-child(3) {
+    width: 30%;
+  }
+  .lp .uc-rows[data-kind="reps"] th:first-child {
+    width: 23%;
+  }
+  .lp .uc-rows[data-kind="reps"] th:nth-child(2) {
+    width: 21%;
+  }
+  .lp .uc-rows[data-kind="day"] th:first-child {
+    width: 19%;
+  }
+  .lp .uc-rows[data-kind="day"] th:nth-child(2) {
+    width: 23%;
+  }
+  .lp .uc-rows[data-kind="day"] th:nth-child(3) {
+    width: 30%;
+  }
+  .lp .uc-rows:is([data-kind="met"], [data-kind="teams"]) :is(th, td) {
+    padding-right: 4px;
+  }
+  .lp .uc-rows:is([data-kind="met"], [data-kind="teams"]) th:first-child {
+    width: 21%;
+  }
+  .lp .uc-rows[data-kind="met"] th:nth-child(2) {
+    width: 26%;
+  }
+  .lp .uc-tag {
+    border-radius: var(--lp-r-xsm);
+    font-size: 14px;
+    line-height: 1.2;
+    padding: 6px 8px;
+    white-space: normal;
+  }
+  .lp .uc-rows[data-kind="day"] tbody th,
+  .lp .uc-rows:is([data-kind="owed"], [data-kind="parts"], [data-kind="brings"]) tbody td:last-child {
+    font-size: var(--lp-text-lg);
+    white-space: nowrap;
+  }
+  .lp .uc-rows:is([data-kind="parts"], [data-kind="brings"]) th:nth-child(3) {
+    width: 28%;
+  }
+  .lp .uc-parts,
+  .lp .uc-all-of {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .lp .uc-parts > span {
+    width: auto;
+  }
+  .lp .uc-parts i {
+    border-radius: 4px;
+    height: 16px;
+    width: 15px;
+  }
+  .lp .uc-rows:is([data-kind="top"], [data-kind="said"]) :is(thead, tbody) tr > :first-child {
+    padding-left: 10px;
+  }
+  .lp .uc-letters > p {
+    gap: 4px;
+  }
+  .lp .uc-letters button {
+    padding: 8px 12px 8px 8px;
+  }
+  .lp .uc-letters blockquote {
+    border-radius: var(--lp-r-m);
+    font-size: 17px;
+    padding: 16px 18px 18px;
+  }
+  .lp .uc-story li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: 12px;
+  }
+  .lp .uc-story li > b {
+    font-size: 17px;
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .lp .uc-signs li {
+    gap: 0 10px;
+    grid-template-columns: 4em minmax(0, 1fr);
+    padding-block: 12px;
+    padding-inline: 14px;
+  }
+  .lp .uc-signs b {
+    font-size: var(--lp-text-3xlg);
+    grid-row: span 2;
+  }
+  .lp .uc-signs li > span {
+    font-size: 17px;
+  }
+  .lp .uc-last {
+    grid-template-columns: minmax(4em, auto) 1fr;
+    padding: 14px;
+  }
+  .lp .uc-last b {
+    font-size: 17px;
+  }
+  .lp .uc-share {
+    --side: 176px;
+    --step: 16px;
+  }
+  .lp .uc-share ul {
+    gap: 8px;
+  }
+  .lp .uc-share li {
+    gap: 4px;
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    padding: 20px;
+  }
+  .lp .uc-share h3 + p {
+    font-size: 17px;
+  }
+  .lp .uc-share h3 + p + p {
+    gap: 10px;
+    grid-template-columns: auto minmax(0, 1fr);
+    margin-top: 8px;
+  }
+}
+/* the smallest phones: who went from one company to the other still fits in its card */
+@media (max-width: 374px) {
+  .lp .uc-moves > :is(i, span) {
+    width: 64px;
+  }
+  .lp .uc-moves > i > .hs-co,
+  .lp .uc-moves > span > svg {
+    height: 60px;
+    padding: 12px;
+    width: 60px;
+  }
+  .lp .uc-moves > span > svg {
+    padding: 15px;
+  }
+  .lp .uc-moves > .uc-arrow {
+    margin-block: 18px;
+  }
+  .lp .uc-moves small {
+    max-width: 78px;
+    width: max-content;
+  }
+}
+/* under 360 px every word of the chat stays in its own cell: the window gives up its margins, and the tables
+   are set a little tighter */
+@media (max-width: 359px) {
+  .lp .uc-window {
+    margin-inline: -6px;
+  }
+  .lp :is(.uc-turn, .uc-picks, .uc-type) {
+    padding-inline: 12px;
+  }
+  .lp .uc-rows :is(th, td) {
+    padding-right: 6px;
+  }
+  .lp .uc-rows tbody :is(th, td),
+  .lp .uc-rows .uc-whom,
+  .lp .uc-cross tbody :is(th, td) {
+    font-size: var(--lp-text-sm);
+  }
+  .lp .uc-rows:is([data-kind="owed"], [data-kind="parts"], [data-kind="brings"]) tbody td:last-child {
+    font-size: 15px;
+  }
+  .lp .uc-rows:is([data-kind="met"], [data-kind="teams"]) th:first-child {
+    width: 25%;
+  }
+  .lp .uc-cross tr > :last-child {
+    padding-left: 8px;
+  }
+}
+/* narrower than any phone, the page in a side panel: the same tables, a size smaller */
+@media (max-width: 319px) {
+  .lp .uc-answer table {
+    zoom: 0.88;
+  }
+}
+@media (max-width: 319px) {
+  .lp .uc-team__go {
+    padding-inline: 8px;
+  }
+}

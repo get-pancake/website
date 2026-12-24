@@ -27,6 +27,7 @@ import { useEffect } from "react";
 const TARGETS: ReadonlyArray<readonly [selector: string, designWidth: number]> = [
   [".lp-hero-art", 1654], // hero canvas (uniform scale <768 / ≥768; scaleX ≥1655)
   [".lp-price-art", 1654], // pricing canvas
+  [".lp-wave", 1253], // the canvas over the footer
   [".lp-cta__art--left", 560], // cta left sliver canvas
   [".lp-cta__art--right", 529], // cta right sliver canvas
   [".lp-banner__card", 1622], // banner canvas (desktop only; hidden ≤767)

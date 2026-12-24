@@ -1,37 +1,36 @@
-/* /pricing only. Keep the pricing comparison and its service on the same grid.
-   Its type, cards, buttons and spacing are the rest of the site's: titles in the condensed face
-   (.lp-title-section), the site's pills (.lp-btn), cream cards with 24 px corners, and the same
-   room between blocks as the homepage and the use case pages. */
+/* /pricing only. The three plans and what sets them apart, then what they share, once (Included.tsx),
+   then the service that goes with them. Its type, cards, buttons and spacing are the rest of the site's:
+   titles in the condensed face (.lp-title-section), the site's pills (.lp-btn), the pastels of the use
+   case pages, and the same room between blocks. */
 .lp-pricing-page {
-  /* From the last thing of one block to the first of the next, as rhythm.css's --lp-air and
-     use-cases/pages.css's --uc-gap: 120, 200 at 1440, 96 on phones. */
-  --pr-gap: 120px;
+  /* From the last thing of one block to the first of the next: rhythm.css's --lp-air and
+     use-cases/pages.css's --uc-gap */
+  --pr-gap: clamp(120px, 16vw, 164px);
+  --pr-wide: min(1176px, calc(100% - 64px));
 }
 @media (min-width: 1025px) {
   .lp-pricing-page {
-    --pr-gap: clamp(168px, 13.9vw, 216px);
+    --pr-gap: clamp(196px, 18.9vw, 288px);
   }
 }
-@media (max-width: 767px) {
-  .lp-pricing-page {
-    --pr-gap: 96px;
-  }
-}
-.lp-pricing-page :is(.pr-plans, .pr-engineer) {
-  margin-inline: auto;
-  max-width: 1176px;
-  width: calc(100% - 64px);
-}
-/* The title sits where the homepage's and the use case pages' titles sit under the menu. */
-.lp-pricing-page .pr-plans {
-  outline: none;
-  padding-top: 60px;
+.lp-pricing-page .pr-offer {
+  display: flex;
+  flex-direction: column;
+  outline: none; /* the skip link's target */
   scroll-margin-top: 88px;
+}
+.lp-pricing-page :is(.pr-plans, .pr-all, .pr-engineer) {
+  margin-inline: auto;
+  width: var(--pr-wide);
+}
+/* The title sits where the line over the homepage's title sits, so the prices are whole on the first screen. */
+.lp-pricing-page .pr-plans {
+  padding-top: 60px;
 }
 @media (min-width: 1025px) {
   .lp-pricing-page .pr-plans {
-    /* the homepage hero's room (hero.css, --lp-hero-room) and the 36 of the line over its title */
-    padding-top: calc(clamp(48px, calc(var(--lp-svh, 100svh) * 0.16 - 59px), 128px) + 36px);
+    /* the homepage hero's room (hero.css, --lp-hero-room) */
+    padding-top: clamp(48px, calc(var(--lp-svh, 100svh) * 0.16 - 59px), 128px);
   }
 }
 .lp-pricing-page .pr-header {
@@ -58,8 +57,8 @@
   --pr-line: var(--lp-ink-tr-10);
   --pr-check: var(--lp-green-30);
   background: var(--pr-surface);
-  border: 1px solid var(--lp-stroke);
   border-radius: var(--lp-r-lg);
+  box-shadow: inset 0 0 0 1px var(--pr-edge, transparent);
   display: grid;
   grid-template-rows: auto 1fr auto auto auto auto;
   padding: var(--pr-gutter);
@@ -73,9 +72,14 @@
     row-gap: 0;
   }
 }
+.lp-pricing-page [data-plan="standard"] {
+  --pr-edge: var(--lp-stroke);
+}
+/* a colour of its own, not an outline */
 .lp-pricing-page [data-plan="growth"] {
-  border-color: var(--lp-text);
   --pr-delay: 96ms;
+  --pr-line: var(--lp-ink-tr-20);
+  --pr-surface: var(--lp-purple-10);
 }
 .lp-pricing-page [data-plan="enterprise"] {
   --pr-delay: 192ms;
@@ -83,7 +87,6 @@
   --pr-secondary: var(--lp-purple-10);
   --pr-line: var(--lp-ink-90);
   --pr-check: var(--lp-green-20);
-  border-color: var(--pr-surface);
   color: var(--lp-surface);
 }
 /* Plan names and prices in the site's condensed face, like its card titles and its figures. */
@@ -108,7 +111,7 @@
   flex-wrap: wrap;
   font-size: 14px;
   gap: 8px;
-  margin-block: 24px 20px;
+  margin-top: 24px;
 }
 .lp-pricing-page .pr-rate strong {
   color: var(--lp-text);
@@ -120,6 +123,13 @@
 }
 .lp-pricing-page [data-plan="enterprise"] strong {
   color: var(--lp-surface);
+}
+/* what that price means */
+.lp-pricing-page .pr-less {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  margin-block: 8px 20px;
 }
 /* The site's pills (LpFxLink, foundation.css .lp-btn and its outline and tinted twins): same
    height, type, colours and hover. Its desktop pill is a fixed 136 × 48 drawn shape; wider than
@@ -141,19 +151,16 @@
   border-top: 1px solid var(--pr-line);
   display: flex;
   flex-direction: column;
-  font-size: 14px;
+  font-size: var(--lp-text-md);
   gap: 10px;
+  letter-spacing: -0.01em;
   list-style: none;
-  margin: 20px 0 0;
-  padding: 20px 0 0;
+  margin: 24px 0 0;
+  padding: 22px 0 0;
 }
 .lp-pricing-page .pr-plan li {
   display: flex;
   gap: 10px;
-}
-/* Emphasize plan terms above the features shared by every plan. */
-.lp-pricing-page .pr-action + ul {
-  font-weight: 600;
 }
 .lp-pricing-page .pr-plan li svg {
   color: var(--pr-check);
@@ -209,20 +216,143 @@
   100% { transform: none; }
 }
 
-/* A quoted service sits outside the plan comparison. */
+/* ── what the three share ── */
+.lp-pricing-page .pr-all {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  padding-top: 88px;
+}
+.lp-pricing-page .pr-all > h2 {
+  color: var(--lp-text);
+  font: 600 var(--lp-text-4xlg) / 1.1 var(--lp-font-cond);
+  letter-spacing: -0.03em;
+  text-align: center;
+  text-wrap: balance;
+}
+.lp-pricing-page .pr-all > ul {
+  display: grid;
+  gap: 32px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  list-style: none;
+  margin: 32px 0 0;
+  padding: 0;
+  width: 100%;
+}
+/* on the page itself, with no box round them: the plans above are the only cards here */
+.lp-pricing-page .pr-all li {
+  color: var(--lp-text);
+  display: flex;
+  flex-direction: column;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+}
+.lp-pricing-page .pr-all h3 {
+  font: 600 var(--lp-text-xlg) / 1.1 var(--lp-font-cond);
+  letter-spacing: -0.025em;
+  margin: 16px 0 8px;
+  text-wrap: balance;
+}
+.lp-pricing-page .pr-all li > p {
+  color: var(--lp-ink-90);
+  font-size: var(--lp-text-md);
+  text-wrap: pretty;
+}
+.lp-pricing-page .pr-pic {
+  align-items: center;
+  display: flex;
+  height: 84px;
+}
+.lp-pricing-page .pr-pic > svg {
+  display: block;
+  height: auto;
+  max-width: 176px;
+  overflow: visible;
+  width: 100%;
+}
+.lp-pricing-page .pr-pic text {
+  fill: var(--lp-text);
+  font: 700 16.5px/1 var(--lp-font-cond);
+}
+.lp-pricing-page .pr-pic text[data-on] {
+  fill: var(--lp-ink-0);
+  font-size: 15px;
+}
+.lp-pricing-page :is(.pr-one, .pr-agents) {
+  align-items: center;
+  display: flex;
+  max-width: 176px;
+  width: 100%;
+}
+.lp-pricing-page .pr-one > .hs-mark {
+  flex: none;
+  height: 26px;
+  width: 26px;
+}
+.lp-pricing-page .pr-one > .hs-mark + .hs-mark {
+  margin-left: 8px;
+}
+.lp-pricing-page .pr-one > svg {
+  flex: none;
+  height: 56px;
+  overflow: visible;
+  width: 56px;
+}
+/* they are the same one */
+.lp-pricing-page .pr-one > svg[data-to] {
+  height: 16px;
+  margin-inline: 10px;
+  width: 18px;
+}
+.lp-pricing-page .pr-agents {
+  gap: 18px;
+}
+.lp-pricing-page .pr-agents img {
+  height: 28px;
+  width: 28px;
+}
+
+/* ── a service with a quote of its own, outside the plans ── */
 .lp-pricing-page .pr-engineer {
   align-items: center;
   background: var(--lp-card-cream);
-  border: 1px solid var(--lp-stroke);
   border-radius: var(--lp-r-lg);
-  display: flex;
+  box-shadow: inset 0 0 0 1px var(--lp-stroke);
+  display: grid;
   gap: 32px;
-  justify-content: space-between;
-  margin-top: 20px;
-  padding: 24px 32px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  margin-top: 56px;
+  overflow: hidden;
+  padding: 24px 32px 24px 28px;
 }
-.lp-pricing-page .pr-engineer > div {
-  max-width: 700px;
+/* three agents on the top floor of the warehouse */
+.lp-pricing-page .pr-crew {
+  height: 108px;
+  position: relative;
+  width: 184px;
+}
+.lp-pricing-page .pr-crew > img {
+  height: auto;
+  max-width: none;
+  position: absolute;
+}
+.lp-pricing-page .pr-crew > img:first-child {
+  left: 0;
+  top: -22px;
+  width: 184px;
+}
+.lp-pricing-page .pr-crew > img:not(:first-child) {
+  left: 60px;
+  top: -14px;
+  width: 64px;
+}
+.lp-pricing-page .pr-crew > img:nth-child(3) {
+  left: 20px;
+  top: 8px;
+}
+.lp-pricing-page .pr-crew > img:nth-child(4) {
+  left: 98px;
+  top: 8px;
 }
 /* A quiet line over the title, as the site writes its small labels: no capitals, no tracking. */
 .lp-pricing-page .pr-label {
@@ -231,10 +361,22 @@
   font-weight: 500;
   margin-bottom: 6px;
 }
+.lp-pricing-page .pr-engineer h2 {
+  margin-bottom: 6px;
+}
 .lp-pricing-page .pr-engineer .pr-action {
   flex: none;
   padding-inline: 24px;
   width: auto;
+}
+.lp-pricing-page .pr-offer > .lp-marquee {
+  margin-top: 56px;
+}
+@media (max-width: 1140px) {
+  /* three and two */
+  .lp-pricing-page .pr-all > ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 @media (max-width: 1023px) {
   .lp-pricing-page .pr-grid {
@@ -243,11 +385,14 @@
   .lp-pricing-page .pr-plan {
     --pr-gutter: var(--lp-plan-gutter-compact);
   }
+  .lp-pricing-page .pr-engineer {
+    gap: 20px;
+    padding-inline: 20px 24px;
+  }
 }
 @media (max-width: 879px) {
-  .lp-pricing-page :is(.pr-plans, .pr-engineer) {
-    max-width: 560px;
-    width: calc(100% - 32px);
+  .lp-pricing-page {
+    --pr-wide: min(560px, calc(100% - 32px));
   }
   .lp-pricing-page .pr-grid {
     gap: 16px;
@@ -262,19 +407,84 @@
   .lp-pricing-page .pr-plan {
     --pr-gutter: var(--spacing-xxl);
   }
-  .lp-pricing-page .pr-engineer {
-    padding: var(--spacing-xxl);
-    align-items: stretch;
-    flex-direction: column;
-    gap: 20px;
+  .lp-pricing-page .pr-rate {
     margin-top: 16px;
+  }
+  .lp-pricing-page .pr-plan ul {
+    gap: 8px;
+    margin-top: 20px;
+    padding-top: 18px;
+  }
+  /* the customers come right after the plans */
+  .lp-pricing-page .pr-offer > .lp-marquee {
+    margin-top: 40px;
+  }
+  .lp-pricing-page :is(.pr-all, .pr-engineer) {
+    order: 1;
+  }
+  .lp-pricing-page .pr-all {
+    padding-top: 72px;
+  }
+  .lp-pricing-page .pr-all > h2 {
+    font-size: var(--lp-text-3xlg);
+  }
+  /* one under the other: the picture on the left, the words on the right */
+  .lp-pricing-page .pr-all > ul {
+    gap: 24px;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 28px;
+  }
+  .lp-pricing-page .pr-all li {
+    align-content: center;
+    column-gap: 20px;
+    display: grid;
+    grid-template: auto auto / 128px minmax(0, 1fr);
+  }
+  .lp-pricing-page .pr-pic {
+    grid-area: 1 / 1 / 3 / 2;
+    height: 64px;
+  }
+  .lp-pricing-page .pr-all h3 {
+    align-self: end;
+    font-size: var(--lp-text-lg);
+    margin: 0 0 4px;
+  }
+  .lp-pricing-page .pr-all li > p {
+    font-size: 14px;
+  }
+  .lp-pricing-page .pr-one > .hs-mark {
+    height: 18px;
+    width: 18px;
+  }
+  .lp-pricing-page .pr-one > .hs-mark + .hs-mark {
+    margin-left: 5px;
+  }
+  .lp-pricing-page .pr-one > svg[data-to] {
+    height: 12px;
+    margin-inline: 7px;
+    width: 14px;
+  }
+  .lp-pricing-page .pr-one > svg {
+    height: 44px;
+    width: 44px;
+  }
+  .lp-pricing-page .pr-agents {
+    gap: 12px;
+  }
+  .lp-pricing-page .pr-agents img {
+    height: 22px;
+    width: 22px;
+  }
+  .lp-pricing-page .pr-engineer {
+    gap: 20px;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding: 24px;
+    text-align: center;
   }
   /* the phone pill is 135 wide (foundation.css): this label is longer, so it spans the card */
   .lp-pricing-page .pr-engineer .pr-action {
     width: 100%;
-  }
-  .lp-pricing-page .pr-rate {
-    margin-block: 20px 16px;
   }
 }
 /* Title sizes of the use case pages (use-cases/pages.css) on tablets and phones. */
@@ -328,17 +538,63 @@
   text-wrap: pretty;
 }
 
-/* ── the credit plan's billing details, closed (SelfServeBilling.tsx) ── */
-/* Then the closing card (LpCta), whose section keeps 72 over its card on tablets, 96 on a
-   desktop and 56 on phones (cta.css), and the line above keeps 24 under its words: together,
-   the page's gap. */
-.lp-pricing-page .pr-billing {
-  padding-bottom: calc(var(--pr-gap) - 96px);
+/* ── what customers say: a row of the homepage's cards, as on the use case pages (LpBento.tsx) ── */
+.lp-pricing-page .lp-bento__inner {
+  padding: var(--pr-gap) 0 0;
 }
-@media (min-width: 1025px) {
-  .lp-pricing-page .pr-billing {
-    padding-bottom: calc(var(--pr-gap) - 120px);
+.lp-pricing-page .lp-bento__title {
+  font-size: clamp(38px, 3.74vw, var(--lp-text-5xlg));
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: 48px;
+  width: auto;
+}
+.lp-pricing-page .lp-bento__frame {
+  max-width: none;
+  width: min(1296px, calc(100% - 64px));
+}
+.lp-pricing-page .lp-bento__card:not(.lp-bento__card--video) {
+  border: 1px solid var(--lp-ink-tr-10);
+}
+.lp-pricing-page > .lp-bento {
+  contain-intrinsic-size: auto calc(var(--pr-gap) + 101px + var(--lp-bento-grid-u, 375) * min(1296px, 100vw - 64px) / 1136);
+}
+@media (max-width: 900px) {
+  .lp-pricing-page .lp-bento__title {
+    font-size: clamp(27px, 8.5vw, 42px);
+    margin-bottom: 28px;
   }
+}
+@media (max-width: 767px) {
+  .lp-pricing-page .lp-bento__frame {
+    width: calc(100% - 32px);
+  }
+  .lp-pricing-page > .lp-bento {
+    contain-intrinsic-size: auto calc(var(--pr-gap) + 60px + var(--lp-bento-flow-u, 1369) * min(100vw - 32px, 560px) / 560 + var(--lp-bento-flow-gaps, 2) * 8px);
+  }
+}
+/* the closing card: the same air over it, and as wide as the row of cards before it */
+.lp-pricing-page .lp-cta {
+  padding-inline: 0;
+  padding-top: var(--pr-gap);
+}
+.lp-pricing-page .lp-cta__card {
+  max-width: none;
+  width: min(1296px, calc(100% - 64px));
+}
+@media (max-width: 767px) {
+  .lp-pricing-page .lp-cta__card {
+    width: calc(100% - 32px);
+  }
+}
+
+/* ── the credit plan's billing details (SelfServeBilling.tsx): only for who comes for them, by the
+   address /pricing#self-serve ── */
+.lp-pricing-page .pr-billing {
+  padding-top: calc(var(--pr-gap) / 2);
+}
+.lp-pricing-page .pr-billing:not([data-asked], :has(:target)) {
+  display: none;
 }
 .lp-pricing-page .pr-billing details {
   scroll-margin-top: 88px;
@@ -431,6 +687,28 @@
   .lp-pricing-page .pr-plans {
     padding-top: 56px;
   }
+  /* the title on one line, and three plans short enough for the customers to be on the second screen */
+  .lp-pricing-page .pr-header {
+    margin-bottom: 24px;
+  }
+  .lp-pricing-page .pr-header h1 {
+    font-size: clamp(30px, 9.6vw, 52px);
+    margin-bottom: 12px;
+  }
+  .lp-pricing-page .pr-rate {
+    margin-top: 12px;
+  }
+  .lp-pricing-page .pr-less {
+    margin-block: 4px 14px;
+  }
+  .lp-pricing-page .pr-plan ul {
+    gap: 6px;
+    margin-top: 16px;
+    padding-top: 14px;
+  }
+  .lp-pricing-page .pr-offer > .lp-marquee {
+    margin-top: 24px;
+  }
   .lp-pricing-page :is(.pr-rows, .pr-billing) {
     width: calc(100% - 32px);
   }
@@ -438,8 +716,5 @@
     grid-template-columns: minmax(0, 1fr);
     padding-block: 24px;
     row-gap: 6px;
-  }
-  .lp-pricing-page .pr-billing {
-    padding-bottom: calc(var(--pr-gap) - 80px);
   }
 }

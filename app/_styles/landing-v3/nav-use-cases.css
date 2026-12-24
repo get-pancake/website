@@ -5,18 +5,18 @@
 .lp-nav-uc__panel {
   --lp-dd-x: calc(-50% - var(--lp-nav-shift, 0px));
   left: 50%;
-  width: min(1096px, calc(var(--lp-nav-w, 100vw) - 64px));
+  width: min(1296px, calc(var(--lp-nav-w, 100vw) - 64px)); /* the content grid's */
 }
 .lp-nav-uc__card {
   display: grid;
-  gap: 24px;
-  grid-template-columns: minmax(0, 1fr) 248px;
-  padding: 23px 15px 15px 23px;
+  gap: 32px;
+  grid-template-columns: minmax(0, 1fr) 312px;
+  padding: 27px 15px 15px 31px;
 }
 .lp-nav-uc__cols {
   align-content: space-between;
   display: grid;
-  gap: 16px 8px;
+  gap: 24px 16px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .lp .lp-nav-uc__head {
@@ -29,25 +29,25 @@
   margin: 0 0 0 -8px;
   padding: 0;
 }
-/* a row: the mark, then the title, on two lines at most */
+/* a row: the mark, then the short name, on one line */
 .lp .lp-nav-uc__col a {
   align-items: center;
   border-radius: var(--lp-r-sm);
   color: var(--lp-text);
   display: flex;
-  gap: 10px;
-  padding: 7px 8px;
+  gap: 12px;
+  padding: 8px;
 }
 .lp .lp-nav-uc__col img {
   flex: none;
-  height: 44px;
-  width: 44px;
+  height: 48px;
+  width: 48px;
 }
 .lp .lp-nav-uc__card b {
   display: block;
-  font: 600 14.5px/20px var(--lp-font-sans);
+  font: 500 var(--lp-text-md) / 22px var(--lp-font-sans);
   letter-spacing: -0.005em;
-  text-wrap: balance;
+  white-space: nowrap;
 }
 .lp .lp-nav-uc__line {
   color: var(--lp-ink-90);
@@ -58,7 +58,7 @@
   align-items: center;
   color: var(--lp-text);
   display: flex;
-  font: 600 var(--lp-text-sm) / 20px var(--lp-font-sans);
+  font: 500 var(--lp-text-md) / 22px var(--lp-font-sans);
   gap: 8px;
   grid-column: 1 / -1;
   justify-self: start;
@@ -101,8 +101,13 @@
     text-underline-offset: 4px;
   }
 }
-/* narrow desktops: the list alone, as wide as it needs */
-@media (max-width: 1080px) {
+@media (max-width: 1359px) {
+  .lp-nav-uc__card {
+    grid-template-columns: minmax(0, 1fr) 248px;
+  }
+}
+/* narrow desktops: the list alone, so each name keeps its one line */
+@media (max-width: 1239px) {
   .lp-nav-uc__card {
     grid-template-columns: minmax(0, 1fr);
     padding: 23px;

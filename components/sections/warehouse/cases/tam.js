@@ -16,28 +16,28 @@ const WIDE = 2.72;
 const MOVE = 1.3; // how long it takes to come in or to leave
 /** who is on it at first: how far from the middle, and in which direction */
 const IN = [
-  { co: "Notion", r: 0.62, a: 60 },
-  { co: "Linear", r: 0.62, a: 240 },
-  { co: "mark-0", r: 1.94, a: 14 },
-  { co: "Webflow", r: 1.94, a: 67 },
-  { co: "Miro", r: 1.94, a: 170 },
+  { co: "Airbnb", r: 0.62, a: 60 },
+  { co: "Spotify", r: 0.62, a: 240 },
+  { co: "Netscape", r: 1.94, a: 14 },
+  { co: "Discord", r: 1.94, a: 67 },
+  { co: "Reddit", r: 1.94, a: 170 },
   { co: "Figma", r: 1.94, a: 222 },
-  { co: "mark-4", r: 1.94, a: 275 },
+  { co: "Blockbuster", r: 1.94, a: 275 },
 ];
 /** and who is around it, on x and z */
 const OUT = [
-  { co: "mark-1", x: 3.62, z: -0.95 },
-  { co: "mark-3", x: 0.15, z: 3.62 },
-  { co: "Loom", x: -3.5, z: -0.5 },
-  { co: "Airtable", x: -1.35, z: -3.45 },
+  { co: "Lovable", x: 3.6, z: 0.85 },
+  { co: "Replit", x: 0.15, z: 3.62 },
+  { co: "Twitch", x: -3.5, z: -0.5 },
+  { co: "Dropbox", x: -1.35, z: -3.45 },
 ];
 const on = (a, r = 1.94) => [Math.cos(a * DEG) * r, Math.sin(a * DEG) * r];
 /** one company at a time, from where it is to where it goes; true: it comes in */
 const MOVES = [
-  { co: "mark-1", to: on(328), joins: true },
-  { co: "mark-0", to: [3.5, 1.3], joins: false },
-  { co: "mark-3", to: on(119), joins: true },
-  { co: "mark-4", to: [1.35, -3.5], joins: false },
+  { co: "Lovable", to: on(328), joins: true },
+  { co: "Netscape", to: [3.2, 2.65], joins: false },
+  { co: "Replit", to: on(119), joins: true },
+  { co: "Blockbuster", to: [1.35, -3.5], joins: false },
 ];
 const FIRST = 4212; // how many there are when a round starts
 const LOOP = STEP * MOVES.length;
@@ -99,6 +99,10 @@ export async function createTam(container, options) {
       skin(C.ink40, TONE.green.c30, now.fits);
       logo.rest.value = 1 - now.fits;
     }
+    const now = clamp(Math.floor(v / STEP), 0, moves.length - 1);
+    const says = Math.min(span(v - now * STEP, 1.2, 1.45), 1 - span(v - now * STEP, 3.6, 3.8));
+    [["tam-agent-in", true], ["tam-agent-out", false]].forEach(([id, joins]) => stage.tag(id, 3.3, TOP + 1.85, -3.4, moves[now].joins === joins ? says : 0));
+    stage.tag("agent", 3.3 + 0.52, TOP, -3.4 + 0.52);
     stage.say("tam", count.toLocaleString("en-US"));
     stage.tag("tam", -2.6, TOP + 1.35, -2.6);
     const n = clamp(Math.floor(v / STEP), 0, moves.length - 1);
