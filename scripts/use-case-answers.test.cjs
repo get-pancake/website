@@ -189,10 +189,11 @@ test('bad news is only about companies that are gone, and only on the page about
 test('an answer says where each of its facts comes from', () => {
   for (const { slug } of USE_CASE_PAGES)
     for (const ask of asksOf(slug)) {
-      const { q, facts = [], signs, versus, cross } = ask;
+      const { q, facts = [], signs, versus, cross, letters } = ask;
       const reads = readsOf(ask);
       assert.ok(reads.length >= 1, `${slug}: ${q}`);
       for (const { from } of [...facts, ...(signs?.rows ?? []), ...(versus?.rows ?? []), ...(cross?.checks ?? [])]) assert.ok(reads.includes(from), `${slug}: ${q}: ${from}`);
+      for (const { draft } of letters?.found ?? []) for (const [, from] of draft.matchAll(/\|(\w+)\]/g)) assert.ok(reads.includes(from), `${slug}: ${q}: ${from}: ${draft}`);
     }
 });
 

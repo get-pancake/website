@@ -93,7 +93,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
               { from: "hiring", many: 23, text: "are also hiring reps" },
             ],
             found: [
-              { name: "VP Sales", who: "Figma", has: ["3 visits", "2 likes", "4 jobs"], draft: "[You are hiring 4 reps|hiring], and [you used us at your last company|changes]. Can I show you how to get them selling faster?" },
+              { name: "VP Sales", who: "Figma", has: ["3 visits", "2 likes", "4 jobs"], draft: "[You are hiring 4 reps|hiring], and [you used us at your last company|posthog]. Can I show you how to get them selling faster?" },
               { name: "Marketing Ops", who: "Discord", has: ["1 visit", "3 likes", "2 jobs"], draft: "Thank you for [the likes on our last posts|posts]. The next one is about getting new reps ready, and [you have 2 rep jobs open|hiring]. Would you like to read it first?" },
               { name: "RevOps", who: "Replit", has: ["2 visits", "1 like", "6 jobs"], draft: "[You started a trial on Monday|posthog], and [6 rep jobs are open|hiring]. Shall we have everything ready before they start?" },
             ],
@@ -102,6 +102,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
             q: "Schedule a campaign for our warm leads.",
             short: "Schedule a campaign",
             words: "leads people everyone each list",
+            reads: ["posthog", "posts", "hiring"],
             where: "lemlist",
             day: "Tuesday at 9 am",
             opens: "what the person just did",
@@ -388,6 +389,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
             q: "Write to every growing customer.",
             short: "Write to growing customers",
             words: "upsell leader champion everyone each list",
+            reads: ["changes", "hiring", "gong"],
             where: "lemlist",
             day: "Thursday at 10 am",
             opens: "what changed at their company",
@@ -654,7 +656,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
             ],
             found: [
               { name: "Your champion", who: "Coinbase", has: ["CIO, Monday", "7 users", "2 visits"], why: "New CIO on Monday. 7 users there.", draft: "Your [new CIO started on Monday|changes], and [7 people on your team|posthog] use us already. Could you introduce us this week?" },
-              { name: "New COO", who: "Reddit", has: ["COO, Friday", "3 users", "3 visits"], why: "Read your pricing 3 times since Friday.", draft: "Congratulations on [the new role|changes]. [3 people on your team|posthog] do with us what [the RFP you published|news] asks for. Can I show you?" },
+              { name: "New COO", who: "Reddit", has: ["COO, Friday", "3 users", "3 visits"], why: "Read your pricing 3 times since Friday.", draft: "Congratulations on [the new role|changes]. [3 people on your team|posthog] use us every week. Can I show you what they do with it?" },
               { name: "New CISO", who: "Airbnb", has: ["CISO, today", "4 users", "1 visit"], why: "Starts today. 4 users there.", draft: "Congratulations on [the new role|changes]. [4 people on your team|posthog] use us already, so here is our security pack. What should we answer first?" },
             ],
           },
@@ -705,7 +707,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
             say: "214 accounts said no this year. For 9 of them, the reason is gone:",
             rows: {
               kind: "changed",
-              said: ["They hired one of your users.", "They hired a RevOps Lead to run it.", "Their other contract ends in 3 weeks."],
+              said: ["Didn’t know you. Hired a user of yours.", "No one to run it. Hired a RevOps Lead.", "Under contract. It ends in 3 weeks."],
               heads: ["Account", "Why they said no", "What changed"],
               rows: [
                 [{ who: "Dropbox" }, "“Nobody here knows you”", "Hired one of your users"],
@@ -1090,6 +1092,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
             q: "Check in with every customer at risk.",
             short: "Schedule a check-in",
             words: "champion replaces takes over admin everyone each list",
+            reads: ["posthog", "changes", "gong"],
             where: "lemlist",
             day: "Monday at 9 am",
             opens: "what changed for that customer",
@@ -1213,13 +1216,14 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
             found: [
               { name: "Ops Lead", who: "Shopify", has: ["27 days", "In March", "1 post"], draft: "[You brought us 4 new companies|hubspot] this year, and [your post last week|posts] made our day. Thank you. Would you like to join our ambassador program?" },
               { name: "Support Lead", who: "Replit", has: ["29 days", "In May", "2 posts"], draft: "You used the product [29 days out of 30|posthog], and [your two posts|posts] brought us new users. Would you like to join our ambassador program?" },
-              { name: "Growth Lead", who: "Dropbox", has: ["26 days", "In June", "1 post"], draft: "[Your post about us|posts] was a great read, and [your team moved up a plan|stripe]. Thank you. Would you like to try what comes next first?" },
+              { name: "Growth Lead", who: "Dropbox", has: ["26 days", "In June", "1 post"], draft: "[Your post about us|posts] was a great read, and [you brought us 2 new companies|hubspot]. Thank you. Would you like to try what comes next first?" },
             ],
           },
           write: {
             q: "Thank every user who posts about us.",
             short: "Thank our fans",
             words: "thanks user each everyone post list",
+            reads: ["posthog", "hubspot", "posts"],
             where: "lemlist",
             day: "Friday at 10 am",
             notes: "thank-you notes",

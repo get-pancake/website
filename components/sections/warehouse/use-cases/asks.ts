@@ -152,9 +152,10 @@ export const pattern = ({ q, short, words = "", say, others, signs, done }: Line
  * the three moments (Board.tsx). `pick`: the four to show, which may have some of these three.
  *
  * `they`: who is left at the end, when it is not some of the `what`; `so`: what to do with them; `say`, `last`: the
- * sentence and the last line of a page that shows this one. `write.day`: when it goes; `notes`: what they are, when
- * they are not messages; `opens`: what each one starts with, or `say`, the whole sentence. `before.of`: what your agent prepares; `say`: when it is
- * about a deal, and not about somebody to call.
+ * sentence and the last line of a page that shows this one. `write.reads`: the tools that know what the messages say,
+ * when they are not the ones of the crossing; `day`: when it goes; `notes`: what they are, when they are not messages;
+ * `opens`: what each one starts with, or `say`, the whole sentence. `before.of`: what your agent prepares; `say`: when
+ * it is about a deal, and not about somebody to call.
  */
 export function talk(
   {
@@ -163,7 +164,7 @@ export function talk(
     before,
   }: {
     who: Line & Cross & { they?: string; so: string; say?: string; last?: Answer["last"]; found: readonly [Found & { draft: string }, Found & { draft: string }, Found & { draft: string }] };
-    write: Line & { where: "lemlist" | "hubspot"; day: string; notes?: string } & ({ opens: string } | { say: string });
+    write: Line & { reads?: Answer["reads"]; where: "lemlist" | "hubspot"; day: string; notes?: string } & ({ opens: string } | { say: string });
     before: Line & { of: string; day: string; say?: string; facts: readonly Fact[]; steps: readonly string[] };
   },
   pick: (known: Record<NonNullable<Ask["is"]>, Ask>) => readonly [Ask, Ask, Ask, Ask],
@@ -187,7 +188,7 @@ export function talk(
       q: write.q,
       short: write.short,
       words: `schedule sequence message write send reply ${write.words ?? ""}`,
-      reads: checks.map(({ from }) => from),
+      reads: write.reads ?? checks.map(({ from }) => from),
       over: `${figure(many)} ${what}`,
       say: "say" in write ? write.say : `I wrote ${left} ${write.notes ?? "messages"}. Each one starts with ${write.opens}.`,
       letters: { found: found.map(({ name, who: at, draft }) => ({ name, who: at, draft })), at: 0 },

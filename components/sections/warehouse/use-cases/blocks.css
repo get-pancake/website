@@ -410,6 +410,9 @@
   text-align: center;
 }
 .lp .uc-window {
+  --uc-text: 15px; /* what goes with the answer */
+  --uc-text-low: 14px; /* and what is said lower */
+
   background: var(--lp-ink-0);
   border-radius: var(--lp-r-xlg);
   color: var(--lp-text);
@@ -447,7 +450,7 @@
   color: var(--lp-ink-90);
   display: flex;
   flex-wrap: wrap;
-  font-size: 15px;
+  font-size: var(--uc-text);
   gap: 4px 20px;
   line-height: 20px;
 }
@@ -569,14 +572,14 @@
   stroke-linejoin: round;
   stroke-width: 2;
 }
-.lp.uc .uc-window :is(input, button, .uc-thread):focus-visible {
+.lp.uc .uc-window :is(input, button, .uc-thread, .uc-letters ul):focus-visible {
   outline: 2px solid var(--lp-text);
 }
 .lp.uc .uc-window button:focus-visible {
   outline-offset: 2px;
 }
 /* a field has its ring at the click too: it is drawn on the line that is already there, never a second one round it */
-.lp.uc .uc-window input:focus-visible {
+.lp.uc .uc-window :is(input, .uc-letters ul):focus-visible {
   outline-offset: -2px;
 }
 @media (hover: hover) {
@@ -1560,7 +1563,7 @@
     flex: none;
   }
   .lp .uc-picks button {
-    font-size: 15px;
+    font-size: var(--uc-text);
     padding-inline: 13px;
   }
   .lp .uc-answer {
@@ -1575,7 +1578,7 @@
   }
   .lp .uc-how,
   .lp .uc-how > ul {
-    font-size: 14px;
+    font-size: var(--uc-text-low);
     gap: 4px 14px;
   }
   /* a logo is closer to its own name than to the one before */
@@ -1597,7 +1600,7 @@
     width: 16px;
   }
   .lp .uc-answer > .uc-last {
-    font-size: 15px;
+    font-size: var(--uc-text);
     gap: 10px;
     grid-template-columns: 26px minmax(0, 1fr);
     line-height: 1.3;
@@ -1620,7 +1623,7 @@
   .lp .uc-told li {
     align-items: center;
     display: grid;
-    font-size: 15px;
+    font-size: var(--uc-text);
     gap: 1px 10px;
     grid-template-columns: 26px minmax(0, 1fr) auto;
     line-height: 1.35;
@@ -1675,14 +1678,14 @@
     padding: 7px 13px;
   }
   .lp :is(.uc-signs b, .uc-bars b, .uc-versus tbody td) {
-    font: 600 15px / 1.3 var(--lp-font-sans);
+    font: 600 var(--uc-text) / 1.3 var(--lp-font-sans);
     letter-spacing: -0.01em;
   }
   .lp .uc-signs li > span {
     font-size: var(--lp-text-md);
   }
   .lp .uc-signs small {
-    font-size: 14px;
+    font-size: var(--uc-text-low);
     grid-column: 2;
     line-height: 1.3;
   }
@@ -1696,7 +1699,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
   }
   .lp .uc-bars li > span {
-    font-size: 15px;
+    font-size: var(--uc-text);
   }
   .lp .uc-bars .hs-co {
     height: 22px;
@@ -1728,12 +1731,12 @@
     width: 27%;
   }
   .lp .uc-versus thead tr > :nth-child(n) {
-    font-size: 14px;
+    font-size: var(--uc-text-low);
     height: auto;
     padding-top: 10px;
   }
   .lp .uc-versus tbody th {
-    font-size: 15px;
+    font-size: var(--uc-text);
   }
   .lp .uc-versus tbody tr:last-child > :nth-child(n + 2) {
     padding-bottom: 8px;
@@ -1746,7 +1749,7 @@
   }
   .lp .uc-split > :is(b, span),
   .lp .uc-split figcaption {
-    font-size: 14px;
+    font-size: var(--uc-text-low);
   }
   .lp .uc-split > b + b {
     right: 53%;
@@ -1778,7 +1781,7 @@
   }
   .lp .uc-letters li > .uc-whom {
     display: flex;
-    font-size: 15px;
+    font-size: var(--uc-text);
     gap: 0 7px;
   }
   .lp .uc-letters .hs-co {
@@ -1789,7 +1792,7 @@
   .lp .uc-letters blockquote {
     background: none;
     border-radius: 0;
-    font-size: 15px;
+    font-size: var(--uc-text);
     line-height: 1.55;
     margin-top: 8px;
     padding: 0;
@@ -1823,11 +1826,11 @@
   .lp .uc-todo > li,
   .lp .uc-told b,
   .lp .uc-signs li > span {
-    font-size: 15px;
+    font-size: var(--uc-text);
   }
   .lp .uc-answer > .uc-last,
   .lp .uc-told li {
-    font-size: 14px;
+    font-size: var(--uc-text-low);
   }
   .lp .uc-how > ul {
     column-gap: 11px;

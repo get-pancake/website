@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 import { CompanyMark, SourceMark, SOURCES, type SourceId } from "../Source";
 import {
@@ -284,10 +284,18 @@ const Rows = ({ of: { kind, heads, rows, lit } }: { of: Table }) => (
   </table>
 );
 
-/** A message for each of them: one is open, the others a click away. On a phone they are side by side, and a finger
- *  goes from one to the next */
+/** A message for each of them: one is open, the others a click away. On a phone they are side by side (`strip`), and a
+ *  finger goes from one to the next, or the arrows of a keyboard */
 function Letters({ of: { found, at } }: { of: NonNullable<Words["letters"]> }) {
   const [open, setOpen] = useState(at);
+  const [strip, setStrip] = useState(false);
+  useEffect(() => {
+    const phone = window.matchMedia("(max-width: 767px)");
+    const set = () => setStrip(phone.matches);
+    set();
+    phone.addEventListener("change", set);
+    return () => phone.removeEventListener("change", set);
+  }, []);
   return (
     <div className="uc-letters">
       <p>
@@ -297,7 +305,7 @@ function Letters({ of: { found, at } }: { of: NonNullable<Words["letters"]> }) {
           </button>
         ))}
       </p>
-      <ul>
+      <ul tabIndex={strip ? 0 : undefined}>
         {found.map(({ name, who, draft }, i) => (
           <li key={`${name} ${who}`} data-open={i === open ? "" : undefined}>
             <Whom name={name} who={who} />
