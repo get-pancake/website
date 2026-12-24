@@ -241,8 +241,26 @@ test('about Pancake: the price is the one of the plans, and it says that it is a
     ['can you do renewals too', /^Nine jobs/],
   ])
     assert.match(answerTo(q, asks).say, says, q);
-  // a number about the accounts is not a price
-  assert.doesNotMatch(answerTo('how much upsell is in here', asksOf('market-upsell')).say, /per credit/);
+  for (const q of ['show me the pricing', 'which plan is the cheapest', 'how much would it cost us', 'is there a free plan', 'how much for 10 people'])
+    assert.match(answerTo(q, asks).say, /per credit/, q);
+});
+
+test('a line about their own accounts does not get the price or the demo of Pancake', () => {
+  assert.equal(answerTo('How much is our forecast?', asksOf('account-story')).q, 'Check our forecast against our calls.');
+  for (const [slug, q] of [
+    ['market-upsell', 'how much upsell is in here'],
+    ['account-story', 'how much will we close this quarter'],
+    ['account-story', 'which deals are safe'],
+    ['account-story', 'who asked for a discount'],
+    ['account-story', 'how long do our deals take'],
+    ['bigger-plans', 'who added seats'],
+    ['bigger-plans', 'who is on the free plan'],
+    ['warm-contacts', 'who booked a demo'],
+    ['warm-contacts', 'who set up their account'],
+    ['churn-alerts', 'how much does churn cost us'],
+    ['hot-accounts', 'who said we cost too much'],
+  ])
+    assert.doesNotMatch(answerTo(q, asksOf(slug)).say, /per credit|minutes with|^Pancake hosts|^Connect your tools/, `${slug}: ${q}`);
 });
 
 test('it does not make up an answer', () => {

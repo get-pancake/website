@@ -167,9 +167,25 @@ const TOOLS: Answer = {
   say: "HubSpot, Salesforce, Attio, Pipedrive, Gong, PostHog, Stripe, Intercom, Slack and more. The market data is already in: job posts, funding, job changes and company news.",
 };
 
-/** about Pancake itself. `first`: read before the page's own, no line about an account has these words */
-const ABOUT: readonly { first?: true; when: RegExp; answer: Answer }[] = [
-  { first: true, when: /\bdemo\b/, answer: DEMO },
+/** a line about their own accounts, whatever its words: "who is on the free plan", "how much is our
+    forecast", "who booked a demo" */
+const THEIRS = new RegExp(
+  [
+    // it asks for people or companies, and not for a plan, a tool or a price
+    /^(who|which(?! (plan|tools?|agents?|integrations?|crms?)\b)|find|show(?! (me )?(the |your )?(pric|plan|demo))|list|rank|detect|spot|count|compare(?! (the |your )?plans)|group|match)\b(?!.*\b(it|this)\b(?! (much|week|month|quarter|year)\b))/,
+    // it is about what they sell
+    /\b(our|my|the) (forecast|pipeline|revenue|deals?|customers?|accounts?|trials?|leads?|champions?|users?|market|quarter)\b/,
+    /\b(churn|at risk|losing|upsell|expansion|pipeline|revenue|we close)\b/,
+  ]
+    .map(({ source }) => source)
+    .join("|"),
+);
+const theirs = (said: string) => THEIRS.test(said) && !/\b(you|pancake|data)\b/.test(said);
+
+/** about Pancake itself. `first`: read before the page's own, no line about an account has these words.
+    "ours": one can have them, so it is read first only when the line is not about their accounts */
+const ABOUT: readonly { first?: true | "ours"; when: RegExp; answer: Answer }[] = [
+  { first: "ours", when: /\bdemo\b/, answer: DEMO },
   {
     first: true,
     when: /\b(are you|is (this|it)) (a |an )?(real|live|human|bot|ai|robot|example|fake)\b|\bmade up\b|\bfake\b|\bbased on\b|\b(numbers?|totals?|figures?)\b.*\b(wrong|off|right|small|high|low)\b/,
@@ -187,8 +203,8 @@ const ABOUT: readonly { first?: true; when: RegExp; answer: Answer }[] = [
     answer: { reads: [], say: "Our model provider does not train its models on Pancake customer data. The privacy page says how your data is used.", link: { label: "Privacy", href: "/privacy" } },
   },
   {
-    first: true,
-    when: /^how much$|\bhow much (is|does|do|would|will|for|are)\b(?!.*\b(upsell|expansion|revenue|pipeline|deals?|churn|accounts?)\b)|\bpric(e|es|ing) (of|for) (pancake|this|it)\b|\bpancake\b.*\b(cost|price|pricing)\b|\b(cost|costs|expensive|credits?|free plan|discount|seats?)\b|\bextra (money|charge|fees?)\b|^(your )?(price|prices|pricing)$/,
+    first: "ours",
+    when: /^how much$|\bhow much (is|does|do|would|will|for|are)\b|\bpric(e|es|ing) (of|for) (pancake|this|it)\b|\bpancake\b.*\b(cost|price|pricing)\b|\b(cost|costs|expensive|cheap(est)?|credits?|free plan|discount|seats?)\b|\bextra (money|charge|fees?)\b|^((show|give|tell)( me)? )?((the|your) )?(price|prices|pricing|plans)$|^(what|which) plans?\b/,
     answer: {
       reads: [],
       say: `${payg.name} is ${payg.price} per credit, with no monthly subscription. ${growth.name} is ${growth.price} a month. Every plan has unlimited seats.`,
@@ -211,7 +227,7 @@ const ABOUT: readonly { first?: true; when: RegExp; answer: Answer }[] = [
     answer: { reads: [], say: "Pancake sends no email itself. Your agent adds people to the lemlist sequence you already use." },
   },
   {
-    first: true,
+    first: "ours",
     when: /\b(safe|secure|privacy|gdpr|hosted|hosting)\b|\bwhere\b.*\b(data|warehouse)\b/,
     answer: { reads: [], say: "Pancake hosts the warehouse, or runs it inside your own BigQuery, Snowflake or Supabase.", link: WORKS },
   },
@@ -226,7 +242,7 @@ const ABOUT: readonly { first?: true; when: RegExp; answer: Answer }[] = [
     answer: { reads: [], say: PRODUCT_LINE, link: WORKS },
   },
   {
-    first: true,
+    first: "ours",
     when: /\b(connect|connects|integrate|integrates|integrations?|salesforce|attio|pipedrive|zoho|dynamics|snowflake|bigquery|amplitude|which tools|what tools|my crm|recordings?|transcripts?)\b/,
     answer: TOOLS,
   },
@@ -251,8 +267,8 @@ const ABOUT: readonly { first?: true; when: RegExp; answer: Answer }[] = [
     answer: { reads: [], say: "Claude, ChatGPT, Codex, or any agent that supports MCP. You add one connector and sign in." },
   },
   {
-    first: true,
-    when: /\b(get started|set ?up|install|how (do|can) (i|we) (start|begin|use|try|get (it|this|access|going))|how long)\b/,
+    first: "ours",
+    when: /\b(get started|set ?up|set (it|this) up|install|how (do|can) (i|we) (start|begin|use|try|get (it|this|access|going))|how long)\b/,
     answer: { reads: [], say: "Connect your tools, then give your agent one job in plain words. You pick the first one on the demo." },
   },
   {
@@ -299,7 +315,9 @@ export function answerTo(text: string, asks: readonly Ask[]): Ask {
   const as = (answer: Answer): Ask => ({ ...answer, q: text.trim() });
   const same = asks.find(({ q, short }) => said === plain(q) || (short && said === plain(short)));
   if (same) return same;
-  const about = ABOUT.find(({ first, when }) => first && when.test(said));
+  const own = theirs(said);
+  const ours = ABOUT.filter(({ first }) => !(own && first === "ours"));
+  const about = ours.find(({ first, when }) => first && when.test(said));
   if (about) return as(about.answer);
 
   // what any page can be told
@@ -340,7 +358,7 @@ export function answerTo(text: string, asks: readonly Ask[]): Ask {
   if (best[0] > 0) return best[1];
   if (/^(why|tell me more)\b/.test(said)) return before;
   if (wants) return write;
-  const other = ABOUT.find(({ when }) => when.test(said));
+  const other = ours.find(({ when }) => when.test(said));
   if (other) return as(other.answer);
   // nothing but small words: "who?", "what is new?"
   return typed.length ? as(UNKNOWN) : who;

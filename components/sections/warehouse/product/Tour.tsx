@@ -1,7 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- stills drawn at their own size from the scene */
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
 import { LpHeroInstall } from "@/components/sections/landing-v3/LpHeroInstall";
@@ -137,6 +137,8 @@ export function TourScene({ step = 0, time, children }: { step?: number; time?: 
 
 export function Tour() {
   const words = useRef<HTMLElement>(null);
+  // the live scene goes to a step by itself. Until it is there, and where there is none, its still does
+  const [still, setStill] = useState(0);
   // the step is the one whose words are on the middle line of the screen. Under 1025 the picture is the
   // whole one, and it scrolls away
   useEffect(() => {
@@ -145,8 +147,12 @@ export function Tour() {
     const wide = window.matchMedia("(min-width: 1025px)");
     let now = 0;
     const go = () => {
-      pic.dataset.step = String(wide.matches ? now : 0);
+      const step = wide.matches ? now : 0;
+      pic.dataset.step = String(step);
+      if (!pic.hasAttribute("data-live")) setStill(step);
     };
+    const live = new MutationObserver(go);
+    live.observe(pic, { attributeFilter: ["data-live"] });
     const line = new IntersectionObserver(
       (entries) => {
         for (const { isIntersecting, target } of entries) if (isIntersecting) now = parts.indexOf(target as HTMLElement);
@@ -157,6 +163,7 @@ export function Tour() {
     parts.forEach((part) => line.observe(part));
     wide.addEventListener("change", go);
     return () => {
+      live.disconnect();
       line.disconnect();
       wide.removeEventListener("change", go);
     };
@@ -176,7 +183,7 @@ export function Tour() {
         </div>
       </div>
       <div className="pr-stage">
-        <TourScene>
+        <TourScene step={still}>
           {STEPS.map(({ title, card }, i) =>
             card ? (
               <div key={title} className="pr-over" data-for={i + 1} aria-hidden="true">

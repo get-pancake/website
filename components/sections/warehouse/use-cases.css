@@ -25,7 +25,7 @@
   width: min(1296px, calc(100% - 64px));
 }
 .hs-job__at {
-  scroll-margin-top: var(--rest);
+  scroll-margin-top: var(--stop, var(--rest));
 }
 .hs-job + .hs-job__at {
   margin-top: var(--pause);
@@ -53,16 +53,18 @@
 .hs-job__card[data-job="ambassadors"] {
   --tone: var(--lp-blue-10);
 }
-/* every card has the room of the edges over it and under it, so the whole deck leaves in one go */
+/* every card has the room of the edges over it and under it, so the whole deck leaves in one go. On a
+   screen that is shorter than a card, it stops later: once its buttons are in view */
 @media (min-height: 640px) and (prefers-reduced-motion: no-preference) {
   .hs-jobs {
     --pause: 120px;
+    --stop: min(var(--rest), 100svh - var(--tall) - (var(--n) - 1) * var(--peek) - 8px);
   }
   .hs-job {
     padding-block: calc(var(--i) * var(--peek)) calc((var(--n) - 1 - var(--i)) * var(--peek));
     pointer-events: none;
     position: sticky;
-    top: var(--rest);
+    top: var(--stop);
   }
   .hs-job__card {
     pointer-events: auto;
