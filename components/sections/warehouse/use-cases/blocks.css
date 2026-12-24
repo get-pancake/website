@@ -606,13 +606,6 @@
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
-.lp .uc-note {
-  color: var(--lp-ink-90);
-  font: 400 var(--lp-text-sm) / 20px var(--lp-font-sans);
-  padding: 14px 16px 0;
-  text-align: center;
-  text-wrap: balance;
-}
 
 /* ── an answer (Answer.tsx): a sentence, and one thing under it ── */
 .lp .uc-answer {

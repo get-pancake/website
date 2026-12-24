@@ -87,7 +87,6 @@ export function UseCases({ all }: { all: string }) {
         <LpFxLink href={all} className="lp-btn--tinted lp-btn--fit">
           All use cases
         </LpFxLink>
-        <p>Real companies, example data.</p>
       </div>
     </section>
   );

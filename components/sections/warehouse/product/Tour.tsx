@@ -42,7 +42,6 @@ const STEPS: readonly { title: string; line: string; tone: string; card?: ReactN
         <p className="pr-card__head">
           <CompanyMark name="Replit" />
           Replit
-          <small>Example data</small>
         </p>
         <ul className="pr-facts">
           <li>

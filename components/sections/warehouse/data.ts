@@ -27,7 +27,7 @@ export type MarkId = keyof typeof MARKS;
 /**
  * The companies of the examples, all of them here: the homepage's pictures, the use case pages, the Product
  * page. Real ones that everybody knows, never an invented name (2026-12-23), a customer, or a tool Pancake
- * connects. What an example says about them is made up, and the page says so; a funding round is a true one.
+ * connects. What is said about them is an example, with no small print under it; a funding round is a true one.
  * What no company would want said of it (it goes quiet, it closes, it is sold) is about one that is gone. It
  * has no logo to show: its letter stands for it, on one of the pastels, as in a CRM.
  */

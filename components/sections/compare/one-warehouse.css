@@ -134,12 +134,6 @@
   background: var(--lp-inverted-surface);
   color: var(--lp-text-on-inverted);
 }
-.lp-wide .ow figcaption {
-  color: var(--lp-subtle-text);
-  font: 400 var(--lp-text-xsm) / 18px var(--lp-font-sans);
-  margin-top: 12px;
-  text-align: center;
-}
 .lp-wide .ow + .rw-more {
   text-align: center;
 }

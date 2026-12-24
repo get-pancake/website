@@ -10,7 +10,7 @@ import type { SourceId } from "@/components/sections/warehouse/Source";
 export type Run = { who: string; face: "blue" | "pink"; reads: readonly SourceId[]; answer: string };
 export type Way = { title: (ai: string) => string; runs: readonly Run[]; result: string };
 
-export const SAME_QUESTION: { asks: string; question: string; apart: Way; together: Way & { reads: string }; note: string } = {
+export const SAME_QUESTION: { asks: string; question: string; apart: Way; together: Way & { reads: string } } = {
   asks: "Two people ask",
   question: "Which lost deals should we reopen?",
   apart: {
@@ -31,5 +31,4 @@ export const SAME_QUESTION: { asks: string; question: string; apart: Way; togeth
     ],
     result: "One answer",
   },
-  note: "The numbers are examples.",
 };
