@@ -137,7 +137,8 @@
 .lp-wide .ow + .rw-more {
   text-align: center;
 }
-@media (max-width: 900px) {
+/* one under the other as soon as a row no longer holds its three parts */
+@media (max-width: 960px) {
   .lp-wide .ow {
     margin-top: 28px;
   }

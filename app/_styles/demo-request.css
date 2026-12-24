@@ -32,7 +32,6 @@
   align-items: center;
   padding: var(--lp-space-8) var(--demo-margin);
 }
-.request-nav span,
 .request-muted {
   color: var(--lp-ink-tr-70);
 }
@@ -247,9 +246,6 @@
   .request-card {
     padding: var(--lp-space-8);
   }
-  .request-nav span {
-    display: none;
-  }
 }
 @media (max-width: 480px) {
   .request-layout,
@@ -311,6 +307,7 @@
   line-height: 1.05;
   letter-spacing: -0.03em;
   margin-block: var(--lp-space-4);
+  text-wrap: balance;
 }
 .request-brand-lede {
   font-weight: inherit;

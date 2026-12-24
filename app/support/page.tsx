@@ -22,7 +22,7 @@ import "@/app/_styles/landing-v3/legal.css";
 /* Status-bar zone matches the lp cream (Dynamic Island fix, 2026-08-31) */
 export const viewport: Viewport = { themeColor: "#fbf6f1" };
 
-const TITLE = "Support — Pancake";
+const TITLE = "Support | Pancake";
 const DESCRIPTION =
   "Contact Pancake for product, account, billing, privacy, and connection support.";
 

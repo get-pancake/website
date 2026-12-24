@@ -58,6 +58,15 @@
     white-space: nowrap;
   }
 }
+/* the smallest phones: the words on two lines, beside the button, in the same height */
+@media (max-width: 359px) {
+  .lp-guide .gd-promo__text {
+    line-height: 18px;
+  }
+  .lp-guide .gd-promo__short {
+    white-space: normal;
+  }
+}
 /* phones: the nav is sticky too (landing-v3/nav.css) — park it under the bar */
 @media (max-width: 767px) {
   .lp-guide .lp-nav {

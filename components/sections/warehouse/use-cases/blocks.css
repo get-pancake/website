@@ -1333,6 +1333,25 @@
     padding-inline: 28px;
   }
 }
+/* a small laptop, three cards beside each other: who went from one company to the other stays inside its card */
+@media (min-width: 1141px) and (max-width: 1360px) {
+  .lp .uc-moves > :is(i, span) {
+    width: 78px;
+  }
+  .lp .uc-moves > i > .hs-co,
+  .lp .uc-moves > span > svg {
+    height: 72px;
+    padding: 15px;
+    width: 72px;
+  }
+  .lp .uc-moves > span > svg {
+    padding: 18px;
+  }
+  .lp .uc-moves > .uc-arrow {
+    margin-block: 24px;
+    width: 24px;
+  }
+}
 /* ── tablets: the three moments, and the three of the team, one under the other ── */
 @media (max-width: 1140px) {
   .lp .uc-steps {

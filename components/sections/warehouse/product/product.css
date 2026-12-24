@@ -496,6 +496,12 @@
     transition: none;
   }
 }
+/* the smallest phones: four marks and their number still fit on their ground */
+@media (max-width: 359px) {
+  .lp .pr-marks {
+    gap: 16px;
+  }
+}
 /* narrower than any phone, the page in a side panel */
 @media (max-width: 319px) {
   .lp .pr-art > * {
