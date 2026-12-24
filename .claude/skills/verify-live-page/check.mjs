@@ -7,7 +7,7 @@
  *   node .claude/skills/verify-live-page/check.mjs                    the main pages, live
  *   node .claude/skills/verify-live-page/check.mjs /pricing /demo     only these pages, live
  *   node .claude/skills/verify-live-page/check.mjs --site=<address> /pricing
- *                                                     on a preview or a local server
+ *                                                     on a local copy
  *
  * Exit code: 0 all good, 1 something is wrong, 2 the check could not run.
  *
@@ -206,7 +206,7 @@ async function visit(browser, address, screen, contextId, agent) {
   const { sessionId } = await browser.send("Target.attachToTarget", { targetId, flatten: true });
   const send = (method, params) => browser.send(method, params, sessionId);
   const run = async (expression) => (await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.value;
-  const result = { screen, problems: new Set(), loaded: [], shots: [], tags: null, path: "" };
+  const result = { screen, problems: new Set(), loaded: [], shots: [], tags: null, address };
   let page = null;
   let markLoaded;
   const loaded = new Promise((resolve) => { markLoaded = resolve; });
@@ -239,10 +239,11 @@ async function visit(browser, address, screen, contextId, agent) {
   ]);
   const { errorText } = await send("Page.navigate", { url: address });
   if (errorText) throw new Stop(`${address} does not answer (${errorText}).`);
-  await Promise.race([loaded, sleep(30_000, null, { ref: false })]);
+  const finished = await Promise.race([loaded.then(() => true), sleep(30_000, false, { ref: false })]);
   if (page?.challenged) throw new Stop("Vercel is challenging this network. Wait ten minutes before the next check, and do not retry in a loop.");
-  if (page?.status === 401 || (await run("location.hostname")) === "vercel.com") throw new Stop("This preview asks for a Vercel sign-in. Look at it in a browser that is signed in.");
+  if (page?.status === 401 || (await run("location.hostname")) === "vercel.com") throw new Stop("This preview asks for a Vercel sign-in. Check a local copy instead: npm run dev, then --site=http://localhost:3001.");
   if (page && page.status >= 400) result.problems.add(`the page answers ${page.status}`);
+  if (!finished) result.problems.add("still loading after 30 seconds");
   await sleep(700);
 
   // A real wheel turn starts the tags (lib/analytics/tracker-gate.mjs). A first pass down the page then loads
@@ -259,10 +260,11 @@ async function visit(browser, address, screen, contextId, agent) {
     if (last) break;
   }
 
-  const live = PRODUCTION_SITE_HOSTS.includes(new URL(address).hostname);
+  // Where the visitor ended up, not where the link pointed: /signup leads to the app, which has its own tags.
+  const live = PRODUCTION_SITE_HOSTS.includes(await run("location.hostname"));
   if (live) await sleep(2500);
   const measured = await run(MEASURE);
-  result.path = new URL(measured.address).pathname;
+  result.address = measured.address;
   if (!measured.headline) result.problems.add("no visible headline");
   if (measured.extra > 1) result.problems.add(`content is ${measured.extra} px wider than the screen (${measured.wide || "unknown element"})`);
   for (const picture of measured.pictures) result.problems.add(`missing picture: ${picture}`);
@@ -274,10 +276,12 @@ async function visit(browser, address, screen, contextId, agent) {
     if (!live || !tagOf(block)) result.problems.add(`the security header blocks ${block.address}${block.code ? `: ${block.code.slice(0, 80)}` : ""} (${block.rule})`);
   }
   if (live) {
+    // Read before the try, whose own hits would pass for the tag's.
+    const started = TAGS.map((tag) => result.loaded.some((url) => tag.loads.test(url)));
     const sent = await run(trySending(TAGS));
-    result.tags = TAGS.map((tag) => {
+    result.tags = TAGS.map((tag, index) => {
       if (blocked.some((block) => tagOf(block) === tag) || !sent.find(({ name }) => name === tag.name).passed) return "BLOCKED";
-      return result.loaded.some((url) => tag.loads.test(url)) ? "ok" : "MISSING";
+      return started[index] ? "ok" : "MISSING";
     });
   }
   // A page sends its last hits as it goes: leave it first, while they are still answered here.
@@ -340,15 +344,19 @@ async function main() {
         ...[...phone].filter((problem) => !computer.has(problem)).map((problem) => `phone: ${problem}`),
       ];
       wrong += lines.length;
-      const end = results[row][0].path;
-      console.log(`${lines.length ? "WRONG" : "ok   "} ${path}${end === new URL(path, values.site).pathname ? "" : ` (leads to ${end})`}${lines.map((line) => `\n        ${line}`).join("")}`);
+      const asked = new URL(path, values.site);
+      const end = new URL(results[row][0].address);
+      const moved = end.host === asked.host && end.pathname === asked.pathname ? "" : ` (leads to ${end.host === asked.host ? "" : end.host}${end.pathname})`;
+      console.log(`${lines.length ? "WRONG" : "ok   "} ${path}${moved}${lines.map((line) => `\n        ${line}`).join("")}`);
     });
-    if (results[0][0].tags) {
+    const tracked = paths.flatMap((path, row) => results[row].filter(({ tags }) => tags).map(({ tags }) => ({ path, tags })));
+    if (tracked.length) {
       console.log("\nTracking");
       TAGS.forEach(({ name, known }, index) => {
-        const bad = paths.filter((_, row) => results[row].some(({ tags }) => tags[index] !== "ok"));
-        const states = [...new Set(results.flat().map(({ tags }) => tags[index]))].filter((state) => state !== "ok");
-        const where = bad.length === paths.length ? "on every page checked" : `on ${bad.join(", ")}`;
+        const failed = tracked.filter(({ tags }) => tags[index] !== "ok");
+        const states = [...new Set(failed.map(({ tags }) => tags[index]))];
+        const bad = [...new Set(failed.map(({ path }) => path))];
+        const where = bad.length === new Set(tracked.map(({ path }) => path)).size ? "on every page checked" : `on ${bad.join(", ")}`;
         const old = known && !states.includes("MISSING");
         if (bad.length && !old) wrong += 1;
         console.log(bad.length ? `${old ? "known" : "WRONG"} ${name}: ${states.join(" and ")} ${where}` : `ok    ${name}`);

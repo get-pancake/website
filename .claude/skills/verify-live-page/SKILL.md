@@ -1,16 +1,16 @@
 ---
 name: verify-live-page
-description: Check website pages as a visitor sees them, on a computer and on a phone, for errors, missing pictures, content wider than the screen, and tracking that the security header blocks. Use at the end of every website change, on the preview before the merge and on pancake.ai after it, and on the main pages before a launch.
+description: Check website pages as a visitor sees them, on a computer and on a phone, for errors, missing pictures, content wider than the screen, and tracking that the security header blocks. Use at the end of every website change, on a local copy before the merge and on pancake.ai after it, and on the main pages before a launch.
 ---
 
 # Check the pages as a visitor sees them
 
 A green build says nothing about the page itself. Run this before saying a website change is done.
 
-1. **Before the merge**, check the pages you changed, on the preview or on a local server:
+1. **Before the merge**, check the pages you changed on a local copy (`npm run dev`). The script can't open Vercel previews, because they ask for a sign-in.
 
    ```bash
-   node .claude/skills/verify-live-page/check.mjs --site=<address> /pricing /demo
+   node .claude/skills/verify-live-page/check.mjs --site=http://localhost:3001 /pricing /demo
    ```
 
 2. **After the merge**, wait until Vercel has put the change live, about 3 to 5 minutes (`gh api repos/get-pancake/website/commits/<sha>/status`). Then run it again without `--site`. Only this run checks tracking: the tags run on pancake.ai and nowhere else.
