@@ -349,6 +349,23 @@ html:has(main.lp),
 body:has(main.lp) {
   overscroll-behavior-y: none;
 }
+/* Since iOS 26 the end of a page stops where the iPhone's address bar starts, and the body shows under it:
+   it turns black there, as the footer is. 600px: less than the footer's height on any phone. The bar pinned at
+   the top keeps the status band cream; from 768px up it scrolls away, so the body stays cream. */
+@supports (-webkit-touch-callout: none) and (animation-timeline: scroll()) {
+  @media (max-width: 767px) {
+    @keyframes lp-end {
+      to {
+        background-color: #000;
+      }
+    }
+    body:has(.lp-foot) {
+      animation: lp-end linear both;
+      animation-timeline: scroll(root);
+      animation-range: calc(100% - 600px) calc(100% - 599px);
+    }
+  }
+}
 .lp {
   background: var(--lp-page-bg);
   color: var(--lp-text);

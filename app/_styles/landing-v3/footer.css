@@ -29,6 +29,9 @@
    124.75. */
 .lp-foot {
   background: #000;
+  /* one more pixel of black: pages end on a fraction of a pixel, and the page's cream came through there
+     as a thin line under the footer */
+  box-shadow: 0 1px #000;
   color: #fff;
   position: relative;
 }

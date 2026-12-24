@@ -400,15 +400,15 @@ export default function DemoRequestFlow() {
         <a href="/" aria-label="Pancake home">
           <img src="/lp/lp-nav-logo.svg" alt="Pancake" width={115} height={56} />
         </a>
-        <span>Let’s build your GTM factory.</span>
       </header>
       <section className="request-layout" data-view={view.kind}>
         <div className="request-brand-left">
           <div className="request-brand-pitch">
             <LpYcBadge placement="demo" />
-            <h1 className="lp-display request-brand-title">Create your GTM factory</h1>
+            <h1 className="lp-display request-brand-title">Turn your data into revenue</h1>
             <h2 className="request-brand-lede">
-              Give your agent the brain, the data and the tools to run your go-to-market
+              A plug-and-play data warehouse with 50+ data providers built in, so your AI agents find new deals, spot
+              upsell opportunities and prevent churn.
             </h2>
           </div>
           <DemoTrustBand />

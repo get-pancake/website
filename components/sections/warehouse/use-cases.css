@@ -65,12 +65,20 @@
     pointer-events: none;
     position: sticky;
     top: var(--stop);
+    visibility: hidden; /* Safari would paint its address bar after it, down the whole page */
   }
   .hs-job__card {
     pointer-events: auto;
+    visibility: visible;
   }
   .hs-job:not(:last-child) .hs-job__card {
     box-shadow: 0 -1px 0 var(--lp-ink-tr-10);
+  }
+}
+/* iPhones and iPads: a pinned card goes on under the address bar, as the page does, when its list is a layer */
+@supports (-webkit-touch-callout: none) {
+  .hs-jobs {
+    will-change: transform;
   }
 }
 .hs-job__text {

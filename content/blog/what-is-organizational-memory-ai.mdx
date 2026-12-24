@@ -38,9 +38,9 @@ Most companies run on tribal knowledge. The founding team knows why you pivoted 
 
 That knowledge lives in Slack threads, old email chains, Google Docs no one can find, and the founder's head.
 
-When you hire a human, they spend weeks absorbing this context through osmosis — shadowing calls, reading wikis, asking "why do we do it this way?" a hundred times.
+When you hire a human, they spend weeks absorbing this context through osmosis: shadowing calls, reading wikis, asking "why do we do it this way?" a hundred times.
 
-**AI agents don't get that onboarding ramp.** They execute from a brief. If the brief doesn't include the context, the agent makes the decision anyway — using generic heuristics or worse, hallucinating your company's policy.
+**AI agents don't get that onboarding ramp.** They execute from a brief. If the brief doesn't include the context, the agent makes the decision anyway, using generic heuristics or worse, hallucinating your company's policy.
 
 Organizational memory AI solves this: it captures institutional knowledge automatically as it's created, structures it so agents can query it, and surfaces the relevant context when an agent needs to make a decision.
 
@@ -50,10 +50,10 @@ Organizational memory AI solves this: it captures institutional knowledge automa
 
 At a high level:
 
-1. **Capture** — Every interaction the company has (customer calls, Slack messages, code commits, design decisions, pricing experiments, support tickets) is ingested and timestamped.
-2. **Structure** — The raw data is chunked, embedded, and tagged so it's searchable by concept, not just keyword. "Why did we drop the freemium tier?" surfaces the founder's Slack message from November 2024 even if the exact words "freemium tier" weren't used.
-3. **Query** — When an AI agent needs to make a decision (e.g., a customer success agent is deciding whether to offer a refund), it queries the memory layer: "What's our refund policy for annual contracts?" The system returns the structured policy + the three exceptions the founder made last quarter + the Slack thread where the CEO said "be generous on refunds for Y-stage companies."
-4. **Update** — As the company makes new decisions, the memory layer updates. If the founder overrides an agent's decision, that override becomes a new data point the agent can reference next time.
+1. **Capture.** Every interaction the company has (customer calls, Slack messages, code commits, design decisions, pricing experiments, support tickets) is ingested and timestamped.
+2. **Structure.** The raw data is chunked, embedded, and tagged so it's searchable by concept, not just keyword. "Why did we drop the freemium tier?" surfaces the founder's Slack message from November 2024 even if the exact words "freemium tier" weren't used.
+3. **Query.** When an AI agent needs to make a decision (e.g., a customer success agent is deciding whether to offer a refund), it queries the memory layer: "What's our refund policy for annual contracts?" The system returns the structured policy + the three exceptions the founder made last quarter + the Slack thread where the CEO said "be generous on refunds for Y-stage companies."
+4. **Update.** As the company makes new decisions, the memory layer updates. If the founder overrides an agent's decision, that override becomes a new data point the agent can reference next time.
 
 The goal: **every agent works from the same institutional memory as your team**, without months of ramp-up.
 
@@ -67,7 +67,7 @@ Traditional knowledge management is **write-once, search-manually**. A human doc
 
 AI agents don't read documentation. They query context on-demand, mid-execution, and synthesize it into the decision at hand.
 
-Organizational memory AI is **capture-everything, surface-automatically**. The system learns what information matters by watching what decisions get made and what context was missing. It doesn't rely on humans to document processes — it infers them from behavior.
+Organizational memory AI is **capture-everything, surface-automatically**. The system learns what information matters by watching what decisions get made and what context was missing. It doesn't rely on humans to document processes. It infers them from behavior.
 
 ---
 
@@ -79,13 +79,13 @@ Without organizational memory:
 - Every agent starts from generic assumptions
 - Agents repeat mistakes the company already learned from
 - The founder spends half their day correcting agent decisions because the agent didn't know the company's judgment on edge case X
-- Context is trapped in humans' heads — the agents can't access it
+- Context is trapped in humans' heads: the agents can't access it
 
 With organizational memory:
 - Agents inherit the company's accumulated judgment
 - When an agent makes a mistake, the correction is captured and applied across all future decisions
 - The founder can delegate higher-stakes work because agents have the context to make the right call
-- Context compounds — the longer the company runs, the smarter every agent gets
+- Context compounds: the longer the company runs, the smarter every agent gets
 
 **In practice:** without organizational memory, each new agent starts from a blank page. With it, every new agent starts with months of institutional knowledge already loaded.
 

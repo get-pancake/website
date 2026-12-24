@@ -12,20 +12,19 @@ import "@/app/_styles/landing-v3/careers.css";
  * Careers — the standout.work company-page format (founder, 2026-08-24 round
  * 7: dense, no viewport-filling bands, no mascot) rebuilt in the landing-v3
  * design system (2026-08-28): Aeonik Condensed display headings, #fbf6f1 page,
- * cream cards, pastel `.lp-chip` quick facts, left-justified copy. Facts
+ * cream cards, three plain facts, left-justified copy. Facts
  * sourced from linkedin.com/company/pancake; ROLES stays empty until real
  * postings exist. careers.css is imported here (not in the landing-v3.css
  * manifest) so the homepage bundle doesn't carry it.
  */
 
-
 /* Status-bar zone matches the lp cream (Dynamic Island fix, 2026-08-31) */
 export const viewport: Viewport = { themeColor: "#fbf6f1" };
 
 export const metadata: Metadata = {
-  title: "Careers — Pancake",
+  title: "Careers | Pancake",
   description:
-    "Pancake is four people in San Francisco building the platform GTM teams and their AI agents use to run go-to-market. See open roles, meet the team, or send a note.",
+    "A small team in San Francisco, building the data warehouse that AI agents use to find new deals, spot upsell opportunities and prevent churn.",
   alternates: { canonical: `${SITE_ORIGIN}/careers` },
   // Its own share card (2026-10-07, audit 8.2): it shared as the homepage, with
   // the homepage title and no og:url. The image stays the shared homepage card.
@@ -33,7 +32,7 @@ export const metadata: Metadata = {
     path: "/careers",
     title: "Careers at Pancake",
     description:
-      "Four people in San Francisco building Pancake. Tell it who to reach and it builds the Play. See open roles, meet the team, or send a note.",
+      "A small team in San Francisco, building the data warehouse that AI agents use to find new deals, spot upsell opportunities and prevent churn.",
   }),
 };
 
@@ -53,25 +52,17 @@ type TeamMember = {
   linkedin?: string;
 };
 
-type Fact = {
-  label: string;
-  tone: "purple" | "yellow" | "green" | "pink" | "blue" | "orange";
-  href?: string;
-};
-
 const ROLES: Role[] = [];
 
-const FACTS: Fact[] = [
-  { label: "4 people", tone: "purple" },
-  { label: "San Francisco, CA", tone: "yellow" },
-  { label: "$5M seed", tone: "green" },
+/* LinkedIn and X are in the footer. */
+const FACTS = [
+  { label: "Based in", value: "San Francisco" },
+  { label: "Raised", value: "$5M seed" },
   // 2024 = the company (Basalt AI Inc., which became Pancake): the year the Organization
   // structured data carries (app/layout.tsx foundingDate) and the "two years" of the founders'
   // own post. It read "Founded 2026", the year of the Pancake name, until the 2026-10-13 launch
   // audit: two founding years on one site. Keep the two in step.
-  { label: "Founded 2024", tone: "pink" },
-  { label: "LinkedIn", tone: "blue", href: "https://www.linkedin.com/company/pancake" },
-  { label: "X", tone: "orange", href: "https://x.com/pancakegtm" },
+  { label: "Founded", value: "2024" },
 ];
 
 /* Titles as each person states them publicly (LinkedIn headlines / funding
@@ -79,7 +70,7 @@ const FACTS: Fact[] = [
    /public/team. */
 const TEAM: TeamMember[] = [
   {
-    name: "Guillaume Marquis",
+    name: "Will Marquis",
     role: "Co-founder & CEO",
     photo: "/team/guillaume.jpg",
     linkedin: "https://www.linkedin.com/in/marquis-guillaume/",
@@ -96,15 +87,9 @@ const TEAM: TeamMember[] = [
     photo: "/team/tristan.jpg",
     linkedin: "https://www.linkedin.com/in/tristan-comte-7b460b129/",
   },
-  {
-    name: "Zakaria Benhadi",
-    role: "Founding Engineer",
-    photo: "/team/zakaria.jpg",
-    linkedin: "https://www.linkedin.com/in/zakaria-benhadi-13b02288/",
-  },
 ];
 
-const APPLY_EMAIL = "guillaume@pancake.ai";
+const APPLY_EMAIL = "will@pancake.ai";
 
 export default function CareersPage() {
   return (
@@ -116,46 +101,23 @@ export default function CareersPage() {
       {/* Hero + quick facts */}
       <section id="main-content" tabIndex={-1} className="lp-crs-hero" aria-labelledby="careers-heading">
         <div className="lp-content lp-crs-hero__inner">
-          {/* 2026-10-07: was "Build the autonomous GTM team." — the retired
-              "GTM team" pitch (#325); the H1 says what the team builds.
-              2026-10-13 (founder: "more linked to our positioning", the homepage's H1 and
-              lede and the launch's "Vercel for GTM"): it said "Help founders find their
-              customers." / "Pancake's agents find warm leads for small businesses and
-              start the conversation." Pancake is not a set of agents any more: it is
-              what a founder and their own agent run go-to-market with. 2026-11-18: "founders" →
-              "B2B teams", the ICP being B2B teams with a GTM engineer. */}
+          {/* The homepage's two lines, told to someone who would build it. */}
           <h1 id="careers-heading" className="lp-crs-hero__title lp-title-section">
-            Help B2B teams turn GTM ideas into customers.
+            Help companies turn their data into revenue.
           </h1>
           <p className="lp-crs-lede lp-crs-hero__lede">
-            Pancake gives GTM teams and their AI agents the brain, the data and the tools
-            to run go-to-market. We are four people in San Francisco, and every hire
-            shapes the company.
+            We build the data warehouse that AI agents use to find new deals, spot upsell
+            opportunities and prevent churn. We are a small team, and every hire shapes the
+            company.
           </p>
-          <ul className="lp-crs-facts" aria-label="Company facts">
+          <dl className="lp-crs-facts">
             {FACTS.map((fact) => (
-              <li key={fact.label}>
-                {fact.href ? (
-                  <a
-                    className="lp-chip lp-crs-fact"
-                    data-tone={fact.tone}
-                    href={fact.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {fact.label}
-                    <span aria-hidden="true" className="lp-crs-fact__mark">
-                      &#8599;
-                    </span>
-                  </a>
-                ) : (
-                  <span className="lp-chip lp-crs-fact" data-tone={fact.tone}>
-                    {fact.label}
-                  </span>
-                )}
-              </li>
+              <div key={fact.label}>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
             ))}
-          </ul>
+          </dl>
         </div>
       </section>
 
@@ -228,7 +190,7 @@ export default function CareersPage() {
                       aria-label={`${member.name} on LinkedIn`}
                     >
                       LinkedIn{" "}
-                      <span aria-hidden="true" className="lp-crs-fact__mark">
+                      <span aria-hidden="true" className="lp-crs-member__mark">
                         &#8599;
                       </span>
                     </a>

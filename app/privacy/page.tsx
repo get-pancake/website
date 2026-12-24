@@ -14,7 +14,7 @@ import "@/app/_styles/landing-v3/legal.css";
 /* Status-bar zone matches the lp cream (Dynamic Island fix, 2026-08-31) */
 export const viewport: Viewport = { themeColor: "#fbf6f1" };
 
-const TITLE = "Privacy Policy — Pancake";
+const TITLE = "Privacy Policy | Pancake";
 const DESCRIPTION =
   "How Pancake (Basalt AI Inc.) collects, uses, and protects personal data across our website, web app, and integrations.";
 

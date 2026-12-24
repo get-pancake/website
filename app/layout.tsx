@@ -155,7 +155,7 @@ const organizationJsonLd = {
   foundingDate: "2024",
   // Titles as /careers lists them (TEAM in app/careers/page.tsx).
   founder: [
-    { "@type": "Person", name: "Guillaume Marquis", jobTitle: "Co-founder & CEO" },
+    { "@type": "Person", name: "Will Marquis", jobTitle: "Co-founder & CEO" },
     { "@type": "Person", name: "François de Fitte", jobTitle: "Co-founder & COO" },
   ],
   email: SUPPORT_EMAIL,

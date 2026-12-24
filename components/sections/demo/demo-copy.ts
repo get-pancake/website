@@ -18,7 +18,7 @@ export const META = {
   // Tab title is EXACTLY "Pancake" on the landings (founder rule, app/page.tsx).
   title: "Pancake",
   ogTitle: "Talk to Pancake sales",
-  description: "See Pancake run your go-to-market. Tell us about your team and request a demo.",
+  description: "See how Pancake turns your data into revenue. Tell us about your team and request a demo.",
 } as const;
 
 /** Under the pitch, in place of "Trusted by dozens of YC companies" (2026-12-16). Each name is one of
@@ -164,7 +164,7 @@ export const REQUEST = {
     details: {
       "Unify our GTM data": "Pancake connects your CRM, product, events and website into tables of companies and people.",
       "Track market signals": "Pancake watches funding, hiring, tech stack, reviews and web traffic across 50+ data providers.",
-      "Run the next best Play": "Your Brain tells your agent who to contact, and when.",
+      "Run the next best Play": "Your agents find new deals, spot upsell opportunities and prevent churn.",
     } satisfies Record<DemoQualification["goal"], string>,
   },
   about: {

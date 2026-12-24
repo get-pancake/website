@@ -27,7 +27,7 @@ type TeamAuthor = { jobTitle: string; sameAs: string[] };
    Person node points at /careers, where the team section lives (2026-10-07,
    audit 6.3: Article authors had a name and nothing else). */
 const TEAM_AUTHORS: Record<string, TeamAuthor> = {
-  "Guillaume Marquis": {
+  "Will Marquis": {
     jobTitle: "Co-founder & CEO",
     sameAs: ["https://www.linkedin.com/in/marquis-guillaume/"],
   },
@@ -39,15 +39,11 @@ const TEAM_AUTHORS: Record<string, TeamAuthor> = {
     jobTitle: "Founding GTM",
     sameAs: ["https://www.linkedin.com/in/tristan-comte-7b460b129/"],
   },
-  "Zakaria Benhadi": {
-    jobTitle: "Founding Engineer",
-    sameAs: ["https://www.linkedin.com/in/zakaria-benhadi-13b02288/"],
-  },
 };
 
 /* Bylines that stand for several team members. */
 const SHARED_BYLINES: Record<string, string[]> = {
-  "François & Guillaume": ["François de Fitte", "Guillaume Marquis"],
+  "François & Will": ["François de Fitte", "Will Marquis"],
 };
 
 /* Bylines that are the company, not a person. */

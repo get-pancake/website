@@ -16,9 +16,9 @@ import "@/app/_styles/landing-v3/legal.css";
 /* Status-bar zone matches the lp cream (Dynamic Island fix, 2026-08-31) */
 export const viewport: Viewport = { themeColor: "#fbf6f1" };
 
-const TITLE = "Terms of Service — Pancake";
+const TITLE = "Terms of Service | Pancake";
 const DESCRIPTION =
-  "The terms governing your access to and use of Pancake — including the website, web app, and Slack integration.";
+  "The terms governing your access to and use of Pancake, including the website, web app, and Slack integration.";
 
 export const metadata: Metadata = {
   title: TITLE,

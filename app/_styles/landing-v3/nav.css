@@ -10,23 +10,21 @@
 /* Sticky bar — MOBILE ONLY (founder 2026-09-01: "comme Linear.app", then
    "que sur mobile dude"). Desktop keeps the artboard bar that scrolls away
    with the page. On phones position:sticky keeps the artboard's layout slot
-   (hero min-height math untouched) and the bar is transparent at the very
-   top — pixel-identical to the artboard. Past 8px (LpNavScroll stamps
-   .is-scrolled) it compresses 104→64 with the logo at 0.79, opaque cream
-   (--lp-page-bg; 2026-10-07: the 0.96 alpha let body and table text show
-   through behind the logo and the pill) + hairline — NO backdrop-filter:
-   a standing blur on phones is the GPU load class that killed WebContent.
-   The second shadow is a solid cream slab above the bar: iOS ghosts page
+   (hero min-height math untouched). The bar is the page's own cream, opaque
+   (2026-10-07: the 0.96 alpha let body and table text show through behind
+   the logo and the pill), so it shows only when something passes under it.
+   Past 8px (LpNavScroll stamps .is-scrolled) it gets its hairline. NO
+   backdrop-filter: a standing blur on phones is the GPU load class that
+   killed WebContent. The slab above the bar (::before): iOS ghosts page
    content through the status-bar / Dynamic-Island zone, and the slab makes
-   bar + island band one continuous chrome (own-element shadows are not cut
-   by the bar's overflow: clip).
+   bar + island band one continuous chrome.
    z-index 30: above sections, under the menu sheet (40) / call dialog (50).
    2026-11-12 (phone pass, founder: "very small side margins, very smooth"):
    ONE height, the 64px row, from the first screen on. The bar no longer
    starts 104 tall and shrinks on the first scroll: that move animated the
    bar's height, padding and margin (a page layout every frame for 250 ms,
    the first thing a thumb felt), and its 40px came off the first screen.
-   Only the colours change at 8px now. Both names stay (the sheet's head and
+   Only the hairline comes at 8px now. Both names stay (the sheet's head and
    the anchors' scroll margin read them); they are equal. */
 @media (max-width: 767px) {
   .lp-nav {
@@ -35,16 +33,26 @@
     position: sticky;
     top: 0;
     margin-bottom: 0;
-    transition:
-      background-color 0.25s ease,
-      box-shadow 0.25s ease;
+    /* the page's cream from the start: it came with the scroll, and on a fast one the text ran over
+       the clock, the logo and the button until it was there (2026-12-24) */
+    background-color: var(--lp-page-bg);
+    overflow: visible;
+    transition: box-shadow 0.25s ease;
     z-index: 30;
   }
+  /* the same cream above the bar, for the status band: two pixels into the bar, so that no line of
+     text shows between the two */
+  .lp-nav::before {
+    background: inherit;
+    content: "";
+    height: 122px;
+    inset-inline: 0;
+    position: absolute;
+    top: -120px;
+    z-index: -1;
+  }
   .lp-nav.is-scrolled {
-    background-color: var(--lp-page-bg);
-    box-shadow:
-      0 1px 0 rgba(44, 0, 42, 0.08),
-      0 -120px 0 var(--lp-page-bg);
+    box-shadow: 0 1px 0 rgba(44, 0, 42, 0.08);
   }
 }
 /* Floating bar — DESKTOP (founder 2026-10-27: "transform the top bar into a

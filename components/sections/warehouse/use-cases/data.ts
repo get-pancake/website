@@ -629,7 +629,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
     slug: "hot-accounts",
     group: "account",
     lede: "Your agent sees a new leader, fresh funding or a hiring wave at your target accounts, and tells your team in Slack who to call.",
-    today: "Accounts say “not now”. They never call back to say “now”.",
+    today: "Accounts say “not\u00a0now”. They never call back to say “now”.",
     prompt: "When a target account raises, hires or gets a new leader, post it in Slack and tell us who to call.",
     when: { line: "There is news at a target account", pic: { draw: "moves", who: "New CIO", after: "Coinbase" } },
     find: { line: "The ones to call first", many: 12, of: "of 600 target accounts" },

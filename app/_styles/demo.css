@@ -59,7 +59,8 @@
      frame instead of stretching the page. */
   --demo-cal-initial: 680px;
   --demo-cal-max: 1200px;
-  font-synthesis: none;
+  /* the signs of a title (? and ’) come from its fallback face: thickened here as on every other page */
+  font-synthesis: weight;
 }
 
 /* ── page-wide ── */

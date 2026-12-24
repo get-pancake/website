@@ -97,16 +97,15 @@ function Card({ job: { id, title, line, reads, label }, i, front, up, href }: { 
   const watched = useWatched(pic);
   const name = `${placeOf(id)}-title`;
   return (
-    <article
+    <div
       className="hs-job"
       style={{ "--i": i } as CSSProperties}
-      aria-labelledby={name}
       // the keyboard can go to a card that lies under another one: the page goes back up to it
       onFocus={(e) => {
         if (!front && e.target.matches(":focus-visible")) document.getElementById(placeOf(id))!.scrollIntoView();
       }}
     >
-      <div className="hs-job__card" data-job={id}>
+      <article className="hs-job__card" data-job={id} aria-labelledby={name}>
         <div className="hs-job__text">
           <h3 id={name}>{title}</h3>
           <p>{line}</p>
@@ -127,7 +126,7 @@ function Card({ job: { id, title, line, reads, label }, i, front, up, href }: { 
             <CaseScene id={id} label={label} wanted={up} />
           </div>
         </div>
-      </div>
-    </article>
+      </article>
+    </div>
   );
 }
