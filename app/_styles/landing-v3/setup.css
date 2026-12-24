@@ -182,3 +182,16 @@
     transform: translate(-50%, 0);
   }
 }
+/* narrower than any phone, the page in a side panel */
+@media (max-width: 319px) {
+  .lp-hero-install .lp-hero-install__row {
+    gap: 6px;
+  }
+  .lp-hero-install .lp-hero-install__marks {
+    gap: 4px;
+  }
+  .lp-hero-install .lp-hero-install__mark {
+    height: 34px;
+    width: 34px;
+  }
+}

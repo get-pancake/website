@@ -185,3 +185,33 @@
     margin-top: 28px;
   }
 }
+/* under 375 px both buttons still stand on one row, and a card has room for one more line */
+@media (max-width: 374px) {
+  .hs-jobs {
+    --tall: calc(var(--wide) * 0.69 + 308px);
+  }
+  .hs-job__text {
+    padding-inline: 16px;
+  }
+  .hs-job__go {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .lp .hs-job__go > * {
+    flex: 1 1 auto;
+    font-size: var(--lp-text-sm);
+    justify-content: center;
+    min-width: 0;
+    padding-inline: 8px;
+    width: auto;
+  }
+}
+/* narrower than any phone, the page in a side panel */
+@media (max-width: 319px) {
+  .hs-jobs {
+    --tall: calc(var(--wide) * 0.69 + 348px);
+  }
+  .hs-job__go {
+    flex-wrap: wrap;
+  }
+}

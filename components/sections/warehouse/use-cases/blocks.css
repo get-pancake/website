@@ -1774,3 +1774,41 @@
     width: max-content;
   }
 }
+/* under 360 px every word of the chat stays in its own cell: the window gives up its margins, and the tables
+   are set a little tighter */
+@media (max-width: 359px) {
+  .lp .uc-window {
+    margin-inline: -6px;
+  }
+  .lp :is(.uc-turn, .uc-picks, .uc-type) {
+    padding-inline: 12px;
+  }
+  .lp .uc-rows :is(th, td) {
+    padding-right: 6px;
+  }
+  .lp .uc-rows tbody :is(th, td),
+  .lp .uc-rows .uc-whom,
+  .lp .uc-cross tbody :is(th, td) {
+    font-size: var(--lp-text-sm);
+  }
+  .lp .uc-rows:is([data-kind="owed"], [data-kind="parts"], [data-kind="brings"]) tbody td:last-child {
+    font-size: 15px;
+  }
+  .lp .uc-rows:is([data-kind="met"], [data-kind="teams"]) th:first-child {
+    width: 25%;
+  }
+  .lp .uc-cross tr > :last-child {
+    padding-left: 8px;
+  }
+}
+/* narrower than any phone, the page in a side panel: the same tables, a size smaller */
+@media (max-width: 319px) {
+  .lp .uc-answer table {
+    zoom: 0.88;
+  }
+}
+@media (max-width: 319px) {
+  .lp .uc-team__go {
+    padding-inline: 8px;
+  }
+}

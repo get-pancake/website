@@ -508,3 +508,9 @@
     transition: none;
   }
 }
+/* narrower than any phone, the page in a side panel */
+@media (max-width: 319px) {
+  .lp .pr-art > * {
+    zoom: 0.8;
+  }
+}
