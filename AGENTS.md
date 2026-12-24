@@ -95,6 +95,7 @@ Source: pancake-cmo `main`, checked 2026-11-03 (PAN-2405 #1871, PAN-2280, #1990,
 - **Copy comes from Figma verbatim.** Don't rewrite, don't improve, don't add.
 - **One phase = one branch + one PR.** No compound changes.
 - **No auto-deploy to prod.** Preview deploys only. Tristan promotes to prod manually.
+- **Check the pages you changed.** On the preview before the merge, and on pancake.ai after it, with `node .claude/skills/verify-live-page/check.mjs`. Steps: `.claude/skills/verify-live-page/SKILL.md`.
 - **Don't touch `/signup` form/submit logic.** Visual refresh only.
 - **Don't install packages without flagging first.**
 - **If Figma is ambiguous, ask Tristan. Don't guess.**
