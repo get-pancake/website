@@ -211,7 +211,10 @@
 /* narrower than any phone, the page in a side panel */
 @media (max-width: 319px) {
   .hs-jobs {
-    --tall: calc(var(--wide) * 0.69 + 348px);
+    --tall: calc(var(--wide) * 0.69 + 360px);
+  }
+  .hs-job__pic .hs-note {
+    --up: 3px;
   }
   .hs-job__go {
     flex-wrap: wrap;
