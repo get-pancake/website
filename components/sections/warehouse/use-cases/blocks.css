@@ -410,6 +410,9 @@
   text-align: center;
 }
 .lp .uc-window {
+  --uc-text: 15px; /* what goes with the answer */
+  --uc-text-low: 14px; /* and what is said lower */
+
   background: var(--lp-ink-0);
   border-radius: var(--lp-r-xlg);
   color: var(--lp-text);
@@ -438,37 +441,48 @@
 .lp .uc-turn > .uc-said {
   align-self: flex-end;
   border-radius: var(--lp-r-m) var(--lp-r-m) var(--lp-r-2xsm) var(--lp-r-m);
-  font-size: var(--lp-text-md);
   max-width: 85%;
-  padding: 12px 18px;
+  padding: 11px 18px;
 }
-/* what it reads, for as long as it reads: the tools and the news, by their names */
-.lp .uc-read {
-  align-items: center;
+/* where it looked, in small letters over the answer: the warehouse, then the names of the tools */
+.lp .uc-how,
+.lp .uc-how > ul {
   color: var(--lp-ink-90);
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 18px;
+  font-size: var(--uc-text);
+  gap: 4px 20px;
+  line-height: 20px;
 }
-.lp .uc-read > :is(span, b) {
+.lp .uc-how > p,
+.lp .uc-how li {
   align-items: center;
-  display: inline-flex;
+  display: flex;
   gap: 8px;
 }
-.lp .uc-read > b {
-  animation: uc-read 0.9s ease infinite;
-  color: var(--lp-text);
-  font-weight: 500;
+/* as wide as the sign of the warehouse, over them */
+.lp .uc-how .hs-mark {
+  width: 20px;
 }
-.lp .uc-read > b:nth-child(3) {
-  animation-delay: 0.16s;
+/* where there is room for the table of a crossing, it has them over its columns */
+@media (min-width: 768px) {
+  .lp .uc-how[data-crossed]:not([data-busy]) > ul {
+    display: none;
+  }
 }
-.lp .uc-read > b:nth-child(n + 4) {
-  animation-delay: 0.32s;
+/* for as long as it reads, they come one after the other */
+.lp .uc-how[data-busy] li {
+  animation: uc-step 0.3s ease backwards;
 }
-@keyframes uc-read {
-  50% {
-    opacity: 0.35;
+.lp .uc-how[data-busy] li:nth-child(2) {
+  animation-delay: 0.25s;
+}
+.lp .uc-how[data-busy] li:nth-child(3) {
+  animation-delay: 0.5s;
+}
+@keyframes uc-step {
+  from {
+    opacity: 0;
   }
 }
 /* the warehouse, as a sign */
@@ -558,14 +572,14 @@
   stroke-linejoin: round;
   stroke-width: 2;
 }
-.lp.uc .uc-window :is(input, button, .uc-thread):focus-visible {
+.lp.uc .uc-window :is(input, button, .uc-thread, .uc-letters ul):focus-visible {
   outline: 2px solid var(--lp-text);
 }
 .lp.uc .uc-window button:focus-visible {
   outline-offset: 2px;
 }
 /* a field has its ring at the click too: it is drawn on the line that is already there, never a second one round it */
-.lp.uc .uc-window input:focus-visible {
+.lp.uc .uc-window :is(input, .uc-letters ul):focus-visible {
   outline-offset: -2px;
 }
 @media (hover: hover) {
@@ -705,13 +719,10 @@
 .lp .uc-cross tbody td:last-child {
   font-weight: 500;
 }
-.lp .uc-cross + .uc-from {
-  margin-top: -8px;
-}
 /* what they have in common: the share of them, as the part of the row that is coloured */
 .lp .uc-signs {
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 .lp .uc-signs li {
   align-items: center;
@@ -720,7 +731,7 @@
   display: grid;
   gap: 0 16px;
   grid-template-columns: 5.5em minmax(0, 1fr) auto;
-  min-height: 68px;
+  min-height: 66px;
   padding-inline: 20px;
 }
 .lp .uc-signs li:nth-child(2) {
@@ -796,7 +807,7 @@
   width: calc(100% + 24px);
 }
 .lp .uc-versus :is(th, td) {
-  padding: 10px 24px;
+  padding: 6px 24px;
   vertical-align: middle;
 }
 .lp .uc-versus tr > :first-child {
@@ -927,16 +938,16 @@
   display: flex;
   gap: 12px;
 }
-.lp .uc-rows:is([data-kind="news"], [data-kind="changed"], [data-kind="said"]) th:first-child {
+.lp .uc-rows:is([data-kind="news"], [data-kind="changed"], [data-kind="said"]) thead th:first-child {
   width: 24%;
 }
-.lp .uc-rows[data-kind="news"] th:nth-child(2) {
+.lp .uc-rows[data-kind="news"] thead th:nth-child(2) {
   width: 41%;
 }
-.lp .uc-rows[data-kind="changed"] th:nth-child(2) {
+.lp .uc-rows[data-kind="changed"] thead th:nth-child(2) {
   width: 36%;
 }
-.lp .uc-rows[data-kind="said"] th:nth-child(2) {
+.lp .uc-rows[data-kind="said"] thead th:nth-child(2) {
   width: 31%;
 }
 .lp .uc-rows:is([data-kind="changed"], [data-kind="news"], [data-kind="said"]) tbody td:nth-child(2),
@@ -944,20 +955,20 @@
   color: var(--lp-ink-90);
   font-weight: 400;
 }
-.lp .uc-rows[data-kind="reps"] th:first-child {
+.lp .uc-rows[data-kind="reps"] thead th:first-child {
   width: 20%;
 }
-.lp .uc-rows[data-kind="reps"] th:nth-child(2) {
+.lp .uc-rows[data-kind="reps"] thead th:nth-child(2) {
   width: 26%;
 }
 /* when it is, in the largest type */
-.lp .uc-rows[data-kind="day"] th:first-child {
+.lp .uc-rows[data-kind="day"] thead th:first-child {
   width: 15%;
 }
-.lp .uc-rows[data-kind="day"] th:nth-child(2) {
+.lp .uc-rows[data-kind="day"] thead th:nth-child(2) {
   width: 21%;
 }
-.lp .uc-rows[data-kind="day"] th:nth-child(3) {
+.lp .uc-rows[data-kind="day"] thead th:nth-child(3) {
   width: 33%;
 }
 .lp .uc-rows[data-kind="day"] tbody th,
@@ -965,10 +976,10 @@
   font: 600 var(--lp-text-2xlg) / 1.1 var(--lp-font-cond);
   letter-spacing: -0.025em;
 }
-.lp .uc-rows[data-kind="owed"] th:first-child {
+.lp .uc-rows[data-kind="owed"] thead th:first-child {
   width: 34%;
 }
-.lp .uc-rows[data-kind="owed"] th:nth-child(2) {
+.lp .uc-rows[data-kind="owed"] thead th:nth-child(2) {
   width: 44%;
 }
 /* from one company to the other */
@@ -981,18 +992,18 @@
   height: 20px;
   stroke-width: 3.5;
 }
-.lp .uc-rows:is([data-kind="moves"], [data-kind="links"]) thead th:nth-child(2),
-.lp .uc-rows[data-kind="moves"] thead th:nth-child(3) {
+.lp .uc-rows:is([data-kind="moves"], [data-kind="leaves"], [data-kind="links"], [data-kind="vouches"]) thead th:nth-child(2),
+.lp .uc-rows:is([data-kind="moves"], [data-kind="leaves"]) thead th:nth-child(3) {
   padding-left: 52px;
 }
-.lp .uc-rows[data-kind="moves"] th:first-child {
+.lp .uc-rows:is([data-kind="moves"], [data-kind="leaves"]) thead th:first-child {
   width: 28%;
 }
-.lp .uc-rows[data-kind="links"] th:nth-child(3) {
+.lp .uc-rows[data-kind="links"] thead th:nth-child(3) {
   width: 27%;
 }
 /* yes: a check, nothing round it. Not yet: the words, in the colour of what is left to do, the only one there */
-.lp .uc-rows:is([data-kind="met"], [data-kind="teams"]) th:first-child {
+.lp .uc-rows:is([data-kind="met"], [data-kind="teams"]) thead th:first-child {
   width: 26%;
 }
 .lp .uc-yes {
@@ -1023,6 +1034,9 @@
   padding-inline: 14px;
   white-space: nowrap;
 }
+.lp .uc-tag::first-letter {
+  text-transform: uppercase;
+}
 .lp .uc-tag[data-hires] {
   background: var(--lp-yellow-20);
 }
@@ -1047,14 +1061,14 @@
   height: 24px;
   width: 22px;
 }
-.lp .uc-rows[data-kind="parts"] th:first-child {
+.lp .uc-rows[data-kind="parts"] thead th:first-child {
   width: 28%;
 }
-.lp .uc-rows[data-kind="parts"] th:nth-child(3) {
+.lp .uc-rows[data-kind="parts"] thead th:nth-child(3) {
   width: 24%;
 }
 /* the one of them that needs you */
-.lp .uc-rows[data-kind="top"] th:first-child {
+.lp .uc-rows[data-kind="top"] thead th:first-child {
   width: 34%;
 }
 .lp .uc-rows [data-lit] > * {
@@ -1084,25 +1098,15 @@
   display: flex;
   gap: 10px;
 }
-.lp .uc-rows[data-kind="brings"] th:first-child {
+.lp .uc-rows[data-kind="brings"] thead th:first-child {
   width: 29%;
 }
-.lp .uc-rows[data-kind="brings"] th:nth-child(3) {
+.lp .uc-rows[data-kind="brings"] thead th:nth-child(3) {
   width: 24%;
 }
-/* how many there are after these, and where it was read */
-.lp .uc-answer > .uc-from {
-  align-items: center;
-  color: var(--lp-ink-90);
-  display: flex;
-  flex-wrap: wrap;
-  font: 400 var(--lp-text-sm) / 20px var(--lp-font-sans);
-  gap: 4px 16px;
-  letter-spacing: 0;
-}
-.lp .uc-from > span {
-  font-size: var(--lp-text-md);
-  margin-right: auto;
+/* the same rows in words: only a phone shows them */
+.lp .uc-told {
+  display: none;
 }
 /* a message for each of them, and the one that is open */
 .lp .uc-letters {
@@ -1127,6 +1131,14 @@
 .lp .uc-letters [aria-pressed="true"] {
   background: var(--lp-sky);
 }
+/* the buttons say who it is for */
+.lp .uc-letters :is(ul, li) {
+  display: contents;
+}
+.lp .uc-letters li:not([data-open]),
+.lp .uc-letters li > .uc-whom {
+  display: none;
+}
 .lp .uc-letters blockquote {
   background: var(--lp-ink-20);
   border-radius: var(--lp-r-lg);
@@ -1139,10 +1151,14 @@
 .lp.uc .uc-letters mark {
   -webkit-box-decoration-break: clone;
   background: var(--lp-yellow-20);
-  border-radius: 5px;
+  border-radius: 4px;
   box-decoration-break: clone;
+  /* its sides are drawn, and take no room: every line starts on the same edge, and a comma stays next to its word */
+  box-shadow:
+    -3px 0 0 var(--lp-yellow-20),
+    3px 0 0 var(--lp-yellow-20);
   color: inherit;
-  padding: 3px 4px;
+  padding-block: 2px;
 }
 /* what to know before a call, from the oldest to the newest */
 .lp .uc-story > :is(.uc-whom, .uc-co) {
@@ -1167,19 +1183,21 @@
   letter-spacing: -0.015em;
   line-height: 1.3;
 }
-/* what it comes down to */
-.lp .uc-last {
+/* what was done, and in which tool */
+.lp .uc-answer > .uc-last {
+  align-items: center;
   background: var(--lp-green-10);
   border-radius: var(--lp-r-m);
   display: grid;
-  gap: 4px 20px;
-  grid-template-columns: minmax(5.5em, auto) 1fr;
-  padding: 18px 20px;
+  gap: 12px;
+  grid-template-columns: auto minmax(0, 1fr);
+  padding: 14px 20px;
+}
+.lp .uc-last > .hs-mark {
+  height: 20px;
 }
 .lp .uc-last b {
-  font-size: var(--lp-text-lg);
   font-weight: 600;
-  letter-spacing: -0.015em;
   line-height: 1.3;
 }
 .lp .uc-todo {
@@ -1197,6 +1215,8 @@
 .lp .uc-todo > li::before {
   color: var(--lp-ink-80);
   content: counter(todo);
+  flex: none;
+  width: 0.7em; /* 1 is narrower than 2 */
 }
 .lp .uc-answer > a {
   color: var(--lp-text);
@@ -1491,244 +1511,291 @@
   .lp .uc-find b {
     font-size: 72px;
   }
-  /* as wide as the screen */
+  /* the example, as wide as the screen and never higher: its title, what you say, where it looked, a sentence, one
+     card, and what was done. The other jobs hold on one line */
   .lp .uc-chat {
     width: auto;
   }
   .lp .uc-sky {
     border-radius: 0;
-    padding: 48px 12px;
+    padding: 40px 12px;
+  }
+  .lp .uc-sky > h2 {
+    margin-inline: auto;
+    max-width: 10.5em; /* two lines on every page: the window is as high on all of them */
+  }
+  .lp .uc-sky > .uc-lede,
+  .lp .uc-type {
+    display: none;
   }
   .lp .uc-window {
+    --in: 16px;
+
     border-radius: var(--lp-r-lg);
+    grid-template-rows: minmax(448px, auto) auto; /* most answers are as high: the buttons stay where they are */
+    margin-top: 20px;
   }
   .lp .uc-turn {
-    padding: 16px 16px 8px;
+    gap: 14px;
+    padding: 16px var(--in) 0;
   }
-  .lp .uc-answer {
-    gap: 16px;
-  }
-  .lp .uc-answer > p {
-    font-size: 17px;
+  /* what you say is the widest thing in the window, and nothing under it is in bigger words */
+  .lp .uc-turn > .uc-said {
+    align-self: stretch;
+    font-size: var(--lp-text-md);
+    line-height: 1.35;
+    max-width: none;
+    padding: 10px 13px;
+    text-wrap: balance;
   }
   .lp .uc-picks {
-    padding: 8px 16px 0;
+    flex-wrap: nowrap;
+    margin: 0 var(--in) 0 calc(var(--in) - 4px); /* 4px: the ring around the first one */
+    mask-image: linear-gradient(to left, transparent, var(--lp-text) 36px);
+    overflow-x: auto;
+    padding: 14px 36px 16px 4px;
+    scrollbar-width: none;
+  }
+  .lp .uc-picks::-webkit-scrollbar {
+    display: none;
+  }
+  .lp .uc-picks li {
+    flex: none;
   }
   .lp .uc-picks button {
+    font-size: var(--uc-text);
     padding-inline: 13px;
   }
-  .lp .uc-type {
-    padding: 10px 16px 16px;
+  .lp .uc-answer {
+    align-content: start;
+    gap: 12px;
   }
-  /* the table stays one, its columns as wide as a short value */
-  .lp .uc-cross :is(th, td) {
-    padding-right: 6px;
+  .lp .uc-answer > p,
+  .lp .uc-todo > li {
+    font-size: var(--lp-text-md);
+    letter-spacing: -0.01em;
+    line-height: 1.4;
   }
-  .lp .uc-cross thead th {
-    font-size: var(--lp-text-sm);
-    text-wrap: wrap;
+  .lp .uc-how,
+  .lp .uc-how > ul {
+    font-size: var(--uc-text-low);
+    gap: 4px 14px;
   }
-  .lp .uc-cross {
-    --fewer: var(--lp-text-lg);
-    --many: var(--lp-text-2xlg);
+  /* a logo is closer to its own name than to the one before */
+  .lp .uc-how > p,
+  .lp .uc-how li {
+    gap: 5px;
   }
-  .lp .uc-cross thead .hs-mark {
+  .lp .uc-how > p {
+    flex-basis: 100%;
+  }
+  .lp .uc-how .uc-stack {
+    height: 18px;
+    margin-inline: -1px;
+    width: 18px;
+  }
+  .lp .uc-how .hs-mark {
+    height: 14px;
+    justify-content: center;
+    width: 16px;
+  }
+  .lp .uc-answer > .uc-last {
+    font-size: var(--uc-text);
+    gap: 10px;
+    grid-template-columns: 26px minmax(0, 1fr);
+    line-height: 1.3;
+    padding: 11px 13px;
+  }
+  .lp .uc-last > .hs-mark {
+    height: 17px;
+    justify-self: center;
+  }
+  /* no room for columns: the same rows on one card, each said in a sentence */
+  .lp :is(.uc-cross, .uc-rows) {
     display: none;
   }
-  .lp .uc-cross tbody :is(th, td) {
-    font-size: 14px;
-    height: 56px;
-    line-height: 1.25;
+  .lp .uc-told {
+    border: 1px solid var(--lp-ink-40);
+    border-radius: var(--lp-r-m);
+    display: grid;
+    overflow: hidden;
   }
-  .lp .uc-cross .uc-whom {
-    grid-template-columns: minmax(0, 1fr);
+  .lp .uc-told li {
+    align-items: center;
+    display: grid;
+    font-size: var(--uc-text);
+    gap: 1px 10px;
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    line-height: 1.35;
+    padding: 9px 12px;
   }
-  .lp .uc-cross .uc-whom > .hs-co {
-    display: none;
+  .lp .uc-told li + li {
+    border-top: 1px solid var(--lp-ink-40);
   }
+  .lp .uc-told .hs-co {
+    height: 26px;
+    width: 26px;
+  }
+  .lp .uc-told b {
+    font-size: var(--lp-text-md);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .lp .uc-told b + span {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+  .lp .uc-told p {
+    color: var(--lp-ink-90);
+    grid-column: 2 / -1;
+    text-wrap: pretty;
+  }
+  .lp .uc-told .uc-name {
+    white-space: nowrap;
+  }
+  .lp .uc-told p .hs-co {
+    display: inline-block;
+    height: 16px;
+    margin-right: 4px;
+    vertical-align: -3px;
+    width: 16px;
+  }
+  .lp .uc-told [data-lit] {
+    background: var(--lp-pink-10);
+  }
+  /* the share of them, over the words */
+  .lp .uc-signs {
+    gap: 6px;
+  }
+  .lp .uc-signs li {
+    align-content: center;
+    align-items: baseline;
+    border-radius: var(--lp-r-sm);
+    gap: 0;
+    grid-template-columns: 36px minmax(0, 1fr);
+    line-height: 1.3;
+    min-height: 54px;
+    padding: 7px 13px;
+  }
+  .lp :is(.uc-signs b, .uc-bars b, .uc-versus tbody td) {
+    font: 600 var(--uc-text) / 1.3 var(--lp-font-sans);
+    letter-spacing: -0.01em;
+  }
+  .lp .uc-signs li > span {
+    font-size: var(--lp-text-md);
+  }
+  .lp .uc-signs small {
+    font-size: var(--uc-text-low);
+    grid-column: 2;
+    line-height: 1.3;
+  }
+  /* the number at the end of the words, the bar under both */
   .lp .uc-bars {
-    gap: 16px;
+    gap: 14px;
   }
   .lp .uc-bars li {
-    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 7px 12px;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
   .lp .uc-bars li > span {
-    font-size: 17px;
+    font-size: var(--uc-text);
+  }
+  .lp .uc-bars .hs-co {
+    height: 22px;
+    width: 22px;
   }
   .lp .uc-bars b {
-    font-size: var(--lp-text-xlg);
-    gap: 10px;
+    display: contents;
   }
   .lp .uc-bars b::before {
-    height: 40px;
-  }
-  .lp .uc-versus :is(th, td) {
-    padding: 10px 12px;
-  }
-  .lp .uc-from > span {
-    font-size: 15px;
-    width: 100%;
+    border-radius: 6px;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    height: 12px;
+    width: calc(var(--share) * 100%);
   }
   .lp .uc-versus {
     border-spacing: 6px 0;
     margin-inline: -6px;
     width: calc(100% + 12px);
   }
-  .lp .uc-versus tbody th {
-    font-size: var(--lp-text-md);
+  .lp .uc-versus :is(th, td) {
+    height: 48px;
+    line-height: 1.2;
+    padding: 4px 10px 4px 0;
   }
-  .lp .uc-versus tbody td {
-    font-size: var(--lp-text-2xlg);
+  .lp .uc-versus tr > :nth-child(n + 2) {
+    padding-inline: 6px;
+    text-align: center;
+    width: 27%;
+  }
+  .lp .uc-versus thead tr > :nth-child(n) {
+    font-size: var(--uc-text-low);
+    height: auto;
+    padding-top: 10px;
+  }
+  .lp .uc-versus tbody th {
+    font-size: var(--uc-text);
+  }
+  .lp .uc-versus tbody tr:last-child > :nth-child(n + 2) {
+    padding-bottom: 8px;
+  }
+  .lp .uc-split {
+    padding-bottom: 26px;
   }
   .lp .uc-split svg {
-    height: 170px;
+    height: 146px;
   }
-  .lp .uc-split > :is(b, span) {
-    font-size: 14px;
+  .lp .uc-split > :is(b, span),
+  .lp .uc-split figcaption {
+    font-size: var(--uc-text-low);
   }
   .lp .uc-split > b + b {
     right: 53%;
-    top: 122px;
+    top: 104px;
   }
-  .lp .uc-split figcaption {
-    font-size: 14px;
-  }
-  /* a mark goes over its name, and a role over its company */
-  .lp .uc-rows :is(th, td) {
-    padding-right: 10px;
-  }
-  .lp .uc-rows thead th {
-    font-size: var(--lp-text-sm);
-  }
-  .lp .uc-rows tbody :is(th, td) {
-    font-size: 15px;
-    height: 68px;
-  }
-  .lp .uc-rows .uc-co {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .lp .uc-rows .uc-whom {
-    font-size: 14px;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .lp .uc-rows .uc-whom > .hs-co {
+  /* the messages, side by side: the next one shows at the edge */
+  .lp .uc-letters > p {
     display: none;
   }
-  .lp .uc-rows .hs-co {
-    height: 22px;
-    width: 22px;
-  }
-  .lp .uc-to {
+  .lp .uc-letters ul {
+    display: flex;
     gap: 8px;
+    mask-image: linear-gradient(to left, transparent, var(--lp-text) 36px);
+    overflow-x: auto;
+    padding-right: 40px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
   }
-  .lp .uc-to > .uc-arrow {
-    height: 16px;
-    width: 19px;
+  .lp .uc-letters ul::-webkit-scrollbar {
+    display: none;
   }
-  .lp .uc-rows:is([data-kind="moves"], [data-kind="links"]) thead th:nth-child(2),
-  .lp .uc-rows[data-kind="moves"] thead th:nth-child(3) {
-    padding-left: 27px;
+  .lp .uc-letters li:is([data-open], :not([data-open])) {
+    background: var(--lp-ink-20);
+    border-radius: var(--lp-r-m);
+    display: block;
+    flex: 0 0 100%;
+    padding: 12px 13px 13px;
+    scroll-snap-align: start;
   }
-  .lp .uc-rows[data-kind="links"] th:nth-child(3) {
-    width: 30%;
+  .lp .uc-letters li > .uc-whom {
+    display: flex;
+    font-size: var(--uc-text);
+    gap: 0 7px;
   }
-  .lp .uc-rows[data-kind="reps"] th:first-child {
-    width: 23%;
-  }
-  .lp .uc-rows[data-kind="reps"] th:nth-child(2) {
-    width: 21%;
-  }
-  .lp .uc-rows[data-kind="day"] th:first-child {
-    width: 19%;
-  }
-  .lp .uc-rows[data-kind="day"] th:nth-child(2) {
-    width: 23%;
-  }
-  .lp .uc-rows[data-kind="day"] th:nth-child(3) {
-    width: 30%;
-  }
-  .lp .uc-rows:is([data-kind="met"], [data-kind="teams"]) :is(th, td) {
-    padding-right: 4px;
-  }
-  .lp .uc-rows:is([data-kind="met"], [data-kind="teams"]) th:first-child {
-    width: 21%;
-  }
-  .lp .uc-rows[data-kind="met"] th:nth-child(2) {
-    width: 26%;
-  }
-  .lp .uc-tag {
-    border-radius: var(--lp-r-xsm);
-    font-size: 14px;
-    line-height: 1.2;
-    padding: 6px 8px;
-    white-space: normal;
-  }
-  .lp .uc-rows[data-kind="day"] tbody th,
-  .lp .uc-rows:is([data-kind="owed"], [data-kind="parts"], [data-kind="brings"]) tbody td:last-child {
-    font-size: var(--lp-text-lg);
-    white-space: nowrap;
-  }
-  .lp .uc-rows:is([data-kind="parts"], [data-kind="brings"]) th:nth-child(3) {
-    width: 28%;
-  }
-  .lp .uc-parts,
-  .lp .uc-all-of {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .lp .uc-parts > span {
-    width: auto;
-  }
-  .lp .uc-parts i {
-    border-radius: 4px;
-    height: 16px;
-    width: 15px;
-  }
-  .lp .uc-rows:is([data-kind="top"], [data-kind="said"]) :is(thead, tbody) tr > :first-child {
-    padding-left: 10px;
-  }
-  .lp .uc-letters > p {
-    gap: 4px;
-  }
-  .lp .uc-letters button {
-    padding: 8px 12px 8px 8px;
+  .lp .uc-letters .hs-co {
+    height: 26px;
+    margin-right: 3px;
+    width: 26px;
   }
   .lp .uc-letters blockquote {
-    border-radius: var(--lp-r-m);
-    font-size: 17px;
-    padding: 16px 18px 18px;
-  }
-  .lp .uc-story li {
-    grid-template-columns: minmax(0, 1fr) auto;
-    padding-block: 12px;
-  }
-  .lp .uc-story li > b {
-    font-size: 17px;
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-  .lp .uc-signs li {
-    gap: 0 10px;
-    grid-template-columns: 4em minmax(0, 1fr);
-    padding-block: 12px;
-    padding-inline: 14px;
-  }
-  .lp .uc-signs b {
-    font-size: var(--lp-text-3xlg);
-    grid-row: span 2;
-  }
-  .lp .uc-signs li > span {
-    font-size: 17px;
-  }
-  .lp .uc-last {
-    grid-template-columns: minmax(4em, auto) 1fr;
-    padding: 14px;
-  }
-  .lp .uc-last b {
-    font-size: 17px;
+    background: none;
+    border-radius: 0;
+    font-size: var(--uc-text);
+    line-height: 1.55;
+    margin-top: 8px;
+    padding: 0;
   }
   .lp .uc-share {
     --side: 176px;
@@ -1752,8 +1819,38 @@
     margin-top: 8px;
   }
 }
-/* the smallest phones: who went from one company to the other still fits in its card */
+/* small phones: a line still holds on one line */
+@media (max-width: 389px) {
+  .lp .uc-turn > .uc-said,
+  .lp .uc-answer > p,
+  .lp .uc-todo > li,
+  .lp .uc-told b,
+  .lp .uc-signs li > span {
+    font-size: var(--uc-text);
+  }
+  .lp .uc-answer > .uc-last,
+  .lp .uc-told li {
+    font-size: var(--uc-text-low);
+  }
+  .lp .uc-how > ul {
+    column-gap: 11px;
+  }
+  .lp .uc-how > p,
+  .lp .uc-how li {
+    gap: 4px;
+  }
+}
+/* the smallest phones: who went from one company to the other still fits in its card, and three names on one line */
 @media (max-width: 374px) {
+  .lp .uc-window {
+    --in: 14px;
+  }
+  .lp .uc-how,
+  .lp .uc-how > ul,
+  .lp .uc-told li,
+  .lp .uc-answer > .uc-last {
+    font-size: var(--lp-text-sm);
+  }
   .lp .uc-moves > :is(i, span) {
     width: 64px;
   }
@@ -1774,37 +1871,15 @@
     width: max-content;
   }
 }
-/* under 360 px every word of the chat stays in its own cell: the window gives up its margins, and the tables
-   are set a little tighter */
+/* under 360 px the window gives up its margins */
 @media (max-width: 359px) {
   .lp .uc-window {
+    --in: 12px;
+
     margin-inline: -6px;
   }
-  .lp :is(.uc-turn, .uc-picks, .uc-type) {
-    padding-inline: 12px;
-  }
-  .lp .uc-rows :is(th, td) {
-    padding-right: 6px;
-  }
-  .lp .uc-rows tbody :is(th, td),
-  .lp .uc-rows .uc-whom,
-  .lp .uc-cross tbody :is(th, td) {
+  .lp .uc-split figcaption {
     font-size: var(--lp-text-sm);
-  }
-  .lp .uc-rows:is([data-kind="owed"], [data-kind="parts"], [data-kind="brings"]) tbody td:last-child {
-    font-size: 15px;
-  }
-  .lp .uc-rows:is([data-kind="met"], [data-kind="teams"]) th:first-child {
-    width: 25%;
-  }
-  .lp .uc-cross tr > :last-child {
-    padding-left: 8px;
-  }
-}
-/* narrower than any phone, the page in a side panel: the same tables, a size smaller */
-@media (max-width: 319px) {
-  .lp .uc-answer table {
-    zoom: 0.88;
   }
 }
 @media (max-width: 319px) {

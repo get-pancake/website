@@ -48,9 +48,9 @@ export function SourceMark({ from, named, first }: { from: SourceId; named?: boo
 }
 
 /** What an agent reads for a job, each by its name, after the words of the sentence it ends */
-export function Reads({ of, className, busy, first, children }: { of: readonly SourceId[]; className: string; busy?: boolean; first?: boolean; children: ReactNode }) {
+export function Reads({ of, className, first, children }: { of: readonly SourceId[]; className: string; first?: boolean; children: ReactNode }) {
   return (
-    <p className={className} data-busy={busy ? "" : undefined}>
+    <p className={className}>
       <span>{children}</span>
       {of.map((from) => (
         <b key={from}>

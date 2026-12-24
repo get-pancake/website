@@ -1,6 +1,7 @@
 // The example on the use case pages (components/sections/warehouse/use-cases/asks.ts): four jobs that no other page
-// has, each with its own picture; its numbers are the same wherever they are said; no company is in a line to pick;
-// a typed line gets the nearest answer, and what it does not know, it says.
+// has, each with where it looked, its own picture and what was done; its numbers are the same wherever they are said;
+// a phone gets the rows of a table in words; no company is in a line to pick; a typed line gets the nearest answer,
+// and what it does not know, it says.
 const fs = require('node:fs');
 const path = require('node:path');
 const Module = require('node:module');
@@ -17,9 +18,10 @@ Module._resolveFilename = function (name, ...rest) {
   return resolve.call(this, name.startsWith('@/') ? path.join(root, name.slice(2)) : name, ...rest);
 };
 const { USE_CASE_PAGES } = require(path.join(root, 'components/sections/warehouse/use-cases/data.ts'));
-const { answerTo, figure, UNKNOWN } = require(path.join(root, 'components/sections/warehouse/use-cases/asks.ts'));
+const { answerTo, figure, inWords, readsOf, UNKNOWN } = require(path.join(root, 'components/sections/warehouse/use-cases/asks.ts'));
 const { jobOf } = require(path.join(root, 'components/sections/warehouse/use-cases.ts'));
 const { COMPANIES } = require(path.join(root, 'components/sections/warehouse/data.ts'));
+const { SOURCES } = require(path.join(root, 'components/sections/warehouse/Source.tsx'));
 
 const pageOf = (slug) => USE_CASE_PAGES.find((one) => one.slug === slug);
 const asksOf = (slug) => [...pageOf(slug).chat.asks, ...pageOf(slug).chat.more, ...pageOf(slug).roles];
@@ -77,12 +79,45 @@ test('its button has a few words, that no other button has, and what is typed th
     }
 });
 
+test('it answers as in any chat: where it looked, each tool by its name, then a sentence, then what was done, and where', () => {
+  for (const { slug, chat } of USE_CASE_PAGES)
+    for (const ask of chat.asks) {
+      const at = `${slug}: ${ask.q}`;
+      const reads = readsOf(ask);
+      assert.ok(reads.length === 2 || reads.length === 3, at);
+      assert.equal(new Set(reads).size, reads.length, at);
+      // their names hold on one line of a phone, and the sentence on two
+      const names = reads.map((from) => SOURCES[from].name).join(', ');
+      assert.ok(names.length <= 36, `${at}: ${names}`);
+      assert.ok(ask.say.length <= 81 && /[.:]$/.test(ask.say), `${at}: ${ask.say.length}`);
+      assert.ok(['hubspot', 'slack', 'lemlist'].includes(ask.last.in), at);
+      assert.ok(ask.last.text.length <= 36 && !/[.:]$/.test(ask.last.text), `${at}: ${ask.last.text}`);
+    }
+});
+
+test('a phone has no room for columns: each row is said in words, in one short sentence', () => {
+  const lines = USE_CASE_PAGES.flatMap(({ slug, chat }) =>
+    chat.asks.flatMap(({ rows, found = [] }) => [
+      ...(rows ? inWords(rows) : []).map((row) => ({ ...row, slug })),
+      ...found.map(({ name, who, why }) => ({ slug, lead: `${name}, ${who}`, words: [why] })),
+    ]),
+  );
+  assert.equal(lines.length, 57);
+  for (const { slug, lead, end = '', words } of lines) {
+    const said = words.map((one) => (typeof one === 'string' ? one : one.who)).join('');
+    const at = `${slug}: ${lead}: ${said}`;
+    assert.ok(said.length <= 42 && /^[A-Z“\d].*[.”]$/.test(said) && !/\.\.|undefined| {2}/.test(said), at);
+    // only a number is at the other end of the line: words all start on the same edge
+    assert.ok(!end || (/^[$\d]/.test(end) && lead.length + end.length <= 36), at);
+  }
+});
+
 test('there is little to read: a sentence, short values with their unit, and one line at the end', () => {
   for (const { slug } of USE_CASE_PAGES)
     for (const { q, say, found = [], letters, facts = [], last, signs, bars, rows, versus } of asksOf(slug)) {
       const at = `${slug}: ${q}`;
       assert.ok(say.length <= 125, `${at}: ${say.length}`);
-      if (last) assert.ok(last.text.length <= 48, `${at}: ${last.text}`);
+      if (last) assert.ok(last.text.length <= 60, `${at}: ${last.text}`);
       for (const { has, name } of found) for (const one of has) assert.ok(one.length <= 12 && !name.endsWith(one) && !/^\d+$/.test(one), `${at}: ${one}`);
       for (const { text } of facts) assert.ok(text.length <= 40, `${at}: ${text}`);
       for (const { draft, who } of letters?.found ?? []) {
@@ -93,34 +128,32 @@ test('there is little to read: a sentence, short values with their unit, and one
       for (const cell of rows ? rows.rows.flat() : []) if (typeof cell === 'string') assert.ok(cell.length <= 44, `${at}: ${cell}`);
       if (rows) assert.ok(rows.rows.length === 3 && rows.rows.every((row) => row.length === rows.heads.length), at);
       for (const list of [signs, bars, versus]) if (list) assert.equal(list.rows.length, 3, at);
-      // a table that shows three of them says how many there are, and the sentence has the same number
-      if (rows?.more) assert.match(say, new RegExp(`\\b${rows.more + rows.rows.length}\\b`), at);
       if (last) assert.doesNotMatch(`${say} ${last.text}`, /\bwas [0-9$]/, at);
     }
 });
 
 test('the numbers are the same wherever they are said', () => {
   for (const { slug, find, act } of USE_CASE_PAGES) {
-    for (const { q, say, cross, signs, bars, last } of asksOf(slug)) {
+    for (const { q, say, cross, signs, bars } of asksOf(slug)) {
       // each number is among the one before, and the sentence is about the last one
       if (cross) {
         falls([cross.many, ...cross.checks.map((check) => check.many)], slug);
         assert.equal(new Set(cross.checks.map(({ from }) => from)).size, 3, `${slug}: ${q}`);
-        assert.ok(say.startsWith(`${cross.checks[2].many} `), `${slug}: ${say}`);
+        assert.match(say, new RegExp(`\\b${cross.checks[2].many}\\b`), slug);
       }
       if (signs) {
         falls(signs.rows.map(({ share }) => share), slug);
         for (const { share, rest } of signs.rows) assert.ok(rest * 3 < share, `${slug}: ${share} and ${rest}`);
       }
       if (bars) falls(bars.rows.map(([, many]) => Number(many.replace(/[^\d.]/g, ''))), slug);
-      if (last) assert.match(last.when, /^(Today|Next|(Today|Tomorrow|\w+day), \d+ [ap]m)$/);
     }
     // the three moments, the top of the page and who to talk to say the same
     const { cross, found } = known(slug, 'who');
-    const { letters, say } = known(slug, 'write');
+    const { letters, say, last } = known(slug, 'write');
     assert.deepEqual(jobOf(slug).reads, cross.checks.map(({ from }) => from), slug);
     assert.deepEqual(letters.found.map(({ name, who }) => [name, who]), found.map(({ name, who }) => [name, who]), slug);
-    assert.ok(letters.at === 0 && say.startsWith(`${cross.checks[2].many} `), slug);
+    assert.ok(letters.at === 0 && /^I wrote |\. I wrote to each one:$/.test(say) && say.match(/\d+/)[0] === `${cross.checks[2].many}`, slug);
+    assert.match(last.text, new RegExp(`^(All ${cross.checks[2].many} are set for|lemlist sends them) \\w+ at \\d+ [ap]m$`), slug);
     if (slug === 'account-story') continue; // its three moments are about one account
     assert.equal(find.many, cross.checks[2].many, slug);
     assert.ok(find.of.includes(` ${figure(cross.many)} `), `${slug}: ${find.of}`);
@@ -129,11 +162,11 @@ test('the numbers are the same wherever they are said', () => {
   const sum = (slug, q) => asksOf(slug).find((ask) => ask.q === q).bars.rows.reduce((all, [, many]) => all + Number(many.replace(/[^\d.]/g, '')), 0);
   assert.equal(sum('fresh-tam', 'Clean up our list of target accounts.'), 147);
   assert.equal(sum('account-story', 'Rank what blocks our deals.'), 1200);
-  assert.equal(sum('bigger-plans', 'Rank customers by what they could still buy.'), 730);
-  // the ones after the first three brought as many as the third at most
+  assert.equal(sum('bigger-plans', 'Rank customers by what they could buy.'), 730);
+  // the ones who are not in the table brought as many as the last one in it at most
   const { say, rows } = asksOf('ambassadors').find(({ rows: one }) => one?.kind === 'brings');
   const brought = rows.rows.map((row) => row[1].all.length);
-  assert.ok(Number(say.match(/(\d+) new companies/)[1]) <= brought.reduce((all, one) => all + one, 0) + rows.more * brought[2]);
+  assert.ok(Number(say.match(/(\d+) new companies/)[1]) <= brought.reduce((all, one) => all + one, 0) + (parseInt(say, 10) - 3) * brought[2]);
   for (const { slug, roles } of USE_CASE_PAGES) for (const { say, tally } of roles) assert.ok(say.includes(tally[0]) && tally[1].length <= 26, `${slug}: ${tally.join(' ')}`);
 });
 
@@ -144,7 +177,7 @@ test('bad news is only about companies that are gone, and only on the page about
   const bad = asks.flatMap(({ found = [], letters, rows }) => [
     ...found.map(({ who }) => who),
     ...(letters?.found ?? []).map(({ who }) => who),
-    ...(rows?.kind === 'moves' ? rows.rows.map(([from]) => from.who) : []),
+    ...(rows?.kind === 'leaves' ? rows.rows.map(([from]) => from.who) : []),
     ...(rows && rows.lit !== undefined ? [rows.rows[rows.lit][0].who] : []),
   ]);
   assert.ok(bad.length >= 10);
@@ -155,47 +188,48 @@ test('bad news is only about companies that are gone, and only on the page about
 
 test('an answer says where each of its facts comes from', () => {
   for (const { slug } of USE_CASE_PAGES)
-    for (const { q, reads, facts = [], signs, versus, cross, letters } of asksOf(slug)) {
-      const from = [...facts, ...(signs?.rows ?? []), ...(versus?.rows ?? []), ...(cross?.checks ?? [])].map((one) => one.from);
-      for (const { draft } of letters?.found ?? []) from.push(...Array.from(draft.matchAll(/\|(\w+)\]/g), (one) => one[1]));
+    for (const ask of asksOf(slug)) {
+      const { q, facts = [], signs, versus, cross, letters } = ask;
+      const reads = readsOf(ask);
       assert.ok(reads.length >= 1, `${slug}: ${q}`);
-      for (const one of from) assert.ok(reads.includes(one), `${slug}: ${q}: ${one}`);
+      for (const { from } of [...facts, ...(signs?.rows ?? []), ...(versus?.rows ?? []), ...(cross?.checks ?? [])]) assert.ok(reads.includes(from), `${slug}: ${q}: ${from}`);
+      for (const { draft } of letters?.found ?? []) for (const [, from] of draft.matchAll(/\|(\w+)\]/g)) assert.ok(reads.includes(from), `${slug}: ${q}: ${from}: ${draft}`);
     }
 });
 
 test('a typed line gets the nearest answer', () => {
   const near = [
     ['churn-alerts', 'who might leave', 'who'],
-    ['churn-alerts', 'why do customers churn?', 'Compare the customers we lost and kept.'],
+    ['churn-alerts', 'why do customers churn?', 'Compare customers we lost and kept.'],
     ['churn-alerts', 'where did our champions go', 'Find every champion who just left.'],
     ['churn-alerts', 'which big account renews soon', 'Find big accounts that use us less.'],
-    ['warm-contacts', 'who came to our last meetup', 'Find event guests who use us and don’t pay.'],
+    ['warm-contacts', 'who came to our last meetup', 'Find event guests who use us for free.'],
     ['warm-contacts', 'which champions moved', 'Find where our champions work now.'],
     ['warm-contacts', 'who should I write to first', 'who'],
     ['fresh-tam', 'who can I call today', 'who'],
     ['fresh-tam', 'split accounts between reps', 'Give each rep their 20 best accounts.'],
     ['hot-accounts', 'who should I call first', 'who'],
-    ['hot-accounts', 'which deals did we lose', 'Reopen lost deals when the reason is gone.'],
+    ['hot-accounts', 'which deals did we lose', 'Reopen lost deals if the reason is gone.'],
     ['hot-accounts', 'prepare my next call', 'before'],
     ['account-story', 'catch me up', 'before'],
     ['account-story', 'what did we promise', 'List every promise we made on calls.'],
     ['account-story', 'will we hit the quarter', 'Check our forecast against our calls.'],
     ['bigger-plans', 'who should upgrade', 'who'],
     ['bigger-plans', 'write the offers', 'write'],
-    ['missing-roles', 'who can do an introduction', 'Find a warm intro to every decision maker.'],
+    ['missing-roles', 'who can do an introduction', 'Find an intro to every decision maker.'],
     ['ambassadors', 'who is my biggest fan', 'who'],
-    ['ambassadors', 'which users bring companies', 'Find the users who bring us new companies.'],
+    ['ambassadors', 'which users bring companies', 'Find the users who bring new companies.'],
     ['ambassadors', 'ask them for a g2 review', 'Find a reference for every open deal.'],
     ['warm-contacts', 'who signed up this month', 'who'],
-    ['market-upsell', 'who has a new vp', 'Match this week’s news with our customers.'],
+    ['market-upsell', 'who has a new vp', 'Match this week’s news with customers.'],
     ['missing-roles', 'my champion went quiet', 'Compare the deals we won and lost.'],
-    ['missing-roles', 'how do I get past procurement', 'Map who decides at our 300 top accounts.'],
+    ['missing-roles', 'how do I get past procurement', 'Map who decides at our top accounts.'],
     ['hot-accounts', 'what should I do on Monday', 'who'],
     ['account-story', 'which deals will slip', 'Check our forecast against our calls.'],
-    ['bigger-plans', 'which small accounts are at big companies', 'Find companies where several teams pay us.'],
+    ['bigger-plans', 'which small accounts are at big companies', 'Group the teams that pay us by company.'],
     ['bigger-plans', 'draft an email to the biggest one', 'write'],
     ['churn-alerts', 'what do I say to someone who wants to cancel', 'write'],
-    ['churn-alerts', 'why did we lose that one', 'Compare the customers we lost and kept.'],
+    ['churn-alerts', 'why did we lose that one', 'Compare customers we lost and kept.'],
   ];
   for (const [slug, typed, to] of near) {
     const one = answerTo(typed, asksOf(slug));

@@ -1,8 +1,22 @@
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 import { CompanyMark, SourceMark, SOURCES, type SourceId } from "../Source";
-import { figure, type Answer as Words, type Bars as Ranked, type Cell as Told, type Cross as Crossed, type Found, type Rows as Table, type Split as Lines, type Versus as Sides } from "./asks";
-import { Arrow, marked, Whom } from "./Drawings";
+import {
+  figure,
+  inWords,
+  overOf,
+  readsOf,
+  type Answer as Words,
+  type Bars as Ranked,
+  type Cell as Told,
+  type Cross as Crossed,
+  type Found,
+  type Rows as Table,
+  type Said,
+  type Split as Lines,
+  type Versus as Sides,
+} from "./asks";
+import { Arrow, marked, Stack, Whom } from "./Drawings";
 
 /** the tool that knows it, or the news it was in */
 const By = ({ from }: { from: SourceId }) => (
@@ -12,22 +26,63 @@ const By = ({ from }: { from: SourceId }) => (
   </small>
 );
 
-/** how many there are after these, and where it was read when no row says it */
-const Foot = ({ more, reads }: { more?: number; reads?: readonly SourceId[] }) => (
-  <p className="uc-from">
-    {more ? <span>and {more} more</span> : null}
-    {reads ? "From" : null}
-    {reads?.map((from) => (
-      <By key={from} from={from} />
+/** Where it looked, over the answer as in any chat: the warehouse, then each tool by its name. For as long as it reads
+ *  (`busy`), they come one after the other. The table of a crossing has the names itself, where there is room for it */
+function How({ of, busy }: { of: Words; busy?: boolean }) {
+  const reads = readsOf(of);
+  if (!reads.length) return null;
+  const over = overOf(of);
+  return (
+    <div className="uc-how" data-busy={busy ? "" : undefined} data-crossed={of.cross ? "" : undefined}>
+      <p>
+        <Stack />
+        {busy ? "Searching" : "Searched"} {over ? `${over} in Pancake` : "your Pancake warehouse"}
+      </p>
+      {of.facts ? null : (
+        <ul>
+          {reads.map((from) => (
+            <li key={from}>
+              <SourceMark from={from} named />
+              {SOURCES[from].name}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** The rows of a table on a phone, which has no room for columns: who it is about, then the rest as somebody says it */
+const InWords = ({ of }: { of: readonly Said[] }) => (
+  <ul className="uc-told">
+    {of.map(({ who, lead, end, words, lit }) => (
+      <li key={lead} data-lit={lit ? "" : undefined}>
+        <CompanyMark name={who} />
+        <b>{lead}</b>
+        {end ? <span>{end}</span> : null}
+        <p>
+          {words.map((one) =>
+            typeof one === "string" ? (
+              one
+            ) : (
+              <span key={one.who} className="uc-name">
+                <CompanyMark name={one.who} />
+                {one.who}
+              </span>
+            ),
+          )}
+        </p>
+      </li>
     ))}
-  </p>
+  </ul>
 );
 
 /**
- * Who to talk to, as a table: everyone you have, then one check after the other, each in another tool, with how
- * many are left after it. Under each check, what it knows about the first ones who are left, in one short value.
+ * Who to talk to, as a table: a column for each check, each in another tool, with how many are left after it. Everyone
+ * they were found among is counted over the answer (How). Under each check, what it knows about the first ones who are
+ * left, in one short value.
  */
-const Cross = ({ of: { many, what, checks }, found }: { of: Crossed; found: readonly Found[] }) => (
+const Cross = ({ of: { checks }, found }: { of: Crossed; found: readonly Found[] }) => (
   <table className="uc-cross">
     <colgroup>
       <col />
@@ -35,9 +90,7 @@ const Cross = ({ of: { many, what, checks }, found }: { of: Crossed; found: read
     </colgroup>
     <thead>
       <tr>
-        <th scope="col">
-          <b>{figure(many)}</b> {what}
-        </th>
+        <td />
         {checks.map(({ from, many: still, text }) => (
           <th key={text} scope="col">
             <b>{figure(still)}</b> {text}
@@ -109,12 +162,9 @@ const Versus = ({ of: { heads, rows } }: { of: Sides }) => (
       </tr>
     </thead>
     <tbody>
-      {rows.map(({ text, has, from }) => (
+      {rows.map(({ text, has }) => (
         <tr key={text}>
-          <th scope="row">
-            {text}
-            <By from={from} />
-          </th>
+          <th scope="row">{text}</th>
           {has.map((one, i) => (
             <td key={heads[i]}>{one}</td>
           ))}
@@ -209,7 +259,7 @@ const Rows = ({ of: { kind, heads, rows, lit } }: { of: Table }) => (
           {row.map((one, i) =>
             i ? (
               <td key={i}>
-                {kind === "moves" || (kind === "links" && i === 1) ? (
+                {kind === "moves" || kind === "leaves" || ((kind === "links" || kind === "vouches") && i === 1) ? (
                   <span className="uc-to">
                     <Arrow />
                     <Cell of={one} />
@@ -234,9 +284,18 @@ const Rows = ({ of: { kind, heads, rows, lit } }: { of: Table }) => (
   </table>
 );
 
-/** A message for each of them: one is open, the others a click away */
+/** A message for each of them: one is open, the others a click away. On a phone they are side by side (`strip`), and a
+ *  finger goes from one to the next, or the arrows of a keyboard */
 function Letters({ of: { found, at } }: { of: NonNullable<Words["letters"]> }) {
   const [open, setOpen] = useState(at);
+  const [strip, setStrip] = useState(false);
+  useEffect(() => {
+    const phone = window.matchMedia("(max-width: 767px)");
+    const set = () => setStrip(phone.matches);
+    set();
+    phone.addEventListener("change", set);
+    return () => phone.removeEventListener("change", set);
+  }, []);
   return (
     <div className="uc-letters">
       <p>
@@ -246,24 +305,48 @@ function Letters({ of: { found, at } }: { of: NonNullable<Words["letters"]> }) {
           </button>
         ))}
       </p>
-      <blockquote>{marked(found[open].draft)}</blockquote>
+      <ul tabIndex={strip ? 0 : undefined}>
+        {found.map(({ name, who, draft }, i) => (
+          <li key={`${name} ${who}`} data-open={i === open ? "" : undefined}>
+            <Whom name={name} who={who} />
+            <blockquote>{marked(draft)}</blockquote>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
-/** What your agent answers in the chat: a sentence, one picture under it, and at most one line that sums it up */
-export function Answer({ of: { say, reads, cross, found, signs, bars, versus, split, rows, letters, about, facts, last, steps, link } }: { of: Words }) {
-  const more = rows?.more ?? bars?.more ?? (cross && found && found.length > 1 ? cross.checks[2].many - found.length : 0);
-  const read = signs || bars || split || rows || letters ? reads : undefined;
+/** What your agent answers in the chat: where it looked, a sentence, one picture under it, then what was done, and in
+ *  which tool. For as long as it reads (`busy`), only where it looks */
+export function Answer({ of, busy }: { of: Words; busy?: boolean }) {
+  const { say, cross, found, signs, bars, versus, split, rows, letters, about, facts, last, steps, link } = of;
+  if (busy)
+    return (
+      <div className="uc-answer">
+        <How of={of} busy />
+      </div>
+    );
   return (
     <div className="uc-answer">
+      <How of={of} />
       <p>{say}</p>
-      {cross && found ? <Cross of={cross} found={found} /> : null}
+      {cross && found ? (
+        <>
+          <Cross of={cross} found={found} />
+          <InWords of={found.map(({ name, who, has, why }) => ({ who, lead: `${name}, ${who}`, words: [why ?? `${has.join(", ")}.`] }))} />
+        </>
+      ) : null}
       {signs ? <Signs of={signs} /> : null}
       {bars ? <Bars of={bars} /> : null}
       {versus ? <Versus of={versus} /> : null}
       {split ? <Split of={split} /> : null}
-      {rows ? <Rows of={rows} /> : null}
+      {rows ? (
+        <>
+          <Rows of={rows} />
+          <InWords of={inWords(rows)} />
+        </>
+      ) : null}
       {letters ? <Letters of={letters} /> : null}
       {facts && about ? (
         <div className="uc-story">
@@ -285,10 +368,9 @@ export function Answer({ of: { say, reads, cross, found, signs, bars, versus, sp
           ))}
         </ol>
       ) : null}
-      {more || read ? <Foot more={more} reads={read} /> : null}
       {last ? (
         <p className="uc-last">
-          <span>{last.when}</span>
+          <SourceMark from={last.in} />
           <b>{last.text}</b>
         </p>
       ) : null}
