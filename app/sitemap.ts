@@ -116,7 +116,8 @@ const STATIC_PAGES: { path: string; updated: string; priority: number }[] = [
   { path: "/octave-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
   { path: "/alta-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
   // data, cold email and outreach tools, new on 2026-11-10 (each page's own `modified`)
-  { path: "/clay-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
+  // 2026-12-24: rewritten against Clay Audiences
+  { path: "/clay-vs-pancake", updated: "2026-12-24", priority: 0.8 },
   { path: "/apollo-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
   { path: "/zoominfo-vs-pancake", updated: "2026-12-14", priority: 0.8 },
   { path: "/instantly-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },

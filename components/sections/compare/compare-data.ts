@@ -28,7 +28,7 @@ export type CompareEntry = {
 };
 
 export const COMPARISONS: readonly CompareEntry[] = [
-  { slug: "clay-vs-pancake", competitor: "Clay", group: "Data and platforms", line: "Enrich a list without rebuilding the account history." },
+  { slug: "clay-vs-pancake", competitor: "Clay", group: "Data and platforms", line: "Clay Audiences reads your warehouse. Pancake is one." },
   { slug: "apollo-vs-pancake", competitor: "Apollo", group: "Data and platforms", line: "See which contacts already have a relationship with you." },
   { slug: "zoominfo-vs-pancake", competitor: "ZoomInfo", group: "Data and platforms", line: "Compare GTM One’s workspace with a managed revenue warehouse." },
   { slug: "origami-vs-pancake", competitor: "Origami", group: "Research and signals", line: "Keep the research when the next list arrives." },

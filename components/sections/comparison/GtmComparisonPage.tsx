@@ -153,7 +153,7 @@ function ComparisonCell({ cell }: { cell: ComparisonCellData }) {
  * components/sections/compare/compare-data.ts, or a competitor name or heroLede changed here and
  * not there, fails the build (the pages are static, so this runs at prerender) with the fix.
  */
-function hubEntry(config: GtmComparisonConfig) {
+export function hubEntry(config: Pick<GtmComparisonConfig, "slug" | "competitor" | "heroLede">) {
   const entry = compareEntry(config.slug);
   if (!entry || entry.competitor !== config.competitor || entry.line !== config.heroLede) {
     throw new Error(
@@ -164,28 +164,21 @@ function hubEntry(config: GtmComparisonConfig) {
   return entry;
 }
 
-/** Keep the original URLs. The guide and its structured data describe each tool’s role. */
-export function GtmComparisonPage({ config }: { config: GtmComparisonConfig }) {
-  const entry = hubEntry(config);
-  const canonicalUrl = `${SITE_ORIGIN}/${config.slug}`;
-  const pageName = compareName(entry);
-  // the rows where Pancake has an answer; the competitor's column is read as plain text
-  const tableRows = config.rows.filter((row) => row.pancake.mark !== "no");
-  // the questions that list what the other tool does better ("What does Clay do that Pancake
-  // doesn't?", "Is Lemlist better for …") stay off the page and out of the FAQPage data
-  const faqs = config.faqs.filter(
-    (f) => !f.q.includes(" do that Pancake doesn") && !f.q.startsWith(`Is ${config.competitor} better`),
-  );
-  const dateModified = config.modified && config.modified > PAGE_MODIFIED ? config.modified : PAGE_MODIFIED;
-  // "More comparisons": the other pages of this page's /compare group, minus the ones its own
-  // "Keep reading" line already links.
-  const moreComparisons = compareSiblings(config.slug).filter(
-    (c) => !config.related.some((link) => link.href === comparePath(c)),
-  );
+/** The structured data of a comparison page: what it is, where it sits and its questions, word for word. */
+export function comparisonJsonLd({ slug, competitor, description, modified, faqs }: {
+  slug: string;
+  competitor: string;
+  description: string;
+  modified?: string;
+  faqs: readonly { q: string; a: string }[];
+}) {
+  const canonicalUrl = `${SITE_ORIGIN}/${slug}`;
+  const pageName = `${competitor} and Pancake`;
+  const dateModified = modified && modified > PAGE_MODIFIED ? modified : PAGE_MODIFIED;
   // One @graph: WebPage (with an @id) + BreadcrumbList (Pancake > Comparisons > this page; the
   // /compare hub, 2026-10-07) + FAQPage. Organization and WebSite come from the root layout;
   // the WebSite reference keeps name + url inline for parsers that don't resolve @id.
-  const jsonLd = {
+  return {
     "@context": "https://schema.org",
     "@graph": [
       {
@@ -193,14 +186,14 @@ export function GtmComparisonPage({ config }: { config: GtmComparisonConfig }) {
         "@id": `${canonicalUrl}#webpage`,
         name: pageName,
         url: canonicalUrl,
-        description: config.heroSummary,
+        description: description,
         inLanguage: "en-US",
         dateModified,
         isPartOf: { "@type": "WebSite", "@id": `${SITE_ORIGIN}/#website`, name: "Pancake", url: SITE_ORIGIN },
         breadcrumb: { "@id": `${canonicalUrl}#breadcrumb` },
         author: { "@type": "Person", name: "François de Fitte" },
         about: [
-          { "@type": "Thing", name: config.competitor },
+          { "@type": "Thing", name: competitor },
           { "@type": "Thing", name: "Pancake" },
         ],
       },
@@ -225,6 +218,25 @@ export function GtmComparisonPage({ config }: { config: GtmComparisonConfig }) {
       },
     ],
   };
+}
+
+/** Keep the original URLs. The guide and its structured data describe each tool’s role. */
+export function GtmComparisonPage({ config }: { config: GtmComparisonConfig }) {
+  const entry = hubEntry(config);
+  const pageName = compareName(entry);
+  // the rows where Pancake has an answer; the competitor's column is read as plain text
+  const tableRows = config.rows.filter((row) => row.pancake.mark !== "no");
+  // the questions that list what the other tool does better ("What does Clay do that Pancake
+  // doesn't?", "Is Lemlist better for …") stay off the page and out of the FAQPage data
+  const faqs = config.faqs.filter(
+    (f) => !f.q.includes(" do that Pancake doesn") && !f.q.startsWith(`Is ${config.competitor} better`),
+  );
+  // "More comparisons": the other pages of this page's /compare group, minus the ones its own
+  // "Keep reading" line already links.
+  const moreComparisons = compareSiblings(config.slug).filter(
+    (c) => !config.related.some((link) => link.href === comparePath(c)),
+  );
+  const jsonLd = comparisonJsonLd({ slug: config.slug, competitor: config.competitor, description: config.heroSummary, modified: config.modified, faqs });
 
   return (
     <main className="lp lp-vx lp-guide lp-search lp-cmp">
