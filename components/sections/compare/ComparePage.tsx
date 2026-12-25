@@ -10,6 +10,9 @@ import { LpNav } from "@/components/sections/landing-v3/LpNav";
 import { BlockHead, Rows } from "@/components/sections/warehouse/Rows";
 import { serializeJsonLd } from "@/lib/json-ld";
 
+/** the address its links have had since it was published */
+const TABLE_ID = "side-by-side";
+
 /**
  * Build vs. buy: Claude with one connector per tool, a database of your own, the three side by side, the
  * questions, then the list of tools. The top, the table and the questions are those of the page of each tool
@@ -22,7 +25,7 @@ export function ComparePage() {
       {/* --lp-fit for the CTA slivers (iOS cqw-in-trig workaround) */}
       <LpFitVars />
       <LpNav />
-      <CompareHero name={COMPARE_HUB.name} title={COMPARE_HUB.h1} lede={COMPARE_HUB.lede} />
+      <CompareHero name={COMPARE_HUB.name} title={COMPARE_HUB.h1} lede={COMPARE_HUB.lede} tableId={TABLE_ID} />
       <section className="vx-sec" aria-labelledby="cmp-connectors-title">
         <div className="vx-col">
           <BlockHead id="cmp-connectors-title" title={COMPARE_CONNECTORS.h2} line={COMPARE_CONNECTORS.line} />
@@ -30,7 +33,7 @@ export function ComparePage() {
         </div>
       </section>
       <Rows rows={COMPARE_ROWS} />
-      <CompareTable title={COMPARE_TABLE.h2} others={COMPARE_TABLE.others} rows={COMPARE_TABLE.rows} />
+      <CompareTable id={TABLE_ID} title={COMPARE_TABLE.h2} others={COMPARE_TABLE.others} rows={COMPARE_TABLE.rows} />
       <CompareFaq title={COMPARE_FAQ.h2} items={COMPARE_FAQ.items} />
       <CompareHubGrid />
       <LpCta title={COMPARE_CLOSING.title} body={COMPARE_CLOSING.body} />

@@ -12,11 +12,11 @@ import { DEMO_PAGE_PATH } from "@/lib/booking";
  * table and the questions. The styles are comparison/comparison.css (.lp-cmp).
  */
 
-/** the address the links to the table have had since the first comparison page */
+/** the address of the table on the page of each tool, since the first one. Build vs. buy has its own. */
 const TABLE_ID = "vvp-compare";
 
 /** The page's name over its title, one sentence, two buttons and the site's own scene. A title in several sentences gives each one its line. */
-export function CompareHero({ name, title, lede }: { name: string; title: string | readonly string[]; lede: string }) {
+export function CompareHero({ name, title, lede, tableId = TABLE_ID }: { name: string; title: string | readonly string[]; lede: string; tableId?: string }) {
   return (
     <section id="main-content" tabIndex={-1} className="vx-hero gd-hero gd-hero--art" aria-labelledby="cmp-title">
       <div className="vx-col">
@@ -33,7 +33,7 @@ export function CompareHero({ name, title, lede }: { name: string; title: string
             <LpFxLink href={DEMO_PAGE_PATH} className="lp-btn--demo" data-analytics-id="call_compare_hero">
               {COMPARE_HUB.demo}
             </LpFxLink>
-            <LpFxLink href={`#${TABLE_ID}`} className="lp-btn--tinted lp-btn--demo">
+            <LpFxLink href={`#${tableId}`} className="lp-btn--tinted lp-btn--demo">
               {COMPARE_HUB.table}
             </LpFxLink>
           </div>
@@ -49,9 +49,9 @@ export type PancakeCell = { text: string; link?: { href: string; label: string }
 export type CompareRow = { feature: string; others: readonly string[]; pancake: PancakeCell };
 
 /** Pancake's column is the last one. On phones a row's name goes over its values, which stay side by side. */
-export function CompareTable({ title, others, rows }: { title: string; others: readonly string[]; rows: readonly CompareRow[] }) {
+export function CompareTable({ title, others, rows, id = TABLE_ID }: { title: string; others: readonly string[]; rows: readonly CompareRow[]; id?: string }) {
   return (
-    <section id={TABLE_ID} className="vx-sec cmp-table-sec" aria-labelledby="cmp-table-title">
+    <section id={id} className="vx-sec cmp-table-sec" aria-labelledby="cmp-table-title">
       <div className="vx-col">
         <BlockHead id="cmp-table-title" title={title} />
         <div className="cmp-table-wrap" data-others={others.length}>
