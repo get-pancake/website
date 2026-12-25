@@ -118,6 +118,7 @@
   text-decoration: underline;
   text-decoration-color: var(--lp-stroke);
   text-underline-offset: 0.2em;
+  white-space: nowrap;
 }
 
 @media (hover: hover) {

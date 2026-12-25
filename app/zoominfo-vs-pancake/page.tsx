@@ -6,7 +6,8 @@ import { PANCAKE, REOPENED, difference, prices } from "@/components/sections/com
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 
 // ZoomInfo facts read on its own pages on 2026-12-24 and 25:
-// - zoominfo.com/gtm-one: a workspace for every team; gtm.ai: the same data over MCP, a command line and an API;
+// - zoominfo.com/gtm-one: a workspace for every team; gtm.ai: the same data over MCP, a command line and an API,
+//   joined with the calls, emails, meetings and CRM;
 // - zoominfo.com/gtm-context-graph: its data, the CRM, conversations, intent and behavioral signals on one account;
 // - zoominfo.com/pricing: Starter $3K and Pro $10K a year, Enterprise custom, unlimited users, two kinds of credits.
 const description = "ZoomInfo sells data on companies and people, and a workspace to use it. Pancake connects your own tools, so your agent knows which company to call, and why.";
@@ -43,7 +44,7 @@ const config: VersusConfig = {
     },
     {
       title: "See more than your CRM",
-      line: "ZoomInfo joins its data with your CRM and your calls. Pancake connects product, billing, support and events too, and matches the records for you.",
+      line: "ZoomInfo joins its data with your CRM, calls and emails. Pancake connects product, billing, support and events too, and matches the records for you.",
       picture: "truth",
     },
     {
@@ -55,7 +56,7 @@ const config: VersusConfig = {
   rows: [
     { feature: "What it’s for", theirs: "Knowing the market", pancake: PANCAKE.talk },
     { feature: "Where it starts", theirs: "Its data on 100M companies", pancake: PANCAKE.start },
-    { feature: "Your own data", theirs: "Your CRM and your calls", pancake: { text: "Every tool you connect" } },
+    { feature: "Your own data", theirs: "Your CRM, calls and emails", pancake: { text: "Every tool you connect" } },
     { feature: "Market data", theirs: "Its own", pancake: PANCAKE.data },
     { feature: "Where your data lives", theirs: "In ZoomInfo", pancake: PANCAKE.home },
     { feature: "Price", theirs: "From $3,000 a year", pancake: PANCAKE.price },
@@ -67,7 +68,7 @@ const config: VersusConfig = {
     ),
     {
       q: "Does ZoomInfo match its data with our CRM?",
-      a: "Yes. Its GTM Context Graph links ZoomInfo’s data with your CRM records, your calls and buying signals. Pancake starts from your side: product usage, billing, support and events sit next to the CRM, on one account, with their full history.",
+      a: "Yes. Its GTM Context Graph links ZoomInfo’s data with your CRM, your calls, your emails and buying signals. Pancake starts from your side: product usage, billing, support and events sit next to the CRM, on one account, with their full history.",
     },
     {
       q: "Do we need GTM One to use ZoomInfo in Claude?",
