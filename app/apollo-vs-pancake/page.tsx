@@ -3,10 +3,9 @@ import type { Metadata } from "next";
 import {
   comparisonViewport,
   GtmComparisonPage,
-  PANCAKE_PRICE,
   type GtmComparisonConfig,
 } from "@/components/sections/comparison/GtmComparisonPage";
-import { OFFER_LINES } from "@/lib/offer";
+import { CONNECTS, PANCAKE, asked, fitsOf } from "@/components/sections/comparison/pancake-side";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 import { social } from "@/lib/social-meta";
 
@@ -31,41 +30,35 @@ export const metadata: Metadata = {
 const config: GtmComparisonConfig = {
   slug: "apollo-vs-pancake",
   competitor: "Apollo",
-  modified: "2026-12-14",
   factsReviewed: "November 10, 2026",
-  heroLede: "See which contacts already have a relationship with you.",
-  heroSummary: description,
-  pitch: { title: "Which contacts does your team already know?", lede: description },
-  differencesLede: "Start with the decision your team wants to make. Then decide who will maintain the data behind it.",
-  differences: [
-    { n: "01", title: "What Apollo does", body: "Find sales leaders at target companies in Apollo’s contact database." },
-    { n: "02", title: "What your team needs", body: "Check whether another rep owns the deal or someone at the company has tried the product." },
-    { n: "03", title: "What to ask Pancake", body: "“Which accounts have an active trial and no open deal?”" },
-  ],
+  title: "See which contacts already have a relationship with you",
+  lede: description,
+  fits: fitsOf(
+    "Apollo",
+    "Find sales leaders at target companies in Apollo’s contact database.",
+    "Check whether another rep owns the deal or someone at the company has tried the product.",
+    "Your agent finds the accounts with an active trial and no open deal.",
+  ),
   rows: [
-    { feature: "Core job", competitor: { text: "A contact database and sales engagement for reps", mark: "yes" }, pancake: { text: "A revenue data warehouse that matches records and applies your sales rules", mark: "yes" } },
-    { feature: "How you start", competitor: { text: "Reps filter the database and build sequences" }, pancake: { text: "Book a demo to map the workflow and data sources", mark: "yes" } },
-    { feature: "Pricing", competitor: { text: "Free plan, then $49 to $119 per seat a month, billed annually" }, pancake: PANCAKE_PRICE },
-    { feature: "Contact data", competitor: { text: "240M+ contacts, 30M+ accounts", mark: "yes" }, pancake: { text: "50+ data providers; every lead checked against your ICP", mark: "yes" } },
-    { feature: "Outreach", competitor: { text: "Email sequences and a dialer", mark: "yes" }, pancake: { text: "A personal message for each lead, from your own account", mark: "yes" } },
-    { feature: "Email and calling", competitor: { text: "Deliverability suite, email warmup and a dialer", mark: "yes" }, pancake: { text: "No email, no calls", mark: "no" } },
-    { feature: "CRM", competitor: { text: "CRM integrations, including Salesforce and HubSpot", mark: "yes" }, pancake: { text: "No sync: a one-way export to HubSpot, Attio, Pipedrive and others", mark: "no" } },
-    { feature: "AI agents", competitor: { text: "Apollo MCP; works from Claude and ChatGPT", mark: "yes" }, pancake: { text: "Claude, Claude Code, ChatGPT and Codex, with a browser sign-in", mark: "yes" } },
-    { feature: "Best for", competitor: { text: "Sales teams with reps, mailboxes and a CRM" }, pancake: { text: "Revenue teams that want a shared account history without maintaining the warehouse" } },
+    { feature: "Core job", tool: "A contact database and sales engagement for reps", pancake: PANCAKE.job },
+    { feature: "How you start", tool: "Reps filter the database and build sequences", pancake: PANCAKE.start },
+    { feature: "Data", tool: "240M+ contacts, 30M+ accounts", pancake: PANCAKE.data },
+    { feature: "CRM", tool: "CRM integrations, including Salesforce and HubSpot", pancake: PANCAKE.crm },
+    { feature: "AI agents", tool: "Apollo MCP; works from Claude and ChatGPT", pancake: PANCAKE.agents },
+    { feature: "Seats", tool: "Billed per seat", pancake: PANCAKE.seats },
+    { feature: "Pricing", tool: "Free plan, then $49 to $119 per seat a month, billed annually", pancake: PANCAKE.price },
+    { feature: "Best for", tool: "Sales teams with reps, mailboxes and a CRM", pancake: PANCAKE.bestFor },
   ],
-  closingTitle: "See it with your stack",
-  closingLede: "Bring a question about your accounts. We’ll show you which data and rules you need to answer it.",
   faqs: [
-    { q: "What roles do Apollo and Pancake play?", a: description },
-    { q: "Do we have to build our own warehouse?", a: "Pancake builds and maintains the company and contact tables. Your team defines which accounts matter, which to skip and who should follow up. We scope custom connectors and direct warehouse access separately." },
-    { q: "How does pricing compare?", a: `As of November 2026, Apollo has a Free plan, then Basic at $49, Professional at $79 and Organization at $119 per seat a month, billed annually. Basic and Professional cost $65 and $99 billed monthly. ${OFFER_LINES.sentence}` },
-    { q: "Do both work from Claude?", a: "Yes. Apollo says it works where you work, in Claude and ChatGPT, and it has an MCP. Pancake connects to Claude, Claude Code, ChatGPT and Codex with a browser sign-in and no API key. Ask for a Play in the chat, and Pancake builds it." },
+    asked.difference("Apollo", description),
+    asked.warehouse,
+    asked.pricing("As of November 2026, Apollo has a Free plan, then Basic at $49, Professional at $79 and Organization at $119 per seat a month, billed annually. Basic and Professional cost $65 and $99 billed monthly."),
+    { q: "Do both work from Claude?", a: `Yes. Apollo says it works where you work, in Claude and ChatGPT, and it has an MCP. ${CONNECTS}` },
   ],
   related: [
     { href: "/blog/mcp-for-sales", label: "MCP for sales" },
     { href: "/clay-vs-pancake", label: "Clay and Pancake" },
     { href: "/zoominfo-vs-pancake", label: "ZoomInfo and Pancake" },
-    { href: "/", label: "how Pancake works" },
   ],
   sources: [
     { href: "https://www.apollo.io/", label: "Apollo product page (November 2026)" },

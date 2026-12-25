@@ -3,10 +3,9 @@ import type { Metadata } from "next";
 import {
   comparisonViewport,
   GtmComparisonPage,
-  PANCAKE_PRICE,
   type GtmComparisonConfig,
 } from "@/components/sections/comparison/GtmComparisonPage";
-import { OFFER_LINES } from "@/lib/offer";
+import { CONNECTS, PANCAKE, asked, fitsOf } from "@/components/sections/comparison/pancake-side";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 import { social } from "@/lib/social-meta";
 
@@ -14,8 +13,7 @@ import { social } from "@/lib/social-meta";
 // Growth $79 per sender, Agency $999 for 25 senders, Unlimited $2,999, capped at 300 senders
 // under its fair-use policy).
 // Re-check both pages before moving `factsReviewed`, and again within 90 days.
-// HeyReach names the network it automates on every line; this page never does, and stays at
-// the level of what the tool does: senders, lists, an inbox, steps with conditions.
+// HeyReach names the network it automates on every line; this page never does.
 const title = "HeyReach and Pancake | Where each fits in your stack";
 const description = "HeyReach coordinates outreach across multiple senders. Pancake matches contacts to accounts and shows the history a team needs to choose the right owner.";
 
@@ -33,43 +31,34 @@ export const metadata: Metadata = {
 const config: GtmComparisonConfig = {
   slug: "heyreach-vs-pancake",
   competitor: "HeyReach",
-  modified: "2026-12-14",
   factsReviewed: "November 10, 2026",
-  heroLede: "Check ownership before assigning a sender.",
-  heroSummary: description,
-  pitch: { title: "Who already knows this buyer?", lede: description },
-  differencesLede: "Start with the decision your team wants to make. Then decide who will maintain the data behind it.",
-  differences: [
-    { n: "01", title: "What HeyReach does", body: "Manage sending accounts, campaign rotation and replies in one inbox." },
-    { n: "02", title: "What your team needs", body: "Look for past conversations and the owner of any open deal at the company." },
-    { n: "03", title: "What to ask Pancake", body: "“Which people on this list have already talked to a rep?”" },
-  ],
+  title: "Check ownership before assigning a sender",
+  lede: description,
+  fits: fitsOf(
+    "HeyReach",
+    "Manage sending accounts, campaign rotation and replies in one inbox.",
+    "Look for past conversations and the owner of any open deal at the company.",
+    "Your agent spots the people on the list who already talked to a rep.",
+  ),
   rows: [
-    { feature: "Core job", competitor: { text: "Outreach automation across many senders", mark: "yes" }, pancake: { text: "A revenue data warehouse that matches records and applies your sales rules", mark: "yes" } },
-    { feature: "Where leads come from", competitor: { text: "Lists you import from Clay, HubSpot, RB2B and other tools" }, pancake: { text: "A search across 50+ data providers", mark: "yes" } },
-    { feature: "Qualification", competitor: { text: "You import leads already qualified" }, pancake: { text: "Every lead checked against your ICP", mark: "yes" } },
-    { feature: "Messages", competitor: { text: "Sequences of steps, with conditions", mark: "yes" }, pancake: { text: "A personal message for each lead, in your voice", mark: "yes" } },
-    { feature: "Senders", competitor: { text: "Auto-rotation; unlimited senders on the top plan", mark: "yes" }, pancake: { text: "A Play sends from one account or rotates across up to ten", mark: "yes" } },
-    { feature: "Replies", competitor: { text: "One unified inbox for every sender", mark: "yes" }, pancake: { text: "A reply stops the sequence", mark: "yes" } },
-    { feature: "Email", competitor: { text: "Through Instantly and Smartlead integrations; finds verified emails", mark: "yes" }, pancake: { text: "No email outreach; finds a lead's work email on demand" } },
-    { feature: "CRM", competitor: { text: "HubSpot sync", mark: "yes" }, pancake: { text: "No sync: a one-way export to HubSpot, Attio, Pipedrive and others", mark: "no" } },
-    { feature: "AI agents", competitor: { text: "MCP server, CLI and API", mark: "yes" }, pancake: { text: "Claude, Claude Code, ChatGPT and Codex, with a browser sign-in", mark: "yes" } },
-    { feature: "Pricing", competitor: { text: "$79 a month per sender; $999 for 25 senders; $2,999 unlimited" }, pancake: PANCAKE_PRICE },
-    { feature: "Best for", competitor: { text: "Agencies and sales teams with many senders and their own lists" }, pancake: { text: "Revenue teams that want a shared account history without maintaining the warehouse" } },
+    { feature: "Core job", tool: "Outreach automation across many senders", pancake: PANCAKE.job },
+    { feature: "Data", tool: "Lists you import from Clay, HubSpot, RB2B and other tools", pancake: PANCAKE.data },
+    { feature: "Qualification", tool: "You import leads already qualified", pancake: PANCAKE.rules },
+    { feature: "CRM", tool: "HubSpot sync", pancake: PANCAKE.crm },
+    { feature: "AI agents", tool: "MCP server, CLI and API", pancake: PANCAKE.agents },
+    { feature: "Pricing", tool: "$79 a month per sender; $999 for 25 senders; $2,999 unlimited", pancake: PANCAKE.price },
+    { feature: "Best for", tool: "Agencies and sales teams with many senders and their own lists", pancake: PANCAKE.bestFor },
   ],
-  closingTitle: "See it with your stack",
-  closingLede: "Bring a question about your accounts. We’ll show you which data and rules you need to answer it.",
   faqs: [
-    { q: "What roles do HeyReach and Pancake play?", a: description },
-    { q: "Do we have to build our own warehouse?", a: "Pancake builds and maintains the company and contact tables. Your team defines which accounts matter, which to skip and who should follow up. We scope custom connectors and direct warehouse access separately." },
-    { q: "How does pricing compare?", a: `As of November 2026, HeyReach's Growth plan is $79 a month per sender, Agency is $999 a month for 25 senders and Unlimited is $2,999 a month. ${OFFER_LINES.sentence}` },
-    { q: "Where do the leads come from?", a: "In HeyReach, from lists you import from tools such as Clay, HubSpot or RB2B. In Pancake, from the Play: it searches 50+ data providers for the people you described and checks each one against your ICP." },
-    { q: "Do both work from Claude?", a: "Yes. HeyReach has an MCP server, a CLI and an API. Pancake connects to Claude, Claude Code, ChatGPT and Codex with a browser sign-in and no API key." },
-    { q: "Can I send from several accounts with Pancake?", a: "Yes. Connect each account, then choose: a Play sends from one of them or rotates across up to ten." },
+    asked.difference("HeyReach", description),
+    asked.together("HeyReach", "the sending"),
+    { q: "Where does the data come from?", a: "In HeyReach, from lists you import from tools such as Clay, HubSpot or RB2B. In Pancake, from your own CRM, product and billing tools, and from 50+ data providers." },
+    asked.warehouse,
+    asked.pricing("As of November 2026, HeyReach's Growth plan is $79 a month per sender, Agency is $999 a month for 25 senders and Unlimited is $2,999 a month."),
+    { q: "Do both work from Claude?", a: `Yes. HeyReach has an MCP server, a CLI and an API. ${CONNECTS}` },
   ],
   related: [
     { href: "/lemlist-vs-pancake", label: "Lemlist and Pancake" },
-    { href: "/", label: "how Pancake works" },
   ],
   sources: [
     { href: "https://www.heyreach.io/", label: "HeyReach product page (November 2026)" },

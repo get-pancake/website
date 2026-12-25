@@ -42,7 +42,7 @@ The customer keeps their CRM, their outreach tools and their agent. The full com
 
 A Play is a job the agent repeats. The customer describes it in plain words, from their agent or in the app: what to watch, what counts, what to do. Each Play keeps an activity log, and any Play can be paused.
 
-A Play can also bring in new people who fit, from a job post, a funding round or a post they liked, and write to them from the customer's own account. The customer can edit every message. A reply stops the sequence: Pancake never replies on its own.
+A Play can also bring in new people who fit, from a job post, a funding round or a post they liked, with their history if the team already knows them. If the customer wants, it writes to them from the customer's own account.
 
 ## Connect an agent
 
@@ -69,7 +69,6 @@ Bring a typical Play to the demo to estimate credits per run and monthly usage. 
 - MCP server: https://app.pancake.ai/api/mcp (Streamable HTTP, browser OAuth, no API key). 130+ tools, plugins for Claude Code and Codex, and 5 skills.
 - Where it runs: hosted by Pancake, or in the customer's own BigQuery, Snowflake or Supabase.
 - Each Play runs on the schedule the customer picks. Results go to Slack and to the app.
-- Outreach goes out from the customer's own account: a light warm-up, then up to 3 messages, on weekdays between 09:00 and 18:00 in the customer's time zone. Nothing goes out for 10 minutes after a person is added, so the customer can undo.
 
 ## Product boundaries
 
@@ -159,4 +158,4 @@ The rest of the blog archive, mostly on topics outside the product (see Product 
 
 ---
 
-Last updated: December 21, 2026
+Last updated: December 24, 2026

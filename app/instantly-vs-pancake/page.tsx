@@ -3,10 +3,9 @@ import type { Metadata } from "next";
 import {
   comparisonViewport,
   GtmComparisonPage,
-  PANCAKE_PRICE,
   type GtmComparisonConfig,
 } from "@/components/sections/comparison/GtmComparisonPage";
-import { OFFER_LINES } from "@/lib/offer";
+import { CONNECTS, PANCAKE, asked, fitsOf } from "@/components/sections/comparison/pancake-side";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 import { social } from "@/lib/social-meta";
 
@@ -31,43 +30,34 @@ export const metadata: Metadata = {
 const config: GtmComparisonConfig = {
   slug: "instantly-vs-pancake",
   competitor: "Instantly",
-  modified: "2026-12-14",
   factsReviewed: "November 10, 2026",
-  heroLede: "Decide who belongs in an email campaign.",
-  heroSummary: description,
-  pitch: { title: "Who should stay out of the campaign?", lede: description },
-  differencesLede: "Start with the decision your team wants to make. Then decide who will maintain the data behind it.",
-  differences: [
-    { n: "01", title: "What Instantly does", body: "Set up mailboxes, warmup and email sequences for the campaign." },
-    { n: "02", title: "What your team needs", body: "Match contacts to active deals and customers before preparing the audience." },
-    { n: "03", title: "What to ask Pancake", body: "“Which target accounts have no open deal and no recent reply?”" },
-  ],
+  title: "Decide who belongs in an email campaign",
+  lede: description,
+  fits: fitsOf(
+    "Instantly",
+    "Set up mailboxes, warmup and email sequences for the campaign.",
+    "Match contacts to active deals and customers before preparing the audience.",
+    "Your agent picks the target accounts with no open deal and no recent reply.",
+  ),
   rows: [
-    { feature: "Core job", competitor: { text: "Cold email at volume", mark: "yes" }, pancake: { text: "A revenue data warehouse that matches records and applies your sales rules", mark: "yes" } },
-    { feature: "How you start", competitor: { text: "Connect email accounts, add leads, launch" }, pancake: { text: "Book a demo to map the workflow and data sources", mark: "yes" } },
-    { feature: "Channel", competitor: { text: "Email", mark: "yes" }, pancake: { text: "Direct messages under your name, from the accounts you send from", mark: "yes" } },
-    { feature: "Email infrastructure", competitor: { text: "Unlimited email accounts and warmup", mark: "yes" }, pancake: { text: "No email", mark: "no" } },
-    { feature: "Lead data", competitor: { text: "450M+ lead database, sold as separate credits", mark: "yes" }, pancake: { text: "50+ data providers", mark: "yes" } },
-    { feature: "Qualification", competitor: { text: "13 filters, including keywords and lookalikes" }, pancake: { text: "Every lead checked against your ICP", mark: "yes" } },
-    { feature: "Replies", competitor: { text: "Unibox and an AI Reply Agent", mark: "yes" }, pancake: { text: "A reply stops the sequence", mark: "yes" } },
-    { feature: "AI agents", competitor: { text: "Connects to ChatGPT; Claude listed as coming soon" }, pancake: { text: "Claude, Claude Code, ChatGPT and Codex, with a browser sign-in", mark: "yes" } },
-    { feature: "Pricing", competitor: { text: "Outreach from $47 a month; lead credits from $47 a month" }, pancake: PANCAKE_PRICE },
-    { feature: "Best for", competitor: { text: "Teams and agencies running cold email at volume" }, pancake: { text: "Revenue teams that want a shared account history without maintaining the warehouse" } },
+    { feature: "Core job", tool: "Cold email at volume", pancake: PANCAKE.job },
+    { feature: "How you start", tool: "Connect email accounts, add leads, launch", pancake: PANCAKE.start },
+    { feature: "Data", tool: "450M+ lead database, sold as separate credits", pancake: PANCAKE.data },
+    { feature: "Qualification", tool: "13 filters, including keywords and lookalikes", pancake: PANCAKE.rules },
+    { feature: "AI agents", tool: "Connects to ChatGPT; Claude listed as coming soon", pancake: PANCAKE.agents },
+    { feature: "Pricing", tool: "Outreach from $47 a month; lead credits from $47 a month", pancake: PANCAKE.price },
+    { feature: "Best for", tool: "Teams and agencies running cold email at volume", pancake: PANCAKE.bestFor },
   ],
-  closingTitle: "See it with your stack",
-  closingLede: "Bring a question about your accounts. We’ll show you which data and rules you need to answer it.",
   faqs: [
-    { q: "What roles do Instantly and Pancake play?", a: description },
-    { q: "Do we have to build our own warehouse?", a: "Pancake builds and maintains the company and contact tables. Your team defines which accounts matter, which to skip and who should follow up. We scope custom connectors and direct warehouse access separately." },
-    { q: "How does pricing compare?", a: `As of November 2026, Instantly's outreach plans are $47, $107 and $358 a month, and its lead database credits start at $47 a month, sold separately. ${OFFER_LINES.sentence}` },
-    { q: "Does Pancake send cold email?", a: "No. Pancake doesn't send outreach by email. It can find a lead's work email, and you can export the leads you pick to your CRM or download them as CSV." },
-    { q: "Can I use Instantly and Pancake together?", a: "Yes. They cover different channels. Keep Instantly for cold email, and use Pancake for Plays and personal messages from your own account." },
-    { q: "Do both work from ChatGPT or Claude?", a: "Instantly connects to ChatGPT, and its site lists Claude as coming soon. Pancake connects to Claude, Claude Code, ChatGPT and Codex with a browser sign-in and no API key." },
+    asked.difference("Instantly", description),
+    asked.together("Instantly", "cold email"),
+    asked.warehouse,
+    asked.pricing("As of November 2026, Instantly's outreach plans are $47, $107 and $358 a month, and its lead database credits start at $47 a month, sold separately."),
+    { q: "Do both work from ChatGPT or Claude?", a: `Instantly connects to ChatGPT, and its site lists Claude as coming soon. ${CONNECTS}` },
   ],
   related: [
     { href: "/smartlead-vs-pancake", label: "Smartlead and Pancake" },
     { href: "/lemlist-vs-pancake", label: "Lemlist and Pancake" },
-    { href: "/", label: "how Pancake works" },
   ],
   sources: [
     { href: "https://instantly.ai/", label: "Instantly product page (November 2026)" },

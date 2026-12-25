@@ -16,7 +16,7 @@ const whole = (line: string) => line.replace(/(\d\+) /g, "$1\u00a0");
 //
 // Everything is CSS (hero.css, "The homepage's hero"); on desktop the H1 holds one line and the line under
 // it two, with free room above them, and the warehouse comes right after (2026-12-17, after Exa and Attio).
-// `lp-hero--home` scopes it: /agents (AgHero) uses the unscoped hero classes, with their own geometry.
+// `lp-hero--home` scopes it: the unscoped hero classes under it have a geometry of their own.
 export function LpHero() {
   return (
     <section id="main-content" tabIndex={-1} className="lp-hero lp-hero--home" aria-labelledby="lp-hero-title">

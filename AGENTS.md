@@ -44,7 +44,7 @@ Source: the founder's pricing direction of December 15, 2026. The words live in 
 - **One offer, one action.** Pancake maintains a GTM warehouse, with a GTM Brain on top, that powers the customer's AI agents. The price is a **monthly quote** based on data volume, market data needs and setup requirements. The button is **Book a demo**, to `/demo`.
 - **Never a public price for it**: no number, no range, no "from", no trial, no credits, no "per workspace". Structured data carries no Offer or AggregateOffer for it, and zero is never a stand-in.
 - How many accounts a company tracks and which signals it needs open the conversation. They are not billing units: never write a price per account or per signal.
-- In a comparison table the price row is `PANCAKE_PRICE` (GtmComparisonPage). In an article one sentence with a link to `/pricing` is enough. A competitor's own prices stay.
+- In a comparison table the price row is `PANCAKE.price` (`components/sections/comparison/pancake-side.ts`, with everything else those pages say of Pancake). In an article one sentence with a link to `/pricing` is enough. A competitor's own prices stay.
 - Two pages keep figures of their own, each labelled as what it is: `/pricing#self-serve` (billing details for workspaces already on a self-serve plan, closed by default, `data-nosnippet`) and `/guides/claude` (a campaign whose code is for the self-serve plan).
 - `scripts/blog-lint.mjs` and `scripts/homepage-lint.mjs` (with the rules in `lib/verticals/validate.ts`) fail the build when the old offer comes back on a page that sells Pancake.
 

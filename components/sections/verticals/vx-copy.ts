@@ -16,7 +16,7 @@ import type { SignalKind, VerticalConfig } from "@/lib/verticals/types";
 
 /* ─── switches (one line each = one founder answer) ─────────────────────────── */
 
-/** D1. "brand" = <title>Pancake</title> (the landings rule, as /agents and /demo).
+/** D1. "brand" = <title>Pancake</title> (the landings rule, as /demo).
  *  Founder answer 2026-09-22: descriptive titles win on the /for pages (the homepage stays "Pancake"). */
 export const VX_TITLE_MODE = "descriptive" as "brand" | "descriptive"; // founder 2026-09-22: descriptive SEO titles on /for/*
 // AI SEO retired from the product on 2026-09-30 (pancake-cmo PR #1037): validate.ts AI_SEO fails
@@ -262,7 +262,7 @@ export const VX_HUB = {
 
 export const VX_META = {
   title: (v: VerticalConfig) => (VX_TITLE_MODE === "brand" ? "Pancake" : v.meta.seoTitle),
-  /** og:title + twitter:title = the H1's label line, in both modes (/agents precedent, ag-copy META). */
+  /** og:title + twitter:title = the H1's label line, in both modes. */
   ogTitle: (v: VerticalConfig) => VX_HERO.label(v),
   /** n = the number of listed pages (the hub passes approvedVerticals().length). */
   hubTitle: (n: number) => (VX_TITLE_MODE === "brand" ? "Pancake" : `Pancake by Industry: Find B2B Customers in ${n} Markets`),

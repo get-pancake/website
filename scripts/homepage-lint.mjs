@@ -84,9 +84,6 @@ const FILES = [
   // demo window (demo-scroll), off the homepage since 2026-11-03 (the demo film took its slot)
   "components/sections/landing-v3/LpDemo.tsx",
   "components/sections/landing-v3/lp-demo-data.ts",
-  // the demo film under the hero (2026-11-03)
-  "components/sections/landing-v3/LpVideo.tsx",
-  "components/sections/landing-v3/lp-video-data.ts",
   // customers band + steps (logos-steps)
   "components/sections/landing-v3/LpMarquee.tsx",
   "components/sections/landing-v3/lp-steps-content.ts",
@@ -149,11 +146,10 @@ const FILES = [
   // the kitchen under the clouds (2026-11-12)
   "components/sections/landing-v3/LpKitchen.tsx",
   "components/sections/landing-v3/kitchen/words.js",
-  // the words and the customer cards the comparison pages share (the paid search pages left on 2026-12-21)
-  "components/sections/search-landing/search-landing-copy.ts",
-  "components/sections/search-landing/SlProof.tsx",
-  // the comparison pages' template, on the search pages' layout since 2026-11-16
+  // the comparison pages: the blocks they share with Build vs. buy, their template and Pancake's side (2026-12-24)
+  "components/sections/compare/CompareBlocks.tsx",
   "components/sections/comparison/GtmComparisonPage.tsx",
+  "components/sections/comparison/pancake-side.ts",
 ];
 
 /* ── rules ─────────────────────────────────────────────────────────────────── */
@@ -332,7 +328,7 @@ for (const f of FREQUENCY_FILES) {
  * files a visitor, Google or an assistant reads. */
 const STORY_FILES = named.length ? [] : [
   ...FREQUENCY_FILES,
-  "app/agents/page.tsx", "app/careers/page.tsx", "app/demo/page.tsx", "app/layout.tsx", "components/sections/compare/compare-data.ts",
+  "app/careers/page.tsx", "app/demo/page.tsx", "app/layout.tsx", "components/sections/compare/compare-data.ts",
   "components/sections/demo/demo-copy.ts", "components/sections/landing-v3/LpFooter.tsx", "lib/blog-meta.ts", "lib/social-meta.ts",
   "public/install.md", "public/onboarding.md",
 ];

@@ -1,217 +1,46 @@
-/* ── Comparison pages (GtmComparisonPage.tsx): every /<tool>-vs-pancake page ──
+/* Build vs. buy (compare/ComparePage.tsx) and the page of each tool (GtmComparisonPage.tsx): pages of the kit
+   on the homepage's grid (.lp-vx .lp-wide: warehouse/rows.css), with the guide's hero and cards
+   (guide-claude.css). These are the pieces only a comparison has. Imported after them. Every rule is
+   `.lp-cmp .x` (0,2,0) to beat the kit's `.lp p` / `.lp a` resets, and type rules set the font on the element
+   (the kit's universal `* { font-family }` beats inheritance). Tokens only. */
 
-   2026-11-16: the pages wear the paid search pages' layout. The page is a /for kit page
-   (.lp-vx: text edge, section rhythm, VxHead, the FAQ accordion) with the Claude guide's cards
-   (.lp-guide: .gd-card) and the search pages' hero, film, logos, proof and closing card
-   (.lp-search, search-landing.css). These are the pieces only a comparison has: the two tool
-   cards and the best-fit note, the five differences, the feature table, the small-print links.
+/* the pair keeps the homepage's pill widths: the squircle clip-path is drawn for them */
+.lp-cmp .cmp-btns {
+  flex-wrap: wrap;
+}
 
-   Imported AFTER landing-v3.css, verticals.css, guide-claude.css and search-landing.css. Every
-   rule is `.lp-cmp .x` (0,2,0) to beat the kit's `.lp p` / `.lp a` resets, and type rules set
-   font-family on the element (the kit's universal `* { font-family }` beats inheritance).
-   Tokens only. */
-
-/* ── the verdict: the two tools side by side ── */
-.lp-cmp .cmp-pair {
+/* ── where each tool fits: three cards, Pancake's in the pink of its column ── */
+.lp-cmp .cmp-fits {
   display: grid;
   gap: 16px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: var(--vx-head-gap);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  margin: 48px 0 0;
+  padding: 0;
 }
-.lp-cmp .cmp-card {
-  display: flex;
-  flex-direction: column;
-}
-/* Pancake's card: the brand tint, so the eye lands on it */
-.lp-cmp .cmp-card--pancake {
+.lp-cmp .cmp-fits .gd-card:last-child {
   background: var(--lp-pink-10);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lp-pink-30) 45%, transparent);
-}
-.lp-cmp .cmp-card__icon {
-  align-items: center;
-  background: var(--lp-surface);
-  border-radius: var(--lp-r-lg);
-  box-shadow: inset 0 0 0 1px var(--vx-hair);
-  color: var(--lp-text);
-  display: flex;
-  flex: none;
-  font-family: var(--lp-font-cond);
-  font-size: var(--lp-text-xlg);
-  font-weight: 600;
-  height: 48px;
-  justify-content: center;
-  width: 48px;
-}
-.lp-cmp .cmp-card__icon--logo {
-  background: none;
   box-shadow: none;
-  overflow: hidden;
 }
-.lp-cmp .cmp-card__icon img {
-  border-radius: var(--lp-r-lg);
-  display: block;
-  height: 48px;
-  width: 48px;
-}
-.lp-cmp .cmp-card__name {
-  color: var(--lp-text);
-  font-family: var(--lp-font-cond);
-  font-size: var(--lp-text-3xlg);
-  font-weight: 600;
-  letter-spacing: -0.5px;
-  line-height: 1.15;
-  margin: 20px 0 0;
-}
-.lp-cmp .cmp-card__body {
-  color: var(--lp-subtle-text);
-  font-family: var(--lp-font-sans);
-  font-size: var(--lp-text-md);
-  line-height: 24px;
+.lp-cmp .cmp-fits__body {
+  color: var(--lp-ink-90);
+  font: 400 var(--lp-text-md) / 24px var(--lp-font-sans);
   margin-top: 10px;
   text-wrap: pretty;
 }
-/* "Choose it when…": at the foot of its card, so the two lines sit on one row */
-.lp-cmp .cmp-card__choose {
-  color: var(--lp-text);
-  font-family: var(--lp-font-sans);
-  font-size: var(--lp-text-md);
-  font-weight: 600;
-  line-height: 24px;
-  margin-top: auto;
-  padding-top: 20px;
-  text-wrap: pretty;
-}
 
-/* ── when the competitor fits better: one note under the pair ── */
-.lp-cmp .cmp-fit {
-  background: var(--lp-surface);
-  border-radius: var(--gd-card-r);
-  box-shadow: inset 0 0 0 1px var(--vx-hair);
-  column-gap: 40px;
-  display: grid;
-  grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
-  margin-top: 16px;
-  padding: 28px 32px;
-  row-gap: 8px;
+/* ── side by side: a card, Pancake's column tinted ── */
+/* the hero's link lands the table clear of the bar */
+.lp-cmp .cmp-table-sec {
+  scroll-margin-top: 24px;
 }
-.lp-cmp .cmp-fit__who {
-  align-items: center;
-  display: flex;
-  gap: 12px;
-  grid-row: span 2;
-  align-self: start;
-}
-.lp-cmp .cmp-fit__avatar {
-  align-items: center;
-  background: var(--lp-purple-10);
-  border-radius: 50%;
-  color: var(--lp-text);
-  display: flex;
-  flex: none;
-  font-family: var(--lp-font-cond);
-  font-size: var(--lp-text-lg);
-  font-weight: 600;
-  height: 40px;
-  justify-content: center;
-  width: 40px;
-}
-.lp-cmp .cmp-fit__id {
-  display: flex;
-  flex-direction: column;
-}
-.lp-cmp .cmp-fit__name {
-  align-items: center;
-  color: var(--lp-text);
-  display: inline-flex;
-  font-family: var(--lp-font-sans);
-  font-size: var(--lp-text-md);
-  font-weight: 600;
-  gap: 4px;
-  line-height: 22px;
-}
-.lp-cmp .cmp-fit__verified {
-  color: var(--lp-purple-40);
-  flex: none;
-  height: 16px;
-  width: 16px;
-}
-.lp-cmp .cmp-fit__handle {
-  color: var(--lp-subtle-text);
-  font-family: var(--lp-font-sans);
-  font-size: var(--lp-text-sm);
-  line-height: 20px;
-}
-.lp-cmp .cmp-fit__text {
-  color: var(--lp-text);
-  font-family: var(--lp-font-sans);
-  font-size: var(--lp-text-lg);
-  line-height: 28.8px;
-  text-wrap: pretty;
-}
-.lp-cmp .cmp-fit__foot {
-  color: var(--lp-subtle-text);
-  font-family: var(--lp-font-sans);
-  font-size: var(--lp-text-sm);
-  line-height: 20px;
-}
-
-/* ── five differences: one row each, the number and title left, the text right ── */
-.lp-cmp .cmp-diffs {
-  list-style: none;
-  margin: var(--vx-head-gap) 0 0;
-  padding: 0;
-}
-.lp-cmp .cmp-diff {
-  border-top: 1px solid var(--vx-hair);
-  column-gap: 32px;
-  display: grid;
-  grid-template-columns: 56px minmax(0, 5fr) minmax(0, 6fr);
-  padding: 32px 0;
-}
-.lp-cmp .cmp-diff:last-child {
-  border-bottom: 1px solid var(--vx-hair);
-}
-.lp-cmp .cmp-diff__num {
-  color: var(--vx-num);
-  font-family: var(--lp-font-fono);
-  font-size: var(--lp-text-sm);
-  font-weight: 600;
-  /* on the title's first line */
-  line-height: 36px;
-}
-.lp-cmp .cmp-diff__title {
-  color: var(--lp-text);
-  font-family: var(--lp-font-cond);
-  font-size: var(--lp-text-3xlg);
-  font-weight: 600;
-  letter-spacing: -0.5px;
-  line-height: 1.15;
-  margin: 0;
-  text-wrap: balance;
-}
-.lp-cmp .cmp-diff__body {
-  color: var(--lp-subtle-text);
-  font-family: var(--lp-font-sans);
-  font-size: var(--lp-text-md);
-  line-height: 24px;
-  text-wrap: pretty;
-}
-.lp-cmp .cmp-diff__angle {
-  color: var(--lp-text);
-  font-family: var(--lp-font-sans);
-  font-size: var(--lp-text-md);
-  font-weight: 600;
-  line-height: 24px;
-  margin-top: 12px;
-  text-wrap: pretty;
-}
-
-/* ── the feature table: a card, Pancake's column tinted ── */
 .lp-cmp .cmp-table-wrap {
+  --cmp-tint: color-mix(in srgb, var(--lp-pink-10) 75%, transparent);
   background: var(--lp-card-cream);
   border-radius: var(--gd-card-r);
   box-shadow: inset 0 0 0 1px var(--vx-hair);
-  margin-top: var(--vx-head-gap);
+  margin: 48px auto 0;
+  max-width: var(--rw-read);
   overflow: hidden;
 }
 .lp-cmp .cmp-table {
@@ -219,207 +48,163 @@
   table-layout: fixed;
   width: 100%;
 }
-.lp-cmp .cmp-table th,
-.lp-cmp .cmp-table td {
+.lp-cmp .cmp-table :is(th, td) {
   border-top: 1px solid var(--vx-hair);
   color: var(--lp-text);
-  font-family: var(--lp-font-sans);
-  font-size: var(--lp-text-md);
-  font-weight: 400;
-  line-height: 24px;
+  font: 400 var(--lp-text-md) / 24px var(--lp-font-sans);
   padding: 16px 24px;
   text-align: left;
+  text-wrap: balance;
   vertical-align: top;
 }
 .lp-cmp .cmp-table thead th {
   border-top: 0;
   color: var(--lp-subtle-text);
-  font-family: var(--vx-eyebrow-font);
-  font-size: var(--lp-text-sm);
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   padding-bottom: 14px;
   padding-top: 20px;
-  text-transform: uppercase;
 }
 .lp-cmp .cmp-table thead th:first-child {
   width: 26%;
 }
+.lp-cmp [data-others="1"] .cmp-table thead th:first-child {
+  width: 20%;
+}
 .lp-cmp .cmp-table tbody th {
   font-weight: 600;
 }
-.lp-cmp .cmp-table thead th:last-child,
-.lp-cmp .cmp-table td:last-child {
-  background: color-mix(in srgb, var(--lp-pink-10) 75%, transparent);
-}
-.lp-cmp .cmp-mark {
-  align-items: flex-start;
-  display: inline-flex;
-  gap: 8px;
-}
-.lp-cmp .cmp-mark__icon {
-  flex: none;
-  /* centred on the first line (24px line, 18px icon) */
-  margin-top: 3px;
-}
-.lp-cmp .cmp-mark__icon--yes {
-  color: var(--lp-positive-text);
-}
-.lp-cmp .cmp-mark__icon--no {
+.lp-cmp .cmp-table tbody td {
   color: var(--lp-subtle-text);
 }
-.lp-cmp .cmp-mark__text {
-  font-family: var(--lp-font-sans);
+.lp-cmp .cmp-table thead th:last-child,
+.lp-cmp .cmp-table tbody td:last-child {
+  background: var(--cmp-tint);
+  color: var(--lp-text);
+}
+.lp-cmp .cmp-table tbody td:last-child {
+  font-weight: 500;
+}
+.lp-cmp .cmp-table .lp-textlink {
+  font: inherit;
 }
 
-/* ── under the FAQ: keep reading, more comparisons, sources ── */
+/* ── the tools, by name (Build vs. buy) ── */
+.lp-cmp .cmp-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  list-style: none;
+  margin: 32px auto 0;
+  max-width: 760px;
+  padding: 0;
+}
+.lp-cmp .cmp-tools a {
+  align-items: center;
+  background: var(--lp-card-cream);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--lp-subtle-stroke);
+  color: var(--lp-text);
+  display: flex;
+  font: 500 var(--lp-text-md) / 24px var(--lp-font-sans);
+  min-height: 44px;
+  padding: 0 18px;
+  text-decoration: none;
+}
+
+/* ── under the questions of a tool's page: what to read next, and the sources ── */
 .lp-cmp .cmp-links {
   display: grid;
   gap: 10px;
-  margin-top: 40px;
-  max-width: 880px;
+  margin: 40px auto 0;
+  max-width: 864px;
 }
 .lp-cmp .cmp-links p {
   color: var(--lp-subtle-text);
-  font-family: var(--lp-font-sans);
-  font-size: var(--lp-text-sm);
-  line-height: 22px;
+  font: 400 var(--lp-text-sm) / 22px var(--lp-font-sans);
   text-wrap: pretty;
 }
-.lp-cmp .cmp-links a,
-.lp-cmp .cmp-all a {
+.lp-cmp .cmp-links a {
   color: var(--lp-text);
   font-family: var(--lp-font-sans);
   text-decoration: underline;
   text-decoration-color: var(--lp-stroke);
   text-underline-offset: 0.2em;
 }
+
 @media (hover: hover) {
-  .lp-cmp .cmp-links a:hover,
-  .lp-cmp .cmp-all a:hover {
+  .lp-cmp .cmp-tools a:hover {
+    background: var(--lp-ink-30);
+  }
+  .lp-cmp .cmp-links a:hover {
     text-decoration-color: currentColor;
   }
 }
 
-/* ── the closing card: the /compare hub under the trial line ── */
-.lp-cmp .cmp-all {
-  font-family: var(--lp-font-sans);
-  font-size: var(--lp-text-md);
-  font-weight: 600;
-  line-height: 24px;
-  margin-top: 20px;
+@media (min-width: 768px) and (max-width: 1024px) {
+  .lp-cmp .cmp-table :is(th, td) {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }
-.lp-cmp .cmp-all a {
-  font-weight: 600;
-}
-
-/* ── ≤1024: the differences on two columns (number, then title over text) ── */
-@media (max-width: 1024px) {
-  .lp-cmp .cmp-diff {
-    grid-template-columns: 40px minmax(0, 1fr);
-  }
-  .lp-cmp .cmp-diff__text {
-    grid-column: 2;
-    margin-top: 12px;
-  }
-  .lp-cmp .cmp-fit {
-    grid-template-columns: 1fr;
-    padding: 24px;
-  }
-  .lp-cmp .cmp-fit__who {
-    grid-row: auto;
-    margin-bottom: 8px;
+@media (max-width: 900px) {
+  .lp-cmp .cmp-fits {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* ── phones: one column; the table becomes one card per feature ── */
+/* ── phones: the name of a row over its values, side by side. Pancake's column keeps its tint from top to bottom ── */
 @media (max-width: 767px) {
-  .lp-cmp .cmp-pair {
-    grid-template-columns: 1fr;
+  .lp-cmp :is(.cmp-fits, .cmp-table-wrap) {
+    margin-top: 28px;
   }
-  .lp-cmp .cmp-card__name,
-  .lp-cmp .cmp-diff__title {
-    font-size: var(--lp-text-2xlg);
+  .lp-cmp .cmp-table-wrap {
+    --cmp-cols: 3;
+    background: linear-gradient(to left, var(--cmp-tint) calc(100% / var(--cmp-cols)), transparent 0) var(--lp-card-cream);
+    border-radius: var(--lp-r-lg);
   }
-  .lp-cmp .cmp-diff {
-    grid-template-columns: 1fr;
-    padding: 24px 0;
+  .lp-cmp .cmp-table-wrap[data-others="1"] {
+    --cmp-cols: 2;
   }
-  .lp-cmp .cmp-diff__num {
+  .lp-cmp .cmp-table,
+  .lp-cmp .cmp-table :is(thead, tbody) {
+    display: block;
+  }
+  .lp-cmp .cmp-table tr {
+    display: grid;
+    grid-template-columns: repeat(var(--cmp-cols), minmax(0, 1fr));
+    padding: 14px 0 16px;
+  }
+  .lp-cmp .cmp-table tbody tr {
+    border-top: 1px solid var(--vx-hair);
+  }
+  .lp-cmp .cmp-table tr > :is(th, td) {
+    border: 0;
+    font-size: 14px;
     line-height: 20px;
-    margin-bottom: 8px;
+    padding: 0 10px 0 14px;
   }
-  .lp-cmp .cmp-diff__text {
-    grid-column: auto;
-  }
-  .lp-cmp .cmp-fit__text {
-    font-size: var(--lp-text-md);
-    line-height: 26px;
-  }
-  .lp-cmp .cmp-table thead {
+  .lp-cmp .cmp-table thead th:first-child {
     clip-path: inset(50%);
     height: 1px;
     overflow: hidden;
+    padding: 0;
     position: absolute;
-    white-space: nowrap;
     width: 1px;
   }
-  .lp-cmp .cmp-table,
-  .lp-cmp .cmp-table tbody,
-  .lp-cmp .cmp-table tr {
-    display: block;
-    width: 100%;
+  .lp-cmp .cmp-table thead th {
+    align-self: end;
   }
-  .lp-cmp .cmp-table tr {
-    padding: 18px 20px 20px;
+  .lp-cmp .cmp-table tr > :last-child:is(th, td) {
+    background: none;
   }
-  .lp-cmp .cmp-table tr + tr {
-    border-top: 1px solid var(--vx-hair);
+  .lp-cmp .cmp-table tbody th {
+    grid-column: 1 / -1;
+    margin-bottom: 4px;
   }
-  .lp-cmp .cmp-table tbody th,
-  .lp-cmp .cmp-table td {
-    border-top: 0;
-    display: block;
-    padding: 0;
+  .lp-cmp .lp-cta__title {
+    font-size: clamp(30px, 9.7vw, 48px);
+    max-width: none;
   }
-  .lp-cmp .cmp-table td {
-    padding-top: 12px;
-  }
-  /* Pancake's value: the column's tint, as a rounded block */
-  .lp-cmp .cmp-table td:last-child {
-    border-radius: var(--lp-r-m);
-    margin-top: 12px;
-    padding: 10px 12px 12px;
-  }
-  .lp-cmp .cmp-table td::before {
-    color: var(--lp-subtle-text);
-    content: attr(data-label);
-    display: block;
-    font-family: var(--vx-eyebrow-font);
-    font-size: var(--lp-text-xsm);
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    line-height: 18px;
-    margin-bottom: 2px;
-    text-transform: uppercase;
-  }
-}
-
-/* ── why switch (2026-11-17): the search pages' numbered cards (.sl-steps__list, .sl-step) for the
-   differences Pancake wins; each card ends on its angle, the line a reader keeps ── */
-.lp-cmp .cmp-switch__angle {
-  align-self: start;
-  border-top: 1px solid var(--vx-hair);
-  color: var(--lp-text);
-  font-family: var(--lp-font-sans);
-  font-size: var(--lp-text-md);
-  font-weight: 600;
-  line-height: 24px;
-  padding-top: 16px;
-  text-wrap: pretty;
-}
-/* the angle needs air under the body when subgrid stacks the four rows */
-.lp-cmp .cmp-switch__card .sl-step__body {
-  padding-bottom: 20px;
 }

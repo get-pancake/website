@@ -3,10 +3,9 @@ import type { Metadata } from "next";
 import {
   comparisonViewport,
   GtmComparisonPage,
-  PANCAKE_PRICE,
   type GtmComparisonConfig,
 } from "@/components/sections/comparison/GtmComparisonPage";
-import { OFFER_LINES } from "@/lib/offer";
+import { PANCAKE, asked, fitsOf } from "@/components/sections/comparison/pancake-side";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 import { social } from "@/lib/social-meta";
 
@@ -31,44 +30,33 @@ export const metadata: Metadata = {
 const config: GtmComparisonConfig = {
   slug: "smartlead-vs-pancake",
   competitor: "Smartlead",
-  modified: "2026-12-14",
   factsReviewed: "November 10, 2026",
-  heroLede: "Check your audience before scaling email volume.",
-  heroSummary: description,
-  pitch: { title: "Is this list ready to send?", lede: description },
-  differencesLede: "Start with the decision your team wants to make. Then decide who will maintain the data behind it.",
-  differences: [
-    { n: "01", title: "What Smartlead does", body: "Configure sending accounts and rotation for cold email campaigns." },
-    { n: "02", title: "What your team needs", body: "Look for duplicate contacts, customers and deals the team is still working on." },
-    { n: "03", title: "What to ask Pancake", body: "“Which accounts are new to us and match our target profile?”" },
-  ],
+  title: "Check your audience before scaling email volume",
+  lede: description,
+  fits: fitsOf(
+    "Smartlead",
+    "Configure sending accounts and rotation for cold email campaigns.",
+    "Look for duplicate contacts, customers and deals the team is still working on.",
+    "Your agent keeps the accounts that are new to you and match your target profile.",
+  ),
   rows: [
-    { feature: "Core job", competitor: { text: "Cold email at volume, with deliverability built in", mark: "yes" }, pancake: { text: "A revenue data warehouse that matches records and applies your sales rules", mark: "yes" } },
-    { feature: "How you start", competitor: { text: "Connect mailboxes, add leads, launch sequences" }, pancake: { text: "Book a demo to map the workflow and data sources", mark: "yes" } },
-    { feature: "Channel", competitor: { text: "Email, plus a dialer", mark: "yes" }, pancake: { text: "Direct messages under your name, from the accounts you send from", mark: "yes" } },
-    { feature: "Email infrastructure", competitor: { text: "Unlimited mailboxes, warmup and sender rotation", mark: "yes" }, pancake: { text: "No email", mark: "no" } },
-    { feature: "Lead data", competitor: { text: "Verified prospect emails, a $59 add-on on Base and Pro" }, pancake: { text: "50+ data providers", mark: "yes" } },
-    { feature: "Qualification", competitor: { text: "Filters and intent signals" }, pancake: { text: "Every lead checked against your ICP", mark: "yes" } },
-    { feature: "Replies", competitor: { text: "A master inbox with an AI reply manager", mark: "yes" }, pancake: { text: "A reply stops the sequence", mark: "yes" } },
-    { feature: "Calling", competitor: { text: "A dialer with parallel dialing", mark: "yes" }, pancake: { text: "No calls", mark: "no" } },
-    { feature: "Agencies", competitor: { text: "Client workspaces, with a whitelabel add-on", mark: "yes" }, pancake: { text: "One workspace per company" } },
-    { feature: "Pricing", competitor: { text: "$39, $94, $174 or $379 a month, sized by emails sent" }, pancake: PANCAKE_PRICE },
-    { feature: "Best for", competitor: { text: "Teams and agencies sending cold email at volume" }, pancake: { text: "Revenue teams that want a shared account history without maintaining the warehouse" } },
+    { feature: "Core job", tool: "Cold email at volume, with deliverability built in", pancake: PANCAKE.job },
+    { feature: "How you start", tool: "Connect mailboxes, add leads, launch sequences", pancake: PANCAKE.start },
+    { feature: "Data", tool: "Verified prospect emails, a $59 add-on on Base and Pro", pancake: PANCAKE.data },
+    { feature: "Qualification", tool: "Filters and intent signals", pancake: PANCAKE.rules },
+    { feature: "Pricing", tool: "$39, $94, $174 or $379 a month, sized by emails sent", pancake: PANCAKE.price },
+    { feature: "Best for", tool: "Teams and agencies sending cold email at volume", pancake: PANCAKE.bestFor },
   ],
-  closingTitle: "See it with your stack",
-  closingLede: "Bring a question about your accounts. We’ll show you which data and rules you need to answer it.",
   faqs: [
-    { q: "What roles do Smartlead and Pancake play?", a: description },
-    { q: "Do we have to build our own warehouse?", a: "Pancake builds and maintains the company and contact tables. Your team defines which accounts matter, which to skip and who should follow up. We scope custom connectors and direct warehouse access separately." },
-    { q: "How does pricing compare?", a: `As of November 2026, Smartlead's plans are $39, $94, $174 and $379 a month, sized by emails sent, and annual billing is 17% lower. ${OFFER_LINES.sentence}` },
-    { q: "Does Pancake send cold email?", a: "No. Pancake doesn't send outreach by email. It can find a lead's work email, and you can export the leads you pick to your CRM or download them as CSV." },
-    { q: "Can I use Smartlead and Pancake together?", a: "Yes. They cover different channels. Keep Smartlead for cold email, and use Pancake for Plays and personal messages from your own account." },
-    { q: "Can I run Pancake from Claude?", a: "Yes. Pancake connects to Claude, Claude Code, ChatGPT and Codex with a browser sign-in and no API key. You create Plays, review leads and edit messages from the chat." },
+    asked.difference("Smartlead", description),
+    asked.together("Smartlead", "cold email"),
+    asked.warehouse,
+    asked.pricing("As of November 2026, Smartlead's plans are $39, $94, $174 and $379 a month, sized by emails sent, and annual billing is 17% lower."),
+    asked.claude,
   ],
   related: [
     { href: "/instantly-vs-pancake", label: "Instantly and Pancake" },
     { href: "/lemlist-vs-pancake", label: "Lemlist and Pancake" },
-    { href: "/", label: "how Pancake works" },
   ],
   sources: [
     { href: "https://www.smartlead.ai/", label: "Smartlead product page (November 2026)" },

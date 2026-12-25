@@ -9,8 +9,8 @@ What stays here is shared by pages that remain:
 
 | File | What it is | Used by |
 |---|---|---|
-| `VxHead.tsx` | a section's title and its line | the comparison pages, their customer cards (`search-landing/SlProof.tsx`), the 404 page |
-| `vx-text.tsx` | `vxNoWidow`: the last two words of a line stay together | `VxHead`, Build vs. buy, the Claude, ChatGPT and Codex pages, the comparison pages, `warehouse/Rows.tsx` |
+| `VxHead.tsx` | a section's title and its line | the 404 page |
+| `vx-text.tsx` | `vxNoWidow`: the last two words of a line stay together | `VxHead`, Build vs. buy and the comparison pages (`compare/CompareBlocks.tsx`), the Claude, ChatGPT and Codex pages, `warehouse/Rows.tsx` |
 | `VxArrow.tsx` | the arrow after a row's words | the 404 page |
 | `vx-copy.ts` | the demo window's fixed words (`VX_DEMO`), and the words `lib/verticals/validate.ts` checks | the demo window (`landing-v3/LpDemo.tsx`, off the homepage since 2026-11-03) |
 

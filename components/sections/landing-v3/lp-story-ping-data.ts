@@ -12,7 +12,7 @@
  * Sales at the fintech you're working just signed up. […] Want me to reach out?".
  * Who writes changed with it: a personal agent that lives in your messages, not Claude. It is
  * Grok Bot (founder, 2026-11-12: "met le logo de […] Grok Bot plutôt que Claude", then, asked
- * which one: "Grok Bot"); its mark is the /agents page's (LpAgentMarks.tsx GrokBotMark).
+ * which one: "Grok Bot"); its mark is LpAgentMarks.tsx GrokBotMark.
  * Rules kept: no person is named, no real company in what is said. In scripts/homepage-lint.mjs
  * FILES. Drawn by LpStoryPing.tsx and LpToyStories.tsx; motion: lp-story-ping-timeline.ts and
  * lp-toy-story-timelines.ts.
