@@ -1,71 +1,95 @@
 import type { Metadata } from "next";
+import { LuInbox, LuMailCheck, LuReply } from "react-icons/lu";
 
-import {
-  comparisonViewport,
-  GtmComparisonPage,
-  type GtmComparisonConfig,
-} from "@/components/sections/comparison/GtmComparisonPage";
-import { CONNECTS, PANCAKE, asked, fitsOf } from "@/components/sections/comparison/pancake-side";
+import { VersusPage, versusMetadata, versusViewport, type VersusConfig } from "@/components/sections/compare/VersusPage";
+import { PANCAKE, WARM, difference, prices } from "@/components/sections/compare/versus-copy";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
-import { social } from "@/lib/social-meta";
 
-// Instantly facts read on 2026-11-10 from instantly.ai and instantly.ai/pricing (the Outreach
-// and Instantly Credits tabs, monthly billing: outreach $47 / $107 / $358, lead database
-// credits from $47, two separate plans).
-// Re-check both pages before moving `factsReviewed`, and again within 90 days.
-const title = "Instantly and Pancake | Where each fits in your stack";
-const description = "Instantly manages email campaigns and mailboxes. Pancake uses account history to help your team exclude customers and active deals before sending.";
+// Instantly facts read on its own pages on 2026-12-24 and 25:
+// - instantly.ai: cold email at scale, email verification, inbox placement, a reply agent, a database of 450M+
+//   leads, a block list;
+// - instantly.ai/pricing: outreach $47, $107 and $358 a month, Enterprise custom, lead credits from $47 a month
+//   on a separate plan.
+const description = "Instantly sends cold email at scale. Pancake connects your tools, so your agent tells you who is worth an email, why, and who to leave out.";
 
-export const viewport = comparisonViewport;
-
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: `${SITE_ORIGIN}/instantly-vs-pancake` },
-  // Share card via lib/social-meta.ts, like every comparison page: the shared homepage card,
-  // so the alt is its printed text, not this page's name.
-  ...social({ path: "/instantly-vs-pancake", title, description }),
-};
-
-const config: GtmComparisonConfig = {
+const config: VersusConfig = {
   slug: "instantly-vs-pancake",
   competitor: "Instantly",
-  factsReviewed: "November 10, 2026",
-  title: "Decide who belongs in an email campaign",
+  title: "Instantly vs. Pancake | Cold email, or who to write to",
+  description,
+  h1: ["Instantly sends the emails.", "Pancake picks the people."],
   lede: description,
-  fits: fitsOf(
-    "Instantly",
-    "Set up mailboxes, warmup and email sequences for the campaign.",
-    "Match contacts to active deals and customers before preparing the audience.",
-    "Your agent picks the target accounts with no open deal and no recent reply.",
-  ),
+  question: {
+    h2: "Sending is the easy half",
+    line: "Instantly takes care of the sending. Pancake tells you who is worth an email.",
+    asks: "Your team asks",
+    question: "Who do we write to this week?",
+    parts: WARM,
+    theirs: {
+      line: "Takes care of the sending",
+      parts: [
+        { fact: "Address checked", by: "Email verification", icon: LuMailCheck },
+        { fact: "Lands in the inbox", by: "Inbox placement", icon: LuInbox },
+        { fact: "Reply handled", by: "Reply agent", icon: LuReply },
+      ],
+      result: "Your list, emailed",
+    },
+    ours: { line: "Tells you who, and why", result: "12 people to write to" },
+  },
+  reasons: [
+    {
+      title: "No more cold emails to customers",
+      line: "Customers, open deals and people who just said no are on one account. Your agent takes them off the list before you send.",
+      picture: "truth",
+    },
+    {
+      title: "Give them a reason to reply",
+      line: "They said no in the spring, then hired someone who used you. That is your first line.",
+      picture: "dots",
+    },
+    {
+      title: "Keep Instantly for the sending",
+      line: "Nothing to replace. Your agent gets the names and the reasons from Pancake, and Instantly sends.",
+      picture: "agents",
+    },
+  ],
   rows: [
-    { feature: "Core job", tool: "Cold email at volume", pancake: PANCAKE.job },
-    { feature: "How you start", tool: "Connect email accounts, add leads, launch", pancake: PANCAKE.start },
-    { feature: "Data", tool: "450M+ lead database, sold as separate credits", pancake: PANCAKE.data },
-    { feature: "Qualification", tool: "13 filters, including keywords and lookalikes", pancake: PANCAKE.rules },
-    { feature: "AI agents", tool: "Connects to ChatGPT; Claude listed as coming soon", pancake: PANCAKE.agents },
-    { feature: "Pricing", tool: "Outreach from $47 a month; lead credits from $47 a month", pancake: PANCAKE.price },
-    { feature: "Best for", tool: "Teams and agencies running cold email at volume", pancake: PANCAKE.bestFor },
+    { feature: "What it’s for", theirs: "Sending cold email at scale", pancake: PANCAKE.write },
+    { feature: "Where it starts", theirs: "A list, or its 450M leads", pancake: PANCAKE.start },
+    { feature: "Who to leave out", theirs: "A block list you keep", pancake: { text: "Customers and open deals, found for you" } },
+    { feature: "Contact data", theirs: "A separate plan, from $47 a month", pancake: PANCAKE.data },
+    { feature: "What it remembers", theirs: "Emails and replies", pancake: PANCAKE.remembers },
+    { feature: "Price", theirs: "From $47 a month", pancake: PANCAKE.price },
   ],
-  faqs: [
-    asked.difference("Instantly", description),
-    asked.together("Instantly", "cold email"),
-    asked.warehouse,
-    asked.pricing("As of November 2026, Instantly's outreach plans are $47, $107 and $358 a month, and its lead database credits start at $47 a month, sold separately."),
-    { q: "Do both work from ChatGPT or Claude?", a: `Instantly connects to ChatGPT, and its site lists Claude as coming soon. ${CONNECTS}` },
-  ],
-  related: [
-    { href: "/smartlead-vs-pancake", label: "Smartlead and Pancake" },
-    { href: "/lemlist-vs-pancake", label: "Lemlist and Pancake" },
+  faq: [
+    difference(
+      "Instantly",
+      "Instantly sends cold email at scale, with mailboxes, verification, sequences and a lead database.",
+    ),
+    {
+      q: "Can we use Instantly and Pancake together?",
+      a: "Yes. Keep Instantly for the sending. Pancake tells your agent who to write to, why now, and which customers and open deals to leave out.",
+    },
+    {
+      q: "Can Pancake replace Instantly’s lead database?",
+      a: "Yes. It comes with 50+ data providers, with work emails and phone numbers, and your agent checks each person against your own history first.",
+    },
+    {
+      q: "Can Instantly leave our customers out?",
+      a: "Yes, with a block list that you fill in. Pancake finds them for you: customers from your billing, open deals and people who just said no from your CRM. Your agent takes them off the list before you send.",
+    },
+    prices("Instantly’s outreach plans are $47, $107 and $358 a month, with a custom Enterprise plan. Credits for its lead database are a separate plan, from $47 a month."),
   ],
   sources: [
-    { href: "https://instantly.ai/", label: "Instantly product page (November 2026)" },
-    { href: "https://instantly.ai/pricing", label: "Instantly pricing (November 2026)" },
+    { href: "https://instantly.ai/", label: "Instantly product page" },
+    { href: "https://instantly.ai/pricing", label: "Instantly pricing" },
     { href: `${SITE_ORIGIN}/pricing`, label: "Pancake pricing" },
   ],
 };
 
+export const viewport = versusViewport;
+export const metadata: Metadata = versusMetadata(config);
+
 export default function InstantlyVsPancakePage() {
-  return <GtmComparisonPage config={config} />;
+  return <VersusPage config={config} />;
 }

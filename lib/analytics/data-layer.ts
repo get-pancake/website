@@ -54,7 +54,7 @@ export const APP_CTA_IDS = [
   // /guides/claude (the ManyChat DM page, 2026-10-06): its two Start free links.
   "app_guide_claude_hero",
   "app_guide_claude_final",
-  // The 7 comparison pages (GtmComparisonPage, 2026-10-07): hero and closing Start free.
+  // The 7 comparison pages (2026-10-07): hero and closing Start free.
   "app_compare_hero",
   "app_compare_final",
   // /plays (example Plays, 2026-10-07): the head's Start free. Its CTA card and pricing card

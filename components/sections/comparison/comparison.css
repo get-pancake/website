@@ -1,32 +1,19 @@
-/* Build vs. buy (compare/ComparePage.tsx) and the page of each tool (GtmComparisonPage.tsx): pages of the kit
+/* Build vs. buy (compare/ComparePage.tsx) and the page of each tool (compare/VersusPage.tsx): pages of the kit
    on the homepage's grid (.lp-vx .lp-wide: warehouse/rows.css), with the guide's hero and cards
    (guide-claude.css). These are the pieces only a comparison has. Imported after them. Every rule is
    `.lp-cmp .x` (0,2,0) to beat the kit's `.lp p` / `.lp a` resets, and type rules set the font on the element
    (the kit's universal `* { font-family }` beats inheritance). Tokens only. */
 
+/* one sentence a line */
+.lp-cmp .vx-hero__title > span {
+  display: block;
+  font-family: inherit;
+  text-wrap: balance;
+}
+
 /* the pair keeps the homepage's pill widths: the squircle clip-path is drawn for them */
 .lp-cmp .cmp-btns {
   flex-wrap: wrap;
-}
-
-/* ── where each tool fits: three cards, Pancake's in the pink of its column ── */
-.lp-cmp .cmp-fits {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  list-style: none;
-  margin: 48px 0 0;
-  padding: 0;
-}
-.lp-cmp .cmp-fits .gd-card:last-child {
-  background: var(--lp-pink-10);
-  box-shadow: none;
-}
-.lp-cmp .cmp-fits__body {
-  color: var(--lp-ink-90);
-  font: 400 var(--lp-text-md) / 24px var(--lp-font-sans);
-  margin-top: 10px;
-  text-wrap: pretty;
 }
 
 /* ── side by side: a card, Pancake's column tinted ── */
@@ -148,15 +135,10 @@
     padding-right: 16px;
   }
 }
-@media (max-width: 900px) {
-  .lp-cmp .cmp-fits {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 
 /* ── phones: the name of a row over its values, side by side. Pancake's column keeps its tint from top to bottom ── */
 @media (max-width: 767px) {
-  .lp-cmp :is(.cmp-fits, .cmp-table-wrap) {
+  .lp-cmp .cmp-table-wrap {
     margin-top: 28px;
   }
   .lp-cmp .cmp-table-wrap {
@@ -195,6 +177,10 @@
   }
   .lp-cmp .cmp-table thead th {
     align-self: end;
+  }
+  /* the name of a row stays on its side of the tint */
+  .lp-cmp .cmp-table-wrap[data-others="1"] tbody th {
+    max-width: 50%;
   }
   .lp-cmp .cmp-table tr > :last-child:is(th, td) {
     background: none;

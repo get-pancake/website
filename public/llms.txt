@@ -103,18 +103,18 @@ Pancake maintains a company's GTM data and lets its agents act on it. It is not 
 - [Careers](https://pancake.ai/careers): the team and open roles
 - [Privacy Policy](https://pancake.ai/privacy): what Pancake (Basalt AI Inc.) collects and how it is used
 - [Terms of Service](https://pancake.ai/terms): the terms for the website and the app
-- [Lemlist and Pancake](https://pancake.ai/lemlist-vs-pancake): Lemlist helps teams build multichannel campaigns. Pancake keeps account history and qualification rules together so you can choose the audience first.
-- [Origami and Pancake](https://pancake.ai/origami-vs-pancake): Origami researches companies across the web. Pancake gives each account a history so your team can see what changed since the previous search.
-- [Unify and Pancake](https://pancake.ai/unify-vs-pancake): Unify helps reps act on buying signals. Pancake matches those signals to the history of each account and applies your rules for who should follow up.
-- [Octave and Pancake](https://pancake.ai/octave-vs-pancake): Octave models your segments, personas and messaging. Pancake brings company records, buyer activity and your qualification rules into one revenue data warehouse.
-- [Alta and Pancake](https://pancake.ai/alta-vs-pancake): Alta offers agents for inbound and outbound sales. Pancake brings CRM records, product activity and signals together to explain which accounts deserve attention.
-- [Clay and Pancake](https://pancake.ai/clay-vs-pancake): Clay lets your team design enrichment workflows. Pancake keeps the results tied to the companies, people and deals your team already knows.
-- [Apollo and Pancake](https://pancake.ai/apollo-vs-pancake): Apollo helps reps find contacts and run sequences. Pancake puts contact data alongside signups, deal history and the rules your team uses to qualify an account.
-- [ZoomInfo GTM One and Pancake](https://pancake.ai/zoominfo-vs-pancake): ZoomInfo GTM One brings teams and agents into a shared workspace. Pancake builds a revenue data warehouse your team can use from its existing tools.
-- [Instantly and Pancake](https://pancake.ai/instantly-vs-pancake): Instantly manages email campaigns and mailboxes. Pancake uses account history to help your team exclude customers and active deals before sending.
-- [HeyReach and Pancake](https://pancake.ai/heyreach-vs-pancake): HeyReach coordinates outreach across multiple senders. Pancake matches contacts to accounts and shows the history a team needs to choose the right owner.
-- [11x and Pancake](https://pancake.ai/11x-vs-pancake): 11x offers agents for inbound, outbound and expansion. Pancake keeps signups, market signals and deal history together so teams can decide which action fits.
-- [Smartlead and Pancake](https://pancake.ai/smartlead-vs-pancake): Smartlead manages sending infrastructure. Pancake matches records, checks the account history and shows why a buyer qualifies before the first email.
+- [Lemlist and Pancake](https://pancake.ai/lemlist-vs-pancake): Lemlist writes to people by email, phone and social. Pancake connects your tools, so each sequence starts from something that just happened on the account.
+- [Origami and Pancake](https://pancake.ai/origami-vs-pancake): Origami searches the web for leads and writes to them. Pancake keeps what happened with every account, so your agent starts with people who know you.
+- [Unify and Pancake](https://pancake.ai/unify-vs-pancake): Unify helps reps find prospects and write sequences. Pancake connects all your tools, so your agent also sees the deal to reopen and the customer to call.
+- [Octave and Pancake](https://pancake.ai/octave-vs-pancake): Octave models what you sell, who buys it and why you win. Pancake connects your tools, so your agent knows which account to pitch today.
+- [Alta and Pancake](https://pancake.ai/alta-vs-pancake): Alta runs three AI agents for outbound, inbound and growth. Pancake gives the agent you already use one history per account, so it knows who to talk to.
+- [Clay and Pancake](https://pancake.ai/clay-vs-pancake): Clay Audiences combines a CRM or an existing data warehouse with enrichment, so a team can build segments and workflows. Pancake is the warehouse itself: it connects product, billing, call and event tools directly, matches the records and lets AI agents ask who to talk to.
+- [Apollo and Pancake](https://pancake.ai/apollo-vs-pancake): Apollo finds new people to contact and runs the sequences. Pancake connects your own tools, so your agent starts with the people who already know you.
+- [ZoomInfo and Pancake](https://pancake.ai/zoominfo-vs-pancake): ZoomInfo sells data on companies and people, and a workspace to use it. Pancake connects your own tools, so your agent knows which company to call, and why.
+- [Instantly and Pancake](https://pancake.ai/instantly-vs-pancake): Instantly sends cold email at scale. Pancake connects your tools, so your agent tells you who is worth an email, why, and who to leave out.
+- [HeyReach and Pancake](https://pancake.ai/heyreach-vs-pancake): HeyReach runs outreach from many profiles at once. Pancake connects your tools, so your agent knows who already knows you, and what to open with.
+- [11x and Pancake](https://pancake.ai/11x-vs-pancake): 11x gives you voice agents that call leads and customers. Pancake connects your tools, so you know which call matters today, and what to say.
+- [Smartlead and Pancake](https://pancake.ai/smartlead-vs-pancake): Smartlead sends cold email that lands in the inbox. Pancake connects your tools, so your agent writes to people who have a reason to read it.
 
 ## Guides and comparisons
 

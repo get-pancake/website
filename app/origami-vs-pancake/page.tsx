@@ -1,64 +1,89 @@
 import type { Metadata } from "next";
+import { LuTicket } from "react-icons/lu";
 
-import {
-  comparisonViewport,
-  GtmComparisonPage,
-  type GtmComparisonConfig,
-} from "@/components/sections/comparison/GtmComparisonPage";
-import { PANCAKE, asked, fitsOf } from "@/components/sections/comparison/pancake-side";
+import { VersusPage, versusMetadata, versusViewport, type VersusConfig } from "@/components/sections/compare/VersusPage";
+import { PANCAKE, WARM, difference, prices } from "@/components/sections/compare/versus-copy";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
-import { social } from "@/lib/social-meta";
 
-// Origami facts read on 2026-10-07 from origami.chat. Whether a play you approve repeats on its own is
-// not on its site, so this page never claims it does not.
-const title = "Origami and Pancake | Where each fits in your stack";
-const description = "Origami researches companies across the web. Pancake gives each account a history so your team can see what changed since the previous search.";
+// Origami facts read on its own pages on 2026-12-24 and 25:
+// - origami.chat: outbound for small teams, one prompt for the research, the list and the emails, 50+ live
+//   sources, conference lists and funding signals, from Claude or ChatGPT too;
+// - origami.chat/pricing: Starter $99, Pro $299 and Max $499 a month, unlimited members, 7-day trial.
+const description = "Origami searches the web for leads and writes to them. Pancake keeps what happened with every account, so your agent starts with people who know you.";
 
-export const viewport = comparisonViewport;
-
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: `${SITE_ORIGIN}/origami-vs-pancake` },
-  // Share card via lib/social-meta.ts (2026-10-07, audit 8.1/8.4): the shared
-  // homepage card, so the alt is its printed text, not this page's name.
-  ...social({ path: "/origami-vs-pancake", title, description }),
-};
-
-const config: GtmComparisonConfig = {
+const config: VersusConfig = {
   slug: "origami-vs-pancake",
   competitor: "Origami",
-  title: "Keep the research when the next list arrives",
+  title: "Origami vs. Pancake | New leads or your own history",
+  description,
+  h1: ["Origami finds new people.", "Pancake remembers every account."],
   lede: description,
-  fits: fitsOf(
-    "Origami",
-    "Build a list of software companies expanding their sales team.",
-    "Match the new list against earlier research and check which companies are already customers.",
-    "Your agent finds the new companies that fit and have no owner yet.",
-  ),
+  question: {
+    h2: "Same question, two lists",
+    line: "Origami searches the web. Pancake searches the tools you already use.",
+    asks: "Your team asks",
+    question: "Who should we talk to this week?",
+    parts: WARM,
+    theirs: {
+      line: "Starts from the web",
+      parts: [
+        { fact: "Goes to a conference", by: "Conference lists", icon: LuTicket },
+        { fact: "Just raised money", from: "funding" },
+        { fact: "Started a new role", from: "changes" },
+      ],
+      result: "A new list",
+    },
+    ours: { line: "Starts from your own history", result: "12 people who know you" },
+  },
+  reasons: [
+    {
+      title: "Never start from zero",
+      line: "They came to your event, then changed company. Your agent still knows them when the next list arrives.",
+      picture: "story",
+    },
+    {
+      title: "See who you already talk to",
+      line: "Customers, open deals and lost deals are on the same account as the new lead. Your agent checks before anyone writes.",
+      picture: "truth",
+    },
+    {
+      title: "Leave the upkeep to us",
+      line: "Syncs fail, fields get renamed, records double. Pancake runs the warehouse, and fixes a sync when it breaks.",
+      picture: "kitchen",
+    },
+  ],
   rows: [
-    { feature: "Core job", tool: "Live-web research, lists and plays", pancake: PANCAKE.job },
-    { feature: "Data", tool: "Searches 50+ sources", pancake: PANCAKE.data },
-    { feature: "Context", tool: "Research and workflow context", pancake: PANCAKE.history },
-    { feature: "Pricing", tool: "$49/month, 4,000 credits", pancake: PANCAKE.price },
-    { feature: "Best for", tool: "Teams that want live-web lists, contact data, and content", pancake: PANCAKE.bestFor },
+    { feature: "What it’s for", theirs: "Finding new leads and emailing them", pancake: PANCAKE.talk },
+    { feature: "Where it starts", theirs: "The web, in 50+ live sources", pancake: PANCAKE.start },
+    { feature: "What you get", theirs: "A list, and the emails", pancake: { text: "An account, its history and a reason to call" } },
+    { feature: "Made for", theirs: "Small teams starting outbound", pancake: { text: "Teams with customers, deals and a product" } },
+    { feature: "Price", theirs: "From $99 a month", pancake: PANCAKE.price },
   ],
-  faqs: [
-    asked.difference("Origami", description),
-    asked.warehouse,
-    asked.pricing("As of October 2026, Origami starts free, then $49, $129 or $399 a month by credits and senders."),
-    asked.claude,
-  ],
-  related: [
-    { href: "/lemlist-vs-pancake", label: "Lemlist and Pancake" },
+  faq: [
+    difference(
+      "Origami",
+      "Origami is an outbound tool for small teams: from one prompt, it searches 50+ live sources, builds a list and sends the emails.",
+    ),
+    {
+      q: "Can Pancake find new leads too?",
+      a: "Yes. It comes with 50+ data providers: job posts, funding, company news, work emails and phone numbers. Your agent checks each new company against your customers, your lost deals and your product before it recommends a call.",
+    },
+    {
+      q: "Can we use Origami and Pancake together?",
+      a: "Yes, from Claude or ChatGPT, which connect to both. Origami builds the list, and Pancake says who on it is already a customer, already in a deal or already using you.",
+    },
+    prices("Origami costs $99, $299 or $499 a month, with unlimited members and a 7-⁠day trial."),
   ],
   sources: [
     { href: "https://origami.chat/", label: "Origami product page" },
     { href: "https://origami.chat/pricing", label: "Origami pricing" },
-    { href: `${SITE_ORIGIN}/product`, label: "Pancake product page" },
+    { href: `${SITE_ORIGIN}/pricing`, label: "Pancake pricing" },
   ],
 };
 
+export const viewport = versusViewport;
+export const metadata: Metadata = versusMetadata(config);
+
 export default function OrigamiVsPancakePage() {
-  return <GtmComparisonPage config={config} />;
+  return <VersusPage config={config} />;
 }

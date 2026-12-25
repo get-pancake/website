@@ -1,67 +1,88 @@
 import type { Metadata } from "next";
+import { LuCalendarCheck, LuMessagesSquare, LuPhoneCall } from "react-icons/lu";
 
-import {
-  comparisonViewport,
-  GtmComparisonPage,
-  type GtmComparisonConfig,
-} from "@/components/sections/comparison/GtmComparisonPage";
-import { PANCAKE, asked, fitsOf } from "@/components/sections/comparison/pancake-side";
+import { VersusPage, versusMetadata, versusViewport, type VersusConfig } from "@/components/sections/compare/VersusPage";
+import { PANCAKE, REOPENED, difference, prices } from "@/components/sections/compare/versus-copy";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
-import { social } from "@/lib/social-meta";
 
-// 11x facts read on 2026-11-10 from 11x.ai. The site has no pricing page (11x.ai/pricing
-// answers 404) and every call to action is a demo, so this page says "publishes no prices"
-// and gives no figure.
-// Re-check the page before moving `factsReviewed`, and again within 90 days.
-const title = "11x and Pancake | Where each fits in your stack";
-const description = "11x offers agents for inbound, outbound and expansion. Pancake keeps signups, market signals and deal history together so teams can decide which action fits.";
+// 11x facts read on its own page on 2026-12-24 and 25:
+// - 11x.ai: voice agents for inbound, outbound and expansion, that call back after a form fill, handle pushback and
+//   book, then follow up by email, SMS, WhatsApp or social. They research the company and read the CRM and past
+//   calls. No public prices.
+const description = "11x gives you voice agents that call leads and customers. Pancake connects your tools, so you know which call matters today, and what to say.";
 
-export const viewport = comparisonViewport;
-
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: `${SITE_ORIGIN}/11x-vs-pancake` },
-  // Share card via lib/social-meta.ts, like every comparison page: the shared homepage card,
-  // so the alt is its printed text, not this page's name.
-  ...social({ path: "/11x-vs-pancake", title, description }),
-};
-
-const config: GtmComparisonConfig = {
+const config: VersusConfig = {
   slug: "11x-vs-pancake",
   competitor: "11x",
-  factsReviewed: "November 10, 2026",
-  title: "Give your team one account history across channels",
+  title: "11x vs. Pancake | AI calls, or knowing who to call",
+  description,
+  h1: ["11x makes the calls.", "Pancake knows who to call."],
   lede: description,
-  fits: fitsOf(
-    "11x",
-    "Use a sales agent to handle qualification or follow-up across channels.",
-    "Identify whether a signup is a new buyer, an existing customer or an open opportunity.",
-    "Your agent sends every signup from a known account back to its owner.",
-  ),
+  question: {
+    h2: "A good call starts before you dial",
+    line: "11x takes care of the conversation. Pancake tells you which company to call, and what changed.",
+    asks: "Your team asks",
+    question: "Who should we call today?",
+    parts: REOPENED,
+    theirs: {
+      line: "Takes care of the call",
+      parts: [
+        { fact: "Calls back fast", by: "Voice agent", icon: LuPhoneCall },
+        { fact: "Handles pushback", by: "Live conversation", icon: LuMessagesSquare },
+        { fact: "Books the meeting", by: "Scheduling", icon: LuCalendarCheck },
+      ],
+      result: "Every lead called",
+    },
+    ours: { line: "Tells you who, and why", result: "1 deal to reopen" },
+  },
+  reasons: [
+    {
+      title: "Make the call that matters",
+      line: "They said no in the spring, hired someone who used you and came back to your pricing page. Your agent tells you to call today.",
+      picture: "dots",
+    },
+    {
+      title: "Pick up where you left off",
+      line: "The event, the email, the last call, the new job. Whoever calls starts from there.",
+      picture: "story",
+    },
+    {
+      title: "Let your own team call",
+      line: "A rep, Claude or a voice agent: they all read the same account in Pancake. You choose who picks up the phone.",
+      picture: "agents",
+    },
+  ],
   rows: [
-    { feature: "Core job", tool: "AI agents for inbound, outbound and expansion", pancake: PANCAKE.job },
-    { feature: "Data", tool: "A company and lead database, with funding, hiring and tech stack signals", pancake: PANCAKE.data },
-    { feature: "CRM", tool: "Salesforce, HubSpot and Pipedrive integrations", pancake: PANCAKE.crm },
-    { feature: "Pricing", tool: "No public prices: a demo with the 11x team", pancake: PANCAKE.price },
-    { feature: "Best for", tool: "Revenue teams with inbound volume, reps and a CRM", pancake: PANCAKE.bestFor },
+    { feature: "What it’s for", theirs: "Calling leads and customers for you", pancake: { text: "Knowing who to call, and why" } },
+    { feature: "Where it starts", theirs: "A form fill, your CRM and past calls", pancake: PANCAKE.start },
+    { feature: "Who makes the call", theirs: "Its voice agents", pancake: { text: "Your team, or any agent you choose" } },
+    { feature: "What it remembers", theirs: "Calls and CRM records", pancake: PANCAKE.remembers },
+    { feature: "Price", theirs: "On quote, after a demo", pancake: PANCAKE.price },
   ],
-  faqs: [
-    asked.difference("11x", description),
-    asked.warehouse,
-    asked.pricing("As of November 2026, 11x publishes no prices. Its site asks you to book a demo."),
-    asked.claude,
-  ],
-  related: [
-    { href: "/alta-vs-pancake", label: "Alta and Pancake" },
-    { href: "/unify-vs-pancake", label: "Unify and Pancake" },
+  faq: [
+    difference(
+      "11x",
+      "11x sells AI agents that call leads and customers, qualify them and follow up by email, SMS or WhatsApp.",
+    ),
+    {
+      q: "Can we use 11x and Pancake together?",
+      a: "Yes. 11x makes the calls, and Pancake says which accounts to call, why now, and which ones a colleague already handles.",
+    },
+    {
+      q: "Do we have to hand our calls to an AI?",
+      a: "Not with Pancake. It tells your team who to call and what changed on the account. A person on your team makes the call, or an agent you choose.",
+    },
+    prices("11x publishes no prices and asks you to book a demo."),
   ],
   sources: [
-    { href: "https://www.11x.ai/", label: "11x product page (November 2026)" },
+    { href: "https://www.11x.ai/", label: "11x product page" },
     { href: `${SITE_ORIGIN}/pricing`, label: "Pancake pricing" },
   ],
 };
 
+export const viewport = versusViewport;
+export const metadata: Metadata = versusMetadata(config);
+
 export default function ElevenXVsPancakePage() {
-  return <GtmComparisonPage config={config} />;
+  return <VersusPage config={config} />;
 }

@@ -99,14 +99,14 @@ export const COMPARE_CLOSING = {
   body: "We’ll show you the data it was missing.",
 };
 
-/** the page of each tool (comparison/GtmComparisonPage.tsx): what is the same on all of them */
+/** the page of each tool (VersusPage.tsx): what is the same on all of them */
 export const COMPARE_TOOL = {
-  fits: "Where each tool fits",
-  table: (tool: string) => `${tool} and Pancake, side by side`,
-  /** the two rows of this page that hold next to any tool */
-  rows: COMPARE_ROWS.slice(0, 2),
-  faq: "Questions GTM teams ask",
-  closing: { title: "See it with your stack", body: "Bring a question about your accounts. We’ll show you which data and rules you need to answer it." },
+  table: "Side by side",
+  faq: (tool: string) => `Questions ${tool} users ask`,
+  closing: {
+    title: (tool: string) => `Bring a question ${tool} can’t answer yet`,
+    body: "We’ll show you which of your tools has the answer.",
+  },
 };
 
 export const COMPARE_META = {

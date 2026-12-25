@@ -1,70 +1,103 @@
 import type { Metadata } from "next";
 
-import {
-  comparisonViewport,
-  GtmComparisonPage,
-  type GtmComparisonConfig,
-} from "@/components/sections/comparison/GtmComparisonPage";
-import { CONNECTS, PANCAKE, asked, fitsOf } from "@/components/sections/comparison/pancake-side";
+import { VersusPage, versusMetadata, versusViewport, type VersusConfig } from "@/components/sections/compare/VersusPage";
+import { PANCAKE } from "@/components/sections/compare/versus-copy";
+import { OFFER_LINES } from "@/lib/offer";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
-import { social } from "@/lib/social-meta";
 
-// Clay facts read on 2026-11-10 from clay.com and clay.com/pricing. Prices are the monthly
-// ones ("Launch starting at $185/mo" in the pricing FAQ; the cards default to annual, $167).
-// Re-check both pages before moving `factsReviewed`, and again within 90 days.
-const title = "Clay and Pancake | Where each fits in your stack";
-const description = "Clay lets your team design enrichment workflows. Pancake keeps the results tied to the companies, people and deals your team already knows.";
-
-export const viewport = comparisonViewport;
-
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: `${SITE_ORIGIN}/clay-vs-pancake` },
-  // Share card via lib/social-meta.ts, like every comparison page: the shared homepage card,
-  // so the alt is its printed text, not this page's name.
-  ...social({ path: "/clay-vs-pancake", title, description }),
-};
-
-const config: GtmComparisonConfig = {
+// 2026-12-24 (founder: compare with Clay Audiences, Clay's own data layer, and not with its tables).
+// Clay facts read that day on its own pages:
+// - sources (docs/audiences, "You can import data from"): Salesforce, HubSpot, Microsoft Dynamics 365,
+//   Snowflake, BigQuery, Databricks, Gong, CSV, Clay tables, Clay's people and companies database. Another
+//   tool goes through a Clay table (docs/audiences-faqs-and-best-practices, "What if my integration isn't
+//   supported yet?") or a warehouse;
+// - matching: automatic on a profile URL and email, then one alias field you pick a source, matched exactly;
+// - plans (clay.com/pricing): Audiences on every paid plan, CRM and warehouse syncs from Growth, $495 a
+//   month (the card shows $446, billed annually), once a day and up to 250,000 records;
+// - reps asking about their accounts from Claude or ChatGPT: "an Enterprise feature"
+//   (docs/mcp-for-reps-vs-agent-plugin). The plugin for coding agents reads Audiences on the other plans.
+// The question and the examples are those of the launch film.
+const config: VersusConfig = {
   slug: "clay-vs-pancake",
   competitor: "Clay",
-  factsReviewed: "November 10, 2026",
-  title: "Enrich a list without rebuilding the account history",
-  lede: description,
-  fits: fitsOf(
-    "Clay",
-    "Build a table in Clay to research hiring, company size and technology choices.",
-    "Match new research to accounts your team has already worked on.",
-    "Your agent finds the stalled deals that just started hiring.",
-  ),
+  product: "Clay Audiences",
+  title: "Clay Audiences vs. Pancake | Which GTM data warehouse?",
+  description:
+    "Clay Audiences builds segments from your CRM or a warehouse you already have. Pancake is the warehouse: it connects product, billing, calls and events for your agents.",
+  h1: ["Clay Audiences reads your warehouse.", "Pancake is one."],
+  lede: "Clay gives your team a place to build lists and workflows. Pancake connects your tools, keeps the history and lets your agent ask who to talk to this week.",
+  question: {
+    h2: "One question, three tools",
+    line: "Audiences imports from a CRM, Gong, a data warehouse, a CSV or a Clay table. Your other tools have to go through one of those first.",
+    asks: "You ask your agent",
+    question: "Who came to our meetup, uses us every week and still doesn’t pay?",
+    parts: [
+      { fact: "Came to the meetup", from: "luma" },
+      { fact: "Uses it every week", from: "posthog" },
+      { fact: "Doesn’t pay yet", from: "stripe" },
+    ],
+    theirs: { status: "Load it first", result: "Three imports to build" },
+    ours: { status: "Connected", result: "12 people to write to" },
+  },
+  reasons: [
+    {
+      title: "Know who’s who",
+      line: "In Audiences, you pick the field that links each source, and it has to match exactly. Pancake matches companies and people for you.",
+      picture: "truth",
+    },
+    {
+      title: "Know when to call",
+      line: "They said no in the spring. They just hired someone who used you at their last job. Your agent sees both on one account.",
+      picture: "story",
+    },
+    {
+      title: "Skip the data team",
+      line: "Clay is a toolkit for a GTM engineer: map the fields, build the workflows. Pancake runs the warehouse, and fixes a sync when it breaks.",
+      picture: "kitchen",
+    },
+  ],
   rows: [
-    { feature: "Core job", tool: "Data, tables and workflows to build GTM plays", pancake: PANCAKE.job },
-    { feature: "Who runs it", tool: "You build it, with clicks, code or chat", pancake: PANCAKE.upkeep },
-    { feature: "Data", tool: "200+ data and AI vendors, waterfall enrichment", pancake: PANCAKE.data },
-    { feature: "Qualification", tool: "Lead scoring and Claygent research in your workflows", pancake: PANCAKE.rules },
-    { feature: "CRM", tool: "Auto-sync and enrichment on Growth", pancake: PANCAKE.crm },
-    { feature: "AI agents", tool: "A plugin for coding agents, a CLI and an API", pancake: PANCAKE.agents },
-    { feature: "Pricing", tool: "Free plan, then from $185 a month; data credits plus actions", pancake: PANCAKE.price },
-    { feature: "Best for", tool: "Teams that build every data workflow themselves", pancake: PANCAKE.bestFor },
+    { feature: "What it’s for", theirs: "Building lists to contact", pancake: PANCAKE.talk },
+    { feature: "Product, billing and events", theirs: "You load them first", pancake: { text: "Connect directly" } },
+    { feature: "Matching records", theirs: "Exact matches only", pancake: { text: "Done for you" } },
+    { feature: "Who does the work", theirs: "Your GTM engineer", pancake: { text: "Pancake" } },
+    { feature: "Reps ask from Claude", theirs: "On Enterprise", pancake: { text: "On every plan" } },
+    { feature: "Price", theirs: "Syncs from $495 a month", pancake: PANCAKE.price },
   ],
-  faqs: [
-    asked.difference("Clay", description),
-    asked.warehouse,
-    asked.pricing("As of November 2026, Clay has a Free plan, Launch from $185 a month and Growth from $495, billed in data credits and actions."),
-    { q: "Do both work with AI agents?", a: `Yes. Clay offers a plugin for coding agents, a CLI and an API to build in Clay. ${CONNECTS}` },
-  ],
-  related: [
-    { href: "/blog/ai-account-research", label: "Account research" },
-    { href: "/apollo-vs-pancake", label: "Apollo and Pancake" },
+  faq: [
+    {
+      q: "What is the difference between Clay Audiences and Pancake?",
+      a: "Clay Audiences is the data layer inside Clay. It combines your CRM, a data warehouse you already have and enrichment, so your team can build segments and run workflows on them. Pancake is the GTM data warehouse itself. It connects your CRM, product, billing, calls and events, matches the records and gives your AI agents one history per account.",
+    },
+    {
+      q: "Do I need a data warehouse to use Clay Audiences?",
+      a: "Not for CRM data: Salesforce, HubSpot, Microsoft Dynamics 365 and Gong connect directly. For product usage or billing, Clay reads Snowflake, BigQuery or Databricks, a CSV or a Clay table. Pancake connects to PostHog, Amplitude and Stripe directly, so you don’t need a warehouse first.",
+    },
+    {
+      q: "Can Pancake replace Clay?",
+      a: "Yes, if you use Clay to know which accounts to go after: Pancake brings your own data, 50+ data providers and work emails and phone numbers. Keep Clay if your team designs its own enrichment tables or sends audiences to ad platforms.",
+    },
+    {
+      q: "Can I ask questions from Claude or ChatGPT with both?",
+      a: "Yes, with a difference. In Clay, asking about your own accounts and deals through its MCP for Reps is an Enterprise feature, and its plugin for coding agents reads Audiences from the terminal. Pancake’s MCP server works in Claude, ChatGPT and Codex on every plan.",
+    },
+    {
+      q: "How do the prices compare?",
+      a: `As of December 2026, Audiences comes with every paid Clay plan, and CRM and warehouse syncs start on Growth, from $495 a month: once a day, up to 250,000 records. Clay bills data credits and actions. ${OFFER_LINES.sentence}`,
+    },
   ],
   sources: [
-    { href: "https://www.clay.com/", label: "Clay product page (November 2026)" },
-    { href: "https://www.clay.com/pricing", label: "Clay pricing (November 2026)" },
+    { href: "https://university.clay.com/docs/audiences", label: "Clay Audiences documentation" },
+    { href: "https://university.clay.com/docs/audiences-faqs-and-best-practices", label: "Clay Audiences FAQ" },
+    { href: "https://university.clay.com/docs/mcp-for-reps-vs-agent-plugin", label: "Clay MCP for Reps" },
+    { href: "https://www.clay.com/pricing", label: "Clay pricing" },
     { href: `${SITE_ORIGIN}/pricing`, label: "Pancake pricing" },
   ],
 };
 
+export const viewport = versusViewport;
+export const metadata: Metadata = versusMetadata(config);
+
 export default function ClayVsPancakePage() {
-  return <GtmComparisonPage config={config} />;
+  return <VersusPage config={config} />;
 }

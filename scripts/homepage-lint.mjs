@@ -73,9 +73,8 @@ const FILES = [
   "components/sections/guide-claude/guide-prompts.ts",
   "components/sections/compare/one-warehouse.ts",
   "components/sections/warehouse/Rows.tsx",
-  // site chrome (2026-10-07): the nav menus and the /compare hub. Not yet
-  // LpFooter.tsx (the platform label, D23) or compare-data.ts ("email campaign", in Instantly's
-  // line); both are read line by line for the retired stories, below.
+  // site chrome (2026-10-07): the nav menus and the /compare hub. Not LpFooter.tsx (the platform label, D23):
+  // it is read line by line for the retired stories, below, with compare-data.ts.
   "components/sections/landing-v3/LpNav.tsx",
   "components/sections/compare/compare-copy.ts",
   // V2 Figma replication (2026-10-09): every new homepage copy file (the list must never point
@@ -146,10 +145,10 @@ const FILES = [
   // the kitchen under the clouds (2026-11-12)
   "components/sections/landing-v3/LpKitchen.tsx",
   "components/sections/landing-v3/kitchen/words.js",
-  // the comparison pages: the blocks they share with Build vs. buy, their template and Pancake's side (2026-12-24)
+  // the comparison pages: the blocks they share with Build vs. buy, their template and what they all say of Pancake
   "components/sections/compare/CompareBlocks.tsx",
-  "components/sections/comparison/GtmComparisonPage.tsx",
-  "components/sections/comparison/pancake-side.ts",
+  "components/sections/compare/VersusPage.tsx",
+  "components/sections/compare/versus-copy.ts",
 ];
 
 /* ── rules ─────────────────────────────────────────────────────────────────── */

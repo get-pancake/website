@@ -33,8 +33,8 @@ const USE_CASES_CHANGED = "2026-12-23";
 /** The pages about AI assistants, and Build vs. buy: rewritten around the warehouse. */
 const AGENT_PAGES_CHANGED = "2026-12-21";
 
-/** The page of each tool: the same date as GtmComparisonPage's PAGE_MODIFIED. */
-const COMPARISONS_CHANGED = "2026-12-24";
+/** The page of each tool: the same date as MODIFIED in compare/VersusPage.tsx. */
+const COMPARISONS_CHANGED = "2026-12-25";
 
 /** The blog index changes with both the introduction and the latest published post. */
 function newestPostDate(): Date {
@@ -51,7 +51,7 @@ function newestPostDate(): Date {
  *
  * 2026-10-07 (audit 6.4): the homepage, /pricing (title, 6e6df1e), the guide
  * and the 7 comparison pages changed copy today; the comparison dates match
- * GtmComparisonPage's PAGE_MODIFIED (JSON-LD dateModified). /open-roadmap left
+ * the date in their JSON-LD. /open-roadmap left
  * the sitemap the same day: it is noindex until its future is decided (D14).
  *
  * 2026-10-13 (the launch, #333): the homepage and /pricing were rebuilt, /support gained the

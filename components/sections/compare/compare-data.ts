@@ -5,7 +5,7 @@
 // Origami, Octave and Alta all link theirs from a hub and from each other, so Pancake does too.
 // This reverses the 2026-09-03 call to keep the comparison pages out of sight.
 //
-// Read by /compare (the links to the tools + ItemList JSON-LD) and by GtmComparisonPage ("More
+// Read by /compare (the links to the tools + ItemList JSON-LD) and by VersusPage ("More
 // comparisons"), which fails the build when a page is missing here.
 
 export const COMPARE_PATH = "/compare";
