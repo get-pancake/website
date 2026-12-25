@@ -8,9 +8,7 @@ import { social } from "@/lib/social-meta";
 import "@/app/_styles/landing-v3.css";
 import "@/app/_styles/verticals.css";
 import "@/app/_styles/guide-claude.css";
-import "@/app/_styles/search-landing.css";
 import "@/components/sections/comparison/comparison.css";
-import "./compare.css";
 
 /** Build vs. buy, then the comparison pages. Stable route for existing links and bookmarks. */
 // as /for and the comparison pages: iOS paints the island band from body (foundation.css)

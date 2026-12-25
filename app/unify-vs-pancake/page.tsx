@@ -1,73 +1,95 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
+import { LuMousePointerClick } from "react-icons/lu";
 
-import { GtmComparisonPage, PANCAKE_PRICE, type GtmComparisonConfig } from "@/components/sections/comparison/GtmComparisonPage";
-import { OFFER_LINES } from "@/lib/offer";
+import { VersusPage, versusMetadata, versusViewport, type VersusConfig } from "@/components/sections/compare/VersusPage";
+import { PANCAKE, difference, prices } from "@/components/sections/compare/versus-copy";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
-import { social } from "@/lib/social-meta";
 
-// Unify facts read on 2026-10-07 from unifygtm.com and unifygtm.com/pricing (audit plan 3.10).
-// Re-check both pages before moving FACTS_REVIEWED, and again within 90 days.
-const title = "Unify and Pancake | Where each fits in your stack";
-const description = "Unify helps reps act on buying signals. Pancake matches those signals to the history of each account and applies your rules for who should follow up.";
+// Unify facts read on its own pages on 2026-12-24 and 25:
+// - unifygtm.com: outbound agents for reps, 40+ data sources, signals such as web visits, funding and hiring;
+// - unifygtm.com/pricing: Free, Base $20 and Pro $60 per seat a month, Business custom and billed annually. The CRM
+//   sync (HubSpot and Salesforce) is read-only on Pro. Website intent and product signals come with Business.
+const description = "Unify helps reps find prospects and write sequences. Pancake connects all your tools, so your agent also sees the deal to reopen and the customer to call.";
 
-// Status-bar zone matches the lp cream, as every comparison page. Same value as the
-// comparisonViewport export the landing-audit-fixes template adds; switch to it once that lands.
-export const viewport: Viewport = { themeColor: "#fbf6f1" };
-
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: `${SITE_ORIGIN}/unify-vs-pancake` },
-  // Share card via lib/social-meta.ts, like the older comparison pages: the shared
-  // homepage card, so the alt is its printed text, not this page's name, and the
-  // X account rides along.
-  ...social({ path: "/unify-vs-pancake", title, description }),
-};
-
-const config: GtmComparisonConfig = {
+const config: VersusConfig = {
   slug: "unify-vs-pancake",
   competitor: "Unify",
-  modified: "2026-12-14",
-  heroLede: "Weigh a new signal against the whole relationship.",
-  heroSummary: description,
-  pitch: { title: "Does a signal call for outreach?", lede: description },
-  differencesLede: "Start with the decision your team wants to make. Then decide who will maintain the data behind it.",
-  differences: [
-    { n: "01", title: "What Unify does", body: "Find accounts showing signs of interest and plan a sequence in Unify." },
-    { n: "02", title: "What your team needs", body: "Check which accounts already have opportunities and which are active customers." },
-    { n: "03", title: "What to ask Pancake", body: "“Which new signups belong to existing opportunities?”" },
+  title: "Unify vs. Pancake | Outbound agents or a GTM warehouse",
+  description,
+  h1: ["Unify runs your outbound.", "Pancake covers every account."],
+  lede: description,
+  question: {
+    h2: "Your next call may be a customer",
+    line: "Unify looks for new people to reach. Pancake looks at every account you have.",
+    asks: "Your team asks",
+    question: "Which account needs us this week?",
+    parts: [
+      { fact: "Pays you every month", from: "stripe" },
+      { fact: "Uses you half as much", from: "posthog" },
+      { fact: "Opened three tickets", from: "intercom" },
+    ],
+    theirs: {
+      line: "Looks for new prospects",
+      parts: [
+        { fact: "Visited your website", by: "Website intent", icon: LuMousePointerClick },
+        { fact: "Just raised money", from: "funding" },
+        { fact: "Is hiring", from: "hiring" },
+      ],
+      result: "New people to email",
+    },
+    ours: { line: "Looks at your customers too", result: "1 customer to call today" },
+  },
+  reasons: [
+    {
+      title: "Catch customers before they leave",
+      line: "Usage drops, a ticket stays open, your contact moves on. Your agent sees it on one account and tells you who to call.",
+      picture: "truth",
+    },
+    {
+      title: "Reopen the deals you lost",
+      line: "They hired someone who used you, and they came back to your pricing page. Your agent links both to the deal from last spring.",
+      picture: "dots",
+    },
+    {
+      title: "Give it to the whole team",
+      line: "Unify is priced per seat. With Pancake, sales, success and marketing all ask from Claude, ChatGPT or Codex.",
+      picture: "agents",
+    },
   ],
   rows: [
-    { feature: "Core job", competitor: { text: "Outbound platform for sales reps", mark: "yes" }, pancake: { text: "A revenue data warehouse that matches records and applies your sales rules", mark: "yes" } },
-    { feature: "Pricing", competitor: { text: "Free, then $20 or $60 per seat a month, plus credits" }, pancake: PANCAKE_PRICE },
-    { feature: "Contact data", competitor: { text: "1.1B+ people, 65M+ companies, 40+ sources", mark: "yes" }, pancake: { text: "A search that keeps finding people who fit your ICP", mark: "yes" } },
-    { feature: "Lead context", competitor: { text: "Signals, account research and AI copy", mark: "yes" }, pancake: { text: "One line on why each lead fits", mark: "yes" } },
-    { feature: "Outreach", competitor: { text: "Email, call and social steps in one sequence", mark: "yes" }, pancake: { text: "Direct messages under your name, from the accounts you send from", mark: "yes" } },
-    { feature: "Email and calling", competitor: { text: "Managed mailboxes and a dialer", mark: "yes" }, pancake: { text: "No email, no calls", mark: "no" } },
-    { feature: "CRM sync", competitor: { text: "HubSpot and Salesforce: read-only on Pro, read-write on Business", mark: "yes" }, pancake: { text: "No sync: a one-way export to HubSpot, Attio, Pipedrive and others", mark: "no" } },
-    { feature: "AI agents", competitor: { text: "Bulk APIs to analyze data in Claude or Codex", mark: "yes" }, pancake: { text: "Run Plays from Claude, Claude Code or Codex", mark: "yes" } },
-    { feature: "Best for", competitor: { text: "Sales teams with reps, mailboxes and a CRM" }, pancake: { text: "Revenue teams that want a shared account history without maintaining the warehouse" } },
+    { feature: "What it’s for", theirs: "Outbound for your reps", pancake: { text: "Prospects, open deals and customers" } },
+    { feature: "Where it starts", theirs: "1.1 billion people, 40+ sources", pancake: PANCAKE.start },
+    { feature: "Product usage", theirs: "On the Business plan", pancake: { text: "On every plan" } },
+    { feature: "CRM", theirs: "HubSpot and Salesforce, read-⁠only up to Pro", pancake: { text: "HubSpot, Salesforce, Attio, Pipedrive and others" } },
+    { feature: "Seats", theirs: "Paid per user", pancake: PANCAKE.seats },
+    { feature: "Price", theirs: "Free, then $20 or $60 per user a month", pancake: PANCAKE.price },
   ],
-  closingTitle: "See it with your stack",
-  closingLede: "Bring a question about your accounts. We’ll show you which data and rules you need to answer it.",
-  faqs: [
-    { q: "What roles do Unify and Pancake play?", a: description },
-    { q: "Do we have to build our own warehouse?", a: "Pancake builds and maintains the company and contact tables. Your team defines which accounts matter, which to skip and who should follow up. We scope custom connectors and direct warehouse access separately." },
-    { q: "How does pricing compare?", a: `As of October 2026, Unify has a Free plan, Base at $20 and Pro at $60 per seat a month, and custom Business plans. Each comes with credits. ${OFFER_LINES.sentence}` },
-    { q: "Can I run Pancake from Claude or Codex?", a: "Yes. Claude, Claude Code, ChatGPT and Codex connect with a browser sign-in, no API key. You create Plays, review leads and edit messages from the agent. Unify offers bulk export APIs for analysis in Claude or Codex." },
-  ],
-  related: [
-    { href: "/octave-vs-pancake", label: "Octave and Pancake" },
-    { href: "/alta-vs-pancake", label: "Alta and Pancake" },
-    { href: "/", label: "how Pancake works" },
+  faq: [
+    difference(
+      "Unify",
+      "Unify is an outbound platform for sales reps: it finds prospects in 40+ data sources, researches them and writes the sequences.",
+    ),
+    {
+      q: "Does Unify use product data?",
+      a: "Yes, on its Business plan, with website intent. Pancake connects PostHog, Amplitude and Stripe on every plan, and matches them with your CRM, calls and events.",
+    },
+    {
+      q: "Can Pancake replace Unify?",
+      a: "Yes, for deciding who to talk to, when and why. Keep Unify if your reps write and send their sequences in it. Pancake then tells them which accounts to start with, and which ones already have an open deal.",
+    },
+    prices("Unify has a free plan, Base at $20 and Pro at $60 per seat a month, with credits, and a custom Business plan billed annually."),
   ],
   sources: [
-    { href: "https://www.unifygtm.com/", label: "Unify product page (October 2026)" },
-    { href: "https://www.unifygtm.com/pricing", label: "Unify pricing (October 2026)" },
+    { href: "https://www.unifygtm.com/", label: "Unify product page" },
+    { href: "https://www.unifygtm.com/integrations", label: "Unify integrations" },
+    { href: "https://www.unifygtm.com/pricing", label: "Unify pricing" },
     { href: `${SITE_ORIGIN}/pricing`, label: "Pancake pricing" },
   ],
 };
 
+export const viewport = versusViewport;
+export const metadata: Metadata = versusMetadata(config);
+
 export default function UnifyVsPancakePage() {
-  return <GtmComparisonPage config={config} />;
+  return <VersusPage config={config} />;
 }

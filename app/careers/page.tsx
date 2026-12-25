@@ -72,7 +72,7 @@ const TEAM: TeamMember[] = [
   {
     name: "Will Marquis",
     role: "Co-founder & CEO",
-    photo: "/team/guillaume.jpg",
+    photo: "/team/will.jpg",
     linkedin: "https://www.linkedin.com/in/marquis-guillaume/",
   },
   {

@@ -3,10 +3,9 @@
    (1654×1417) is anchored at page y0 = nav top → top:-120px here; it
    stays 1654 centered at every viewport (side-crop below 1654 is the
    correct behavior — the page clips overflow-x).
-   These unscoped rules are /agents' (AgHero: .lp-hero, .lp-hero-art,
-   .lp-hero-inner, .lp-hero-title and .lp-hero-col with this geometry). The
-   HOMEPAGE's are in the block "The homepage's hero" at the end, all scoped to
-   .lp-hero--home, one class more specific. */
+   These unscoped rules drew the second landing page (gone on 2026-12-24) and
+   stay as the base. The HOMEPAGE's are in the block "The homepage's hero" at
+   the end, all scoped to .lp-hero--home, one class more specific. */
 
 .lp-hero {
   /* Artboard height 758, compressing on short windows so the bottom-anchored
@@ -133,7 +132,7 @@
    unconditional translateZ(0) would override these at equal specificity.
    Tiers flip on live viewport height (discrete, no per-frame reflow); the
    height itself uses the frozen measure.
-   These tiers are /agents'. The homepage has its own continuous rule. */
+   The homepage has its own continuous rule. */
 /* (2026-09-01: a 760–877px-tall art-lift band briefly lived here to keep the
    rotating rings off the raised headline — removed same day, founder word:
    the desktop rainbow stays EXACTLY the post-fluidification state of
@@ -469,7 +468,7 @@
 }
 
 /* Tablet and phone: one column on the left edge, right under the menu. A phone's is the page's own, 16
-   px, the edge of the cards under it; the hero does not stretch to the screen there, as /agents' does. */
+   px, the edge of the cards under it; the hero does not stretch to the screen there. */
 @media (max-width: 1024px) {
   .lp-hero--home .lp-hero-inner {
     padding-top: 64px;

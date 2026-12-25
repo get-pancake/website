@@ -15,7 +15,7 @@ export function CodexMark() {
   </svg>;
 }
 
-/** Grok Bot — the /agents page's own vector (sections/agents/AgAgentMarks.tsx), in currentColor.
+/** Grok Bot, in currentColor.
  *  It is the agent that writes first in the "ping" pictures (lp-story-ping-data.ts). */
 export function GrokBotMark() {
   return <svg viewBox="0 0 512 509.641" fill="currentColor" fillRule="evenodd" clipRule="evenodd" role="img" aria-label="Grok Bot" focusable="false" data-mark="grokbot">

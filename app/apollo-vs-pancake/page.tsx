@@ -1,79 +1,90 @@
 import type { Metadata } from "next";
 
-import {
-  comparisonViewport,
-  GtmComparisonPage,
-  PANCAKE_PRICE,
-  type GtmComparisonConfig,
-} from "@/components/sections/comparison/GtmComparisonPage";
-import { OFFER_LINES } from "@/lib/offer";
+import { VersusPage, versusMetadata, versusViewport, type VersusConfig } from "@/components/sections/compare/VersusPage";
+import { PANCAKE, WARM, difference, prices } from "@/components/sections/compare/versus-copy";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
-import { social } from "@/lib/social-meta";
 
-// Apollo facts read on 2026-11-10 from apollo.io and apollo.io/pricing (the plan cards with
-// both billing toggles: $49 / $79 / $119 per seat billed annually, $65 / $99 billed monthly,
-// Organization annual only with a 3-seat minimum).
-// Re-check both pages before moving `factsReviewed`, and again within 90 days.
-const title = "Apollo and Pancake | Where each fits in your stack";
-const description = "Apollo helps reps find contacts and run sequences. Pancake puts contact data alongside signups, deal history and the rules your team uses to qualify an account.";
+// Apollo facts read on its own pages on 2026-12-24 and 25:
+// - apollo.io/product/b2b-data: 240M+ contacts, 30M+ companies, 65+ filters with new hires and funding rounds;
+// - apollo.io/product/apollo-profile: CRM, data warehouse, product usage and Gong calls joined with Apollo's data;
+// - apollo.io/pricing: Free, Basic $49 and Professional $79 per seat a month billed annually, Organization custom.
+const description = "Apollo finds new people to contact and runs the sequences. Pancake connects your own tools, so your agent starts with the people who already know you.";
 
-export const viewport = comparisonViewport;
-
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: `${SITE_ORIGIN}/apollo-vs-pancake` },
-  // Share card via lib/social-meta.ts, like every comparison page: the shared homepage card,
-  // so the alt is its printed text, not this page's name.
-  ...social({ path: "/apollo-vs-pancake", title, description }),
-};
-
-const config: GtmComparisonConfig = {
+const config: VersusConfig = {
   slug: "apollo-vs-pancake",
   competitor: "Apollo",
-  modified: "2026-12-14",
-  factsReviewed: "November 10, 2026",
-  heroLede: "See which contacts already have a relationship with you.",
-  heroSummary: description,
-  pitch: { title: "Which contacts does your team already know?", lede: description },
-  differencesLede: "Start with the decision your team wants to make. Then decide who will maintain the data behind it.",
-  differences: [
-    { n: "01", title: "What Apollo does", body: "Find sales leaders at target companies in Apollo’s contact database." },
-    { n: "02", title: "What your team needs", body: "Check whether another rep owns the deal or someone at the company has tried the product." },
-    { n: "03", title: "What to ask Pancake", body: "“Which accounts have an active trial and no open deal?”" },
+  title: "Apollo vs. Pancake | Contact database or GTM warehouse",
+  description,
+  h1: ["Apollo has 240\u00a0million contacts.", "Pancake knows yours."],
+  lede: description,
+  question: {
+    h2: "Same question, two lists",
+    line: "Apollo searches its database. Pancake searches what happened between you and your accounts.",
+    asks: "Your team asks",
+    question: "Who should we talk to this week?",
+    parts: WARM,
+    theirs: {
+      line: "Starts with data anyone can buy",
+      parts: [
+        { fact: "Has the right size", from: "size" },
+        { fact: "Just raised money", from: "funding" },
+        { fact: "Started a new job", from: "changes" },
+      ],
+      result: "A list of strangers",
+    },
+    ours: { line: "Starts with what only you know", result: "12 people who know you" },
+  },
+  reasons: [
+    {
+      title: "Never lose a warm contact",
+      line: "They came to your event, then changed company. Your agent still knows them, and opens with what they liked.",
+      picture: "story",
+    },
+    {
+      title: "Find a phone number once",
+      line: "One agent looks it up, and your whole team has it. Pancake checks 50+ data providers for you.",
+      picture: "builds",
+    },
+    {
+      title: "Give it to the whole team",
+      line: "Apollo is priced per user. With Pancake, sales, success and marketing all ask from Claude, ChatGPT or Codex.",
+      picture: "agents",
+    },
   ],
   rows: [
-    { feature: "Core job", competitor: { text: "A contact database and sales engagement for reps", mark: "yes" }, pancake: { text: "A revenue data warehouse that matches records and applies your sales rules", mark: "yes" } },
-    { feature: "How you start", competitor: { text: "Reps filter the database and build sequences" }, pancake: { text: "Book a demo to map the workflow and data sources", mark: "yes" } },
-    { feature: "Pricing", competitor: { text: "Free plan, then $49 to $119 per seat a month, billed annually" }, pancake: PANCAKE_PRICE },
-    { feature: "Contact data", competitor: { text: "240M+ contacts, 30M+ accounts", mark: "yes" }, pancake: { text: "50+ data providers; every lead checked against your ICP", mark: "yes" } },
-    { feature: "Outreach", competitor: { text: "Email sequences and a dialer", mark: "yes" }, pancake: { text: "A personal message for each lead, from your own account", mark: "yes" } },
-    { feature: "Email and calling", competitor: { text: "Deliverability suite, email warmup and a dialer", mark: "yes" }, pancake: { text: "No email, no calls", mark: "no" } },
-    { feature: "CRM", competitor: { text: "CRM integrations, including Salesforce and HubSpot", mark: "yes" }, pancake: { text: "No sync: a one-way export to HubSpot, Attio, Pipedrive and others", mark: "no" } },
-    { feature: "AI agents", competitor: { text: "Apollo MCP; works from Claude and ChatGPT", mark: "yes" }, pancake: { text: "Claude, Claude Code, ChatGPT and Codex, with a browser sign-in", mark: "yes" } },
-    { feature: "Best for", competitor: { text: "Sales teams with reps, mailboxes and a CRM" }, pancake: { text: "Revenue teams that want a shared account history without maintaining the warehouse" } },
+    { feature: "What it’s for", theirs: "Finding new people to contact", pancake: PANCAKE.talk },
+    { feature: "Where it starts", theirs: "Its own database", pancake: PANCAKE.start },
+    { feature: "Market data", theirs: "240M contacts, 30M companies", pancake: PANCAKE.data },
+    { feature: "Where your data lives", theirs: "In Apollo", pancake: PANCAKE.home },
+    { feature: "Seats", theirs: "Paid per user", pancake: PANCAKE.seats },
+    { feature: "Price", theirs: "Free, then from $49 per user a month", pancake: PANCAKE.price },
   ],
-  closingTitle: "See it with your stack",
-  closingLede: "Bring a question about your accounts. We’ll show you which data and rules you need to answer it.",
-  faqs: [
-    { q: "What roles do Apollo and Pancake play?", a: description },
-    { q: "Do we have to build our own warehouse?", a: "Pancake builds and maintains the company and contact tables. Your team defines which accounts matter, which to skip and who should follow up. We scope custom connectors and direct warehouse access separately." },
-    { q: "How does pricing compare?", a: `As of November 2026, Apollo has a Free plan, then Basic at $49, Professional at $79 and Organization at $119 per seat a month, billed annually. Basic and Professional cost $65 and $99 billed monthly. ${OFFER_LINES.sentence}` },
-    { q: "Do both work from Claude?", a: "Yes. Apollo says it works where you work, in Claude and ChatGPT, and it has an MCP. Pancake connects to Claude, Claude Code, ChatGPT and Codex with a browser sign-in and no API key. Ask for a Play in the chat, and Pancake builds it." },
-  ],
-  related: [
-    { href: "/blog/mcp-for-sales", label: "MCP for sales" },
-    { href: "/clay-vs-pancake", label: "Clay and Pancake" },
-    { href: "/zoominfo-vs-pancake", label: "ZoomInfo and Pancake" },
-    { href: "/", label: "how Pancake works" },
+  faq: [
+    difference(
+      "Apollo",
+      "Apollo is a contact database with the tools to reach people: search, sequences and a dialer.",
+    ),
+    {
+      q: "Does Apollo use our own data too?",
+      a: "Yes. Apollo Profile adds your CRM, data warehouse, product and call data to Apollo’s own, and your reps work from those profiles in Apollo. Pancake starts from your data and keeps its full history in one warehouse, which Claude, ChatGPT, Codex or your own agent can read.",
+    },
+    {
+      q: "Can Pancake replace Apollo?",
+      a: "Yes, if you use Apollo to choose accounts and find contact details: Pancake brings 50+ data providers, work emails and phone numbers. Keep Apollo if your reps run their sequences and calls in it. Pancake then tells them who to start with, and who to leave out.",
+    },
+    prices("Apollo has a free plan, then Basic at $49 and Professional at $79 per user a month, billed annually, and a custom Organization plan."),
   ],
   sources: [
-    { href: "https://www.apollo.io/", label: "Apollo product page (November 2026)" },
-    { href: "https://www.apollo.io/pricing", label: "Apollo pricing (November 2026)" },
+    { href: "https://www.apollo.io/product/b2b-data", label: "Apollo data" },
+    { href: "https://www.apollo.io/product/apollo-profile", label: "Apollo Profile" },
+    { href: "https://www.apollo.io/pricing", label: "Apollo pricing" },
     { href: `${SITE_ORIGIN}/pricing`, label: "Pancake pricing" },
   ],
 };
 
+export const viewport = versusViewport;
+export const metadata: Metadata = versusMetadata(config);
+
 export default function ApolloVsPancakePage() {
-  return <GtmComparisonPage config={config} />;
+  return <VersusPage config={config} />;
 }

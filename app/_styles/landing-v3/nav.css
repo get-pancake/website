@@ -238,7 +238,7 @@
 /* Focus ring on the tinted pills (2026-10-07, WCAG 1.4.11): foundation's
    purple-30 ring is about 2.1:1 on the --lp-tinted-surface fill (#f8e5d4).
    --lp-text is plum there (15:1). Every tinted pill (nav Sign in, hero, CTA,
-   /for hero, /agents) loads this sheet via landing-v3.css. The phone sheet's two pills (cream sheet since 2026-11-03) get the same plum
+   /for hero) loads this sheet via landing-v3.css. The phone sheet's two pills (cream sheet since 2026-11-03) get the same plum
    ring. /demo's outline pills have their own ring (demo.css). */
 .lp .lp-btn--tinted:focus-visible,
 .lp .lp-nav-menu .lp-btn:not(.lp-btn--outline):focus-visible {

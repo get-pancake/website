@@ -1,73 +1,89 @@
 import type { Metadata } from "next";
+import { LuMail, LuMessageCircle, LuPhone } from "react-icons/lu";
 
-import {
-  comparisonViewport,
-  GtmComparisonPage,
-  PANCAKE_PRICE,
-  type GtmComparisonConfig,
-} from "@/components/sections/comparison/GtmComparisonPage";
-import { OFFER_LINES } from "@/lib/offer";
+import { VersusPage, versusMetadata, versusViewport, type VersusConfig } from "@/components/sections/compare/VersusPage";
+import { PANCAKE, REOPENED, difference, prices } from "@/components/sections/compare/versus-copy";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
-import { social } from "@/lib/social-meta";
 
-const title = "Lemlist and Pancake | Where each fits in your stack";
-const description = "Lemlist helps teams build multichannel campaigns. Pancake keeps account history and qualification rules together so you can choose the audience first.";
+// Lemlist facts read on its own pages on 2026-12-24 and 25:
+// - lemlist.com: outbound by email, phone, SMS, WhatsApp and social, a database of 650M+ leads, MCP and CLI;
+// - lemlist.com/pricing: Email $69 a month with unlimited users, Multichannel $109 per user, less on annual
+//   billing, Enterprise custom. Add-ons: enrichment from $20 a month, 100 buying signals for $29.
+const description = "Lemlist writes to people by email, phone and social. Pancake connects your tools, so each sequence starts from something that just happened on the account.";
 
-export const viewport = comparisonViewport;
-
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: `${SITE_ORIGIN}/lemlist-vs-pancake` },
-  // Share card via lib/social-meta.ts (2026-10-07, audit 8.1/8.4): the shared
-  // homepage card, so the alt is its printed text, not this page's name.
-  ...social({ path: "/lemlist-vs-pancake", title, description }),
-};
-
-const config: GtmComparisonConfig = {
+const config: VersusConfig = {
   slug: "lemlist-vs-pancake",
   competitor: "Lemlist",
-  modified: "2026-12-14",
-  heroLede: "Choose an audience before you build a sequence.",
-  heroSummary: description,
-  pitch: { title: "Who belongs in this sequence?", lede: description },
-  differencesLede: "Start with the decision your team wants to make. Then decide who will maintain the data behind it.",
-  differences: [
-    { n: "01", title: "What Lemlist does", body: "Build the steps and timing of a campaign in Lemlist." },
-    { n: "02", title: "What your team needs", body: "Separate new buyers from existing customers and open opportunities." },
-    { n: "03", title: "What to ask Pancake", body: "“Which new trials qualify for a first conversation with sales?”" },
+  title: "Lemlist vs. Pancake | The sequence, or the reason to write",
+  description,
+  h1: ["Lemlist runs the sequence.", "Pancake finds the reason."],
+  lede: description,
+  question: {
+    h2: "A sequence needs a reason",
+    line: "Lemlist takes care of the steps. Pancake tells you who to start with, and why.",
+    asks: "Your team asks",
+    question: "Who do we write to this week?",
+    parts: REOPENED,
+    theirs: {
+      line: "Takes care of the steps",
+      parts: [
+        { fact: "An email first", by: "Email", icon: LuMail },
+        { fact: "Then a call", by: "Calls", icon: LuPhone },
+        { fact: "Then a message", by: "WhatsApp", icon: LuMessageCircle },
+      ],
+      result: "Your list, in sequence",
+    },
+    ours: { line: "Tells you who, and why", result: "1 deal to reopen" },
+  },
+  reasons: [
+    {
+      title: "Give them a reason to reply",
+      line: "A lost deal, a new hire who used you, a visit to your pricing page. Your agent links the three and writes from there.",
+      picture: "dots",
+    },
+    {
+      title: "Pick up where you left off",
+      line: "They saw your ad, came to your event and liked your post. Your agent has it all, even after they change company.",
+      picture: "story",
+    },
+    {
+      title: "Keep Lemlist for the sequences",
+      line: "Your agent finds the people and the reason in Pancake, then schedules the sequence in Lemlist.",
+      picture: "agents",
+    },
   ],
   rows: [
-    { feature: "Core job", competitor: { text: "Equip teams to build and manage outbound", mark: "yes" }, pancake: { text: "A revenue data warehouse that matches records and applies your sales rules", mark: "yes" } },
-    { feature: "Operating model", competitor: { text: "Sales reps or operators run campaigns" }, pancake: { text: "Pancake maintains the data and your team defines the rules", mark: "yes" } },
-    { feature: "Prospect data", competitor: { text: "Large B2B database and enrichment", mark: "yes" }, pancake: { text: "Eight ways a Play finds leads, each with why they fit", mark: "yes" } },
-    { feature: "Outbound channels", competitor: { text: "Email, social steps, calls, WhatsApp, and SMS", mark: "yes" }, pancake: { text: "Direct messages under your name, from the accounts you send from" } },
-    { feature: "Deliverability tooling", competitor: { text: "Dedicated hub and lemwarm", mark: "yes" }, pancake: { text: "—" } },
-    { feature: "Shared GTM Brain", competitor: { text: "Campaign and lead context" }, pancake: { text: "Your ideal customer, competitors, and voice, researched from your website", mark: "yes" } },
-    { feature: "Pricing model", competitor: { text: "Tiered plans; cost depends on plan and team needs" }, pancake: PANCAKE_PRICE },
-    { feature: "Best for", competitor: { text: "Sales teams and agencies wanting control" }, pancake: { text: "Revenue teams that want a shared account history without maintaining the warehouse" } },
+    { feature: "What it’s for", theirs: "Running sequences on every channel", pancake: PANCAKE.write },
+    { feature: "Where it starts", theirs: "Its 650M leads", pancake: PANCAKE.start },
+    { feature: "Buying signals", theirs: "An add-on, 100 for $29 a month", pancake: { text: "On every plan, next to your own data" } },
+    { feature: "Contact data", theirs: "An add-on, from $20 a month", pancake: PANCAKE.data },
+    { feature: "Price", theirs: "From $69 a month", pancake: PANCAKE.price },
   ],
-  closingTitle: "See it with your stack",
-  closingLede: "Bring a question about your accounts. We’ll show you which data and rules you need to answer it.",
-  faqs: [
-    { q: "What roles do Lemlist and Pancake play?", a: description },
-    { q: "Do we have to build our own warehouse?", a: "Pancake builds and maintains the company and contact tables. Your team defines which accounts matter, which to skip and who should follow up. We scope custom connectors and direct warehouse access separately." },
-    { q: "Which product supports more outbound channels?", a: "Lemlist publicly supports a broader set of outbound channels, including email, social, calls, WhatsApp, and SMS. Pancake sends direct messages under your name, each one written from why the lead fits. A reply stops the sequence." },
-    { q: "Does Pancake replace a sales team?", a: "Pancake lets a GTM engineer run outbound without hiring an SDR or sales-operations team. It finds the buyers and opens the conversations. You set the direction and handle the conversations that need you." },
-    { q: "How does pricing compare?", a: `Lemlist uses tiered plans whose current price and included channels depend on the package and team needs. ${OFFER_LINES.sentence} Check Lemlist's pricing page for current limits before deciding.` },
-    { q: "Can Lemlist and Pancake work together?", a: "They can run side by side. A sales team can keep Lemlist for email sequencing and deliverability while Pancake runs Plays and opens conversations from your own account." },
-  ],
-  related: [
-    { href: "/origami-vs-pancake", label: "Origami and Pancake" },
-    { href: "/", label: "how Pancake works" },
+  faq: [
+    difference(
+      "Lemlist",
+      "Lemlist is an outbound platform: a database of 650M+ leads, and sequences by email, phone, SMS, WhatsApp and social.",
+    ),
+    {
+      q: "Can we use Lemlist and Pancake together?",
+      a: "Yes. Your agent finds the people and the reason in Pancake, then starts the sequence in Lemlist. Both have an MCP server.",
+    },
+    {
+      q: "Does Lemlist have buying signals too?",
+      a: "Yes, as an add-on: 100 signals for $29 a month. Pancake has job posts, funding and company news on every plan, and puts them next to what only you know: who uses your product, who came to your event and who said no last spring.",
+    },
+    prices("Lemlist’s Email plan is $69 a month with unlimited users, and Multichannel is $109 per user, both less on annual billing. Enterprise is custom. Enrichment and buying signals are add-ons, from $20 and $29 a month."),
   ],
   sources: [
     { href: "https://www.lemlist.com/", label: "Lemlist product page" },
     { href: "https://www.lemlist.com/pricing", label: "Lemlist pricing" },
-    { href: `${SITE_ORIGIN}/`, label: "Pancake product page" },
+    { href: `${SITE_ORIGIN}/pricing`, label: "Pancake pricing" },
   ],
 };
 
+export const viewport = versusViewport;
+export const metadata: Metadata = versusMetadata(config);
+
 export default function LemlistVsPancakePage() {
-  return <GtmComparisonPage config={config} />;
+  return <VersusPage config={config} />;
 }

@@ -1,5 +1,10 @@
-/* One tool beside Pancake (VersusPage.tsx): the parts of a question, the tool that has each one, and how it
-   gets there. On the panel of one-warehouse.css. Tokens only. */
+/* One tool beside Pancake (VersusPage.tsx): what each one answers a question with, and where it reads it. On
+   the panel of one-warehouse.css. Tokens only. */
+.lp-wide .vs-line {
+  color: var(--lp-subtle-text);
+  font: 400 var(--lp-text-md) / 24px var(--lp-font-sans);
+  margin-top: 6px;
+}
 .lp-wide .vs-side li {
   grid-template-columns: 36px minmax(0, 1fr) auto;
 }
@@ -8,10 +13,24 @@
   background: var(--lp-surface);
   border-radius: var(--lp-r-sm);
   box-shadow: inset 0 0 0 1px var(--lp-subtle-stroke);
+  color: var(--lp-text);
   display: flex;
   height: 36px;
   justify-content: center;
   width: 36px;
+}
+/* a tool has its own mark, the rest a drawing: the same line for all of them */
+.lp-wide .vs-side .hs-mark svg {
+  fill: none;
+  height: 20px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  width: 20px;
+}
+.lp-wide .vs-side .hs-mark[data-from] svg {
+  stroke-width: 1.2;
 }
 .lp-wide .vs-fact {
   color: var(--lp-text);
@@ -38,12 +57,72 @@
 .lp-wide .vs-side ul {
   margin-bottom: var(--lp-space-3);
 }
-.lp-cmp .vs-links {
-  margin-inline: auto;
-}
+/* phones: the two answers stay next to each other, line by line, so that both are on one screen */
 @media (max-width: 767px) {
+  .lp-wide .vs-sides {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lp-wide .vs-side {
+    display: grid;
+    grid-row: span 6;
+    grid-template-rows: subgrid;
+    padding: var(--lp-space-4) var(--lp-space-3);
+    row-gap: 0;
+  }
+  .lp-wide .vs-side h3 {
+    font-size: var(--lp-text-xlg);
+  }
+  .lp-wide .vs-line {
+    font: 400 var(--lp-text-sm) / 18px var(--lp-font-sans);
+    text-wrap: balance;
+  }
+  .lp-wide .vs-side ul {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    margin: var(--lp-space-3) 0 var(--lp-space-2);
+  }
+  .lp-wide .vs-side li {
+    align-content: start;
+    align-items: start;
+    gap: 2px var(--lp-space-2);
+    grid-template-columns: 28px minmax(0, 1fr);
+    min-height: 0;
+    padding: var(--lp-space-3) 0;
+  }
+  .lp-wide .vs-side .hs-mark {
+    height: 28px;
+    width: 28px;
+  }
+  .lp-wide .vs-side .hs-mark :is(img, svg) {
+    height: 16px;
+    width: 16px;
+  }
+  .lp-wide .vs-fact {
+    font: 500 var(--lp-text-md) / 20px var(--lp-font-sans);
+    text-wrap: balance;
+  }
+  .lp-wide .vs-status {
+    grid-column: 2;
+  }
+  .lp-wide .vs-side .ow-result {
+    align-self: stretch;
+    display: grid;
+    justify-self: stretch;
+    margin-top: 0;
+    padding: var(--lp-space-2);
+    place-content: center;
+    text-align: center;
+    text-wrap: balance;
+  }
+}
+/* the narrowest ones: the mark over its words */
+@media (max-width: 374px) {
   .lp-wide .vs-side li {
     gap: var(--lp-space-2);
-    grid-template-columns: 36px minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lp-wide .vs-status {
+    grid-column: 1;
   }
 }

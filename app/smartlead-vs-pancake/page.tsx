@@ -1,82 +1,90 @@
 import type { Metadata } from "next";
+import { LuBadgeCheck, LuFlame, LuRepeat } from "react-icons/lu";
 
-import {
-  comparisonViewport,
-  GtmComparisonPage,
-  PANCAKE_PRICE,
-  type GtmComparisonConfig,
-} from "@/components/sections/comparison/GtmComparisonPage";
-import { OFFER_LINES } from "@/lib/offer";
+import { VersusPage, versusMetadata, versusViewport, type VersusConfig } from "@/components/sections/compare/VersusPage";
+import { PANCAKE, WARM, difference, prices } from "@/components/sections/compare/versus-copy";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
-import { social } from "@/lib/social-meta";
 
-// Smartlead facts read on 2026-11-10 from smartlead.ai and smartlead.ai/pricing. Prices are
-// the monthly ones its pricing FAQ states (Base $39, Pro $94, Unlimited Smart $174, Unlimited
-// Prime $379; the cards default to yearly billing, 17% lower).
-// Re-check both pages before moving `factsReviewed`, and again within 90 days.
-const title = "Smartlead and Pancake | Where each fits in your stack";
-const description = "Smartlead manages sending infrastructure. Pancake matches records, checks the account history and shows why a buyer qualifies before the first email.";
+// Smartlead facts read on its own pages on 2026-12-24 and 25:
+// - smartlead.ai: cold email infrastructure, warm-up, sender rotation, verified leads, agents that research leads
+//   and follow up, an MCP server;
+// - smartlead.ai/pricing: $39, $94, $174 and $379 a month billed monthly, sized by emails sent, less on annual
+//   billing. Verified prospect emails are an add-on at $59, $39 or $29 a month.
+const description = "Smartlead sends cold email that lands in the inbox. Pancake connects your tools, so your agent writes to people who have a reason to read it.";
 
-export const viewport = comparisonViewport;
-
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: `${SITE_ORIGIN}/smartlead-vs-pancake` },
-  // Share card via lib/social-meta.ts, like every comparison page: the shared homepage card,
-  // so the alt is its printed text, not this page's name.
-  ...social({ path: "/smartlead-vs-pancake", title, description }),
-};
-
-const config: GtmComparisonConfig = {
+const config: VersusConfig = {
   slug: "smartlead-vs-pancake",
   competitor: "Smartlead",
-  modified: "2026-12-14",
-  factsReviewed: "November 10, 2026",
-  heroLede: "Check your audience before scaling email volume.",
-  heroSummary: description,
-  pitch: { title: "Is this list ready to send?", lede: description },
-  differencesLede: "Start with the decision your team wants to make. Then decide who will maintain the data behind it.",
-  differences: [
-    { n: "01", title: "What Smartlead does", body: "Configure sending accounts and rotation for cold email campaigns." },
-    { n: "02", title: "What your team needs", body: "Look for duplicate contacts, customers and deals the team is still working on." },
-    { n: "03", title: "What to ask Pancake", body: "“Which accounts are new to us and match our target profile?”" },
+  title: "Smartlead vs. Pancake | Deliverability, or who to email",
+  description,
+  h1: ["Smartlead delivers the email.", "Pancake finds the reader."],
+  lede: description,
+  question: {
+    h2: "Landing in the inbox is half the job",
+    line: "Smartlead gets the email there. Pancake finds who wants to open it.",
+    asks: "Your team asks",
+    question: "Who do we write to this week?",
+    parts: WARM,
+    theirs: {
+      line: "Takes care of the delivery",
+      parts: [
+        { fact: "Mailboxes warmed up", by: "Warm-up", icon: LuFlame },
+        { fact: "Senders take turns", by: "Sender rotation", icon: LuRepeat },
+        { fact: "Address checked", by: "Verified leads", icon: LuBadgeCheck },
+      ],
+      result: "Your list, delivered",
+    },
+    ours: { line: "Tells you who, and why", result: "12 people to write to" },
+  },
+  reasons: [
+    {
+      title: "Write when something just happened",
+      line: "They came back to your pricing page the week they hired someone who used you. Your agent opens with that.",
+      picture: "dots",
+    },
+    {
+      title: "Leave your customers out of it",
+      line: "Your agent takes out customers, open deals and people who just said no. Smartlead gets a clean list.",
+      picture: "truth",
+    },
+    {
+      title: "Write to people who know you",
+      line: "They came to your event and liked your post. Your agent still knows them when they change company.",
+      picture: "story",
+    },
   ],
   rows: [
-    { feature: "Core job", competitor: { text: "Cold email at volume, with deliverability built in", mark: "yes" }, pancake: { text: "A revenue data warehouse that matches records and applies your sales rules", mark: "yes" } },
-    { feature: "How you start", competitor: { text: "Connect mailboxes, add leads, launch sequences" }, pancake: { text: "Book a demo to map the workflow and data sources", mark: "yes" } },
-    { feature: "Channel", competitor: { text: "Email, plus a dialer", mark: "yes" }, pancake: { text: "Direct messages under your name, from the accounts you send from", mark: "yes" } },
-    { feature: "Email infrastructure", competitor: { text: "Unlimited mailboxes, warmup and sender rotation", mark: "yes" }, pancake: { text: "No email", mark: "no" } },
-    { feature: "Lead data", competitor: { text: "Verified prospect emails, a $59 add-on on Base and Pro" }, pancake: { text: "50+ data providers", mark: "yes" } },
-    { feature: "Qualification", competitor: { text: "Filters and intent signals" }, pancake: { text: "Every lead checked against your ICP", mark: "yes" } },
-    { feature: "Replies", competitor: { text: "A master inbox with an AI reply manager", mark: "yes" }, pancake: { text: "A reply stops the sequence", mark: "yes" } },
-    { feature: "Calling", competitor: { text: "A dialer with parallel dialing", mark: "yes" }, pancake: { text: "No calls", mark: "no" } },
-    { feature: "Agencies", competitor: { text: "Client workspaces, with a whitelabel add-on", mark: "yes" }, pancake: { text: "One workspace per company" } },
-    { feature: "Pricing", competitor: { text: "$39, $94, $174 or $379 a month, sized by emails sent" }, pancake: PANCAKE_PRICE },
-    { feature: "Best for", competitor: { text: "Teams and agencies sending cold email at volume" }, pancake: { text: "Revenue teams that want a shared account history without maintaining the warehouse" } },
+    { feature: "What it’s for", theirs: "Getting cold email delivered", pancake: PANCAKE.write },
+    { feature: "Where it starts", theirs: "A list of leads", pancake: PANCAKE.start },
+    { feature: "Reason to write", theirs: "Its agents research each lead", pancake: { text: "What just happened on the account" } },
+    { feature: "Contact data", theirs: "An add-on, from $29 to $59 a month", pancake: PANCAKE.data },
+    { feature: "Price", theirs: "From $39 a month, by emails sent", pancake: PANCAKE.price },
   ],
-  closingTitle: "See it with your stack",
-  closingLede: "Bring a question about your accounts. We’ll show you which data and rules you need to answer it.",
-  faqs: [
-    { q: "What roles do Smartlead and Pancake play?", a: description },
-    { q: "Do we have to build our own warehouse?", a: "Pancake builds and maintains the company and contact tables. Your team defines which accounts matter, which to skip and who should follow up. We scope custom connectors and direct warehouse access separately." },
-    { q: "How does pricing compare?", a: `As of November 2026, Smartlead's plans are $39, $94, $174 and $379 a month, sized by emails sent, and annual billing is 17% lower. ${OFFER_LINES.sentence}` },
-    { q: "Does Pancake send cold email?", a: "No. Pancake doesn't send outreach by email. It can find a lead's work email, and you can export the leads you pick to your CRM or download them as CSV." },
-    { q: "Can I use Smartlead and Pancake together?", a: "Yes. They cover different channels. Keep Smartlead for cold email, and use Pancake for Plays and personal messages from your own account." },
-    { q: "Can I run Pancake from Claude?", a: "Yes. Pancake connects to Claude, Claude Code, ChatGPT and Codex with a browser sign-in and no API key. You create Plays, review leads and edit messages from the chat." },
-  ],
-  related: [
-    { href: "/instantly-vs-pancake", label: "Instantly and Pancake" },
-    { href: "/lemlist-vs-pancake", label: "Lemlist and Pancake" },
-    { href: "/", label: "how Pancake works" },
+  faq: [
+    difference(
+      "Smartlead",
+      "Smartlead is cold email infrastructure: mailboxes, warm-up, sender rotation and agents that follow up.",
+    ),
+    {
+      q: "Can we use Smartlead and Pancake together?",
+      a: "Yes. Keep Smartlead for the delivery. Pancake tells your agent who to write to, why now, and who to leave out.",
+    },
+    {
+      q: "Do both work from Claude?",
+      a: "Yes. Both have an MCP server. Smartlead answers on your mailboxes and your emails, and Pancake on your accounts: deals, logins, invoices, calls and events.",
+    },
+    prices("Smartlead’s plans are $39, $94, $174 and $379 a month, sized by the emails you send, and less on annual billing. Verified prospect emails are an add-on, from $29 to $59 a month."),
   ],
   sources: [
-    { href: "https://www.smartlead.ai/", label: "Smartlead product page (November 2026)" },
-    { href: "https://www.smartlead.ai/pricing", label: "Smartlead pricing (November 2026)" },
+    { href: "https://www.smartlead.ai/", label: "Smartlead product page" },
+    { href: "https://www.smartlead.ai/pricing", label: "Smartlead pricing" },
     { href: `${SITE_ORIGIN}/pricing`, label: "Pancake pricing" },
   ],
 };
 
+export const viewport = versusViewport;
+export const metadata: Metadata = versusMetadata(config);
+
 export default function SmartleadVsPancakePage() {
-  return <GtmComparisonPage config={config} />;
+  return <VersusPage config={config} />;
 }

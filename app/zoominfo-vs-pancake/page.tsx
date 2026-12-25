@@ -1,68 +1,97 @@
 import type { Metadata } from "next";
+import { LuTrendingUp } from "react-icons/lu";
 
-import {
-  comparisonViewport,
-  GtmComparisonPage,
-  type GtmComparisonConfig,
-} from "@/components/sections/comparison/GtmComparisonPage";
+import { VersusPage, versusMetadata, versusViewport, type VersusConfig } from "@/components/sections/compare/VersusPage";
+import { PANCAKE, REOPENED, difference, prices } from "@/components/sections/compare/versus-copy";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
-import { social } from "@/lib/social-meta";
 
-const title = "ZoomInfo GTM One and Pancake | Where each fits";
-const description = "ZoomInfo GTM One brings teams and agents into a shared workspace. Pancake builds a revenue data warehouse your team can use from its existing tools.";
+// ZoomInfo facts read on its own pages on 2026-12-24 and 25:
+// - zoominfo.com/gtm-one: a workspace for every team; gtm.ai: the same data over MCP, a command line and an API,
+//   joined with the calls, emails, meetings and CRM;
+// - zoominfo.com/gtm-context-graph: its data, the CRM, conversations, intent and behavioral signals on one account;
+// - zoominfo.com/pricing: Starter $3K and Pro $10K a year, Enterprise custom, unlimited users, two kinds of credits.
+const description = "ZoomInfo sells data on companies and people, and a workspace to use it. Pancake connects your own tools, so your agent knows which company to call, and why.";
 
-export const viewport = comparisonViewport;
-
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: `${SITE_ORIGIN}/zoominfo-vs-pancake` },
-  // Share card via lib/social-meta.ts, like every comparison page: the shared homepage card,
-  // so the alt is its printed text, not this page's name.
-  ...social({ path: "/zoominfo-vs-pancake", title, description }),
-};
-
-const config: GtmComparisonConfig = {
+const config: VersusConfig = {
   slug: "zoominfo-vs-pancake",
   competitor: "ZoomInfo",
-  modified: "2026-12-14",
-  factsReviewed: "December 14, 2026",
-  heroLede: "Compare GTM One’s workspace with a managed revenue warehouse.",
-  heroSummary: description,
-  pitch: { title: "Where should your team work with its data?", lede: description },
-  differencesLede: "Both products bring business context and market signals to AI agents. The choice depends on where your team wants to work and who will maintain the data.",
-  differences: [
-    { n: "01", title: "Work in GTM One", body: "ZoomInfo’s GTM Context Graph combines its data with CRM records, conversations and market signals. Teams and agents use that shared context in GTM One." },
-    { n: "02", title: "Build with GTM.ai", body: "Developers can access ZoomInfo data from their own tools and agents through MCP, a command line or an API." },
-    { n: "03", title: "Use Pancake’s warehouse", body: "Pancake matches CRM, product and market data into shared tables. Your team sets the rules the Brain applies when an account changes." },
+  title: "ZoomInfo vs. Pancake | Market data or your own history",
+  description,
+  h1: ["ZoomInfo knows the market.", "Pancake knows your customers."],
+  lede: description,
+  question: {
+    h2: "Same question, two starting points",
+    line: "ZoomInfo starts from the market. Pancake starts from what happened between you and each company.",
+    asks: "Your team asks",
+    question: "Which company should we call today?",
+    parts: REOPENED,
+    theirs: {
+      line: "Starts with data anyone can buy",
+      parts: [
+        { fact: "Has the right size", from: "size" },
+        { fact: "Shows buying intent", by: "Intent data", icon: LuTrendingUp },
+        { fact: "Changed its leaders", from: "changes" },
+      ],
+      result: "A list of good fits",
+    },
+    ours: { line: "Adds what only you know", result: "1 deal to reopen" },
+  },
+  reasons: [
+    {
+      title: "Call with a reason",
+      line: "A lost deal, a visit to your pricing page, a new hire who used you before. Your agent sees all three on one account.",
+      picture: "dots",
+    },
+    {
+      title: "See more than your CRM",
+      line: "ZoomInfo joins its data with your CRM, calls and emails. Pancake connects product, billing, support and events too, and matches the records for you.",
+      picture: "truth",
+    },
+    {
+      title: "Stay in the tools you have",
+      line: "GTM One is a workspace to move your team into. With Pancake, they ask from Claude, ChatGPT or Codex.",
+      picture: "agents",
+    },
   ],
   rows: [
-    { feature: "Workspace", competitor: { text: "GTM One, shared by teams and agents" }, pancake: { text: "Pancake or an AI assistant your team already uses" } },
-    { feature: "Account context", competitor: { text: "The GTM Context Graph combines ZoomInfo data, CRM records, conversations and market signals" }, pancake: { text: "A revenue data warehouse keeps company and contact records, product activity and market signals together" } },
-    { feature: "Agents", competitor: { text: "Agents use the GTM Context Graph in GTM One" }, pancake: { text: "Your assistant uses account history and the qualification rules stored in the Brain" } },
-    { feature: "Access", competitor: { text: "GTM.ai offers MCP, CLI and API access to ZoomInfo data" }, pancake: { text: "Connect Claude, ChatGPT or Codex over MCP. Custom connectors and direct warehouse access are scoped separately." } },
+    { feature: "What it’s for", theirs: "Knowing the market", pancake: PANCAKE.talk },
+    { feature: "Where it starts", theirs: "Its data on 100M companies", pancake: PANCAKE.start },
+    { feature: "Your own data", theirs: "Your CRM, calls and emails", pancake: { text: "Every tool you connect" } },
+    { feature: "Market data", theirs: "Its own", pancake: PANCAKE.data },
+    { feature: "Where your data lives", theirs: "In ZoomInfo", pancake: PANCAKE.home },
+    { feature: "Price", theirs: "From $3,000 a year", pancake: PANCAKE.price },
   ],
-  closingTitle: "Bring a question about your accounts",
-  closingLede: "We’ll show you how to answer it with the tools you use and where the data comes from.",
-  faqs: [
-    { q: "How are GTM One and GTM.ai related?", a: "GTM One is ZoomInfo’s shared workspace. GTM.ai gives developers access to the same data in their own applications and agents through MCP, CLI or API." },
-    { q: "What should we test in a demo?", a: "Pick a stalled opportunity where the buyer has since tried your product. Ask which records belong to the same account, what changed and which rule would bring the deal back to its owner." },
-    { q: "Who maintains the warehouse with Pancake?", a: "Pancake builds and maintains the company and contact tables. Your team sets the qualification rules and decides what to do when an account meets them." },
-  ],
-  related: [
-    { href: "/blog/buying-signals-b2b", label: "buying signals" },
-    { href: "/apollo-vs-pancake", label: "Apollo and Pancake" },
-    { href: "/clay-vs-pancake", label: "Clay and Pancake" },
-    { href: "/", label: "how Pancake works" },
+  faq: [
+    difference(
+      "ZoomInfo",
+      "ZoomInfo sells market data, with 100 million companies, 500 million professionals and buying intent, and GTM One, a workspace to act on it.",
+    ),
+    {
+      q: "Does ZoomInfo match its data with our CRM?",
+      a: "Yes. Its GTM Context Graph links ZoomInfo’s data with your CRM, your calls, your emails and buying signals. Pancake starts from your side: product usage, billing, support and events sit next to the CRM, on one account, with their full history.",
+    },
+    {
+      q: "Do we need GTM One to use ZoomInfo in Claude?",
+      a: "No. ZoomInfo also offers GTM.ai, which opens its data to Claude, ChatGPT and your own agents. Pancake is built for that from the start: one connector, no workspace to roll out, and your own history in every answer.",
+    },
+    {
+      q: "Can Pancake replace ZoomInfo?",
+      a: "Yes, if you use ZoomInfo to choose accounts and find contact details: Pancake brings 50+ data providers, work emails and phone numbers. Keep ZoomInfo if your team works in GTM One. Pancake then adds what happened between you and each account.",
+    },
+    prices("ZoomInfo’s packages start at $3,000 a year for Starter and $10,000 for Pro, with a custom Enterprise package. Data and workflows use credits."),
   ],
   sources: [
     { href: "https://www.zoominfo.com/gtm-one", label: "ZoomInfo GTM One" },
     { href: "https://www.zoominfo.com/gtm-context-graph", label: "GTM Context Graph" },
     { href: "https://www.gtm.ai/", label: "GTM.ai" },
-    { href: SITE_ORIGIN, label: "Pancake" },
+    { href: "https://www.zoominfo.com/pricing", label: "ZoomInfo pricing" },
+    { href: `${SITE_ORIGIN}/pricing`, label: "Pancake pricing" },
   ],
 };
 
+export const viewport = versusViewport;
+export const metadata: Metadata = versusMetadata(config);
+
 export default function ZoomInfoVsPancakePage() {
-  return <GtmComparisonPage config={config} />;
+  return <VersusPage config={config} />;
 }

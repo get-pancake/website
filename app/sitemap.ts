@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { COMPARE_PATH } from "@/components/sections/compare/compare-data";
+import { COMPARE_PATH, comparePath, COMPARISONS } from "@/components/sections/compare/compare-data";
 import { CONNECT_PATHS } from "@/components/sections/guide-claude/connect-copy";
 import { PRODUCT_PATH } from "@/components/sections/warehouse/product/words";
 import { hrefOf, USE_CASE_PAGES, USE_CASES_PATH } from "@/components/sections/warehouse/use-cases/data";
@@ -33,6 +33,9 @@ const USE_CASES_CHANGED = "2026-12-23";
 /** The pages about AI assistants, and Build vs. buy: rewritten around the warehouse. */
 const AGENT_PAGES_CHANGED = "2026-12-21";
 
+/** The page of each tool: the same date as MODIFIED in compare/VersusPage.tsx. */
+const COMPARISONS_CHANGED = "2026-12-25";
+
 /** The blog index changes with both the introduction and the latest published post. */
 function newestPostDate(): Date {
   const dates = getAllPosts().map((p) => safeDate(p.last_updated || p.date).getTime());
@@ -48,7 +51,7 @@ function newestPostDate(): Date {
  *
  * 2026-10-07 (audit 6.4): the homepage, /pricing (title, 6e6df1e), the guide
  * and the 7 comparison pages changed copy today; the comparison dates match
- * GtmComparisonPage's PAGE_MODIFIED (JSON-LD dateModified). /open-roadmap left
+ * the date in their JSON-LD. /open-roadmap left
  * the sitemap the same day: it is noindex until its future is decided (D14).
  *
  * 2026-10-13 (the launch, #333): the homepage and /pricing were rebuilt, /support gained the
@@ -86,6 +89,9 @@ function newestPostDate(): Date {
  *
  * 2026-12-23: /product is new (PRODUCT_CHANGED). The homepage's use cases and reasons were laid out again,
  * the nine pages have an example chat, and /pricing shows customers (USE_CASES_CHANGED, PRODUCT_CHANGED).
+ *
+ * 2026-12-24: the twelve comparison pages were rebuilt with the blocks of /compare (COMPARISONS_CHANGED), and
+ * /careers took new words.
  */
 const STATIC_PAGES: { path: string; updated: string; priority: number }[] = [
   { path: "", updated: USE_CASES_CHANGED, priority: 1.0 },
@@ -93,7 +99,7 @@ const STATIC_PAGES: { path: string; updated: string; priority: number }[] = [
   { path: USE_CASES_PATH, updated: USE_CASES_CHANGED, priority: 0.8 },
   ...USE_CASE_PAGES.map((page) => ({ path: hrefOf(page), updated: USE_CASES_CHANGED, priority: 0.8 })),
   { path: "/pricing", updated: PRODUCT_CHANGED, priority: 0.8 },
-  { path: "/careers", updated: "2026-10-13", priority: 0.5 },
+  { path: "/careers", updated: "2026-12-24", priority: 0.5 },
   { path: "/research", updated: "2026-11-05", priority: 0.7 },
   { path: "/research/marketing-memory", updated: "2026-11-05", priority: 0.7 },
   { path: "/privacy", updated: "2026-10-13", priority: 0.3 },
@@ -107,23 +113,9 @@ const STATIC_PAGES: { path: string; updated: string; priority: number }[] = [
   // one page per AI client besides Claude (connect-copy.ts), new on 2026-10-17
   { path: CONNECT_PATHS.chatgpt, updated: AGENT_PAGES_CHANGED, priority: 0.7 },
   { path: CONNECT_PATHS.codex, updated: AGENT_PAGES_CHANGED, priority: 0.7 },
-  // the hub and the indexed tool guides
+  // the hub, then the page of each tool
   { path: COMPARE_PATH, updated: AGENT_PAGES_CHANGED, priority: 0.7 },
-  { path: "/lemlist-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
-  { path: "/origami-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
-  // the GTM competitors buyers compare (audit plan 3.10), new on 2026-10-07
-  { path: "/unify-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
-  { path: "/octave-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
-  { path: "/alta-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
-  // data, cold email and outreach tools, new on 2026-11-10 (each page's own `modified`)
-  // 2026-12-24: rewritten against Clay Audiences
-  { path: "/clay-vs-pancake", updated: "2026-12-24", priority: 0.8 },
-  { path: "/apollo-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
-  { path: "/zoominfo-vs-pancake", updated: "2026-12-14", priority: 0.8 },
-  { path: "/instantly-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
-  { path: "/heyreach-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
-  { path: "/11x-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
-  { path: "/smartlead-vs-pancake", updated: OFFER_CHANGED, priority: 0.8 },
+  ...COMPARISONS.map((c) => ({ path: comparePath(c), updated: COMPARISONS_CHANGED, priority: 0.8 })),
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

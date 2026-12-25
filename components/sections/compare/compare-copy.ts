@@ -1,3 +1,4 @@
+import type { CompareRow } from "@/components/sections/compare/CompareBlocks";
 import type { Row } from "@/components/sections/warehouse/Rows";
 import { OFFER_LINES, PRICING_PATH } from "@/lib/offer";
 
@@ -46,17 +47,16 @@ export const COMPARE_ROWS: readonly Row[] = [
   },
 ];
 
-export type CompareCell = { text: string; link?: { href: string; label: string } };
-export const COMPARE_TABLE = {
+export const COMPARE_TABLE: { h2: string; others: readonly string[]; rows: readonly CompareRow[] } = {
   h2: "Three ways to feed your agent",
-  columns: ["Claude + connectors", "Your own database", "Pancake"],
+  others: ["Claude + connectors", "Your own database"],
   rows: [
-    { feature: "One company, one record", cells: ["Guessed in each chat", "You write the rules", { text: "Matched for you" }] },
-    { feature: "Last year’s history", cells: ["What each tool kept", "From the day you built it", { text: "Every touchpoint" }] },
-    { feature: "Job posts, funding, news", cells: ["One connector each", "One contract each", { text: "50+ data providers" }] },
-    { feature: "When a tool changes", cells: ["You wait for a fix", "Your engineers fix it", { text: "Pancake fixes it" }] },
-    { feature: "What you pay for", cells: ["Your AI plan", "Engineers and vendors", { text: "Credits.", link: { href: PRICING_PATH, label: "See pricing" } }] },
-  ] satisfies { feature: string; cells: [string, string, CompareCell] }[],
+    { feature: "One company, one record", others: ["Guessed in each chat", "You write the rules"], pancake: { text: "Matched for you" } },
+    { feature: "Last year’s history", others: ["What each tool kept", "From the day you built it"], pancake: { text: "Every touchpoint" } },
+    { feature: "Job posts, funding, news", others: ["One connector each", "One contract each"], pancake: { text: "50+ data providers" } },
+    { feature: "When a tool changes", others: ["You wait for a fix", "Your engineers fix it"], pancake: { text: "Pancake fixes it" } },
+    { feature: "What you pay for", others: ["Your AI plan", "Engineers and vendors"], pancake: { text: "Credits.", link: { href: PRICING_PATH, label: "See pricing" } } },
+  ],
 };
 
 /** also on /claude (guide-copy.ts) */
@@ -99,14 +99,14 @@ export const COMPARE_CLOSING = {
   body: "We’ll show you the data it was missing.",
 };
 
-export const COMPARE_LINKS = {
-  seeAll: "Explore the revenue stack",
-  more: "Related guides",
-  moreAll: "explore the full stack",
-};
-
-export const COMPARE_SWITCH = {
-  h2: "Where each tool fits",
+/** the page of each tool (VersusPage.tsx): what is the same on all of them */
+export const COMPARE_TOOL = {
+  table: "Side by side",
+  faq: (tool: string) => `Questions ${tool} users ask`,
+  closing: {
+    title: (tool: string) => `Bring a question ${tool} can’t answer yet`,
+    body: "We’ll show you which of your tools has the answer.",
+  },
 };
 
 export const COMPARE_META = {

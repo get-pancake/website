@@ -1,80 +1,89 @@
 import type { Metadata } from "next";
+import { LuTicket } from "react-icons/lu";
 
-import {
-  comparisonViewport,
-  GtmComparisonPage,
-  PANCAKE_PRICE,
-  type GtmComparisonConfig,
-} from "@/components/sections/comparison/GtmComparisonPage";
-import { OFFER_LINES } from "@/lib/offer";
+import { VersusPage, versusMetadata, versusViewport, type VersusConfig } from "@/components/sections/compare/VersusPage";
+import { PANCAKE, WARM, difference, prices } from "@/components/sections/compare/versus-copy";
 import { SITE_ORIGIN } from "@/lib/site-config.mjs";
-import { social } from "@/lib/social-meta";
 
-// 2026-10-07: origami.chat now recommends plays and runs the ones you approve ("Origami gets
-// customers for you"), so the "suggestions vs Plays that run" framing is gone.
-// 2026-10-13: "credits versus one price" is gone too. The angle is what a search leaves you
-// with: Origami researches the live web and builds lists on demand; a Pancake Play searches
-// again on the schedule the customer picks and opens the conversation.
-// Whether an approved Origami play repeats on its own is not on its site, so this
-// page never claims it doesn't. Title and verdict await the founder's sign-off.
-const title = "Origami and Pancake | Where each fits in your stack";
-const description = "Origami researches companies across the web. Pancake gives each account a history so your team can see what changed since the previous search.";
+// Origami facts read on its own pages on 2026-12-24 and 25:
+// - origami.chat: outbound for small teams, one prompt for the research, the list and the emails, 50+ live
+//   sources, conference lists and funding signals, from Claude or ChatGPT too;
+// - origami.chat/pricing: Starter $99, Pro $299 and Max $499 a month, unlimited members, 7-day trial.
+const description = "Origami searches the web for leads and writes to them. Pancake keeps what happened with every account, so your agent starts with people who know you.";
 
-export const viewport = comparisonViewport;
-
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: `${SITE_ORIGIN}/origami-vs-pancake` },
-  // Share card via lib/social-meta.ts (2026-10-07, audit 8.1/8.4): the shared
-  // homepage card, so the alt is its printed text, not this page's name.
-  ...social({ path: "/origami-vs-pancake", title, description }),
-};
-
-const config: GtmComparisonConfig = {
+const config: VersusConfig = {
   slug: "origami-vs-pancake",
   competitor: "Origami",
-  modified: "2026-12-14",
-  heroLede: "Keep the research when the next list arrives.",
-  heroSummary: description,
-  pitch: { title: "What changed since your last search?", lede: description },
-  differencesLede: "Start with the decision your team wants to make. Then decide who will maintain the data behind it.",
-  differences: [
-    { n: "01", title: "What Origami does", body: "Build a list of software companies expanding their sales team." },
-    { n: "02", title: "What your team needs", body: "Match the new list against earlier research and check which companies are already customers." },
-    { n: "03", title: "What to ask Pancake", body: "“Which new companies fit our target market and have no owner?”" },
+  title: "Origami vs. Pancake | New leads or your own history",
+  description,
+  h1: ["Origami finds new people.", "Pancake remembers every account."],
+  lede: description,
+  question: {
+    h2: "Same question, two lists",
+    line: "Origami searches the web. Pancake searches the tools you already use.",
+    asks: "Your team asks",
+    question: "Who should we talk to this week?",
+    parts: WARM,
+    theirs: {
+      line: "Starts from the web",
+      parts: [
+        { fact: "Goes to a conference", by: "Conference lists", icon: LuTicket },
+        { fact: "Just raised money", from: "funding" },
+        { fact: "Started a new role", from: "changes" },
+      ],
+      result: "A new list",
+    },
+    ours: { line: "Starts from your own history", result: "12 people who know you" },
+  },
+  reasons: [
+    {
+      title: "Never start from zero",
+      line: "They came to your event, then changed company. Your agent still knows them when the next list arrives.",
+      picture: "story",
+    },
+    {
+      title: "See who you already talk to",
+      line: "Customers, open deals and lost deals are on the same account as the new lead. Your agent checks before anyone writes.",
+      picture: "truth",
+    },
+    {
+      title: "Leave the upkeep to us",
+      line: "Syncs fail, fields get renamed, records double. Pancake runs the warehouse, and fixes a sync when it breaks.",
+      picture: "kitchen",
+    },
   ],
   rows: [
-    { feature: "Core job", competitor: { text: "Live-web research, lists and plays", mark: "yes" }, pancake: { text: "A revenue data warehouse that matches records and applies your sales rules", mark: "yes" } },
-    { feature: "Live-web sources", competitor: { text: "Searches 50+ sources", mark: "yes" }, pancake: { text: "Eight ways a Play finds leads", mark: "yes" } },
-    { feature: "Contact enrichment", competitor: { text: "Contact-data waterfalls", mark: "yes" }, pancake: { text: "Each search discovers, enriches, and qualifies leads", mark: "yes" } },
-    { feature: "Content", competitor: { text: "Drafts posts and visuals on Pro and up", mark: "yes" }, pancake: { text: "Focused on outbound" } },
-    { feature: "Outbound", competitor: { text: "Included multichannel sequencer", mark: "yes" }, pancake: { text: "A personal message for every lead, from your own account", mark: "yes" } },
-    { feature: "Shared GTM Brain", competitor: { text: "Research and workflow context" }, pancake: { text: "Built from your website; every Play starts from it", mark: "yes" } },
-    { feature: "Pricing", competitor: { text: "$49/month, 4,000 credits", mark: "yes" }, pancake: PANCAKE_PRICE },
-    { feature: "Best for", competitor: { text: "Teams that want live-web lists, contact data, and content" }, pancake: { text: "Revenue teams that want a shared account history without maintaining the warehouse" } },
+    { feature: "What it’s for", theirs: "Finding new leads and emailing them", pancake: PANCAKE.talk },
+    { feature: "Where it starts", theirs: "The web, in 50+ live sources", pancake: PANCAKE.start },
+    { feature: "What you get", theirs: "A list, and the emails", pancake: { text: "An account, its history and a reason to call" } },
+    { feature: "Made for", theirs: "Small teams starting outbound", pancake: { text: "Teams with customers, deals and a product" } },
+    { feature: "Price", theirs: "From $99 a month", pancake: PANCAKE.price },
   ],
-  closingTitle: "See it with your stack",
-  closingLede: "Bring a question about your accounts. We’ll show you which data and rules you need to answer it.",
-  faqs: [
-    { q: "What roles do Origami and Pancake play?", a: description },
-    { q: "Do we have to build our own warehouse?", a: "Pancake builds and maintains the company and contact tables. Your team defines which accounts matter, which to skip and who should follow up. We scope custom connectors and direct warehouse access separately." },
-    { q: "Does Origami create content?", a: "Yes, on Pro and up. Its Content mode drafts a post and a branded visual for your review. Pancake doesn't create content: it finds your buyers and starts the conversation." },
-    { q: "Does Origami run outbound?", a: "Origami includes a multichannel sequencer, so it can support outbound execution after a list is created. Pancake ties outreach to the lead: each one arrives with one line on why they fit, and its personal message is written from that reason. A reply stops the sequence." },
-    { q: "Which is better for prospect research?", a: "Origami may be the better fit for teams that primarily want natural-language searches across many live sources, data waterfalls, and flexible list building. Pancake is the better fit when you want a Play that keeps searching and starts each conversation for you." },
-    { q: "How does pricing compare?", a: `As of October 2026, Origami starts free, then $49, $129 or $399 a month by credits and senders. ${OFFER_LINES.sentence}` },
-  ],
-  related: [
-    { href: "/lemlist-vs-pancake", label: "Lemlist and Pancake" },
-    { href: "/", label: "how Pancake works" },
+  faq: [
+    difference(
+      "Origami",
+      "Origami is an outbound tool for small teams: from one prompt, it searches 50+ live sources, builds a list and sends the emails.",
+    ),
+    {
+      q: "Can Pancake find new leads too?",
+      a: "Yes. It comes with 50+ data providers: job posts, funding, company news, work emails and phone numbers. Your agent checks each new company against your customers, your lost deals and your product before it recommends a call.",
+    },
+    {
+      q: "Can we use Origami and Pancake together?",
+      a: "Yes, from Claude or ChatGPT, which connect to both. Origami builds the list, and Pancake says who on it is already a customer, already in a deal or already using you.",
+    },
+    prices("Origami costs $99, $299 or $499 a month, with unlimited members and a 7-⁠day trial."),
   ],
   sources: [
     { href: "https://origami.chat/", label: "Origami product page" },
     { href: "https://origami.chat/pricing", label: "Origami pricing" },
-    { href: `${SITE_ORIGIN}/`, label: "Pancake product page" },
+    { href: `${SITE_ORIGIN}/pricing`, label: "Pancake pricing" },
   ],
 };
 
+export const viewport = versusViewport;
+export const metadata: Metadata = versusMetadata(config);
+
 export default function OrigamiVsPancakePage() {
-  return <GtmComparisonPage config={config} />;
+  return <VersusPage config={config} />;
 }
