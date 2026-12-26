@@ -4,16 +4,8 @@ import test from "node:test";
 import { LEARN_PATH, LEARN_UPSTREAM, learnRewrites, learnSitemaps } from "../lib/learn-proxy.mjs";
 import nextConfig from "../next.config.mjs";
 
-const isLearn = (r) => r.source === LEARN_PATH || r.source.startsWith(`${LEARN_PATH}/`) || r.source.startsWith(`${LEARN_PATH}.`);
-
-test("next.config.mjs runs exactly learnRewrites() before pages and files, and keeps /record after them", async () => {
-  const { beforeFiles, afterFiles } = await nextConfig.rewrites();
-  assert.deepEqual(beforeFiles, learnRewrites());
-  assert.equal(afterFiles.filter(isLearn).length, 0);
-  assert.deepEqual(
-    afterFiles.map((r) => r.source),
-    ["/record", "/record/:path*"],
-  );
+test("next.config.mjs runs exactly learnRewrites() before pages and files, and rewrites nothing else", async () => {
+  assert.deepEqual(await nextConfig.rewrites(), { beforeFiles: learnRewrites() });
 });
 
 test("Google leaves out the index of /learn, and only that page", async () => {

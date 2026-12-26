@@ -85,6 +85,12 @@ const nextConfig = {
       // (founder 2026-10-13) and its address, which printed material may
       // still carry, lands on the homepage.
       { source: "/booth", destination: "/", statusCode: 301 },
+      // The "Will it stand?" vote page of the pancake tower evening (Corgi Café,
+      // 2026-10-29), proxied from its own Vercel project until the event page
+      // retired on 2026-12-26. The room's screen showed the address as a QR code,
+      // so it lands on the homepage, with every page that was under it.
+      { source: "/record", destination: "/", statusCode: 301 },
+      { source: "/record/:path*", destination: "/", statusCode: 301 },
       // From the Search Console "Not found (404)" export (2026-09-24,
       // raw/getpancake-ai-search-console-404-2026-09-24.csv):
       // the privacy page's old address…
@@ -148,25 +154,14 @@ const nextConfig = {
       { source: "/booked", destination: "/demo", permanent: false },
     ];
   },
-  // "Will it stand?", the vote page for the pancake tower world-record attempt
-  // (Corgi Café, 2026-10-29), is a static page on its own Vercel project; it is
-  // served here so the room's QR code reads pancake.ai/record. The screen
-  // (/record/screen) builds its QR from its own address. When the event page
-  // retires, swap these for a 301 (redirects above): the address was printed
-  // on the screen.
-  //
   // /learn serves the answer pages our AI-search content partner hosts on its
   // own server (lib/learn-proxy.mjs). Its rewrites run before pages and files
-  // (beforeFiles), as the partner's setup asks; /record's run after them. A
-  // page or public file under a proxied path would fight its rewrite for the
-  // address, so url-guard fails the build if one appears.
+  // (beforeFiles), as the partner's setup asks. A page or public file under a
+  // proxied path would fight its rewrite for the address, so url-guard fails
+  // the build if one appears.
   async rewrites() {
     return {
       beforeFiles: learnRewrites(),
-      afterFiles: [
-        { source: "/record", destination: "https://pancake-tower-two.vercel.app/" },
-        { source: "/record/:path*", destination: "https://pancake-tower-two.vercel.app/:path*" },
-      ],
     };
   },
   // Restrict who can frame us without restricting the calendar iframes we load.

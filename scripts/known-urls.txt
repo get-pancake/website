@@ -326,3 +326,6 @@
 
 # The product, on its own page (2026-12-23)
 /product
+
+# The event vote page, retired 2026-12-26
+/record
