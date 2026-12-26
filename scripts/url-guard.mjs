@@ -12,7 +12,7 @@
  * metadata file, file in public/) or be the `source` of a redirect in next.config.mjs
  * whose destination resolves too. Every redirect is checked the same way,
  * listed or not: one that points at a page that is gone is a 404 with an extra
- * hop. A path that next.config.mjs rewrites to another host (/record, /learn),
+ * hop. A path that next.config.mjs rewrites to another host (/learn),
  * or that middleware.ts forwards to Google (the Google tag gateway path,
  * lib/analytics/google-tag-gateway.mjs), must have no page or public file in
  * this repo: the two would fight for the address, and one of them would
