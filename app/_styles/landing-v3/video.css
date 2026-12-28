@@ -40,3 +40,103 @@
     width: calc(100% - 32px);
   }
 }
+
+/* ── the film of the homepage (LpFilm.tsx) ──
+   It stands in the middle between the customers and the use cases: the logos bring the air over it (marquee.css), and
+   it has as much under it; 14 is what the box of the next title has over its letters. One card as wide as the ones
+   under it, narrower only where a window is too low to show all of it under the menu, with the film's own shape:
+   nothing of it is cut. At rest, the cover, with a small play disc right in the middle. Then the film in the same
+   card, with the browser's own controls */
+.lp-film {
+  --air: clamp(72px, 8.75vw, 132px);
+  padding: 14px 0 calc(var(--air) - 14px);
+}
+.lp-film__card {
+  aspect-ratio: 16 / 9;
+  background: var(--lp-ink-100);
+  border-radius: var(--lp-r-lg);
+  margin-inline: auto;
+  overflow: hidden;
+  position: relative;
+  width: min(1296px, calc(100% - 64px));
+}
+@media (min-width: 1025px) and (max-height: 808px) {
+  .lp-film__card {
+    width: min(1136px, calc((var(--lp-svh, 100svh) - 80px) * 16 / 9));
+  }
+}
+/* the ring is the card's: it would cut the one of what is in it */
+.lp-film__card:has(.lp-film__cover:focus-visible) {
+  outline: 2px solid var(--lp-text);
+  outline-offset: 4px;
+}
+.lp .lp-film__cover {
+  appearance: none;
+  background: none;
+  border: 0;
+  border-radius: inherit;
+  cursor: pointer;
+  inset: 0;
+  margin: 0;
+  outline: none;
+  padding: 0;
+  position: absolute;
+  z-index: 1;
+}
+.lp .lp-film__cover > img {
+  border-radius: inherit;
+  object-fit: cover;
+}
+/* quiet, on the light wall of the cover: the triangle does the talking */
+.lp-film__play {
+  align-items: center;
+  aspect-ratio: 1;
+  background: var(--lp-page-bg);
+  border-radius: 50%;
+  color: var(--lp-text);
+  display: flex;
+  justify-content: center;
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  translate: -50% -50%;
+  width: clamp(44px, 4.45vw, 64px);
+}
+.lp-film__play > svg {
+  fill: currentColor;
+  height: 46%;
+  translate: 4% 0; /* the middle of a triangle is not the one of its box */
+  width: 46%;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lp .lp-film__cover:hover .lp-film__play {
+    transform: scale(1.08);
+  }
+}
+.lp-film__video {
+  border-radius: inherit; /* WebKit: the layer of a video is not always cut by its card */
+  display: block;
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  position: absolute;
+  visibility: hidden;
+  width: 100%;
+}
+.lp-film__video[data-on] {
+  visibility: visible;
+}
+.lp-film__video:focus-visible {
+  outline: 2px solid var(--lp-page-bg);
+  outline-offset: -4px;
+}
+@media (max-width: 767px) {
+  .lp-film {
+    padding: 7px 0 calc(var(--air) - 7px); /* the next title is smaller */
+  }
+  .lp-film__card {
+    border-radius: var(--lp-r-m);
+    width: calc(100% - 32px);
+  }
+}

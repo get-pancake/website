@@ -1,0 +1,116 @@
+"use client";
+
+import Image from "next/image";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+
+/** The film: 1:05, its words on the picture. A new cut gets a new name (v2…), never the same path, so that no
+    browser or CDN keeps the old one */
+const FILM = {
+  /** 1920 × 1080, 15 MB, made to play while it loads */
+  src: "/lp/video/pancake-data-warehouse-v1.mp4",
+  /** 1280 × 720, 7 MB: what a phone loads */
+  small: "/lp/video/pancake-data-warehouse-v1-phone.mp4",
+  /** the film at 27.1 s, without its caption: the one who tells it sits on the left, the middle is free for the disc */
+  cover: "/lp/video/pancake-data-warehouse-v1-cover.jpg",
+  label: "The Pancake film, one minute",
+};
+
+/** a phone plays the small file on its whole screen */
+const PHONE = "(max-width: 767px)";
+
+/** how wide the cover is (video.css): a phone, a tablet, a computer */
+const SIZES = "(max-width: 767px) calc(100vw - 32px), (max-width: 1360px) calc(100vw - 64px), 1296px";
+
+/** without scripts the film plays from its own controls */
+const NOSCRIPT = "<style>.lp-film__cover{display:none!important}.lp-film__video{visibility:visible!important}</style>";
+
+/** the player of an iPhone */
+type Video = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
+
+/**
+ * The film, in the scroll of the homepage: one card, its cover, and a play disc. A click anywhere on it plays it
+ * there, with its sound and the browser's own controls. Nothing of it loads before that. When it ends, or when
+ * the player of a phone is closed, the cover is back. Its files are on our own domain, like every other video of
+ * the site: nobody else's player, name or cookies.
+ */
+export function LpFilm() {
+  const video = useRef<Video>(null);
+  const cover = useRef<HTMLButtonElement>(null);
+  const [playing, setPlaying] = useState(false);
+  /** the film had the focus when it stopped: the cover takes it back */
+  const refocus = useRef(false);
+
+  const stop = useCallback(() => {
+    const film = video.current!;
+    refocus.current = document.activeElement === film;
+    if (document.fullscreenElement === film) document.exitFullscreen().catch(() => {});
+    film.pause();
+    film.currentTime = 0;
+    setPlaying(false);
+  }, []);
+
+  useEffect(() => {
+    if (playing || !refocus.current) return;
+    refocus.current = false;
+    cover.current!.focus({ preventScroll: true });
+  }, [playing]);
+
+  // on an iPhone, to close the player is the only way back to the page
+  useEffect(() => {
+    const film = video.current!;
+    film.addEventListener("webkitendfullscreen", stop);
+    return () => film.removeEventListener("webkitendfullscreen", stop);
+  }, [stop]);
+
+  const play = () => {
+    const film = video.current!;
+    const phone = window.matchMedia(PHONE).matches;
+    // a src wins over the <source>: set once, and kept for who plays it again
+    if (phone && !film.getAttribute("src")) film.src = FILM.small;
+    // on the page before it is asked to play: Safari is strict about a hidden film
+    flushSync(() => setPlaying(true));
+    film.play().then(
+      () => {
+        if (!phone) film.focus({ preventScroll: true });
+        else if (film.webkitEnterFullscreen) film.webkitEnterFullscreen();
+        else film.requestFullscreen?.().catch(() => {});
+      },
+      // refused: it stays in the card, with a play button of its own
+      () => {},
+    );
+  };
+
+  return (
+    <section className="lp-film" aria-label={FILM.label}>
+      <div className="lp-film__card">
+        {playing ? null : (
+          <button ref={cover} type="button" className="lp-film__cover" aria-label="Play the film" onClick={play}>
+            <Image src={FILM.cover} alt="" fill sizes={SIZES} quality={90} />
+            <span className="lp-film__play" aria-hidden="true">
+              <svg viewBox="0 0 12 12" focusable="false">
+                <path d="M3.4 1.6v8.8L10.6 6z" />
+              </svg>
+            </span>
+          </button>
+        )}
+        <video
+          ref={video}
+          className="lp-film__video"
+          data-on={playing ? "" : undefined}
+          aria-label={FILM.label}
+          tabIndex={playing ? 0 : -1}
+          playsInline
+          controls
+          preload="none"
+          controlsList="nodownload noplaybackrate"
+          disablePictureInPicture
+          onEnded={stop}
+        >
+          <source src={FILM.src} type="video/mp4" />
+        </video>
+      </div>
+      <noscript dangerouslySetInnerHTML={{ __html: NOSCRIPT }} />
+    </section>
+  );
+}
