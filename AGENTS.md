@@ -86,7 +86,7 @@ Source: pancake-cmo `main`, checked 2026-11-03 (PAN-2405 #1871, PAN-2280, #1990,
 
 ### Aeonik files stay out of git (December 28, 2026)
 
-- Aeonik, Aeonik Fono and Aeonik Condensed Pro are commercial fonts and this repository is public. Never commit, attach or publish their files. `scripts/licensed-fonts.mjs` puts them in `app/fonts/licensed/` (ignored by git) before every compile: from the private Vercel Blob store on Vercel, from the main checkout in a worktree.
+- Aeonik, Aeonik Fono and Aeonik Condensed Pro are commercial fonts and this repository is public. Never commit or attach their files, and serve them on pancake.ai and its subdomains only. `scripts/licensed-fonts.mjs` puts them in `app/fonts/licensed/` (ignored by git) before every compile: from the private Vercel Blob store on Vercel, from the main checkout in a worktree. It also copies three of them to `/fonts/`, where the builds of app.pancake.ai take them.
 - Never subset, convert or edit a font file. Set another weight or line metrics in CSS (`app/layout.tsx`).
 - Without access, Geist stands in and the terminal says so. Then judge headlines on the Vercel preview, not on the local copy.
 

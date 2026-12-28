@@ -12,3 +12,4 @@ node_modules
 .impeccable/
 # Commercial fonts: this repository is public (scripts/licensed-fonts.mjs)
 app/fonts/licensed/
+public/fonts/
