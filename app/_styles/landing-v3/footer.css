@@ -20,8 +20,10 @@
 
    2026-10-17: Features (connect + signal pages) replaced Resources, so it is
    still five columns (≈780px: Product, Features, Compare, Company, Social).
-   A sixth column does not fit beside the brand at this rhythm (≈1,050px for
-   an 863px slot): merge a column before adding one. */
+
+   2026-12-28: six columns (Product, Works with, Use cases, Compare, Company,
+   Social). The labels are short, so they fit beside the brand from 1200 up; a
+   seventh would not: merge a column before adding one. */
 
 /* Founder tweak (2026-08-28): content pulled 48px up toward the pricing
    rings ("rapproche le footer des cercles"), height reduced in step so the
@@ -333,7 +335,13 @@
 }
 
 /* ── the columns of 2026-12-16 ── the edges are the bar's (nav.css: 648 from the middle), as for
-   every block of the homepage. The labels are short: on a tablet the five columns hold in one row. */
+   every block of the homepage. The labels are short: on a tablet the columns hold in one row, and on a
+   small one in two rows of three. */
+@media (min-width: 1200px) and (max-width: 1279px) {
+  .lp-foot .lp-foot-cols {
+    column-gap: 40px;
+  }
+}
 @media (min-width: 1200px) {
   .lp-foot .lp-foot-frame {
     padding-inline: max(32px, calc(min(1654px, 100%) / 2 - 648px));
@@ -346,6 +354,12 @@
   .lp-foot .lp-foot-cols {
     display: flex;
     justify-content: space-between;
+  }
+}
+@media (min-width: 768px) and (max-width: 899px) {
+  .lp-foot .lp-foot-cols {
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
   }
 }
 /* ── Y Combinator badge (2026-11-30; LpYcBadge.tsx; .lp-yc is in hero.css, which loads after this sheet and zeroes the
