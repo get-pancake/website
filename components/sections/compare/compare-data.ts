@@ -5,13 +5,16 @@
 // Origami, Octave and Alta all link theirs from a hub and from each other, so Pancake does too.
 // This reverses the 2026-09-03 call to keep the comparison pages out of sight.
 //
+// 2026-12-28: 11x and Alta left. They sell agents that do the prospecting, which is not what Pancake is compared
+// with any more. Their addresses go to /compare (lib/retired-pages.mjs).
+//
 // Read by /compare (the links to the tools + ItemList JSON-LD) and by VersusPage ("More
 // comparisons"), which fails the build when a page is missing here.
 
 export const COMPARE_PATH = "/compare";
 
 /** Job order on /compare. */
-export const COMPARE_GROUPS = ["Data and platforms", "Research and signals", "Outreach and agents"] as const;
+export const COMPARE_GROUPS = ["Data and platforms", "Research and signals", "Outreach"] as const;
 export type CompareGroup = (typeof COMPARE_GROUPS)[number];
 
 export type CompareEntry = {
@@ -27,12 +30,10 @@ export const COMPARISONS: readonly CompareEntry[] = [
   { slug: "origami-vs-pancake", competitor: "Origami", group: "Research and signals" },
   { slug: "unify-vs-pancake", competitor: "Unify", group: "Research and signals" },
   { slug: "octave-vs-pancake", competitor: "Octave", group: "Research and signals" },
-  { slug: "instantly-vs-pancake", competitor: "Instantly", group: "Outreach and agents" },
-  { slug: "lemlist-vs-pancake", competitor: "Lemlist", group: "Outreach and agents" },
-  { slug: "heyreach-vs-pancake", competitor: "HeyReach", group: "Outreach and agents" },
-  { slug: "smartlead-vs-pancake", competitor: "Smartlead", group: "Outreach and agents" },
-  { slug: "11x-vs-pancake", competitor: "11x", group: "Outreach and agents" },
-  { slug: "alta-vs-pancake", competitor: "Alta", group: "Outreach and agents" },
+  { slug: "instantly-vs-pancake", competitor: "Instantly", group: "Outreach" },
+  { slug: "lemlist-vs-pancake", competitor: "Lemlist", group: "Outreach" },
+  { slug: "heyreach-vs-pancake", competitor: "HeyReach", group: "Outreach" },
+  { slug: "smartlead-vs-pancake", competitor: "Smartlead", group: "Outreach" },
 ];
 
 export const comparePath = (c: CompareEntry) => `/${c.slug}`;

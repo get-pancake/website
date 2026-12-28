@@ -92,6 +92,8 @@ function newestPostDate(): Date {
  *
  * 2026-12-24: the twelve comparison pages were rebuilt with the blocks of /compare (COMPARISONS_CHANGED), and
  * /careers took new words.
+ *
+ * 2026-12-28: 11x and Alta left /compare and the sitemap (lib/retired-pages.mjs).
  */
 const STATIC_PAGES: { path: string; updated: string; priority: number }[] = [
   { path: "", updated: USE_CASES_CHANGED, priority: 1.0 },
@@ -114,7 +116,7 @@ const STATIC_PAGES: { path: string; updated: string; priority: number }[] = [
   { path: CONNECT_PATHS.chatgpt, updated: AGENT_PAGES_CHANGED, priority: 0.7 },
   { path: CONNECT_PATHS.codex, updated: AGENT_PAGES_CHANGED, priority: 0.7 },
   // the hub, then the page of each tool
-  { path: COMPARE_PATH, updated: AGENT_PAGES_CHANGED, priority: 0.7 },
+  { path: COMPARE_PATH, updated: "2026-12-28", priority: 0.7 },
   ...COMPARISONS.map((c) => ({ path: comparePath(c), updated: COMPARISONS_CHANGED, priority: 0.8 })),
 ];
 
