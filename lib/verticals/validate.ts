@@ -445,7 +445,7 @@ export function validateVerticals(all: VerticalConfig[], demos: Record<string, D
       let said = false;
       for (const [path, str] of configStrings(src)) {
         const o = str.match(OLD_OFFER);
-        if (o) err(s, `${path}: sells the old credit plan ("${o[0]}"): the price is a monthly quote (lib/offer.ts): "${str}"`);
+        if (o) err(s, `${path}: sells the old credit plan ("${o[0]}"): the public plans are in lib/offer.ts: "${str}"`);
         const m = str.match(CAMPAIGN);
         if (m) { said = true; err(s, `${path}: says "${m[0]}", say Play or sequence: "${str}"`); }
         const w = str.match(WORKSPACE_SPLIT);
@@ -562,9 +562,9 @@ export function validateVerticals(all: VerticalConfig[], demos: Record<string, D
     // CAMPAIGN (2026-10-07): the mock app says Sequence, as the app does
     const cp = str.match(CAMPAIGN);
     if (cp) err("vx-copy", `${path}: says "${cp[0]}", say Play or sequence: "${str}"`);
-    // OLD_OFFER (2026-12-15): the price is a monthly quote
+    // OLD_OFFER: the public plans are in lib/offer.ts
     const oo = str.match(OLD_OFFER);
-    if (oo) err("vx-copy", `${path}: sells the old credit plan ("${oo[0]}"): the price is a monthly quote (lib/offer.ts): "${str}"`);
+    if (oo) err("vx-copy", `${path}: sells the old credit plan ("${oo[0]}"): the public plans are in lib/offer.ts: "${str}"`);
     // AI_SEO (2026-09-30): every fixed string is Pancake describing itself, VX_HUB included
     const seo = aiSeoHit(str);
     if (seo) err("vx-copy", `${path}: AI SEO retired 2026-09-30 ("${seo}"), never a Pancake claim: "${str}"`);
