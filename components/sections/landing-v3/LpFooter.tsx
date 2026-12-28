@@ -2,7 +2,7 @@ import type { IconType } from "react-icons";
 import { FaDiscord, FaInstagram, FaLinkedin, FaTiktok } from "react-icons/fa6";
 import { SiX, SiYoutube } from "react-icons/si";
 
-import { COMPARE_PATH } from "@/components/sections/compare/compare-data";
+import { COMPARE_PATH, COMPARISONS, comparePath } from "@/components/sections/compare/compare-data";
 import { LpNewsletter } from "./LpNewsletter";
 import { CONNECT_PATHS } from "@/components/sections/guide-claude/connect-copy";
 import { GUIDE_PATH } from "@/components/sections/guide-claude/guide-copy";
@@ -26,7 +26,8 @@ const SOCIAL: (FootLink & { Mark: IconType })[] = [
 ];
 
 /** Since 2026-12-16 the use cases have their column, as they have their menu. The industries
- *  are online and out of the footer. */
+ *  are online and out of the footer. Since 2026-12-28 so do the comparisons, each by the name of the
+ *  other tool: a page that no link leads to is a page nobody finds, Google included. */
 const COLUMNS: { id: string; title: string; links: FootLink[] }[] = [
   {
     id: "product",
@@ -49,6 +50,7 @@ const COLUMNS: { id: string; title: string; links: FootLink[] }[] = [
     ],
   },
   { id: "use-cases", title: "Use cases", links: linksOfUseCases() },
+  { id: "compare", title: "Compare", links: COMPARISONS.map((c) => ({ label: c.competitor, href: comparePath(c) })) },
   {
     id: "company",
     title: "Company",
