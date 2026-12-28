@@ -120,9 +120,7 @@ export function inWords({ kind, heads, rows, said = [], lit }: Rows): readonly S
       case "waits":
         return { ...one(0), end: text(2), words: [`${text(1)}.`] };
       case "ready":
-        return { ...one(0), end: text(3), words: [`${text(1)}. Ready for ${(row[2] as { plan: readonly string[] }).plan[1]}.`] };
-      case "brings":
-        return { ...one(0), words: [`Brought ${text(2)} and ${text(3)}.`] };
+        return { ...one(0), end: text(3), words: [before] };
       case "risk":
         return { ...one(0), end: text(2), words: [before] };
       case "said":
@@ -131,6 +129,7 @@ export function inWords({ kind, heads, rows, said = [], lit }: Rows): readonly S
         return { ...one(0), words: [`You’ve never met their ${(row[2] as { miss: string }).miss}.`] };
       case "teams":
         return { ...one(0), words: [`Their ${lower(heads[point])} team is hiring ${(row[point] as { jobs: number }).jobs} people.`] };
+      case "brings":
       case "call":
       case "changed":
       case "fresh":

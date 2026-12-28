@@ -28,11 +28,11 @@ const STORIES = [
     ],
   ],
   [
-    "Airbnb",
+    "Coinbase",
     [
-      ["PostHog", "7 people use it", TONE.yellow],
-      ["Job changes", "New CIO since Monday", TONE.pink],
-      ["Company news", "Opened a Berlin office", TONE.green],
+      ["HubSpot", "Said “later” in June", TONE.yellow],
+      ["PostHog", "7 people use it", TONE.pink],
+      ["Job changes", "New CIO since Monday", TONE.green],
     ],
   ],
 ];

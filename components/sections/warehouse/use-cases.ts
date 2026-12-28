@@ -70,7 +70,7 @@ const OTHERS: readonly Job[] = [
   {
     id: "signals",
     page: "hot-accounts",
-    title: "Track market signals",
+    title: "See which accounts are heating up",
     line: "A target account gets a new leader or raises money: your agent says who to call.",
     reads: ["changes", "posthog", "visits"],
     label: "Every account on one board; the one where something new happens comes up.",
@@ -79,7 +79,7 @@ const OTHERS: readonly Job[] = [
     id: "tam",
     page: "fresh-tam",
     title: "Keep your TAM fresh",
-    line: "Your agent adds new companies that fit your market, and removes those that don’t.",
+    line: "Your agent adds companies that fit, removes the others, and tells each rep.",
     reads: ["changes", "hiring", "posthog"],
     label: "A target with the companies you can sell to. One starts to fit and comes in, another one is no longer a target and leaves.",
   },

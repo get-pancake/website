@@ -72,7 +72,7 @@ const STEPS: readonly { title: string; line: string; tone: string; card?: ReactN
       <div className="pr-talk">
         <p className="pr-talk__ask">Who should I call this week?</p>
         <p className="pr-talk__says">
-          <b>18 of your 1,930 customers.</b> Replit comes first.
+          <b>18 of your 1,240 customers.</b> Replit comes first.
         </p>
       </div>
     ),

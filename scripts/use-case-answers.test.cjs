@@ -179,6 +179,31 @@ test('the page about churn is about the same three customers from the top to the
   for (const { who, has } of known('churn-alerts', 'who').found) assert.ok(risk.find(([at]) => at.who === who)[2].startsWith(`${has[2]} `), who);
 });
 
+test('a company is your customer on every page or on none, and you have as many customers on each', () => {
+  const yours = ['Discord', 'Dropbox', 'Instacart', 'Netflix', 'Perplexity', 'Replit', 'Shopify', 'Twitch'];
+  // the pages about customers, but for who is in a trial; and the tables that go from a customer to somebody else
+  const about = ['market-upsell', 'bigger-plans', 'churn-alerts', 'ambassadors'];
+  const across = ['moves', 'leaves', 'links', 'vouches'];
+  for (const { slug } of USE_CASE_PAGES)
+    for (const { q, rows, bars, cross, found = [], letters, about: one } of asksOf(slug)) {
+      const customers = about.includes(slug) && cross?.what !== 'trials';
+      const check = (who, is) => assert.equal(yours.includes(who), is, `${slug}: ${q}: ${who}`);
+      for (const { who } of [...found, ...(letters?.found ?? []), ...(one ? [one] : [])]) check(who, customers);
+      for (const [cell] of bars?.rows ?? []) if (cell.who) check(cell.who, customers);
+      for (const row of rows?.rows ?? []) {
+        const names = row.filter((cell) => cell.who).map(({ who }) => who);
+        if (across.includes(rows.kind)) assert.deepEqual(names.map((who) => yours.includes(who)), [true, false], `${slug}: ${q}: ${names}`);
+        else for (const who of names) check(who, customers || row.includes('Became a customer'));
+      }
+    }
+  const text = (file) => fs.readFileSync(path.join(root, 'components/sections/warehouse', file), 'utf8');
+  for (const scene of ['market', 'upsell', 'churn'])
+    for (const [, who] of text(`cases/${scene}.js`).match(/co: (\[[^\]]+\]|"\w+")/g).join().matchAll(/"(\w+)"/g)) assert.ok(yours.includes(who), `${scene}: ${who}`);
+  const counts = [...`${text('use-cases/data.ts')} ${text('product/Tour.tsx')}`.matchAll(/(\d[\d,]*) customers/g)].map(([, many]) => many).filter((many) => many.includes(','));
+  assert.ok(counts.length >= 5);
+  assert.deepEqual([...new Set(counts)], ['1,240']);
+});
+
 test('an answer says where each of its facts comes from', () => {
   for (const { slug } of USE_CASE_PAGES)
     for (const ask of asksOf(slug)) {
@@ -197,9 +222,9 @@ test('a typed line gets the nearest answer', () => {
     ['churn-alerts', 'where did our champions go', 'Find every champion who just left.'],
     ['churn-alerts', 'which big account renews soon', 'Warn me when a customer may leave.'],
     ['fresh-tam', 'remove the companies that closed', 'Keep our target companies up to date.'],
-    ['hot-accounts', 'which accounts raised money', 'Watch our target accounts for news.'],
+    ['hot-accounts', 'which accounts raised money', 'Show me which accounts are heating up.'],
     ['warm-contacts', 'who came to our last meetup', 'Find event guests who use us for free.'],
-    ['who-to-reach-out-to', 'which champions moved', 'Find past users who changed jobs.'],
+    ['who-to-reach-out-to', 'which champions moved', 'Find past users at new companies.'],
     ['who-to-reach-out-to', 'who should I reach out to', 'who'],
     ['who-to-reach-out-to', 'who told us to call them later', 'Find everyone who said “call me later”.'],
     ['warm-contacts', 'which leads did we forget', 'Catch every lead nobody answers.'],
@@ -242,7 +267,7 @@ test('somebody on the list, by their company or their role: their message, or wh
     ['churn-alerts', 'write to netflix', 1],
     ['hot-accounts', 'draft an email for the COO at reddit', 1],
     ['hot-accounts', 'write to the new CISO', 2],
-    ['market-upsell', 'send the offer to lovable', 2],
+    ['market-upsell', 'send the offer to shopify', 2],
     ['market-upsell', 'write to my champion', 0],
     ['missing-roles', 'message the CISO', 1],
   ])

@@ -27,9 +27,9 @@ const GUESTS = [
   { co: "Netflix", x: 0.1, z: 0.35, tone: TONE.yellow },
   { co: "Twitch", x: 1.9, z: 0.75, tone: TONE.pink },
   { co: "Perplexity", x: 2.7, z: 2.45, tone: TONE.purple },
-  { co: "Airbnb", x: 0.95, z: -1.6, tone: TONE.green },
-  { co: "Figma", x: 2.65, z: -1.2, tone: TONE.yellow },
-  { co: "Spotify", x: -1.78, z: 0.02, tone: TONE.pink },
+  { co: "Dropbox", x: 0.95, z: -1.6, tone: TONE.green },
+  { co: "Shopify", x: 2.65, z: -1.2, tone: TONE.yellow },
+  { co: "Instacart", x: -1.78, z: 0.02, tone: TONE.pink },
   { co: "Discord", x: -0.72, z: -1.72, tone: TONE.purple },
 ];
 

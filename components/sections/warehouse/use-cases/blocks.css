@@ -1103,28 +1103,28 @@
   width: 16%;
 }
 .lp .uc-rows[data-kind="ready"] thead th:nth-child(2) {
-  width: 30%;
+  width: 34%;
 }
 .lp .uc-rows[data-kind="ready"] thead th:nth-child(3) {
-  width: 28%;
+  width: 24%;
 }
 .lp .uc-rows[data-kind="risk"] thead th:nth-child(2) {
-  width: 29%;
+  width: 36%;
 }
 .lp .uc-rows[data-kind="risk"] thead th:nth-child(3) {
-  width: 23%;
+  width: 20%;
 }
 .lp .uc-rows[data-kind="met"] thead th:nth-child(2) {
-  width: 22%;
+  width: 25%;
 }
 .lp .uc-rows[data-kind="met"] thead th:nth-child(3) {
-  width: 21%;
+  width: 19%;
 }
 .lp .uc-rows[data-kind="call"] thead th:nth-child(2) {
-  width: 29%;
+  width: 28%;
 }
 .lp .uc-rows[data-kind="call"] thead th:nth-child(3) {
-  width: 21%;
+  width: 18%;
 }
 .lp .uc-rows[data-kind="waits"] thead th:first-child {
   width: 30%;
@@ -1133,10 +1133,10 @@
   width: 50%;
 }
 .lp .uc-rows[data-kind="fresh"] thead th:first-child {
-  width: 26%;
+  width: 22%;
 }
 .lp .uc-rows[data-kind="fresh"] thead th:nth-child(2) {
-  width: 44%;
+  width: 41%;
 }
 /* the one of them that needs you */
 .lp .uc-rows [data-lit] > * {

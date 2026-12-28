@@ -19,7 +19,7 @@ const IN = [
   { co: "Airbnb", r: 0.62, a: 60 },
   { co: "Spotify", r: 0.62, a: 240 },
   { co: "Dropbox", r: 1.94, a: 14 },
-  { co: "Discord", r: 1.94, a: 67 },
+  { co: "Coinbase", r: 1.94, a: 67 },
   { co: "Reddit", r: 1.94, a: 170 },
   { co: "Figma", r: 1.94, a: 222 },
   { co: "Netflix", r: 1.94, a: 275 },
@@ -27,7 +27,7 @@ const IN = [
 /** and who is around it, on x and z */
 const OUT = [
   { co: "Lovable", x: 3.6, z: 0.85 },
-  { co: "Replit", x: 0.15, z: 3.62 },
+  { co: "Vercel", x: 0.15, z: 3.62 },
   { co: "Twitch", x: -3.5, z: -0.5 },
   { co: "Shopify", x: -1.35, z: -3.45 },
 ];
@@ -36,7 +36,7 @@ const on = (a, r = 1.94) => [Math.cos(a * DEG) * r, Math.sin(a * DEG) * r];
 const MOVES = [
   { co: "Lovable", to: on(328), joins: true },
   { co: "Dropbox", to: [3.2, 2.65], joins: false },
-  { co: "Replit", to: on(119), joins: true },
+  { co: "Vercel", to: on(119), joins: true },
   { co: "Netflix", to: [1.35, -3.5], joins: false },
 ];
 const FIRST = 4212; // how many there are when a round starts

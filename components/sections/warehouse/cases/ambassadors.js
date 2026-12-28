@@ -112,7 +112,8 @@ export async function createAmbassadors(container, options) {
       horns[i].visible = horn > 0.02;
       horns[i].scale.setScalar(Math.max(horn, 0.01));
       stage.tag(`fan-${i}`, spot[0], TOP + 1.16, spot[1], Math.min(span(u, 0.3, 0.55), 1 - span(u, 2.3, 2.5)));
-      stage.tag(`fan-does-${i}`, up.x, TOP + HIGH + 1.24, up.z, Math.min(span(u, there + 0.6, there + 0.85), i === PODIUMS.length - 1 ? 1 : 1 - span(u, STEP - 0.15, STEP + 0.05)));
+      const told = Math.max(there + 0.6, 4.1); // once your agent has nothing more to say
+      stage.tag(`fan-does-${i}`, up.x, TOP + HIGH + 1.24, up.z, Math.min(span(u, told, told + 0.25), i === PODIUMS.length - 1 ? 1 : 1 - span(u, STEP - 0.15, STEP + 0.05)));
     });
     // somebody new for the place that is free
     fresh.forEach(({ pose, door, spot, root: g, i }) => {

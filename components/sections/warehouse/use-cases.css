@@ -204,7 +204,7 @@
   letter-spacing: -0.01em;
   margin-top: 16px;
   max-width: 21em;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 .hs-job__go {
   display: flex;

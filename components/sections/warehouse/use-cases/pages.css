@@ -34,7 +34,7 @@
 .lp .uc-lede {
   color: var(--lp-ink-90);
   font: 400 var(--lp-text-lg) / 1.45 var(--lp-font-sans);
-  text-wrap: pretty;
+  text-wrap: balance; /* two or three even lines: never a last one of two words */
 }
 .lp .uc-all svg {
   fill: none;
@@ -69,6 +69,12 @@
 .lp .uc-hero .uc-lede {
   margin: 16px 0 20px;
   max-width: 30em;
+}
+/* on one line where there is room for it: the example starts that much higher */
+@media (min-width: 1280px) {
+  .lp .uc-hero .uc-lede {
+    max-width: none;
+  }
 }
 .lp .uc-hero__go {
   align-items: center;
@@ -226,7 +232,6 @@
 .lp .uc-top .uc-lede {
   margin: 18px 0 28px;
   max-width: 34em;
-  text-wrap: balance;
 }
 .lp .uc-group {
   margin-inline: auto;

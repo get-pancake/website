@@ -17,12 +17,12 @@ const DEG = Math.PI / 180;
 // last two (stills.json): what they say is over nothing but the pad. The customers are the ones of Case.tsx
 const BOXES = [
   { co: "Replit", x: -1.15, z: 3.75 },
-  { co: "Figma", x: 3.05, z: -0.85 },
-  { co: "Spotify", x: 1.1, z: 3.25 },
+  { co: "Dropbox", x: 3.05, z: -0.85 },
+  { co: "Perplexity", x: 1.1, z: 3.25 },
   { co: "Discord", x: 1.25, z: -3.0 },
-  { co: "Coinbase", x: 3.1, z: 1.4 },
+  { co: "Twitch", x: 3.1, z: 1.4 },
   { co: "Instacart", x: 1.55, z: 1.5 },
-  { co: "Lovable", x: -0.95, z: 1.75 },
+  { co: "Shopify", x: -0.95, z: 1.75 },
 ];
 const STEP = 6; // seconds between two letters
 const LOOP = STEP * BOXES.length;

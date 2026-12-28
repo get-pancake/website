@@ -20,9 +20,9 @@ const MORE = 3; // floors each one gets
 const GAP = 1.15; // how high the roof jumps
 const PLOTS = [
   // where it stands, and where its people come from
-  { x: -0.75, z: 2.5, tone: TONE.yellow, co: ["Airbnb", "Shopify"], from: [2.6, 3.72] },
-  { x: 0.95, z: 0.8, tone: TONE.pink, co: ["Dropbox", "Spotify"], from: [3.3, 3.1] },
-  { x: 2.65, z: -0.9, tone: TONE.purple, co: ["Discord", "Figma"], from: [3.3, 3.1] },
+  { x: -0.75, z: 2.5, tone: TONE.yellow, co: ["Discord", "Shopify"], from: [2.6, 3.72] },
+  { x: 0.95, z: 0.8, tone: TONE.pink, co: ["Dropbox", "Replit"], from: [3.3, 3.1] },
+  { x: 2.65, z: -0.9, tone: TONE.purple, co: ["Instacart", "Twitch"], from: [3.3, 3.1] },
 ];
 /** what a building is on, by its floors: the name at its foot (Case.tsx has the same ones) */
 const PLANS = ["Starter", "Team", "Business", "Enterprise"];
@@ -162,9 +162,9 @@ export async function createUpsell(container, options) {
       stage.tag(`up-plan-${p.i}`, p.x + F.s / 2, TOP + 0.24, p.z - 0.04);
     }
     // what happened there, what your agent does, what it became: one building at a time. The last building is as
-    // high as what your agent says beside it: on a small picture they take turns
+    // high as what your agent says beside it: they take turns
     const by = plots[works ? step % PLOTS.length : 1];
-    const [saw, says] = by.i === 2 && stage.small() ? [[0.1, 2], [2, 3.75]] : [[0.75, 2.95], [1.5, 3.75]];
+    const [saw, says] = by.i === 2 ? [[0.1, 2], [2, 3.75]] : [[0.75, 2.95], [1.5, 3.75]];
     const shows = ([from, to]) => Math.min(span(pull, from, from + 0.25), 1 - span(pull, to - 0.2, to));
     const now = works
       ? [

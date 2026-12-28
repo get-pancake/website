@@ -27,8 +27,8 @@ const By = ({ from }: { from: SourceId }) => (
   </small>
 );
 
-/** Where it looked, over the answer as in any chat: the warehouse, then each tool by its name. For as long as it reads
- *  (`busy`), they come one after the other */
+/** Where it looked, over the answer as in any chat, as one sentence: who looked, among how many when they are counted,
+ *  then in which tools, each by its name. For as long as it reads (`busy`), they come one after the other */
 function How({ of, busy }: { of: Words; busy?: boolean }) {
   const reads = readsOf(of);
   if (!reads.length) return null;
@@ -37,7 +37,8 @@ function How({ of, busy }: { of: Words; busy?: boolean }) {
     <div className="uc-how" data-busy={busy ? "" : undefined}>
       <p>
         <Stack />
-        {busy ? "Searching" : "Searched"} {over ?? "your data"} in Pancake
+        Pancake {busy ? "is looking" : "looked"}
+        {over ? ` through ${over}` : ""} in{of.facts ? " your tools" : ""}
       </p>
       {of.facts ? null : (
         <ul>

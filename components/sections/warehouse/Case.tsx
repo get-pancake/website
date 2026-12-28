@@ -41,17 +41,17 @@ function Tag({ id, co, icon, small, beside, children }: { id: string; co?: Compa
     (cases/market.js) */
 const MARKET: readonly (readonly [who: Company, news: string, yes: string, more?: string])[] = [
   ["Replit", "Raised a Series D", "Now on the Business plan"],
-  ["Figma", "New VP of Sales", "Added the sales team"],
-  ["Spotify", "Opened a Berlin office", "Added Berlin"],
+  ["Dropbox", "New VP of Sales", "Added the sales team"],
+  ["Perplexity", "Opened a Berlin office", "Added Berlin"],
   ["Discord", "Opened a London office", "Added London"],
-  ["Coinbase", "Bought a competitor", "Added their team"],
+  ["Twitch", "New Head of Support", "Added the support team"],
   ["Instacart", "New CRO", "Added the whole sales team", ", who used you at Twitch"],
-  ["Lovable", "Hiring 12 reps", "Added the new reps"],
+  ["Shopify", "Hiring 12 reps", "Added the new reps"],
 ];
 /** the account somebody asks about, and what comes next there (cases/account.js) */
 const NEXT = [
   ["Catch me up on Spotify", "send the security pack"],
-  ["Catch me up on Airbnb", "offer the Berlin rollout"],
+  ["Catch me up on Coinbase", "call the new CIO"],
 ];
 /** every logo a scene can ask for, by its name: the companies, and the tools a story comes from */
 const logosOf = (el: Element): Record<string, string> =>
@@ -63,8 +63,8 @@ const LEADS = ["A VP Sales liked your post", "A Head of Ops read your pricing", 
 
 /** who is ready for more: three customers, then the next three; and why (cases/upsell.js) */
 const GROW: readonly (readonly Company[])[] = [
-  ["Airbnb", "Dropbox", "Discord"],
-  ["Shopify", "Spotify", "Figma"],
+  ["Discord", "Dropbox", "Instacart"],
+  ["Shopify", "Replit", "Twitch"],
 ];
 const WHY = ["A new team joined", "Tried a paid feature", "Usage doubled"];
 /** what a building with one floor, two, three, four is on */
@@ -95,7 +95,7 @@ const NEWS: readonly (readonly [who: Company, line: string])[] = [
 /** who wakes up in the crowd, and why now, in the order they come (cases/who.js). On a phone the reason alone */
 const WAKES: readonly (readonly [at: Company, who: string, why: string, after?: string])[] = [
   ["Coinbase", "New CRO, ", "started on Monday"],
-  ["Shopify", "Head of Sales, ", "hiring 12 reps"],
+  ["Vercel", "Head of Sales, ", "hiring 12 reps"],
   ["Reddit", "COO, ", "asked you to call back"],
   ["Figma", "New RevOps lead, ", "used you at Twitch"],
   ["Airbnb", "VP Sales, ", "back on your pricing", " after 6 months"],
@@ -109,7 +109,7 @@ const PLACES = [
 const MOVES: readonly (readonly [who: Company, line: string, joins: boolean])[] = [
   ["Lovable", "Raised a Series C", true],
   ["Dropbox", "Became a customer", false],
-  ["Replit", "Opened a sales team", true],
+  ["Vercel", "Opened a sales team", true],
   ["Netflix", "Grew past 10,000 people", false],
 ];
 /** where the work lands */
@@ -128,8 +128,9 @@ const Says = ({ id, beside, children }: { id: string; beside?: boolean; children
   </Tag>
 );
 
-/** words that only a large picture has room for: on a phone the rest says it (scheme.css) */
-const More = ({ children }: { children: ReactNode }) => <span data-more="">{children}</span>;
+/** words that only a large picture has room for: on a phone the rest says it, and on a tablet too for the
+    `first` ones to go (scheme.css) */
+const More = ({ first, children }: { first?: boolean; children: ReactNode }) => <span data-more={first ? "first" : ""}>{children}</span>;
 
 const TAGS: Record<string, ReactNode> = {
   who: (
@@ -142,7 +143,7 @@ const TAGS: Record<string, ReactNode> = {
         <Tag key={at} id={`who-${i}`} co={at}>
           <More>{who}</More>
           {why}
-          {after && <More>{after}</More>}
+          {after && <More first>{after}</More>}
         </Tag>
       ))}
       <Says id="who-agent">
@@ -169,7 +170,7 @@ const TAGS: Record<string, ReactNode> = {
       ))}
       <Name id="lead-place">Your leads</Name>
       <Says id="lead-agent">
-        <More>New lead. </More>Adding them to HubSpot
+        <More first>New lead. </More>Adding them to HubSpot
       </Says>
       {LEADS.map((line, i) => (
         <Tag key={line} id={`lead-new-${i}`} small="yes" icon={HUBSPOT}>
@@ -183,7 +184,7 @@ const TAGS: Record<string, ReactNode> = {
       {[0, 1, 2].map((i) => (
         <Name key={i} id={`up-plan-${i}`}>
           <Words of={`up-plan-${i}`}>{PLANS[0]}</Words>
-          <More> plan</More>
+          <More first> plan</More>
         </Name>
       ))}
       {GROW.flatMap((three, round) =>
@@ -194,7 +195,8 @@ const TAGS: Record<string, ReactNode> = {
         )),
       )}
       <Says id="up-agent">
-        <More>Ready for more. Adding a </More>task for sales
+        <More first>Ready for more. </More>
+        <More>Adding a </More>task for sales
       </Says>
       {FLOORS.map(({ to }, n) => (
         <Tag key={n} id={`up-more-${n}`} small="yes">
@@ -285,10 +287,10 @@ const TAGS: Record<string, ReactNode> = {
         companies you can sell to
       </Tag>
       <Says id="tam-agent-in">
-        <More>They fit now. </More>Adding<More> them</More>
+        <More first>They fit now. </More>Adding<More> them</More>
       </Says>
       <Says id="tam-agent-out">
-        <More>No longer a target. </More>Removing<More> them</More>
+        <More first>No longer a target. </More>Removing<More> them</More>
       </Says>
       {MOVES.map(([who, line, joins], i) => [
         <Tag key={line} id={`tam-${i}`} co={who}>
