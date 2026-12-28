@@ -90,6 +90,11 @@ Source: pancake-cmo `main`, checked 2026-11-03 (PAN-2405 #1871, PAN-2280, #1990,
 - Never subset, convert or edit a font file. Set another weight or line metrics in CSS (`app/layout.tsx`).
 - Without access, Geist stands in and the terminal says so. Then judge headlines on the Vercel preview, not on the local copy.
 
+### Pages fetched ahead of the click: December 28, 2026
+
+- Chrome and Edge fetch a page while the pointer is on its link: the `Speculation-Rules` header in `next.config.mjs`, the rules in `public/fetch-ahead.json`. Only the page's HTML: nothing of it runs, so no visit is counted before the click. Never turn it into `prerender`, which runs the page and its tags.
+- A new route that is not a static page of the site (an API, a page built at each visit, a proxied path) goes in the file's exceptions. `scripts/fetch-ahead.test.mjs` checks them.
+
 ### Project constraints
 
 - **Match Figma exactly.** Spacing, type, color, radius — pixel-perfect. Use the design system page as source of truth, never invent values.

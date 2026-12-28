@@ -1,0 +1,19 @@
+{
+  "prefetch": [
+    {
+      "where": {
+        "and": [
+          { "href_matches": "/*" },
+          { "not": { "href_matches": "/*.*" } },
+          { "not": { "href_matches": "/api/*" } },
+          { "not": { "href_matches": "/blog{/*}?" } },
+          { "not": { "href_matches": "/demo/book/*" } },
+          { "not": { "href_matches": "/learn{/*}?" } },
+          { "not": { "href_matches": "/open-roadmap{/*}?" } },
+          { "not": { "href_matches": "/pk7x{/*}?" } }
+        ]
+      },
+      "eagerness": "moderate"
+    }
+  ]
+}
