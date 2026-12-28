@@ -108,7 +108,7 @@ export function inWords({ kind, heads, rows, said = [], lit }: Rows): readonly S
       case "reps":
         return { of: at(1), lead: `${text(0)}: ${at(1).who}`, words: [`${text(2)}.`] };
       case "moves":
-        return { of: at(2), lead: `${text(1)}, ${at(2).who}`, words: ["Used you at ", at(0), "."] };
+        return { of: at(2), lead: `${text(1)}, ${at(2).who}`, words: ["Used your product at ", at(0), "."] };
       case "leaves":
         return { ...one(0), words: [`Their ${text(1)} left for `, at(2), "."] };
       case "links":

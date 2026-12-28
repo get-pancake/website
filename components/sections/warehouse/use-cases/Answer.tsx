@@ -260,7 +260,7 @@ const Rows = ({ of: { kind, heads, rows, lit } }: { of: Table }) => (
                   </span>
                 ) : kind === "teams" && one === true ? (
                   <i className="uc-tag" data-uses="">
-                    Uses you
+                    Uses it
                   </i>
                 ) : (
                   <Cell of={one} />

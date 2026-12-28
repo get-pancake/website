@@ -45,7 +45,7 @@ const MARKET: readonly (readonly [who: Company, news: string, yes: string, more?
   ["Perplexity", "Opened a Berlin office", "Added Berlin"],
   ["Discord", "Opened a London office", "Added London"],
   ["Twitch", "New Head of Support", "Added the support team"],
-  ["Instacart", "New CRO", "Added the whole sales team", ", who used you at Twitch"],
+  ["Instacart", "New CRO", "Added the whole sales team", ", who used your product at Twitch"],
   ["Shopify", "Hiring 12 reps", "Added the new reps"],
 ];
 /** the account somebody asks about, and what comes next there (cases/account.js) */
@@ -97,7 +97,7 @@ const WAKES: readonly (readonly [at: Company, who: string, why: string, after?: 
   ["Coinbase", "New CRO, ", "started on Monday"],
   ["Vercel", "Head of Sales, ", "hiring 12 reps"],
   ["Reddit", "COO, ", "asked you to call back"],
-  ["Figma", "New RevOps lead, ", "used you at Twitch"],
+  ["Figma", "New RevOps lead, ", "used your product at Twitch"],
   ["Airbnb", "VP Sales, ", "back on your pricing", " after 6 months"],
 ];
 /** who you do not know yet at each account (cases/contacts.js) */
@@ -151,7 +151,7 @@ const TAGS: Record<string, ReactNode> = {
       </Says>
       {WAKES.map(([at], i) => (
         <Tag key={at} id={`who-added-${i}`} small="yes" icon={HUBSPOT} beside>
-          Added<More>, with the reason</More>
+          Added<More> to HubSpot</More>
         </Tag>
       ))}
     </>
@@ -174,7 +174,7 @@ const TAGS: Record<string, ReactNode> = {
       </Says>
       {LEADS.map((line, i) => (
         <Tag key={line} id={`lead-new-${i}`} small="yes" icon={HUBSPOT}>
-          Added, with a task
+          Added to HubSpot
         </Tag>
       ))}
     </>

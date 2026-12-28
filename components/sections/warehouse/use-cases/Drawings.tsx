@@ -54,7 +54,7 @@ export function Drawing({ of }: { of: Picture }) {
             <>
               <i>
                 <CompanyMark name={of.before} />
-                <small>Used you at {of.before}</small>
+                <small>Your user at {of.before}</small>
               </i>
               <Arrow />
             </>

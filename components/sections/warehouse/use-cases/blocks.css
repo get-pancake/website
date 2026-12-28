@@ -982,11 +982,14 @@
   stroke-width: 3;
   width: 14px;
 }
-.lp .uc-rows:is([data-kind="news"], [data-kind="changed"], [data-kind="said"]) thead th:first-child {
+.lp .uc-rows:is([data-kind="changed"], [data-kind="said"]) thead th:first-child {
   width: 24%;
 }
+.lp .uc-rows[data-kind="news"] thead th:first-child {
+  width: 20%;
+}
 .lp .uc-rows[data-kind="news"] thead th:nth-child(2) {
-  width: 41%;
+  width: 42%;
 }
 .lp .uc-rows[data-kind="changed"] thead th:nth-child(2) {
   width: 36%;
@@ -1080,14 +1083,14 @@
   font-weight: 500;
 }
 /* what the pages open on: who, why, and what to do about it, on one line each */
-.lp .uc-rows:is([data-kind="ready"], [data-kind="risk"], [data-kind="met"], [data-kind="call"]) thead th:first-child {
+.lp .uc-rows:is([data-kind="ready"], [data-kind="risk"], [data-kind="met"]) thead th:first-child {
   width: 22%;
 }
 .lp .uc-rows[data-kind="now"] thead th:first-child {
-  width: 26%;
+  width: 24%;
 }
 .lp .uc-rows[data-kind="now"] thead th:nth-child(2) {
-  width: 28%;
+  width: 31%;
 }
 .lp .uc-rows[data-kind="brief"] thead th:first-child {
   width: 18%;
@@ -1116,8 +1119,11 @@
 .lp .uc-rows[data-kind="met"] thead th:nth-child(3) {
   width: 19%;
 }
+.lp .uc-rows[data-kind="call"] thead th:first-child {
+  width: 21%;
+}
 .lp .uc-rows[data-kind="call"] thead th:nth-child(2) {
-  width: 28%;
+  width: 26%;
 }
 .lp .uc-rows[data-kind="call"] thead th:nth-child(3) {
   width: 18%;

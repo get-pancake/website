@@ -210,6 +210,7 @@ const RULES = [
   [/getpancake\.ai/i, "old domain (pancake.ai only)"],
   [/\bAI GTM (team|co-?pilot)s?\b|\bGTM team (that|you hire|of agents)\b/i, "GTM team as what Pancake is"],
   [TAGLINE, "retired tagline: say what the customer asks and what Pancake does"],
+  [/\bwith (why|who to|what to)\b/i, "a clipped line that nobody says aloud: end the sentence, or write a second one"],
   [OLD_OFFER, OLD_OFFER_LABEL],
 ];
 /** Files that name the self-serve plan on purpose (see lib/old-offer.mjs). */

@@ -94,7 +94,7 @@ const STEPS: readonly { title: string; line: string; tone: string; card?: ReactN
           <SourceMark from="slack" />
           <span>
             <b>18 customers to call</b>
-            <small>Posted in #sales, with the reasons</small>
+            <small>Posted in #sales</small>
           </span>
         </li>
       </ul>

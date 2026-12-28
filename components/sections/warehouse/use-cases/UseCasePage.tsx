@@ -39,7 +39,7 @@ const All = () => (
 
 /**
  * One use case. The first screen says all of it: what you get, on the scene it has on the homepage, and right
- * under it the job itself, done: what you ask, how many were found, three of them with why and what to do, and
+ * under it the job itself, done: what you ask, how many were found, three of them, why, and what to do, then
  * what was added in your tools. Then how it goes on by itself, what the rest of the team does with it, what
  * customers say, and what to read next.
  */
