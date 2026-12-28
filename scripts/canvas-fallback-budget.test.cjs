@@ -3,11 +3,11 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const ts = require(path.join(process.cwd(), 'node_modules/typescript'));
-const source = fs.readFileSync('components/sections/landing-v3/LpArcCanvas.tsx', 'utf8');
-const helpers = source.slice(source.indexOf('const MIN_FRAME_MS'), source.indexOf('interface Ring'));
-const context = {};
-vm.runInNewContext(ts.transpileModule(helpers + '\nglobalThis.testHelpers = { freshBudget, exceedsBudget, MIN_FRAME_MS };', { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText, context);
-const { freshBudget, exceedsBudget, MIN_FRAME_MS } = context.testHelpers;
+// The budget both renderers share: LpArcCanvas on the main thread, lp-arc-canvas.worker.ts in a worker.
+const source = fs.readFileSync('components/sections/landing-v3/lp-arc-draw.ts', 'utf8');
+const context = { exports: {} };
+vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS } }).outputText, context);
+const { freshBudget, exceedsBudget, MIN_FRAME_MS } = context.exports;
 function simulate(interval, drawMs, count, budget = freshBudget(), start = 100) {
   for (let i = 0; i < count; i++) {
     if (exceedsBudget(budget, start + i * interval, typeof drawMs === 'function' ? drawMs(i) : drawMs)) return i + 1;
