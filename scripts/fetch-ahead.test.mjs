@@ -46,4 +46,16 @@ test("every page names the rules, and the file has the one type browsers accept"
   const value = (source, key) => headers.find((h) => h.source === source)?.headers.find((h) => h.key === key)?.value;
   assert.equal(value("/:path*", "Speculation-Rules"), '"/fetch-ahead.json"');
   assert.equal(value("/fetch-ahead.json", "Content-Type"), "application/speculationrules+json");
+  // the script every page runs before it shows anything: asked for again on each page, it is all a click waits for
+  assert.match(value("/pancake-attribution.min.js", "Cache-Control"), /max-age=3600/);
+});
+
+test("a page fetches ahead the style files it lacks for a use case, and only those", async () => {
+  const { attachStyles } = await import("./static-policy.mjs");
+  const page = (...files) => files.map((file) => `<link rel="stylesheet" href="${file}" data-precedence="next"/>`).join("");
+  const html = { index: page("/a.css", "/home.css"), "use-cases/one": page("/a.css", "/b.css"), "use-cases/two": page("/a.css", "/b.css") };
+  const rules = ["/", "/use-cases/one", "/use-cases/two"].map((source) => ({ source, headers: [] }));
+  attachStyles(rules, (name) => html[name]);
+  assert.deepEqual(rules.map(({ headers }) => headers), [[{ key: "Link", value: "</b.css>; rel=prefetch; as=style" }], [], []]);
+  assert.throws(() => attachStyles(rules.slice(0, 1), (name) => html[name]));
 });

@@ -26,6 +26,8 @@ export function staticPolicy(html, baseline) {
   return documentPolicy(baseline, scripts, [hash(kitchenStyle), ...hashes(html, "style")]);
 }
 
+const fileOf = (source) => (source === "/" ? "index" : source.slice(1));
+
 export function attachPolicies(manifest, prerender, read) {
   const key = "Content-Security-Policy";
   const baseline = manifest.headers
@@ -40,7 +42,7 @@ export function attachPolicies(manifest, prerender, read) {
     if (source.startsWith("/api/")) continue;
     // Generated routes can come from a dynamic segment. Match one concrete path only.
     const regex = source === "/" ? "^/$" : "^" + source + "(?:/)?$";
-    const html = read(source === "/" ? "index" : source.slice(1));
+    const html = read(fileOf(source));
     const value = staticPolicy(html, baseline);
     manifest.headers.push({ source, regex, headers: [{ key, value }] });
     routes.add(source);
@@ -50,13 +52,27 @@ export function attachPolicies(manifest, prerender, read) {
   return routes.size;
 }
 
+/** The use case pages have style files of their own. The other static pages fetch them once they are idle: with
+ *  the page itself fetched ahead (public/fetch-ahead.json), a click on a use case waits for nothing. */
+export function attachStyles(rules, read) {
+  const stylesOf = (source) => [...read(fileOf(source)).matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(([, href]) => href);
+  const needed = [...new Set(rules.filter(({ source }) => source.startsWith("/use-cases/")).flatMap(({ source }) => stylesOf(source)))];
+  if (!needed.length) throw new Error("No style file found on the use case pages");
+  for (const { source, headers } of rules) {
+    const own = stylesOf(source);
+    const value = needed.filter((file) => !own.includes(file)).map((file) => `<${file}>; rel=prefetch; as=style`).join(", ");
+    if (value) headers.push({ key: "Link", value });
+  }
+}
+
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   const path = ".next/routes-manifest.json";
   const manifest = JSON.parse(readFileSync(path, "utf8"));
   const prerender = JSON.parse(readFileSync(".next/prerender-manifest.json", "utf8"));
-  const count = attachPolicies(manifest, prerender, (name) =>
-    readFileSync(".next/server/app/" + name + ".html", "utf8"),
-  );
+  const read = (name) => readFileSync(".next/server/app/" + name + ".html", "utf8");
+  const before = manifest.headers.length;
+  const count = attachPolicies(manifest, prerender, read);
+  attachStyles(manifest.headers.slice(before), read);
   writeFileSync(path, JSON.stringify(manifest));
   process.stdout.write("Static document policies verified for " + count + " paths.\n");
 }
