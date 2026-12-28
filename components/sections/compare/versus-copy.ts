@@ -27,7 +27,6 @@ export const PANCAKE = {
   start: { text: "Your CRM, product, billing and events" },
   data: { text: "50+ data providers, on the same bill" },
   remembers: { text: "Deals, logins, invoices, calls and events" },
-  agents: { text: "Claude, ChatGPT, Codex or your own" },
   home: { text: "With us, or in your own BigQuery" },
   seats: { text: "Unlimited, on every plan" },
   price: { text: OFFER_LINES.tableCell, link: { href: PRICING_PATH, label: "See pricing" } },
