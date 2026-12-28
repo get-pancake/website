@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { baselinePolicy } from "./lib/document-policy.mjs";
 import { APP_ORIGIN } from "./lib/site-config.mjs";
 import { LEARN_PATH, learnRewrites } from "./lib/learn-proxy.mjs";
@@ -23,7 +24,10 @@ const nextConfig = {
     },
   },
   /** In dev, disable webpack filesystem cache — reduces stale chunk manifest mismatches. */
-  webpack: (config, { dev }) => {
+  webpack: (config, { dev, nextRuntime }) => {
+    // The Aeonik files are not in this repository. Here rather than in package.json, so that
+    // `npx next dev` gets them too. Next asks once per runtime, before it compiles anything.
+    if (nextRuntime === "nodejs") execFileSync(process.execPath, ["scripts/licensed-fonts.mjs"], { stdio: "inherit" });
     if (dev) {
       config.cache = false;
     }

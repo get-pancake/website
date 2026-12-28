@@ -27,7 +27,7 @@
 }
 .lp-steps__kicker {
   color: var(--lp-ink-100);
-  font-family: var(--lp-font-cond);
+  font-family: var(--lp-font-cond-x);
   font-size: 24px;
   font-weight: 500;
   line-height: 32px;

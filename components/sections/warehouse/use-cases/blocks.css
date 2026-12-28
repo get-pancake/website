@@ -695,6 +695,7 @@
   color: var(--lp-ink-90);
 }
 .lp .uc-cross thead th:not(:last-child) b {
+  font-family: var(--lp-font-cond-x);
   font-size: var(--fewer);
   font-weight: 500;
   margin: calc((var(--many) - var(--fewer)) * 0.85) 0 calc(4px + (var(--many) - var(--fewer)) * 0.15);

@@ -1,32 +1,9 @@
 @layer reference, semantic, reset, component;
 
+/* scripts/licensed-fonts.mjs brings these files in; git does not hold them. */
 @font-face {
   font-family: "Aeonik Fono";
-  src: url("fonts/aeonik-fono/AeonikFonoTRIAL-Air.otf") format("opentype");
-  font-weight: 100;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Aeonik Fono";
-  src: url("fonts/aeonik-fono/AeonikFonoTRIAL-Thin.otf") format("opentype");
-  font-weight: 200;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Aeonik Fono";
-  src: url("fonts/aeonik-fono/AeonikFonoTRIAL-Light.otf") format("opentype");
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Aeonik Fono";
-  src: url("fonts/aeonik-fono/AeonikFonoTRIAL-Regular.otf") format("opentype");
+  src: url("../app/fonts/licensed/AeonikFono-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -34,7 +11,7 @@
 
 @font-face {
   font-family: "Aeonik Fono";
-  src: url("fonts/aeonik-fono/AeonikFonoTRIAL-Medium.otf") format("opentype");
+  src: url("../app/fonts/licensed/AeonikFono-Medium.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -42,7 +19,7 @@
 
 @font-face {
   font-family: "Aeonik Fono";
-  src: url("fonts/aeonik-fono/AeonikFonoTRIAL-SemiBold.otf") format("opentype");
+  src: url("../app/fonts/licensed/AeonikFono-SemiBold.woff2") format("woff2");
   font-weight: 600;
   font-style: normal;
   font-display: swap;
@@ -50,16 +27,8 @@
 
 @font-face {
   font-family: "Aeonik Fono";
-  src: url("fonts/aeonik-fono/AeonikFonoTRIAL-Bold.otf") format("opentype");
+  src: url("../app/fonts/licensed/AeonikFono-Bold.woff2") format("woff2");
   font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Aeonik Fono";
-  src: url("fonts/aeonik-fono/AeonikFonoTRIAL-Black.otf") format("opentype");
-  font-weight: 900;
   font-style: normal;
   font-display: swap;
 }

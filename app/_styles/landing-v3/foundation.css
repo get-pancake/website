@@ -109,9 +109,7 @@
   --lp-space-12: 48px;
   --lp-line: 1px;
 
-  /* fonts. Display face = Aeonik Condensed Pro TRIAL (CoType trial,
-     downloaded 2026-08-28 at Tristan's direction — license to settle before
-     production), loaded in app/layout.tsx as --font-aeonik-condensed. */
+  /* fonts. Display face = Aeonik Condensed Pro, loaded in app/layout.tsx. */
   --lp-font-fono: var(--font-aeonik-fono), ui-monospace, "SF Mono", monospace;
   /* Reading face since 2026-09-09 (founder: everything that isn't Aeonik reads
      in Geist Sans — Fono was hard to read at body sizes). Fono stays on code
@@ -119,9 +117,9 @@
   --lp-font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   --lp-font-aeonik: var(--font-aeonik), system-ui, -apple-system, sans-serif;
   --lp-font-cond: var(--font-aeonik-condensed), var(--font-aeonik), system-ui, -apple-system, sans-serif;
-  /* The condensed face's 700 / 900 cuts: declared apart in app/layout.tsx so
-     they are not preloaded with the first screen's 400 / 500 / 600 (2026-10-13).
-     Use it on every rule that sets one of those weights in the condensed face. */
+  /* --lp-font-cond holds the 600 cut alone, the one every first screen preloads.
+     A rule that sets the condensed face at any other weight takes --lp-font-cond-x
+     (400, 500, 700, 900), fetched where it shows (app/layout.tsx). */
   --lp-font-cond-x: var(--font-aeonik-condensed-x), var(--font-aeonik-condensed), var(--font-aeonik), system-ui, -apple-system, sans-serif;
   /* Code (Geist Mono). No site-wide font in app/layout.tsx (2026-10-09
      decision): the face is the @font-face "Geist Mono" under this block,

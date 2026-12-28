@@ -28,10 +28,6 @@
 /* The section itself carries no padding: it is content-visibility:auto
    (foundation.css) and contain-intrinsic-size sizes the content box. */
 .lp-bento {
-  /* the trial cuts of Aeonik have no % + ’ glyphs: Geist (the page's reading
-     face) is named before the OS font, so those symbols are the same on
-     every OS until the licensed cut is in */
-  --lp-bento-cond: var(--font-aeonik-condensed), var(--font-aeonik), var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   /* The widest the ≤ 767 stack is drawn: the 560 it is scaled from, so its
      cards never outgrow the desktop design (593–767 wide: small tablets,
      phones in landscape). ONE switch: `100vw` gives the uncapped scale back
@@ -274,7 +270,7 @@
 }
 .lp .lp-bento__quote p {
   color: var(--lp-text);
-  font-family: var(--lp-bento-cond);
+  font-family: var(--lp-font-cond-x);
   font-size: calc(27.648 * var(--u)); /* marketing/title-sm */
   font-weight: 500;
   letter-spacing: -0.02em; /* −0.553px */
@@ -397,7 +393,7 @@
 .lp-bento__value {
   color: var(--lp-text);
   display: block;
-  font-family: var(--lp-bento-cond);
+  font-family: var(--lp-font-cond-x);
   font-size: calc(57.336 * var(--u)); /* marketing/title-lg */
   font-weight: 500;
   letter-spacing: -0.02em; /* −1.1467px */
