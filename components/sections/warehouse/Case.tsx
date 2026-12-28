@@ -95,7 +95,7 @@ const NEWS: readonly (readonly [who: Company, line: string])[] = [
 /** who wakes up in the crowd, and why now, in the order they come (cases/who.js). On a phone the reason alone */
 const WAKES: readonly (readonly [at: Company, who: string, why: string, after?: string])[] = [
   ["Coinbase", "CRO, ", "liked 3 of your posts"],
-  ["Shopify", "Head of Sales, ", "hiring 6 reps"],
+  ["Shopify", "Head of Sales, ", "hiring 12 reps"],
   ["Reddit", "COO, ", "asked you to call back"],
   ["Airbnb", "VP Sales, ", "back on your pricing", " after 6 months"],
   ["Figma", "New RevOps lead, ", "used you at Twitch"],
