@@ -1,7 +1,8 @@
-/* ── the use cases (UseCases.tsx): a card each, one over the other ──
-   A card is as wide as the bar of the menu, and it fits under it on one screen. It holds still there while
-   the next one comes up and goes over it: the top edges of the ones before stay in view, like a deck.
-   Where a card does not fit, and for who asked for less motion, they simply follow each other. */
+/* ── the use cases (UseCases.tsx): a folder each, one over the other ──
+   A card is as wide as the bar of the menu, and it fits under it on one screen with the row of the tabs.
+   It holds still there while the next one comes up and goes over it, with its own tab: that one lands
+   right over its name in the row. Where a card does not fit, and for who asked for less motion, they
+   simply follow each other, each with its tab. */
 .hs-uc {
   padding: 40px 0 96px; /* on the homepage: rhythm.css */
 }
@@ -17,8 +18,10 @@
   text-wrap: balance;
 }
 .hs-jobs {
-  --rest: 96px; /* where a card stops: 16 under the bar */
-  --peek: 12px; /* what stays in view of the one before */
+  --rest: 96px; /* where the tabs stop: 16 under the bar */
+  --row: 44px; /* the tabs */
+  --round: var(--lp-r-2xlg);
+  --cols: repeat(var(--n), minmax(0, 1fr));
   --pause: 24px; /* from one card to the next */
   --tall: clamp(440px, min(100svh - 200px, 47.2vw), 620px);
   margin: 56px auto 0;
@@ -30,49 +33,140 @@
 .hs-job + .hs-job__at {
   margin-top: var(--pause);
 }
-.hs-job__card {
+/* the names, over the first card, and the tab of each card at the same place in the same columns */
+.hs-tabs {
+  height: var(--row);
+  margin-bottom: calc(-1 * var(--row));
+}
+.hs-tabs ul,
+.hs-job__tab {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: var(--cols);
+  height: var(--row);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.hs-job__tab {
+  inset: 0 0 auto;
+  pointer-events: none; /* the link is under it */
+  position: absolute;
+  transition: opacity 0.2s ease;
+}
+.lp .hs-tabs a,
+.hs-job__tab > span {
+  --ground: var(--lp-ink-30);
+  align-items: center;
+  border-radius: var(--lp-r-m) var(--lp-r-m) 0 0;
+  color: var(--lp-ink-90);
+  display: flex;
+  font: 500 15px / 1 var(--lp-font-sans);
+  height: 100%;
+  isolation: isolate;
+  justify-content: center;
+  letter-spacing: -0.01em;
+  position: relative;
+  transition: color 0.2s ease;
+  white-space: nowrap;
+}
+/* its ground goes on behind the card, whose corners are round; the link ends where the card starts */
+.hs-tabs a::before,
+.hs-job__tab > span::before {
+  background: var(--ground);
+  border-radius: inherit;
+  content: "";
+  inset: 0 0 calc(-1 * var(--round));
+  position: absolute;
+  transition: background-color 0.2s ease;
+  z-index: -1;
+}
+.hs-job__tab > span {
+  --ground: var(--tone);
+  color: var(--lp-text);
+  grid-column: calc(var(--i) + 1);
+}
+.hs-tabs [data-word],
+.hs-job__tab [data-word] {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .hs-tabs [data-short],
+  .hs-job__tab [data-short] {
+    display: none;
+  }
+  .hs-tabs [data-word],
+  .hs-job__tab [data-word] {
+    display: inline;
+  }
+}
+@media (hover: hover) {
+  .lp .hs-tabs a:hover {
+    --ground: var(--lp-ink-40);
+    color: var(--lp-text);
+  }
+}
+.lp .hs-tabs a:focus-visible {
+  outline: 2px solid var(--lp-text);
+  outline-offset: -4px;
+}
+.hs-job {
   --tone: var(--lp-yellow-10);
+  padding-top: var(--row);
+  pointer-events: none;
+  position: relative;
+}
+.hs-job__card {
   background: var(--tone);
-  border-radius: var(--lp-r-2xlg);
+  border-radius: var(--round);
+  box-shadow: 0 -1px 0 var(--lp-ink-tr-10);
   color: var(--lp-text);
   display: grid;
   grid-template-columns: 37.5% minmax(0, 1fr);
   height: var(--tall);
   overflow: hidden;
+  pointer-events: auto;
   position: relative;
 }
-.hs-job__card[data-job="who"] {
+.hs-job[data-job="who"] {
   --tone: var(--lp-pink-10);
 }
-.hs-job__card[data-job="upsell"] {
+.hs-job[data-job="upsell"] {
   --tone: var(--lp-purple-10);
 }
-.hs-job__card[data-job="churn"] {
+.hs-job[data-job="churn"] {
   --tone: var(--lp-green-10);
 }
-.hs-job__card[data-job="ambassadors"] {
+.hs-job[data-job="ambassadors"] {
   --tone: var(--lp-blue-10);
 }
-/* every card has the room of the edges over it and under it, so the whole deck leaves in one go. On a
-   screen that is shorter than a card, it stops later: once its buttons are in view */
+/* the row is as tall as a card with its tab, so the whole deck leaves in one go. On a screen that is
+   shorter than that, it stops later: once the buttons are in view */
 @media (min-height: 640px) and (prefers-reduced-motion: no-preference) {
   .hs-jobs {
     --pause: 120px;
-    --stop: min(var(--rest), 100svh - var(--tall) - (var(--n) - 1) * var(--peek) - 8px);
+    --stop: min(var(--rest), 100svh - var(--row) - var(--tall) - 8px);
   }
+  .hs-tabs {
+    height: calc(var(--row) + var(--tall));
+    margin-bottom: calc(-1 * (var(--row) + var(--tall)));
+  }
+  .hs-tabs,
   .hs-job {
-    padding-block: calc(var(--i) * var(--peek)) calc((var(--n) - 1 - var(--i)) * var(--peek));
-    pointer-events: none;
     position: sticky;
     top: var(--stop);
     visibility: hidden; /* Safari would paint its address bar after it, down the whole page */
   }
+  .hs-tabs ul,
+  .hs-job__tab,
   .hs-job__card {
-    pointer-events: auto;
     visibility: visible;
   }
-  .hs-job:not(:last-child) .hs-job__card {
-    box-shadow: 0 -1px 0 var(--lp-ink-tr-10);
+  .hs-job[data-past] .hs-job__tab {
+    opacity: 0;
+  }
+  .hs-job[data-past] .hs-job__card {
+    box-shadow: none; /* one line at the edge, not one per card */
   }
 }
 /* iPhones and iPads: a pinned card goes on under the address bar, as the page does, when its list is a layer */
@@ -144,14 +238,23 @@
   }
   .hs-jobs {
     --rest: calc(var(--lp-nav-compact-height, 64px) + 8px);
-    --peek: 8px;
+    --round: var(--lp-r-xlg);
+    --cols: var(--words);
     --wide: min(640px, 100vw - 32px);
     --tall: calc(var(--wide) * 0.69 + 284px); /* the picture, and the text at its longest: all are as tall */
     margin-top: 32px;
     width: var(--wide);
   }
+  .hs-tabs ul,
+  .hs-job__tab {
+    gap: 2px;
+  }
+  .lp .hs-tabs a,
+  .hs-job__tab > span {
+    border-radius: var(--lp-r-sm) var(--lp-r-sm) 0 0;
+    font-size: clamp(10px, 3.5vw, 15px);
+  }
   .hs-job__card {
-    border-radius: var(--lp-r-xlg);
     display: flex;
     flex-direction: column;
   }

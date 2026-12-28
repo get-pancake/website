@@ -9,20 +9,21 @@ import type { SourceId } from "./Source";
  * out to first, then never miss a lead), then upsell, churn and ambassadors. It is the same on the homepage,
  * in the menu of the bar, on the page that lists them and in the footer.
  *
- * `short` is the same name where there is only room for a few words, on one line: the panel of the bar and
- * the footer. `line` is at most 82 characters: two lines on a phone. `reads` is what the agent goes and
+ * `short` is the same name where there is only room for a few words, on one line: the panel of the bar, the
+ * footer and the tabs over the cards. `word` is the same tab on a phone. `line` is at most 82 characters: two lines on a phone. `reads` is what the agent goes and
  * crosses for the job, three of them: tools and news by their own names, the ones of the table on its page.
  * `label` says for a screen reader what the picture shows.
  */
 export type Job = { id: string; page: string; title: string; short: string; line: string; reads: readonly SourceId[]; label: string };
 
 /** the homepage's, in its order */
-export const USE_CASES: readonly Job[] = [
+export const USE_CASES: readonly (Job & { word: string })[] = [
   {
     id: "who",
     page: "who-to-reach-out-to",
     title: "Identify who to reach out to",
     short: "Who to reach out to",
+    word: "Contacts",
     line: "Out of 20,000 people, your agent finds the five to contact now, and says why.",
     reads: ["hubspot", "changes", "rb2b"],
     label: "Everyone you know or could sell to stands in one crowd, asleep. One of them wakes up: your agent sees why, and that person comes to the front, among the five to contact now.",
@@ -32,6 +33,7 @@ export const USE_CASES: readonly Job[] = [
     page: "warm-contacts",
     title: "Never miss a lead",
     short: "Catch every lead",
+    word: "Leads",
     line: "Your agent catches everyone who likes a post, visits your site or starts a trial.",
     reads: ["rb2b", "posts", "hiring"],
     label: "People come in through three doors: your posts, your site and your trial. Your agent sees each of them, and each one becomes a new lead.",
@@ -41,6 +43,7 @@ export const USE_CASES: readonly Job[] = [
     page: "bigger-plans",
     title: "Find who is ready for a bigger plan",
     short: "Ready for a bigger plan",
+    word: "Upsell",
     line: "Usage doubles or the company grows: your agent sees it and makes the offer.",
     reads: ["posthog", "stripe", "hiring"],
     label: "Your customers as buildings: one is ready for more, and your agent adds a floor.",
@@ -50,6 +53,7 @@ export const USE_CASES: readonly Job[] = [
     page: "churn-alerts",
     title: "See churn before it happens",
     short: "Churn before it happens",
+    word: "Churn",
     line: "Logins drop or your champion leaves: your agent steps in while there is time.",
     reads: ["posthog", "changes", "stripe"],
     label: "A customer goes quiet and drifts to the edge of the pool; your agent throws the ring and pulls it back.",
@@ -59,6 +63,7 @@ export const USE_CASES: readonly Job[] = [
     page: "ambassadors",
     title: "Identify your ambassadors",
     short: "Your ambassadors",
+    word: "Ambassadors",
     line: "Your agent spots your most active users and asks them to spread the word.",
     reads: ["posthog", "stripe", "posts"],
     label: "Your agent finds a very active user in the crowd, who goes up on a podium with a megaphone and talks about you.",

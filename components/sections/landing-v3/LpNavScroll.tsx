@@ -49,6 +49,9 @@ function undecoratedSearch(params: URLSearchParams): string {
  * animated cards read a fast scroll as a visitor flying past and showed
  * their finished picture; told where the page will land, they play once it
  * is there (lp-play-once.ts, which listens; nothing else does).
+ *
+ * 2026-12-28. `data-lp-jump` on a link: there in one go, no smooth scroll (the tabs of the homepage's
+ * use cases, whose cards lie one over the other).
  */
 /** = lp-play-once.ts ARRIVE_EVENT (not imported: this component is on every page) */
 const ARRIVE_EVENT = "lp:arrive";
@@ -111,7 +114,8 @@ export function LpNavScroll() {
       const keyboard = e.detail === 0;
       if (!reduceMotion.matches) window.dispatchEvent(new CustomEvent(ARRIVE_EVENT, { detail: target }));
       requestAnimationFrame(() => {
-        target.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "start" });
+        const jump = reduceMotion.matches || link.hasAttribute("data-lp-jump");
+        target.scrollIntoView({ behavior: jump ? "auto" : "smooth", block: "start" });
         if (!keyboard) return;
         if (!target.hasAttribute("tabindex")) {
           target.setAttribute("tabindex", "-1");
