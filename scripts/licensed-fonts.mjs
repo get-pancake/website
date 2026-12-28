@@ -15,6 +15,9 @@
  *
  * To add a cut: upload it to the store's aeonik folder from the Vercel dashboard, list its
  * fingerprint here (`shasum -a 256 <file>`) and declare it in app/layout.tsx.
+ *
+ * The three files in SHARED also go to public/fonts/, which git ignores too. The builds of
+ * app.pancake.ai and admin.pancake.ai copy them from https://pancake.ai/fonts/.
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -39,9 +42,12 @@ const FILES = {
   "AeonikCondensedPro-Black.woff2": "b28be19cd8735a49cbb95ab697d4e7e69f2e818bd4969550b268266a535dd664",
 };
 
+const SHARED = ["Aeonik-Regular.woff2", "Aeonik-Medium.woff2", "Aeonik-Bold.woff2"];
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HOME = path.join(ROOT, "app/fonts/licensed");
 const STAND_IN = path.join(ROOT, "app/fonts/geist/Geist-Variable-latin.woff2");
+const PUBLIC = path.join(ROOT, "public/fonts");
 
 const isLicensed = (name, body) => createHash("sha256").update(body).digest("hex") === FILES[name];
 
@@ -116,6 +122,8 @@ if (missing.length) {
   await Promise.all(missing.map((name) => copyFile(STAND_IN, path.join(HOME, name))));
   console.warn(`\n  Geist stands in for Aeonik here (${missing.length} of ${names.length} files): ${storeAnswer}.\n  Headlines will look and wrap differently from pancake.ai. See scripts/licensed-fonts.mjs.\n`);
 }
+await mkdir(PUBLIC, { recursive: true });
+await Promise.all(SHARED.map((name) => copyFile(path.join(HOME, name), path.join(PUBLIC, name))));
 // Next caches the compiled font rules without watching the files. The note says which files the cache
 // was made with: with others in place, the cache goes.
 const cache = path.join(ROOT, ".next/cache");

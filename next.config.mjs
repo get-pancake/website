@@ -193,6 +193,12 @@ const nextConfig = {
         source: LEARN_PATH,
         headers: [{ key: "X-Robots-Tag", value: "googlebot: noindex" }],
       },
+      {
+        // The licensed fonts that the builds of app.pancake.ai copy (scripts/licensed-fonts.mjs).
+        // Vercel lets any site load a public file. This keeps other sites from using these.
+        source: "/fonts/:path*",
+        headers: [{ key: "Access-Control-Allow-Origin", value: "https://pancake.ai" }],
+      },
     ];
   },
 };
