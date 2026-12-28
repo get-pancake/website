@@ -9,7 +9,7 @@ import { SITE_ORIGIN } from "@/lib/site-config.mjs";
 // - zoominfo.com/gtm-one: a workspace for every team; gtm.ai: the same data over MCP, a command line and an API,
 //   joined with the calls, emails, meetings and CRM;
 // - zoominfo.com/gtm-context-graph: its data, the CRM, conversations, intent and behavioral signals on one account;
-// - zoominfo.com/pricing: Starter $3K and Pro $10K a year, Enterprise custom, unlimited users, two kinds of credits.
+// - zoominfo.com/pricing (checked 2026-12-28): Starter starting at $3K a year, Enterprise talk to sales, unlimited users, two kinds of credits.
 const description = "ZoomInfo sells data on companies and people, and a workspace to use it. Pancake connects your own tools, so your agent knows which company to call, and why.";
 
 const config: VersusConfig = {
@@ -78,7 +78,7 @@ const config: VersusConfig = {
       q: "Can Pancake replace ZoomInfo?",
       a: "Yes, if you use ZoomInfo to choose accounts and find contact details: Pancake brings 50+ data providers, work emails and phone numbers. Keep ZoomInfo if your team works in GTM One. Pancake then adds what happened between you and each account.",
     },
-    prices("ZoomInfo’s packages start at $3,000 a year for Starter and $10,000 for Pro, with a custom Enterprise package. Data and workflows use credits."),
+    prices("ZoomInfo’s Starter package starts at $3,000 a year, and Enterprise is talk to sales. Data and workflows use credits."),
   ],
   sources: [
     { href: "https://www.zoominfo.com/gtm-one", label: "ZoomInfo GTM One" },
