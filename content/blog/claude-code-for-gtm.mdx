@@ -3,7 +3,7 @@ title: "Claude Code for Marketing and Sales: 7 Builds for GTM Teams"
 seo_title: "Claude Code for Marketing and Sales: 7 GTM Builds"
 description: "Claude Code for marketing and sales teams: seven GTM builds, from list cleanup and enrichment to pipeline reports, and how to connect CRM and lead tools."
 date: "2026-11-26"
-last_updated: "2026-11-26"
+last_updated: "2026-12-28"
 related:
   - "ai-gtm"
   - "claude-for-sales-prospecting"
@@ -164,14 +164,14 @@ A script repeats its mistakes as faithfully as its successes. These habits keep 
 
 ## Wiring Pancake into Claude Code
 
-Pancake is our product. It gives Claude Code what a script can't build alone: people who show a buying signal, outreach under your name, and a GTM Brain built from your website. One MCP server carries 130+ tools, with 50+ data providers included. Connect it with the line from [our Claude setup page](/claude), then sign in through `/mcp`, with no API key:
+[Pancake](/) is our product: the revenue data warehouse for AI agents. It gives Claude Code what a one-off script can't maintain on its own: a GTM warehouse that connects your CRM, calls, product, billing and website tools with 50+ built-in market data providers, matches every record to one company and one person, and adds a GTM Brain holding who fits, who to skip and how you sell. One MCP server carries 130+ tools, plus plugins and five skills for Claude Code and Codex. Connect it with the line from [our Claude setup page](/claude), then sign in through `/mcp`, with no API key:
 
 ```bash
 claude mcp add --transport http --scope user pancake https://app.pancake.ai/api/mcp
 ```
 
-Say you sell a data-quality tool to marketing ops teams. Watch job posts that name Marketo ([tech stack](/use-cases/hot-accounts)), companies hiring a marketing operations manager, and recently funded companies. Ask: "Find marketing operations leads at US software companies with 100 to 1,000 staff whose job posts name Marketo." The first message follows the signal: "Your marketing ops posting mentions Marketo. Will the new hire inherit a clean database, or a cleanup project?"
+Say you sell a data-quality tool to marketing ops teams. From Claude Code, you can combine your CRM and call history with job posts that name Marketo ([hot accounts](/use-cases/hot-accounts)), companies hiring a marketing operations manager, or recent funding rounds, and query the warehouse in plain words or read-only SQL. Ask: "Find US software companies with 100 to 1,000 staff whose job posts name Marketo, cross-check against our closed-lost HubSpot deals, and list the marketing ops leads with the source for each fact."
 
-Unlike a script, the Play lives on Pancake and runs on the schedule you pick. Leads download as CSV or export one way to your CRM. Keep sequence calls out of unattended runs: adding a lead starts real outreach from your own account. Pancake sends direct messages, not email, and reads tools from job posts, not websites.
+When you want a job to repeat without keeping a terminal open, turn it into a Play that runs on the schedule you pick. Results go to Slack, the app, CSV, HubSpot or a one-way export to your connected CRM. Pancake can run hosted or inside your own BigQuery, Snowflake or Supabase. It reads tools from job posts rather than scanning websites, and it doesn't send email, make calls or identify website visitors itself.
 
-[Compare plans](/pricing) or [book a demo](/demo) to discuss your data sources.
+You can [pay as you go or choose a monthly plan](/pricing), or [book a demo](/demo) to discuss your data sources.

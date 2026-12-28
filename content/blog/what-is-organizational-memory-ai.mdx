@@ -6,7 +6,7 @@ description: "Organizational memory AI turns a company's decisions and know-how 
 publishedAt: "2026-07-03"
 updatedAt: "2026-09-24"
 tags: ["AI", "organizational-memory", "infrastructure"]
-last_updated: "2026-12-16"
+last_updated: "2026-12-28"
 related:
   - "what-is-agentic-operating-system"
   - "mcp-for-sales"
@@ -23,7 +23,7 @@ faq:
   - question: "What happens when an agent acts on outdated context?"
     answer: "A good memory layer records when each fact was last confirmed and flags old ones. Showing that context may be stale without drowning agents in doubt is still an open problem in the category."
   - question: "Does Pancake have organizational memory?"
-    answer: "Yes, for go-to-market. Pancake's GTM Brain learns your positioning, ideal customers, offers, proof and objections from your website. Pancake draws on it to find buyers and start conversations. When you reject a lead with a reason, Pancake suggests changes to the Brain that you accept or ignore."
+    answer: "Yes, for go-to-market. Pancake maintains a GTM warehouse with one history per account across your CRM, calls, product, billing and 50+ market data providers, with a GTM Brain on top that holds who fits, who to skip and how your team sells. AI agents like Claude, ChatGPT and Codex read both through one MCP server so every answer follows the same rules."
 ---
 
 Organizational memory AI captures what your company knows (decisions, customer conversations, process changes) and makes it available to AI agents, so they act with your context instead of guessing.
@@ -134,22 +134,22 @@ You don't need this yet if:
 
 ---
 
-## Memory for Go-to-Market: Pancake's GTM Brain
+## Memory for Go-to-Market: Pancake's GTM Warehouse and Brain
 
 Company-wide memory is still hard to build. Memory for one function works today.
 
-[Pancake](/) is one example, built for B2B teams with a GTM engineer. It spots buyers and opens conversations, all from one shared memory. You add your website. Pancake reads it and records who buys from you: your positioning, ideal customers, offers, proof and the objections buyers raise. That record is the GTM Brain.
+[Pancake](/) is the revenue data warehouse for AI agents, built for B2B teams that want their agents working from one shared history per account instead of stitching tools together per prompt. It combines two layers: a maintained GTM warehouse that connects your CRM, calls, product, billing, website tools and 50+ built-in market data providers, and a GTM Brain on top that holds who fits, who to skip and how your team sells.
 
 Here is the four-step loop from earlier, applied to go-to-market:
 
-- **Capture:** the GTM Brain starts from your website, not from a dump of every Slack message.
-- **Structure:** it holds what a seller needs to know, such as who the buyer is and which proof you can point to.
-- **Query:** Pancake uses it to judge which people fit your buyer. Each lead arrives with the signal that picked it, so you can check the reasoning. Outreach reads the same memory, so every message tells the same story in your voice.
-- **Update:** it keeps learning from what works, so the memory gets sharper with every result.
+- **Capture:** Pancake pulls records from your connected GTM tools alongside market signals such as job posts, funding, job changes and company news.
+- **Structure:** it matches every record to one company and one person, keeping one up-to-date timeline per account with each fact's date and source, alongside the rules in your GTM Brain.
+- **Query:** AI agents such as Claude, Claude Code, ChatGPT and Codex read both through one MCP server (`https://app.pancake.ai/api/mcp`), so every answer follows the same rules and explains which tool each fact came from.
+- **Update:** as new calls, deals, product events, invoices and market signals arrive, the account history stays current without your team maintaining custom sync scripts.
 
-The memory is also open to your own AI assistant. Connect Claude, ChatGPT or Codex through Pancake's MCP server and it works from the same Brain and the same leads. It can review leads, add them to sequences and edit their messages in one conversation.
+Teams can query accounts in plain words or read-only SQL, turn repeating jobs into Plays that run on the schedule they pick, and act in HubSpot or Slack while keeping their CRM and outreach tools. Pancake can run hosted or inside your own BigQuery, Snowflake or Supabase.
 
-If your problem is finding buyers and starting conversations, the GTM Brain gives you that memory with nothing to build. You can [pay as you go or choose a monthly plan](/pricing). Shared context across every function is the broader layer this post describes.
+If your problem is giving AI agents shared go-to-market memory with nothing to build, Pancake gives you the warehouse and the Brain out of the box. You can [pay as you go or choose a monthly plan](/pricing), or [book a demo](/demo). Shared context across every function is the broader layer this post describes.
 
 ---
 
