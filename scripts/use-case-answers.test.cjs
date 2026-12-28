@@ -102,7 +102,7 @@ test('a phone has no room for columns: each row is said in words, in one short s
       ...found.map(({ name, who, why }) => ({ slug, lead: `${name}, ${who}`, words: [why] })),
     ]),
   );
-  assert.equal(lines.length, 66);
+  assert.equal(lines.length, 69);
   for (const { slug, lead, end = '', words } of lines) {
     const said = words.map((one) => (typeof one === 'string' ? one : one.who)).join('');
     const at = `${slug}: ${lead}: ${said}`;
@@ -158,15 +158,13 @@ test('the numbers are the same wherever they are said', () => {
     assert.equal(find.many, cross.checks[2].many, slug);
     assert.ok(find.of.includes(` ${figure(cross.many)} `), `${slug}: ${find.of}`);
     assert.ok(act.done.startsWith(`${find.many} `), `${slug}: ${act.done}`);
+    // and so does the first answer, which is what the page opens on
+    const [first] = pageOf(slug).chat.asks;
+    assert.match(`${first.say} ${first.last.text}`, new RegExp(`\\b${find.many}\\b`), `${slug}: ${first.say}`);
   }
   const sum = (slug, q) => asksOf(slug).find((ask) => ask.q === q).bars.rows.reduce((all, [, many]) => all + Number(many.replace(/[^\d.]/g, '')), 0);
-  assert.equal(sum('fresh-tam', 'Clean up our list of target accounts.'), 147);
   assert.equal(sum('account-story', 'Rank what blocks our deals.'), 1200);
   assert.equal(sum('bigger-plans', 'Rank customers by what they could buy.'), 730);
-  // the ones who are not in the table brought as many as the last one in it at most
-  const { say, rows } = asksOf('ambassadors').find(({ rows: one }) => one?.kind === 'brings');
-  const brought = rows.rows.map((row) => row[1].all.length);
-  assert.ok(Number(say.match(/(\d+) new companies/)[1]) <= brought.reduce((all, one) => all + one, 0) + (parseInt(say, 10) - 3) * brought[2]);
   for (const { slug, roles } of USE_CASE_PAGES) for (const { say, tally } of roles) assert.ok(say.includes(tally[0]) && tally[1].length <= 26, `${slug}: ${tally.join(' ')}`);
 });
 
@@ -178,7 +176,7 @@ test('bad news is only about companies that are gone, and only on the page about
     ...found.map(({ who }) => who),
     ...(letters?.found ?? []).map(({ who }) => who),
     ...(rows?.kind === 'leaves' ? rows.rows.map(([from]) => from.who) : []),
-    ...(rows && rows.lit !== undefined ? [rows.rows[rows.lit][0].who] : []),
+    ...(rows?.kind === 'risk' ? rows.rows.map(([at]) => at.who) : []),
   ]);
   assert.ok(bad.length >= 10);
   for (const name of bad) assert.ok(GONE.includes(name), name);
@@ -200,11 +198,13 @@ test('an answer says where each of its facts comes from', () => {
 test('a typed line gets the nearest answer', () => {
   const near = [
     ['churn-alerts', 'who might leave', 'who'],
-    ['churn-alerts', 'why do customers churn?', 'Compare customers we lost and kept.'],
+    ['churn-alerts', 'why do customers churn?', 'Detect what customers do before they cancel.'],
     ['churn-alerts', 'where did our champions go', 'Find every champion who just left.'],
-    ['churn-alerts', 'which big account renews soon', 'Find big accounts that use us less.'],
+    ['churn-alerts', 'which big account renews soon', 'Find the customers who may leave soon.'],
+    ['fresh-tam', 'remove the companies that closed', 'Update our list of target companies.'],
+    ['hot-accounts', 'which accounts raised money', 'Find target accounts with news.'],
     ['warm-contacts', 'who came to our last meetup', 'Find event guests who use us for free.'],
-    ['who-to-reach-out-to', 'which champions moved', 'Find where our champions work now.'],
+    ['who-to-reach-out-to', 'which champions moved', 'Find past users who changed jobs.'],
     ['who-to-reach-out-to', 'who should I reach out to', 'who'],
     ['who-to-reach-out-to', 'who told us to call them later', 'Find everyone who said “call me later”.'],
     ['warm-contacts', 'which leads did we forget', 'Find the leads nobody answered.'],
@@ -219,20 +219,20 @@ test('a typed line gets the nearest answer', () => {
     ['account-story', 'will we hit the quarter', 'Check our forecast against our calls.'],
     ['bigger-plans', 'who should upgrade', 'who'],
     ['bigger-plans', 'write the offers', 'write'],
-    ['missing-roles', 'who can do an introduction', 'Find an intro to every decision maker.'],
+    ['missing-roles', 'who can do an introduction', 'Get an intro to every decision maker.'],
     ['ambassadors', 'who is my biggest fan', 'who'],
-    ['ambassadors', 'which users bring companies', 'Find the users who bring new companies.'],
+    ['ambassadors', 'which users bring companies', 'Find our biggest fans.'],
     ['ambassadors', 'ask them for a g2 review', 'Find a reference for every open deal.'],
     ['warm-contacts', 'who signed up this month', 'who'],
-    ['market-upsell', 'who has a new vp', 'Match this week’s news with customers.'],
+    ['market-upsell', 'who has a new vp', 'Find the customers to upsell this week.'],
     ['missing-roles', 'my champion went quiet', 'Compare the deals we won and lost.'],
-    ['missing-roles', 'how do I get past procurement', 'Map who decides at our top accounts.'],
+    ['missing-roles', 'how do I get past procurement', 'Find the decision makers we never met.'],
     ['hot-accounts', 'what should I do on Monday', 'who'],
     ['account-story', 'which deals will slip', 'Check our forecast against our calls.'],
-    ['bigger-plans', 'which small accounts are at big companies', 'Group the teams that pay us by company.'],
+    ['bigger-plans', 'who is still on a small plan', 'Find customers ready for a bigger plan.'],
     ['bigger-plans', 'draft an email to the biggest one', 'write'],
     ['churn-alerts', 'what do I say to someone who wants to cancel', 'write'],
-    ['churn-alerts', 'why did we lose that one', 'Compare customers we lost and kept.'],
+    ['churn-alerts', 'why did we lose that one', 'Detect what customers do before they cancel.'],
   ];
   for (const [slug, typed, to] of near) {
     const one = answerTo(typed, asksOf(slug));

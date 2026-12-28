@@ -14,13 +14,13 @@ const READS = 900;
 const PICKS = 4;
 
 /**
- * An agent to try, on examples. Four jobs that only this page has, over everyone you have and several tools: the
- * first one is done when it opens, and the three others are under the answer, each on a small button. What is said
- * is the whole line. The visitor can type too: `asks` has
- * the four, then what only a typed line finds, then the lines of the team. Every answer is written (data.ts, asks.ts):
+ * An agent to try, on examples, right under the title of the page. Four jobs that only this page has, over everyone
+ * you have and several tools: the first one is the title, done when the page opens, and the three others are under
+ * the answer, each on a small button. What is said is the whole line. The visitor can type too: `asks` has the four,
+ * then what only a typed line finds, then the lines of the team. Every answer is written (data.ts, asks.ts):
  * nothing is sent, and what is typed never leaves the page.
  */
-export function Chat({ title, own, asks }: { title: string; own: string; asks: readonly Ask[] }) {
+export function Chat({ own, asks }: { own: string; asks: readonly Ask[] }) {
   const [said, setSaid] = useState<readonly Ask[]>([asks[0]]);
   const [reading, setReading] = useState(false);
   const [words, setWords] = useState("");
@@ -74,10 +74,9 @@ export function Chat({ title, own, asks }: { title: string; own: string; asks: r
   return (
     <section className="uc-chat" id="try" aria-labelledby="uc-chat-title">
       <div className="uc-sky">
-        <h2 id="uc-chat-title" className="lp-title-section">
-          {title}
+        <h2 id="uc-chat-title" className="uc-try">
+          Try it on an example
         </h2>
-        <p className="uc-lede">Try it on an example.</p>
         <div className="uc-window">
           <div className="uc-thread" ref={thread} role="log" aria-label="What you say, and what your agent answers" tabIndex={0}>
             {said.map((one, i) => (

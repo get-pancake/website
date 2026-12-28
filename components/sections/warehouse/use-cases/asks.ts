@@ -39,13 +39,13 @@ export type Versus = { heads: readonly [string, string]; rows: readonly { text: 
 /** two lines that are one, until the second one falls: what they count, who each of them is, and the three moments
  *  under them */
 export type Split = { what: string; stay: string; fall: string; moments: readonly [string, string, string] };
-/** words; a company, or somebody there; companies; the small parts that make one; a team that is hiring; yes, or not yet */
-export type Cell = string | { who: Company; name?: string } | { all: readonly Company[] } | { parts: number; text: string } | { jobs: number } | boolean;
+/** words; a company, or somebody there; companies; a team that is hiring; a role nobody has met; yes */
+export type Cell = string | { who: Company; name?: string } | { all: readonly Company[] } | { jobs: number } | { miss: string } | true;
 /** a line each. `kind`: how wide its columns are, what goes between them (blocks.css), and how a row is said (inWords).
  *  `said`: the sentence of each row, when its cells do not make one, with `{}` for the person in its second cell.
  *  `lit`: the row to see */
 export type Rows = {
-  kind: "news" | "teams" | "moves" | "leaves" | "met" | "links" | "vouches" | "changed" | "said" | "day" | "owed" | "parts" | "top" | "brings" | "reps";
+  kind: "news" | "teams" | "moves" | "leaves" | "met" | "links" | "vouches" | "changed" | "said" | "day" | "owed" | "waits" | "ready" | "risk" | "call" | "fresh" | "brings" | "reps";
   heads: readonly string[];
   rows: readonly (readonly Cell[])[];
   said?: readonly string[];
@@ -96,8 +96,8 @@ export function inWords({ kind, heads, rows, said = [], lit }: Rows): readonly S
     const text = (n: number) => row[n] as string;
     const at = (n: number) => row[n] as { who: Company; name?: string };
     const one = (n: number) => ({ who: at(n).who, lead: at(n).name ? `${at(n).name}, ${at(n).who}` : at(n).who });
-    /** the column a row is there for: a role nobody has met, a team that is hiring */
-    const point = row.findIndex((cell) => cell === false || (typeof cell === "object" && "jobs" in cell));
+    /** the column a row is there for: a team that is hiring */
+    const point = row.findIndex((cell) => typeof cell === "object" && "jobs" in cell);
     const [before, after] = (said[r] ?? "").split("{}");
     switch (kind) {
       case "day":
@@ -114,19 +114,23 @@ export function inWords({ kind, heads, rows, said = [], lit }: Rows): readonly S
         return { ...one(0), words: ["Can vouch for you at ", at(1), "."] };
       case "owed":
         return { who: at(0).who, lead: text(1), end: text(2), words: [`Promised to ${at(0).who}’s ${at(0).name}.`] };
-      case "parts":
-        return { ...one(0), end: text(2), words: [`Pays you through ${(row[1] as { parts: number }).parts} small accounts.`] };
+      case "waits":
+        return { ...one(0), end: text(2), words: [`${text(1)}.`] };
+      case "ready":
+        return { ...one(0), words: [`${text(2).split(",")[0]}. Ready for ${text(3)}.`] };
       case "brings":
-        return { ...one(0), words: [`Brought ${(row[1] as { all: readonly Company[] }).all.length} companies: ${text(2)}.`] };
-      case "top":
-        return { ...one(0), end: text(1), words: [`Usage ${lower(text(2))}. Renews ${lower(text(3))}.`], lit: r === lit };
+        return { ...one(0), words: [`Brought ${(row[2] as { all: readonly Company[] }).all.length} companies: ${text(3)}.`] };
+      case "risk":
+        return { ...one(0), end: text(2), words: [before] };
       case "said":
         return { ...one(0), end: text(1), words: [text(2)], lit: r === lit };
       case "met":
-        return { ...one(0), words: [`You’ve never met their ${heads[point]}.`] };
+        return { ...one(0), words: [`You’ve never met their ${(row[2] as { miss: string }).miss}.`] };
       case "teams":
         return { ...one(0), words: [`Their ${lower(heads[point])} team is hiring ${(row[point] as { jobs: number }).jobs} people.`] };
+      case "call":
       case "changed":
+      case "fresh":
       case "news":
         return { ...one(0), words: [before] };
     }

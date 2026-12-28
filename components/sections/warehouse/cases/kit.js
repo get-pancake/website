@@ -64,6 +64,8 @@ export async function openCase(container, { logos, tone, still, signal }) {
     ...stage,
     kit,
     art: (names) => loadLogos(names, (id) => logos[id] || `/integrations/${id}.svg`, breath),
+    /** a picture as small as on a phone: its tags have their short words (scheme.css has the same measure) */
+    small: () => container.clientWidth <= 520,
     /** what moves in every case; call it first */
     tick(t) {
       clock.value = t * CALM;

@@ -161,19 +161,22 @@ export async function createUpsell(container, options) {
       stage.say(`up-plan-${p.i}`, PLANS[base - 1 + (made > 0.5 ? 1 : 0)]);
       stage.tag(`up-plan-${p.i}`, p.x + F.s / 2, TOP + 0.24, p.z - 0.04);
     }
-    // what happened there, then what it became: one building at a time
+    // what happened there, what your agent does, what it became: one building at a time. The last building is as
+    // high as what your agent says beside it: on a small picture they take turns
     const by = plots[works ? step % PLOTS.length : 1];
+    const [saw, says] = by.i === 2 && stage.small() ? [[0.1, 2], [2, 3.75]] : [[0.75, 2.95], [1.5, 3.75]];
+    const shows = ([from, to]) => Math.min(span(pull, from, from + 0.25), 1 - span(pull, to - 0.2, to));
     const now = works
       ? [
-          [`up-full-${mod(turn, 2)}-${step}`, Math.min(span(pull, 0.75, 1), 1 - span(pull, 2.75, 2.95))],
-          [`up-more-${step}`, Math.min(span(pull, 3.6, 3.85), 1 - span(pull, STEP - 0.2, STEP))],
+          [`up-full-${mod(turn, 2)}-${step}`, shows(saw)],
+          [`up-more-${step}`, shows([3.75, STEP])],
         ]
       : [];
     for (const [id] of shown) if (!now.some(([n]) => n === id)) stage.tag(id, 0, 0, 0, 0);
     for (const [id, on] of now) stage.tag(id, by.x, TOP + by.high + 0.5, by.z, on);
     shown = now;
     stage.tag("agent", 3.36 + 1, TOP, -3.55 + 1);
-    stage.tag("up-agent", 3.36, TOP + 1.9, -3.55, works ? Math.min(span(pull, 1.5, 1.75), 1 - span(pull, 3.7, 3.9)) : 0);
+    stage.tag("up-agent", 3.36, TOP + 1.9, -3.55, works ? shows(says) : 0);
     // who waits, and where: each group comes while the other goes in
     crews.forEach((crew, c) => {
       const n = Math.floor((t + 1.6) / STEP);

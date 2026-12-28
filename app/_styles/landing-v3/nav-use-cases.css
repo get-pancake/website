@@ -29,7 +29,7 @@
   margin: 0 0 0 -8px;
   padding: 0;
 }
-/* a row: the mark, then the short name, on one line */
+/* a row: the mark, then the name: two lines are as tall as the mark */
 .lp .lp-nav-uc__col a {
   align-items: center;
   border-radius: var(--lp-r-sm);
@@ -47,7 +47,7 @@
   display: block;
   font: 500 var(--lp-text-md) / 22px var(--lp-font-sans);
   letter-spacing: -0.005em;
-  white-space: nowrap;
+  text-wrap: balance;
 }
 .lp .lp-nav-uc__line {
   color: var(--lp-ink-90);
@@ -106,7 +106,7 @@
     grid-template-columns: minmax(0, 1fr) 248px;
   }
 }
-/* narrow desktops: the list alone, so each name keeps its one line */
+/* narrow desktops: the list alone, so each name has room for its words */
 @media (max-width: 1239px) {
   .lp-nav-uc__card {
     grid-template-columns: minmax(0, 1fr);
@@ -125,7 +125,7 @@
     width: 36px;
   }
 }
-/* the narrowest tablets: the names at the size of the bar's own entries, so the longest fits its line */
+/* the narrowest tablets: the names at the size of the bar's own entries, so none needs a third line */
 @media (max-width: 819px) {
   .lp .lp-nav-uc__card b,
   .lp .lp-nav-uc__more {

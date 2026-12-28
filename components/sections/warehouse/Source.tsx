@@ -30,14 +30,14 @@ type Source = { name: string } & ({ src: string; line?: undefined } | { line: st
 export type SourceId = keyof typeof ALL;
 export const SOURCES: Record<SourceId, Source> = ALL;
 
-/** `named`: its name is written beside it. `first`: it is on the first screen, so it loads with the page */
-export function SourceMark({ from, named, first }: { from: SourceId; named?: boolean; first?: boolean }) {
+/** `named`: its name is written beside it */
+export function SourceMark({ from, named }: { from: SourceId; named?: boolean }) {
   const { name, src, line } = SOURCES[from];
   return (
     <span className="hs-mark" data-from={from}>
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element -- the tool's own mark
-        <img src={src} alt={named ? "" : name} width={20} height={20} loading={first ? undefined : "lazy"} />
+        <img src={src} alt={named ? "" : name} width={20} height={20} loading="lazy" />
       ) : (
         <svg viewBox="0 0 16 16" {...(named ? { "aria-hidden": true } : { role: "img", "aria-label": name })} focusable="false">
           <path d={line} />
@@ -48,13 +48,13 @@ export function SourceMark({ from, named, first }: { from: SourceId; named?: boo
 }
 
 /** What an agent reads for a job, each by its name, after the words of the sentence it ends */
-export function Reads({ of, className, first, children }: { of: readonly SourceId[]; className: string; first?: boolean; children: ReactNode }) {
+export function Reads({ of, className, children }: { of: readonly SourceId[]; className: string; children: ReactNode }) {
   return (
     <p className={className}>
       <span>{children}</span>
       {of.map((from) => (
         <b key={from}>
-          <SourceMark from={from} named first={first} />
+          <SourceMark from={from} named />
           {SOURCES[from].name}
         </b>
       ))}

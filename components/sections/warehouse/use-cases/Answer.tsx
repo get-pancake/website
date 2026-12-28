@@ -193,16 +193,16 @@ const Split = ({ of: { what, stay, fall, moments } }: { of: Lines }) => (
   </figure>
 );
 
-/** What is in a cell: words, a company or somebody there, companies, parts, a team that is hiring, yes or not yet */
+/** What is in a cell: words, a company or somebody there, companies, a team that is hiring, a role nobody has met, yes */
 function Cell({ of }: { of: Told }) {
   if (typeof of === "string") return of;
-  if (of === false) return <i className="uc-tag">Not met</i>;
   if (of === true)
     return (
       <i className="uc-yes">
         <span className="lp-sr-only">Yes</span>
       </i>
     );
+  if ("miss" in of) return <i className="uc-tag">{of.miss}</i>;
   if ("jobs" in of)
     return (
       <i className="uc-tag" data-hires="">
@@ -218,17 +218,6 @@ function Cell({ of }: { of: Told }) {
           ))}
         </span>
         {of.all.length} companies
-      </span>
-    );
-  if ("parts" in of)
-    return (
-      <span className="uc-parts">
-        <span aria-hidden="true">
-          {Array.from({ length: of.parts }, (_, i) => (
-            <i key={i} />
-          ))}
-        </span>
-        {of.text}
       </span>
     );
   return of.name ? (

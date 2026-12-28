@@ -392,21 +392,21 @@
   width: 5px;
 }
 
-/* ── an agent to try ── */
+/* ── an agent to try, right under the title of the page ── */
 .lp .uc-chat {
   margin-inline: auto;
-  scroll-margin-top: calc(110px - var(--uc-gap)); /* its title comes under the bar */
-  padding-top: var(--uc-gap);
+  scroll-margin-top: 96px; /* it comes under the bar */
   width: var(--uc-wide);
 }
 .lp .uc-sky {
   background: var(--lp-sky);
   border-radius: var(--lp-r-2xlg);
-  padding: 72px 48px 64px;
+  padding: 14px 48px 64px;
 }
-.lp .uc-sky > .uc-lede {
+.lp .uc-try {
   color: var(--lp-text);
-  margin-top: 12px;
+  font: 500 var(--lp-text-md) / 20px var(--lp-font-sans);
+  letter-spacing: -0.01em;
   text-align: center;
 }
 .lp .uc-window {
@@ -419,9 +419,9 @@
   display: grid;
   font: 400 var(--lp-text-md) / 1.4 var(--lp-font-sans);
   grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
-  margin: 40px auto 0;
+  margin: 12px auto 0;
   max-width: 960px;
-  min-height: 656px; /* and as high as its first answer. It keeps that height for the next ones (Chat.tsx) */
+  min-height: 620px; /* as high as the longest answer. It keeps that height for all of them (Chat.tsx) */
   overflow: hidden;
 }
 /* a conversation that started on a narrower window, where nothing kept a height */
@@ -439,9 +439,9 @@
 .lp .uc-turn {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 14px;
   min-height: 100%; /* it can go up to the top of the window, however short its answer is */
-  padding: 28px 40px 16px;
+  padding: 22px 40px 14px;
 }
 .lp .uc-turn > .uc-said {
   align-self: flex-end;
@@ -475,15 +475,42 @@
     display: none;
   }
 }
-/* for as long as it reads, they come one after the other */
-.lp .uc-how[data-busy] li {
-  animation: uc-step 0.3s ease backwards;
-}
-.lp .uc-how[data-busy] li:nth-child(2) {
-  animation-delay: 0.25s;
-}
-.lp .uc-how[data-busy] li:nth-child(3) {
-  animation-delay: 0.5s;
+/* It answers in front of who looks: where it looks, one tool after the other, then the sentence, one row after the
+   other, and what was done. The first answer does it once, when the page opens; the next ones after a click */
+@media (prefers-reduced-motion: no-preference) {
+  .lp :is(.uc-how[data-busy] li, .uc-turn:only-child > .uc-said, .uc-turn:only-child .uc-how, .uc-answer:not(:has([data-busy])) > :not(.uc-how), .uc-rows tbody tr, .uc-cross tbody tr, .uc-told li) {
+    animation: uc-step 0.3s ease calc(var(--first, 0s) + var(--at, 0s)) backwards;
+  }
+  .lp .uc-turn:only-child {
+    --first: 0.7s;
+  }
+  .lp .uc-turn:only-child > .uc-said {
+    --first: 0.15s;
+  }
+  .lp .uc-turn:only-child .uc-how {
+    --first: 0.4s;
+  }
+  .lp .uc-how[data-busy] li:nth-child(2) {
+    --at: 0.25s;
+  }
+  .lp .uc-how[data-busy] li:nth-child(3) {
+    --at: 0.5s;
+  }
+  .lp :is(.uc-rows, .uc-cross) tbody tr,
+  .lp .uc-told li {
+    --at: 0.2s;
+  }
+  .lp :is(.uc-rows, .uc-cross) tbody tr:nth-child(2),
+  .lp .uc-told li:nth-child(2) {
+    --at: 0.35s;
+  }
+  .lp :is(.uc-rows, .uc-cross) tbody tr:nth-child(3),
+  .lp .uc-told li:nth-child(3) {
+    --at: 0.5s;
+  }
+  .lp .uc-answer > .uc-last {
+    --at: 0.85s;
+  }
 }
 @keyframes uc-step {
   from {
@@ -615,7 +642,7 @@
 /* ── an answer (Answer.tsx): a sentence, and one thing under it ── */
 .lp .uc-answer {
   display: grid;
-  gap: 20px;
+  gap: 14px;
 }
 .lp .uc-answer > p {
   font-size: var(--lp-text-lg);
@@ -911,13 +938,13 @@
 .lp .uc-rows thead th {
   color: var(--lp-ink-90);
   font-weight: 400;
-  padding-bottom: 10px;
+  padding-bottom: 8px;
 }
 .lp .uc-rows tbody :is(th, td) {
   border-top: 1px solid var(--lp-ink-40);
   font-size: var(--lp-text-lg);
   font-weight: 500;
-  height: 57px;
+  height: 52px;
   letter-spacing: -0.015em;
   line-height: 1.25;
   vertical-align: middle;
@@ -949,8 +976,9 @@
 .lp .uc-rows[data-kind="said"] thead th:nth-child(2) {
   width: 31%;
 }
-.lp .uc-rows:is([data-kind="changed"], [data-kind="news"], [data-kind="said"]) tbody td:nth-child(2),
-.lp .uc-rows[data-kind="day"] tbody td:nth-child(3) {
+.lp .uc-rows:is([data-kind="changed"], [data-kind="news"], [data-kind="said"], [data-kind="waits"], [data-kind="fresh"], [data-kind="call"], [data-kind="met"], [data-kind="risk"], [data-kind="brings"]) tbody td:nth-child(2),
+.lp .uc-rows:is([data-kind="day"], [data-kind="ready"], [data-kind="risk"]) tbody td:nth-child(3),
+.lp .uc-rows[data-kind="call"] tbody td:nth-child(4) {
   color: var(--lp-ink-90);
   font-weight: 400;
 }
@@ -971,7 +999,7 @@
   width: 33%;
 }
 .lp .uc-rows[data-kind="day"] tbody th,
-.lp .uc-rows:is([data-kind="owed"], [data-kind="parts"], [data-kind="brings"]) tbody td:last-child {
+.lp .uc-rows:is([data-kind="owed"], [data-kind="waits"], [data-kind="ready"], [data-kind="brings"]) tbody td:last-child {
   font: 600 var(--lp-text-2xlg) / 1.1 var(--lp-font-cond);
   letter-spacing: -0.025em;
 }
@@ -1001,8 +1029,8 @@
 .lp .uc-rows[data-kind="links"] thead th:nth-child(3) {
   width: 27%;
 }
-/* yes: a check, nothing round it. Not yet: the words, in the colour of what is left to do, the only one there */
-.lp .uc-rows:is([data-kind="met"], [data-kind="teams"]) thead th:first-child {
+/* a role nobody has met: in the colour of what is left to do, the only one there */
+.lp .uc-rows[data-kind="teams"] thead th:first-child {
   width: 26%;
 }
 .lp .uc-yes {
@@ -1043,33 +1071,47 @@
   background: var(--lp-green-10);
   font-weight: 500;
 }
-/* the small accounts that make a big one */
-.lp .uc-parts {
-  align-items: center;
-  display: flex;
-  gap: 14px;
+/* what the pages open on: who, why, and what to do about it, on one line each */
+.lp .uc-rows:is([data-kind="ready"], [data-kind="risk"], [data-kind="met"], [data-kind="call"]) thead th:first-child {
+  width: 22%;
 }
-.lp .uc-parts > span {
-  display: flex;
-  gap: 5px;
-  width: 159px;
+.lp .uc-rows[data-kind="ready"] thead th:nth-child(2) {
+  width: 17%;
 }
-.lp .uc-parts i {
-  background: var(--lp-purple-20);
-  border-radius: 6px;
-  height: 24px;
-  width: 22px;
+.lp .uc-rows[data-kind="ready"] thead th:nth-child(3) {
+  width: 40%;
 }
-.lp .uc-rows[data-kind="parts"] thead th:first-child {
+.lp .uc-rows[data-kind="risk"] thead th:nth-child(2) {
   width: 28%;
 }
-.lp .uc-rows[data-kind="parts"] thead th:nth-child(3) {
-  width: 24%;
+.lp .uc-rows[data-kind="risk"] thead th:nth-child(3) {
+  width: 21%;
+}
+.lp .uc-rows[data-kind="met"] thead th:nth-child(2) {
+  width: 22%;
+}
+.lp .uc-rows[data-kind="met"] thead th:nth-child(3) {
+  width: 21%;
+}
+.lp .uc-rows[data-kind="call"] thead th:nth-child(2) {
+  width: 29%;
+}
+.lp .uc-rows[data-kind="call"] thead th:nth-child(3) {
+  width: 21%;
+}
+.lp .uc-rows[data-kind="waits"] thead th:first-child {
+  width: 30%;
+}
+.lp .uc-rows[data-kind="waits"] thead th:nth-child(2) {
+  width: 50%;
+}
+.lp .uc-rows[data-kind="fresh"] thead th:first-child {
+  width: 26%;
+}
+.lp .uc-rows[data-kind="fresh"] thead th:nth-child(2) {
+  width: 44%;
 }
 /* the one of them that needs you */
-.lp .uc-rows[data-kind="top"] thead th:first-child {
-  width: 34%;
-}
 .lp .uc-rows [data-lit] > * {
   background: var(--lp-pink-10);
   border-color: transparent;
@@ -1078,7 +1120,7 @@
 .lp .uc-rows [data-lit] + tr > * {
   border-color: transparent;
 }
-.lp .uc-rows:is([data-kind="top"], [data-kind="said"]) :is(thead, tbody) tr > :first-child {
+.lp .uc-rows[data-kind="said"] :is(thead, tbody) tr > :first-child {
   padding-left: 16px;
 }
 .lp .uc-rows [data-lit] > :first-child {
@@ -1092,16 +1134,20 @@
   align-items: center;
   display: flex;
   gap: 14px;
+  white-space: nowrap;
 }
 .lp .uc-all-of > span {
   display: flex;
   gap: 10px;
 }
 .lp .uc-rows[data-kind="brings"] thead th:first-child {
-  width: 29%;
+  width: 25%;
 }
-.lp .uc-rows[data-kind="brings"] thead th:nth-child(3) {
-  width: 24%;
+.lp .uc-rows[data-kind="brings"] thead th:nth-child(2) {
+  width: 18%;
+}
+.lp .uc-rows[data-kind="brings"] thead th:nth-child(4) {
+  width: 20%;
 }
 /* the same rows in words: only a phone shows them */
 .lp .uc-told {
@@ -1190,7 +1236,7 @@
   display: grid;
   gap: 12px;
   grid-template-columns: auto minmax(0, 1fr);
-  padding: 14px 20px;
+  padding: 12px 18px;
 }
 .lp .uc-last > .hs-mark {
   height: 20px;
@@ -1398,6 +1444,12 @@
   .lp .uc-turn:not(:last-child) {
     display: none;
   }
+  .lp .uc-rows :is(th, td) {
+    padding-right: 16px;
+  }
+  .lp .uc-rows tbody :is(th, td) {
+    font-size: var(--lp-text-md);
+  }
   /* the warehouse over them, and one pipe */
   .lp .uc-share {
     --side: 208px;
@@ -1450,10 +1502,7 @@
     margin-top: 32px;
   }
   .lp .uc-sky {
-    padding: 48px 24px;
-  }
-  .lp .uc-window {
-    margin-top: 28px;
+    padding: 24px 24px 48px;
   }
   .lp .uc-turn {
     padding: 24px 28px 12px;
@@ -1537,13 +1586,8 @@
   }
   .lp .uc-sky {
     border-radius: 0;
-    padding: 40px 12px;
+    padding: 20px 12px 40px;
   }
-  .lp .uc-sky > h2 {
-    margin-inline: auto;
-    max-width: 10.5em; /* two lines on every page: the window is as high on all of them */
-  }
-  .lp .uc-sky > .uc-lede,
   .lp .uc-type {
     display: none;
   }
@@ -1552,7 +1596,6 @@
 
     border-radius: var(--lp-r-lg);
     grid-template-rows: minmax(448px, auto) auto; /* most answers are as high: the buttons stay where they are */
-    margin-top: 20px;
   }
   .lp .uc-turn {
     gap: 14px;

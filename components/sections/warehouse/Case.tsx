@@ -194,7 +194,7 @@ const TAGS: Record<string, ReactNode> = {
         )),
       )}
       <Says id="up-agent">
-        <More>Ready for more. </More>Telling sales
+        <More>Ready for more. Adding a </More>task for sales
       </Says>
       {FLOORS.map(({ to }, n) => (
         <Tag key={n} id={`up-more-${n}`} small="yes">
@@ -213,7 +213,7 @@ const TAGS: Record<string, ReactNode> = {
         </Tag>
       ))}
       <Says id="churn-agent" beside>
-        <More>Churn risk. </More>Telling sales
+        <More>Churn risk. </More>Asking sales to call
       </Says>
       <Tag id="churn-back" small="yes">
         Stays a customer
@@ -225,7 +225,7 @@ const TAGS: Record<string, ReactNode> = {
       <Name id="fan-users">Your users</Name>
       <Name id="fan-stage">Your ambassador program</Name>
       <Says id="fan-agent">
-        <More>A real fan. </More>Asking them to join
+        <More>A real fan. </More>Asking them to recommend you
       </Says>
       {FANS.flatMap(([why, does], i) => [
         <Tag key={why} id={`fan-${i}`}>
@@ -285,10 +285,10 @@ const TAGS: Record<string, ReactNode> = {
         companies you can sell to
       </Tag>
       <Says id="tam-agent-in">
-        <More>They fit now. </More>Adding them
+        <More>They fit now. </More>Adding<More> them</More>
       </Says>
       <Says id="tam-agent-out">
-        <More>They no longer fit. </More>Removing them
+        <More>They no longer fit. </More>Removing<More> them</More>
       </Says>
       {MOVES.map(([who, line, joins], i) => [
         <Tag key={line} id={`tam-${i}`} co={who}>
@@ -344,7 +344,7 @@ export function CaseScene({ id, time, label, wanted, first }: { id: string; time
     <div className="hs-scene" data-scene={id} ref={stage} role="img" aria-label={label}>
       <span className="hs-face" aria-hidden="true" />
       {/* eslint-disable-next-line @next/next/no-img-element -- drawn at its own size from the scene */}
-      <img className="hs-still" src={`/lp-scheme/still/${id}.webp`} srcSet={`/lp-scheme/still/${id}-1280.webp 1280w, /lp-scheme/still/${id}.webp 1920w`} sizes="(max-width: 900px) 108vw, 700px" alt="" decoding="async" {...(first ? { fetchPriority: "high" } : { loading: "lazy" })} />
+      <img className="hs-still" src={`/lp-scheme/still/${id}.webp`} srcSet={`/lp-scheme/still/${id}-1280.webp 1280w, /lp-scheme/still/${id}.webp 1920w`} sizes={`(max-width: 900px) 108vw, ${first ? 420 : 700}px`} alt="" decoding="async" {...(first ? { fetchPriority: "high" } : { loading: "lazy" })} />
       <Shown.Provider value={STILLS[id].tags ?? {}}>
         <Name id="agent">Your agent</Name>
         {TAGS[id]}

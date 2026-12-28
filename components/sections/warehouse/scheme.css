@@ -378,6 +378,10 @@
     height: 15px;
     width: 15px;
   }
+  /* three of them side by side */
+  .hs-note[data-tag^="up-plan"] {
+    padding: 0 4px;
+  }
 }
 /* the narrowest phones: two labels side by side keep some room between them */
 @media (max-width: 339px) {
@@ -389,6 +393,9 @@
   .hs-note[data-small] {
     height: 21px;
     padding: 0 6px;
+  }
+  .hs-note[data-tag^="up-plan"] {
+    padding: 0 3px;
   }
 }
 

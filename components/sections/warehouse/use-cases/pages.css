@@ -36,7 +36,7 @@
   font: 400 var(--lp-text-lg) / 1.45 var(--lp-font-sans);
   text-wrap: pretty;
 }
-.lp :is(.uc-back, .uc-all) svg {
+.lp .uc-all svg {
   fill: none;
   flex: none;
   stroke: currentColor;
@@ -45,24 +45,16 @@
   stroke-width: 1.6;
 }
 
-/* ── the opening: the text on the left, the scene on the right ── */
+/* ── the opening: the text on the left, the scene on the right, and no higher than they need: the example is under
+   them, on the first screen (Chat.tsx) ── */
 .lp .uc-hero {
   align-items: center;
   column-gap: clamp(36px, 4.4vw, 64px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 50%;
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 23.4vw, 336px);
   margin-inline: auto;
   outline: none; /* the skip link's target */
-  padding: 8px 0 24px;
   width: var(--uc-wide);
-}
-.lp .uc-back {
-  align-items: center;
-  color: var(--lp-ink-90);
-  display: inline-flex;
-  font: 500 var(--lp-text-sm) / 20px var(--lp-font-sans);
-  gap: 8px;
-  padding: 10px 0;
 }
 .lp :is(.uc-hero, .uc-top) h1 {
   color: var(--lp-text);
@@ -71,33 +63,45 @@
   line-height: 1.05;
   text-wrap: balance;
 }
-.lp .uc-hero h1 {
-  margin-top: 6px;
+.lp .uc-hero__text {
+  padding-bottom: 28px;
 }
 .lp .uc-hero .uc-lede {
-  margin: 20px 0 22px;
+  margin: 16px 0 20px;
   max-width: 30em;
 }
-.lp.uc .uc-hero .hs-from {
-  color: var(--lp-ink-90);
-  font-size: var(--lp-text-md);
-  margin-bottom: 30px;
+.lp .uc-hero__go {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.lp .uc-hero__go > .uc-all {
+  margin: 0;
 }
 /* a scene draws on 2.6% to 92.3% of its width, and 10% of it is empty under its pad: the column leaves
    both out, as the homepage's stage does (use-cases.css) */
+/* the tip of its pad stands on the sky of the example: what matters is under it, and starts that much higher */
 .lp .uc-hero__pic {
-  margin-bottom: -4%;
+  margin-bottom: -56px;
   min-width: 0;
+  position: relative;
+  z-index: 1;
 }
 .lp .uc-hero__pic .hs-scene {
   margin-left: -2.9%;
   width: 111.48%;
 }
 .lp .uc-hero__pic .hs-note:not([data-tag^="account-next"], [data-beside]) {
-  --left: clamp(2.6cqw, var(--x) - 50%, 92.3cqw - 100%);
+  --left: clamp(2.6cqw, var(--x) - var(--at), 92.3cqw - 100%);
 }
 .lp .uc-hero__pic .hs-note[data-beside] {
   --left: min(var(--x) + 9px, 92.3cqw - 100%);
+}
+
+/* the customers, under the example */
+.lp.uc > .lp-marquee {
+  margin-top: 48px;
 }
 
 /* the line of stripes that goes from one thing to the next: the product page has it too */
@@ -200,10 +204,6 @@
   .lp .uc-all:hover svg {
     transform: translateX(3px);
   }
-  .lp .uc-back:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
 }
 .lp.uc a:focus-visible {
   border-radius: var(--lp-r-xsm);
@@ -304,7 +304,10 @@
   }
   .lp .uc-hero {
     display: block;
-    padding-bottom: 16px;
+    padding-top: 8px;
+  }
+  .lp .uc-hero__text {
+    padding-bottom: 0;
   }
   .lp :is(.uc-hero, .uc-top) h1 {
     font-size: clamp(36px, 10.6vw, 52px);
@@ -315,13 +318,8 @@
   .lp .uc-hero .uc-lede {
     margin: 14px 0 18px;
   }
-  .lp.uc .uc-hero .hs-from {
-    font-size: clamp(13px, 3.75vw, 16px);
-    gap: 6px 14px;
-    margin-bottom: 24px;
-  }
   .lp .uc-hero__pic {
-    margin: 16px 0 0;
+    margin: 16px 0 -5.5%; /* its pad ends where the sky starts */
   }
   .lp .uc-tiles {
     margin-top: 28px;
@@ -352,7 +350,7 @@
     width: calc(100% + 30px);
   }
   .lp .uc-hero__pic .hs-note:not([data-tag^="account-next"], [data-beside]) {
-    --left: clamp(11px, var(--x) - 50%, 100cqw - 100% - 35px);
+    --left: clamp(11px, var(--x) - var(--at), 100cqw - 100% - 35px);
   }
   .lp .uc-hero__pic .hs-note[data-beside] {
     --left: min(var(--x) + 9px, 100cqw - 100% - 35px);

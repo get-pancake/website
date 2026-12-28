@@ -61,13 +61,15 @@ function useSetUp(box: RefObject<HTMLElement>, at: number) {
 
 type UseCase = (typeof USE_CASES)[number];
 
-/** on a phone a tab is as wide as its word needs */
-const WORDS = USE_CASES.map(({ word }) => `minmax(0, ${word.length + 2}fr)`).join(" ");
+/** a tab is as wide as what it says needs, with some air (`more` characters) */
+const cols = (said: readonly string[], more: number) => said.map((one) => `minmax(0, ${one.length + more}fr)`).join(" ");
+const TITLES = cols(USE_CASES.map(({ title }) => title), 4);
+const WORDS = cols(USE_CASES.map(({ word }) => word), 2);
 
-/** what a tab says: a few words, or one where there is no room for them (use-cases.css) */
+/** what a tab says: the name of its use case, or one word where there is no room for it (use-cases.css) */
 const Name = ({ of }: { of: UseCase }) => (
   <>
-    <span data-short="">{of.short}</span>
+    <span data-title="">{of.title}</span>
     <span data-word="">{of.word}</span>
   </>
 );
@@ -90,7 +92,7 @@ export function UseCases({ all }: { all: string }) {
         What your agents do with your warehouse
       </h2>
       {/* #examples: where links to the old homepage's window arrive */}
-      <div className="hs-jobs" id="examples" ref={box} style={{ "--n": USE_CASES.length, "--words": WORDS } as CSSProperties}>
+      <div className="hs-jobs" id="examples" ref={box} style={{ "--titles": TITLES, "--words": WORDS } as CSSProperties}>
         <nav className="hs-tabs" aria-label="Use cases">
           <ul>
             {USE_CASES.map((job, i) => (

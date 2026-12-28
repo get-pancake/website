@@ -21,7 +21,7 @@
   --rest: 96px; /* where the tabs stop: 16 under the bar */
   --row: 44px; /* the tabs */
   --round: var(--lp-r-2xlg);
-  --cols: repeat(var(--n), minmax(0, 1fr));
+  --cols: var(--titles);
   --pause: 24px; /* from one card to the next */
   --tall: clamp(440px, min(100svh - 200px, 47.2vw), 620px);
   margin: 56px auto 0;
@@ -61,7 +61,7 @@
   border-radius: var(--lp-r-m) var(--lp-r-m) 0 0;
   color: var(--lp-ink-90);
   display: flex;
-  font: 500 15px / 1 var(--lp-font-sans);
+  font: 500 clamp(13px, 1.18vw, 15px) / 1 var(--lp-font-sans); /* the longest name holds on its line from 1024 up */
   height: 100%;
   isolation: isolate;
   justify-content: center;
@@ -91,8 +91,15 @@
   display: none;
 }
 @media (max-width: 1023px) {
-  .hs-tabs [data-short],
-  .hs-job__tab [data-short] {
+  .hs-jobs {
+    --cols: var(--words);
+  }
+  .lp .hs-tabs a,
+  .hs-job__tab > span {
+    font-size: 15px;
+  }
+  .hs-tabs [data-title],
+  .hs-job__tab [data-title] {
     display: none;
   }
   .hs-tabs [data-word],
@@ -220,7 +227,7 @@
 }
 /* a scene is wider than what it draws: its tags stay on the card */
 .hs-job__pic .hs-note {
-  --left: clamp(2.6cqw, var(--x) - 50%, 92.3cqw - 100%);
+  --left: clamp(2.6cqw, var(--x) - var(--at), 92.3cqw - 100%);
 }
 .hs-job__pic .hs-note[data-beside] {
   --left: min(var(--x) + 9px, 92.3cqw - 100%);
@@ -239,7 +246,6 @@
   .hs-jobs {
     --rest: calc(var(--lp-nav-compact-height, 64px) + 8px);
     --round: var(--lp-r-xlg);
-    --cols: var(--words);
     --wide: min(640px, 100vw - 32px);
     --tall: calc(var(--wide) * 0.69 + 284px); /* the picture, and the text at its longest: all are as tall */
     margin-top: 32px;
