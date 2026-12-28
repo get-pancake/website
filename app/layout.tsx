@@ -18,77 +18,70 @@ import { serializeJsonLd } from "@/lib/json-ld";
 import { SITE_HOST, SITE_ORIGIN } from "@/lib/site-config.mjs";
 import { HOME_TITLE, social } from "@/lib/social-meta";
 
-/* Font diet (iPhone OOM round 2, 2026-09-01): only the cuts CSS actually
-   references ship — a weight census across app/_styles found 400/500/600/
-   700/900 uprights plus italic at body weights (get-started's <em>, four
-   components.css rules). The dropped Air/Thin/Light cuts and display-weight
-   italics were 15 preloaded OTFs decoding on every phone visit for zero
-   rendered glyphs. Files stay in app/fonts/ — re-declare here if a new
-   design needs one. */
+/* Aeonik, Aeonik Fono and Aeonik Condensed Pro are commercial fonts, so their
+   files are not in this public repository. scripts/licensed-fonts.mjs puts them in
+   app/fonts/licensed/ before every compile. They are served exactly as delivered: never
+   subset, convert or edit one.
+
+   Only the cuts we have are declared: no Black outside the condensed face, no italics
+   (nothing on the site drew them). Some cuts come from older releases with other line
+   metrics, and Windows and Android would then set Regular and Medium higher than SemiBold.
+   The three overrides give every cut the condensed face's own metrics: 930 / 230 / 0. */
 const aeonik = localFont({
   src: [
-    { path: "./fonts/aeonik/AeonikTRIAL-Regular.otf", weight: "400", style: "normal" },
-    { path: "./fonts/aeonik/AeonikTRIAL-RegularItalic.otf", weight: "400", style: "italic" },
-    { path: "./fonts/aeonik/AeonikTRIAL-Medium.otf", weight: "500", style: "normal" },
-    { path: "./fonts/aeonik/AeonikTRIAL-MediumItalic.otf", weight: "500", style: "italic" },
-    { path: "./fonts/aeonik/AeonikTRIAL-SemiBold.otf", weight: "600", style: "normal" },
-    { path: "./fonts/aeonik/AeonikTRIAL-Bold.otf", weight: "700", style: "normal" },
-    { path: "./fonts/aeonik/AeonikTRIAL-Black.otf", weight: "900", style: "normal" },
+    { path: "./fonts/licensed/Aeonik-Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/licensed/Aeonik-Medium.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/licensed/AeonikPro-SemiBold.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/licensed/Aeonik-Bold.woff2", weight: "700", style: "normal" },
+  ],
+  declarations: [
+    { prop: "ascent-override", value: "93%" },
+    { prop: "descent-override", value: "23%" },
+    { prop: "line-gap-override", value: "0%" },
   ],
   variable: "--font-aeonik",
   display: "swap",
-  // Landing v3's first screen uses Geist Sans + Condensed. Keep every Aeonik
-  // weight available for other routes without competing with those faces.
+  // First screens use Geist Sans + Condensed: these load where a page asks for them.
   preload: false,
 });
 
 const aeonikFono = localFont({
   src: [
-    { path: "./fonts/aeonik-fono/AeonikFonoTRIAL-Regular.otf", weight: "400", style: "normal" },
-    { path: "./fonts/aeonik-fono/AeonikFonoTRIAL-Medium.otf", weight: "500", style: "normal" },
-    { path: "./fonts/aeonik-fono/AeonikFonoTRIAL-SemiBold.otf", weight: "600", style: "normal" },
-    { path: "./fonts/aeonik-fono/AeonikFonoTRIAL-Bold.otf", weight: "700", style: "normal" },
-    { path: "./fonts/aeonik-fono/AeonikFonoTRIAL-Black.otf", weight: "900", style: "normal" },
+    { path: "./fonts/licensed/AeonikFono-Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/licensed/AeonikFono-Medium.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/licensed/AeonikFono-SemiBold.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/licensed/AeonikFono-Bold.woff2", weight: "700", style: "normal" },
+  ],
+  declarations: [
+    { prop: "ascent-override", value: "93%" },
+    { prop: "descent-override", value: "23%" },
+    { prop: "line-gap-override", value: "0%" },
   ],
   variable: "--font-aeonik-fono",
   display: "swap",
   // Since 2026-09-09 Fono is a code face only (agent terminal, <code>) — the
-  // reading face is Geist Sans below. No preload: five OTFs off the critical path.
+  // reading face is Geist Sans below.
   preload: false,
 });
 
-// Display face of the landing-v3 Figma design (CoType trial, downloaded
-// 2026-08-28 at Tristan's direction). Upright cuts only — the artboard never
-// italicizes the condensed face. Consumed via --lp-font-cond in
-// app/_styles/landing-v3/foundation.css.
-// Two declarations since 2026-10-13 (Lighthouse pass on PR #333): next/font
-// preloads every cut of a face, and a computed-style census of every route
-// found the condensed face rendered in 600 on each first screen, 500 on the
-// kickers below it, 400 and 900 on the pricing section's price alone (a
-// section without one since 2026-12-15), and 700 nowhere. The Bold and Black cuts were 44 KB of preloaded
-// OTF ahead of the first paint on every visit; they now load when a rule
-// asks for them, through --lp-font-cond-x (foundation.css). The Regular cut
-// stays first in BOTH lists: next/font derives the size-adjusted fallback
-// face from it, and the trial font draws its punctuation from that fallback
-// — a different first file moved every "+", "’" and "(" by a fraction of a
-// pixel and rewrapped titles on /blog.
+// The headline face, consumed via --lp-font-cond (app/_styles/landing-v3/foundation.css).
+// next/font preloads every cut of a face, and each of these files weighs 70 KB. So SemiBold,
+// the one cut on every first screen, stands alone here; the other weights are the face below.
 const aeonikCondensed = localFont({
-  src: [
-    { path: "./fonts/aeonik-condensed/AeonikCondensedProTRIAL-Regular.otf", weight: "400", style: "normal" },
-    { path: "./fonts/aeonik-condensed/AeonikCondensedProTRIAL-Medium.otf", weight: "500", style: "normal" },
-    { path: "./fonts/aeonik-condensed/AeonikCondensedProTRIAL-SemiBold.otf", weight: "600", style: "normal" },
-  ],
+  src: "./fonts/licensed/AeonikCondensedPro-SemiBold.woff2",
+  weight: "600",
+  style: "normal",
   variable: "--font-aeonik-condensed",
   display: "swap",
 });
 
-// The display cuts (see above): fetched on demand, never preloaded. Regular
-// is listed only for the fallback metrics; its file is the one above.
-const aeonikCondensedDisplay = localFont({
+// Every other weight of the headline face, via --lp-font-cond-x: fetched where a rule asks.
+const aeonikCondensedOther = localFont({
   src: [
-    { path: "./fonts/aeonik-condensed/AeonikCondensedProTRIAL-Regular.otf", weight: "400", style: "normal" },
-    { path: "./fonts/aeonik-condensed/AeonikCondensedProTRIAL-Bold.otf", weight: "700", style: "normal" },
-    { path: "./fonts/aeonik-condensed/AeonikCondensedProTRIAL-Black.otf", weight: "900", style: "normal" },
+    { path: "./fonts/licensed/AeonikCondensedPro-Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/licensed/AeonikCondensedPro-Medium.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/licensed/AeonikCondensedPro-Bold.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/licensed/AeonikCondensedPro-Black.woff2", weight: "900", style: "normal" },
   ],
   variable: "--font-aeonik-condensed-x",
   display: "swap",
@@ -207,7 +200,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${aeonik.variable} ${aeonikFono.variable} ${aeonikCondensed.variable} ${aeonikCondensedDisplay.variable} ${geistSans.variable}`}
+      className={`${aeonik.variable} ${aeonikFono.variable} ${aeonikCondensed.variable} ${aeonikCondensedOther.variable} ${geistSans.variable}`}
     >
       <head>
         <meta

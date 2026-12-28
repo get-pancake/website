@@ -8,8 +8,8 @@
 // It measured the 40 /for configs too, until they left the site with their pages (2026-12-21).
 //
 // How: loads the demo through jiti (TypeScript + the "@/" alias, no build), then
-// measures every string in a headless Chromium page whose @font-faces are the repo's own
-// font files (app/fonts/*) inlined as data: URLs — no dev server, no network. Widths use
+// measures every string in a headless Chromium page whose @font-faces are the site's own
+// font files (app/fonts/*; run scripts/licensed-fonts.mjs first) inlined as data: URLs — no dev server, no network. Widths use
 // inline-block spans; line counts use a fixed-width block at the section's line-height.
 // Exit 1 when any budget is exceeded.
 //
@@ -62,7 +62,7 @@ const exe =
 
 const font = (p, type) => `data:${type};base64,${readFileSync(join(root, p)).toString("base64")}`;
 const FONTS = `
-@font-face{font-family:C;src:url("${font("app/fonts/aeonik-condensed/AeonikCondensedProTRIAL-SemiBold.otf", "font/otf")}");font-weight:600}
+@font-face{font-family:C;src:url("${font("app/fonts/licensed/AeonikCondensedPro-SemiBold.woff2", "font/woff2")}");font-weight:600}
 @font-face{font-family:G;src:url("${font("app/fonts/geist/Geist-Variable-latin.woff2", "font/woff2")}");font-weight:100 900}`;
 
 /* ── budgets (spec §7.2) ───────────────────────────────────────────────────── */

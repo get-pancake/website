@@ -489,7 +489,7 @@
   }
 
   /**
-   * Home hero (/) — Figma desktop: H1 uses Aeonik TRIAL (--font-aeonik via --font-display).
+   * Home hero (/) — Figma desktop: H1 uses Aeonik (--font-aeonik via --font-display).
    * Default `*` body font is Aeonik Fono; it must stay in @layer semantic so this rule wins.
    */
   .home-hero h1.heading {

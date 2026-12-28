@@ -115,7 +115,7 @@
 }
 .lp-pricing-page .pr-rate strong {
   color: var(--lp-text);
-  font-family: var(--lp-font-cond);
+  font-family: var(--lp-font-cond-x);
   font-size: var(--lp-text-5xlg);
   font-weight: 500;
   letter-spacing: -0.03em;
@@ -272,7 +272,7 @@
 }
 .lp-pricing-page .pr-pic text {
   fill: var(--lp-text);
-  font: 700 16.5px/1 var(--lp-font-cond);
+  font: 600 16.5px/1 var(--lp-font-cond);
 }
 .lp-pricing-page .pr-pic text[data-on] {
   fill: var(--lp-ink-0);

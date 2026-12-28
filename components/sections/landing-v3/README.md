@@ -163,7 +163,7 @@ The four stories (2026-10-28; they replace sources, message, learns and claude, 
 7. Steps: step 02's title is V2's, its body production's (it no longer mirrors the new animation); "reply rate" on the Play cards is preview only; the storyboard's lead names looked real and were replaced by the Acme cast; step 03 now runs 10.7 s and its calendar does not show the meeting just booked; "3.30pm" as drawn.
 8. Blue band: parallax depths (dive +0.12 / −0.06 / −0.10, CTA +0.10 / −0.08), no hover pause, but a Pause button a mouse or a finger can reach, under the stage card (not drawn by the designer), CTA radius 24 on desktop and tablets and 32 on phones (homepage only), phone deep dive = four stacked items (switch `DIVE_PHONE_LAYOUT`), clouds kept on phones (switch in `sky.css`), "See how →" on phones sits where the artboard draws nothing (item 4 is 28 px taller).
 9. Stories (2026-10-28): the heading is "What your agent can do with Pancake" since he turned down "How your agent gets customers" on the preview (2026-10-29: "Not fan of this title and the 'gets customers'"); a proposal, his to replace (`lp-dive-data.ts`). The four pictures are flows with no claim text since that evening (founder: "Still a huge text - no UI should not mean text it should mean abstraction of what our infrastructure does"): which labels to keep, the account cluster's tone (ink-60) and the mcp fan's two stops per tone are this build's calls.
-11. The trial Aeonik faces have no `? ! ' " : ; & @ # % + ( )`: those glyphs draw in the fallback face until the licensed files land (the bento names Geist before the OS font for them).
+11. Settled on 2026-12-28: every Aeonik cut now draws its own punctuation (it used to come from the fallback face).
 12. No new analytics id anywhere (the demo chip, the bento and "Watch with sound" carry none).
 
 ### Designer WIP and what is left (Figma state 2026-10-11, build of 2026-10-12)
@@ -186,11 +186,9 @@ The Figma file's variables differ from the old palette on three points, and AGEN
 
 ## Fonts
 
-All display type (hero headline, every section title, "99 USD") is **Aeonik Condensed Pro TRIAL** — upright cuts in `app/fonts/aeonik-condensed/` (CoType trial zip, downloaded 2026-08-28 at Tristan's direction), loaded in `app/layout.tsx` as `--font-aeonik-condensed` and consumed via `--lp-font-cond`. Body, labels, buttons and the mock UIs read in **Geist Sans** since 2026-09-09 (founder: everything that isn't Aeonik reads in Geist Sans — the Fono mono was hard to read at body sizes): one variable woff2 in `app/fonts/geist/`, loaded as `--font-geist-sans`, consumed via `--lp-font-sans` (and as the kit's `--font-body`). UI-mock labels use Aeonik Medium.
+All display type (hero headline, every section title) is **Aeonik Condensed Pro**, upright cuts, consumed via `--lp-font-cond` (SemiBold, preloaded) and `--lp-font-cond-x` (every other weight, fetched on demand). The Aeonik files are commercial and this repository is public: git does not hold them, `scripts/licensed-fonts.mjs` puts them in `app/fonts/licensed/` before each compile. Body, labels, buttons and the mock UIs read in **Geist Sans** since 2026-09-09 (founder: everything that isn't Aeonik reads in Geist Sans — the Fono mono was hard to read at body sizes): one variable woff2 in `app/fonts/geist/`, loaded as `--font-geist-sans`, consumed via `--lp-font-sans` (and as the kit's `--font-body`). UI-mock labels use Aeonik Medium.
 
 No V2 font is site-wide (nothing new in `app/layout.tsx`). Code reads in **Geist Mono** (`--lp-font-mono`, an `@font-face` in `foundation.css`, fetched only where such text shows). The Claude mocks use **Literata** (`lp-claude-font.ts`). Aeonik Fono remains on blog `code`.
-
-⚠️ All three Aeonik families are TRIAL-licensed — settle the CoType license before this ships to production.
 
 ## Buttons
 

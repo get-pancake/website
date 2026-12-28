@@ -84,6 +84,12 @@ Source: pancake-cmo `main`, checked 2026-11-03 (PAN-2405 #1871, PAN-2280, #1990,
 - Never add a page or a public file under `/pk7x` (`scripts/url-guard.mjs` fails the build). Keep the middleware matcher limited to `/pk7x`, `/pk7x/:path*` and `/blog/:path*`. Only the gateway forwards requests to Google. Blog pages use a fresh script nonce and private, uncached HTML. The RSS feed passes through unchanged.
 - If `/pk7x` fails, the loader falls back to `www.googletagmanager.com` on its own. Check `https://pancake.ai/pk7x/healthy` reads `ok` after any change to the middleware or the hosting.
 
+### Aeonik files stay out of git (December 28, 2026)
+
+- Aeonik, Aeonik Fono and Aeonik Condensed Pro are commercial fonts and this repository is public. Never commit, attach or publish their files. `scripts/licensed-fonts.mjs` puts them in `app/fonts/licensed/` (ignored by git) before every compile: from the private Vercel Blob store on Vercel, from the main checkout in a worktree.
+- Never subset, convert or edit a font file. Set another weight or line metrics in CSS (`app/layout.tsx`).
+- Without access, Geist stands in and the terminal says so. Then judge headlines on the Vercel preview, not on the local copy.
+
 ### Project constraints
 
 - **Match Figma exactly.** Spacing, type, color, radius — pixel-perfect. Use the design system page as source of truth, never invent values.

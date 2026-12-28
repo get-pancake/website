@@ -10,3 +10,5 @@ node_modules
 *.tsbuildinfo
 .claude/
 .impeccable/
+# Commercial fonts: this repository is public (scripts/licensed-fonts.mjs)
+app/fonts/licensed/
