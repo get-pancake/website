@@ -690,7 +690,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
             say: "12 of your 600 target accounts are heating up this week. Start with these three:",
             rows: {
               kind: "call",
-              said: ["New CIO, 7 visits. Call them.", "Series C, 4 visits. Call the COO.", "Hiring 4 reps, 3 visits. Call the VP."],
+              said: ["7 visits. Used you at Shopify.", "Series C. Came to your last webinar.", "Hiring 4 reps. Met you in June."],
               heads: ["Account", "What is new", "Who to call", "Why them"],
               rows: [
                 [{ who: "Coinbase" }, "New CIO, 7 visits", "The new CIO", "Used you at Shopify"],
@@ -1401,7 +1401,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
             say: "16 of your 6,480 users are real fans. They already sent you $310k a year:",
             rows: {
               kind: "brings",
-              said: ["6 teammates, named by 4 customers.", "8 teammates, named by 3 customers.", "4 teammates, named by 2 customers."],
+              said: ["Brought 6 teammates and 4 customers.", "Brought 8 teammates and 3 customers.", "Brought 4 teammates and 2 customers."],
               heads: ["User", "Active", "Added", "Named by"],
               rows: [
                 [{ name: "Ops Lead", who: "Shopify" }, "27 days of 30", "6 teammates", "4 new customers"],

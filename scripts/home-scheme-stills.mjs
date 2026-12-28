@@ -6,6 +6,7 @@
  *
  *   node scripts/home-scheme-stills.mjs            # every still
  *   node scripts/home-scheme-stills.mjs churn      # only that one
+ *   node scripts/home-scheme-stills.mjs small      # the small ones alone (-480), from the pictures that are there
  *   node scripts/home-scheme-stills.mjs pieces     # the small things alone (public/lp-scheme/piece)
  *   node scripts/home-scheme-stills.mjs pieces robot floor-pink   # only those, new ones too
  *
@@ -38,6 +39,9 @@ const QUALITY = 0.82;
 const TOUR = /^tour-(\d)$/;
 const SIZES = (id) =>
   id === "base" ? [["base", 1280, 2], ["base-1280", 1280, 1], ["base-small", 640, 2]] : TOUR.test(id) ? [[id, 760, 2], [`${id}-small`, 400, 2]] : [[id, 960, 2], [`${id}-1280`, 640, 2]];
+/** a use case is also shown small, in the list on a phone: the same picture, made from the -1280 one */
+const SMALL = 480;
+const hasSmall = (id) => id !== "base" && !TOUR.test(id);
 /** the scene that draws it, and how the page that shows it alone calls it */
 const sceneOf = (id) => (TOUR.test(id) ? "tour" : id);
 const asked = (id) => (id === "base" ? "" : TOUR.test(id) ? `tour=${id.match(TOUR)[1]}&` : `case=${id}&`);
@@ -55,7 +59,8 @@ try {
 
 const notes = JSON.parse(readFileSync(NOTES, "utf8"));
 const alone = process.argv[2] === "pieces";
-const wanted = alone ? [] : process.argv[2] ? [process.argv[2]] : Object.keys(notes);
+const smallAlone = process.argv[2] === "small";
+const wanted = alone || smallAlone ? [] : process.argv[2] ? [process.argv[2]] : Object.keys(notes);
 if (!wanted.every((id) => notes[id])) fail(`no still is named "${process.argv[2]}". The names: ${Object.keys(notes).join(", ")}`);
 
 mkdirSync(OUT, { recursive: true });
@@ -99,6 +104,29 @@ for (const id of wanted) {
     }
     await context.close();
   }
+}
+for (const id of (smallAlone ? Object.keys(notes) : wanted).filter(hasSmall)) {
+  const page = await browser.newPage();
+  try {
+    const webp = await page.evaluate(
+      async ([from, width, quality]) => {
+        const picture = await createImageBitmap(await (await fetch(from)).blob());
+        const canvas = Object.assign(document.createElement("canvas"), { width, height: Math.round((picture.height * width) / picture.width) });
+        const pen = canvas.getContext("2d");
+        pen.imageSmoothingQuality = "high";
+        pen.drawImage(picture, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL("image/webp", quality).split(",")[1];
+      },
+      [`data:image/webp;base64,${readFileSync(join(OUT, `${id}-1280.webp`)).toString("base64")}`, SMALL, QUALITY],
+    );
+    const bytes = Buffer.from(webp, "base64");
+    writeFileSync(join(OUT, `${id}-${SMALL}.webp`), bytes);
+    console.log(`${`${id}-${SMALL}.webp`.padEnd(18)} ${SMALL} px  ${Math.round(bytes.length / 1024)} kB`);
+  } catch (error) {
+    errors++;
+    console.error(`${id}-${SMALL}: ${error.message.split("\n")[0]}`);
+  }
+  await page.close();
 }
 const pieces = process.argv.slice(3).length ? process.argv.slice(3) : readdirSync(PIECES).map((file) => file.replace(".webp", ""));
 for (const name of alone ? pieces : []) {

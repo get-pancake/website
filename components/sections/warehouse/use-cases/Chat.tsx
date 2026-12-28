@@ -20,7 +20,7 @@ const PICKS = 4;
  * then what only a typed line finds, then the lines of the team. Every answer is written (data.ts, asks.ts):
  * nothing is sent, and what is typed never leaves the page.
  */
-export function Chat({ own, asks }: { own: string; asks: readonly Ask[] }) {
+export function Chat({ own, order, asks }: { own: string; order: string; asks: readonly Ask[] }) {
   const [said, setSaid] = useState<readonly Ask[]>([asks[0]]);
   const [reading, setReading] = useState(false);
   const [words, setWords] = useState("");
@@ -65,18 +65,15 @@ export function Chat({ own, asks }: { own: string; asks: readonly Ask[] }) {
   const send = (event: FormEvent) => {
     event.preventDefault();
     const typed = words.trim();
-    if (typed) ask(answerTo(typed, asks), typed);
+    if (typed) ask(answerTo(typed, asks, order), typed);
     setWords("");
     // the keyboard of a phone hides the answer
     if (window.matchMedia("(pointer: coarse)").matches) thread.current!.focus({ preventScroll: true });
   };
 
   return (
-    <section className="uc-chat" id="try" aria-labelledby="uc-chat-title">
+    <section className="uc-chat" id="try" aria-label="An example">
       <div className="uc-sky">
-        <h2 id="uc-chat-title" className="uc-try">
-          Try it on an example
-        </h2>
         <div className="uc-window">
           <div className="uc-thread" ref={thread} role="log" aria-label="What you say, and what your agent answers" tabIndex={0}>
             {said.map((one, i) => (

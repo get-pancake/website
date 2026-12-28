@@ -401,13 +401,7 @@
 .lp .uc-sky {
   background: var(--lp-sky);
   border-radius: var(--lp-r-2xlg);
-  padding: 14px 48px 64px;
-}
-.lp .uc-try {
-  color: var(--lp-text);
-  font: 500 var(--lp-text-md) / 20px var(--lp-font-sans);
-  letter-spacing: -0.01em;
-  text-align: center;
+  padding: 28px 48px 64px;
 }
 .lp .uc-window {
   --uc-text: 15px; /* what goes with the answer */
@@ -419,10 +413,12 @@
   display: grid;
   font: 400 var(--lp-text-md) / 1.4 var(--lp-font-sans);
   grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
-  margin: 12px auto 0;
+  margin-inline: auto;
   max-width: 960px;
   min-height: 568px; /* as high as the longest answer. It keeps that height for all of them (Chat.tsx) */
   overflow: hidden;
+  position: relative;
+  z-index: 2; /* over the shadow of the scene, whose tip stands on the sky */
 }
 /* a conversation that started on a narrower window, where nothing kept a height */
 .lp .uc-window:has(.uc-turn + .uc-turn) {
@@ -1591,14 +1587,14 @@
   .lp .uc-find b {
     font-size: 72px;
   }
-  /* the example, as wide as the screen and never higher: its title, what you say, where it looked, a sentence, one
-     card, and what was done. The other jobs hold on one line */
+  /* the example, as wide as the screen and never higher: what you say, where it looked, a sentence, one card, and
+     what was done. The other jobs hold on one line */
   .lp .uc-chat {
     width: auto;
   }
   .lp .uc-sky {
     border-radius: 0;
-    padding: 20px 12px 40px;
+    padding: 16px 12px 40px;
   }
   .lp .uc-type {
     display: none;

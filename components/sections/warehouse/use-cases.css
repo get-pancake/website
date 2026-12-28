@@ -28,7 +28,7 @@
   width: min(1296px, calc(100% - 64px));
 }
 .hs-job__at {
-  scroll-margin-top: var(--stop, var(--rest));
+  scroll-margin-top: var(--rest);
 }
 .hs-job + .hs-job__at {
   margin-top: var(--pause);
@@ -147,12 +147,11 @@
 .hs-job[data-job="ambassadors"] {
   --tone: var(--lp-blue-10);
 }
-/* the row is as tall as a card with its tab, so the whole deck leaves in one go. On a screen that is
-   shorter than that, it stops later: once the buttons are in view */
-@media (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+/* the row is as tall as a card with its tab, so the whole deck leaves in one go. From this height up a
+   card fits under it, whole, at every width */
+@media (min-height: 646px) and (prefers-reduced-motion: no-preference) {
   .hs-jobs {
     --pause: 120px;
-    --stop: min(var(--rest), 100svh - var(--row) - var(--tall) - 8px);
   }
   .hs-tabs {
     height: calc(var(--row) + var(--tall));
@@ -161,7 +160,7 @@
   .hs-tabs,
   .hs-job {
     position: sticky;
-    top: var(--stop);
+    top: var(--rest);
     visibility: hidden; /* Safari would paint its address bar after it, down the whole page */
   }
   .hs-tabs ul,
@@ -247,7 +246,8 @@
     --rest: calc(var(--lp-nav-compact-height, 64px) + 8px);
     --round: var(--lp-r-xlg);
     --wide: min(640px, 100vw - 32px);
-    --tall: calc(var(--wide) * 0.69 + 284px); /* the picture, and the text at its longest: all are as tall */
+    --under: 284px; /* the text under the picture, at its longest: all are as tall */
+    --tall: calc(var(--wide) * 0.69 + var(--under));
     margin-top: 32px;
     width: var(--wide);
   }
@@ -258,7 +258,7 @@
   .lp .hs-tabs a,
   .hs-job__tab > span {
     border-radius: var(--lp-r-sm) var(--lp-r-sm) 0 0;
-    font-size: clamp(10px, 3.5vw, 15px);
+    font-size: clamp(10px, var(--wide) * 0.0381, 15px);
   }
   .hs-job__card {
     display: flex;
@@ -279,15 +279,15 @@
     padding: 0 20px 20px;
   }
   .lp .hs-job h3 {
-    font-size: clamp(26px, 7.4vw, 36px);
+    font-size: clamp(26px, var(--wide) * 0.0806, 36px);
   }
   .lp .hs-job__text > h3 + p {
     font-size: 16px;
     margin-top: 8px;
   }
   .lp .hs-job .hs-from {
-    font-size: clamp(12.5px, 3.6vw, 15px);
-    gap: 4px clamp(8px, 3vw, 16px);
+    font-size: clamp(12.5px, var(--wide) * 0.0392, 15px);
+    gap: 4px clamp(8px, var(--wide) * 0.0327, 16px);
     margin-top: 16px;
   }
   .hs-job__go {
@@ -298,16 +298,19 @@
     margin-top: 28px;
   }
 }
-/* the next card shows at the bottom of a phone: nobody takes the space under the first one for the end */
-@media (max-width: 900px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+/* the next card shows at the bottom of a phone: nobody takes the space under the first one for the end.
+   On a tablet that is not tall enough a card is narrower, and its picture less high with it: the names
+   stay in view over it, and the buttons too */
+@media (max-width: 900px) and (min-height: 646px) and (prefers-reduced-motion: no-preference) {
   .hs-jobs {
     --pause: 40px;
+    --wide: min(640px, 100vw - 32px, (100svh - var(--rest) - var(--row) - var(--under) - 8px) / 0.69);
   }
 }
 /* under 375 px both buttons still stand on one row, and a card has room for one more line */
 @media (max-width: 374px) {
   .hs-jobs {
-    --tall: calc(var(--wide) * 0.69 + 308px);
+    --under: 308px;
   }
   .hs-job__text {
     padding-inline: 16px;
@@ -328,7 +331,7 @@
 /* narrower than any phone, the page in a side panel */
 @media (max-width: 319px) {
   .hs-jobs {
-    --tall: calc(var(--wide) * 0.69 + 360px);
+    --under: 360px;
   }
   .hs-job__pic .hs-note {
     --up: 3px;

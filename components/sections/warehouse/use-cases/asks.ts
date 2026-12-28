@@ -104,7 +104,7 @@ export function inWords({ kind, heads, rows, said = [], lit }: Rows): readonly S
     const [before, after] = (said[r] ?? "").split("{}");
     switch (kind) {
       case "brief":
-        return { of: row[0] as Mark, lead: text(1), words: [`${text(3)}.`] };
+        return { of: row[0] as Mark, lead: text(1), words: [`${text(2)}. ${text(3)}.`] };
       case "reps":
         return { of: at(1), lead: `${text(0)}: ${at(1).who}`, words: [`${text(2)}.`] };
       case "moves":
@@ -125,12 +125,13 @@ export function inWords({ kind, heads, rows, said = [], lit }: Rows): readonly S
         return { ...one(0), end: text(2), words: [before] };
       case "said":
         return { ...one(0), end: text(1), words: [text(2)], lit: r === lit };
-      case "met":
-        return { ...one(0), words: [`You’ve never met their ${(row[2] as { miss: string }).miss}.`] };
+      case "met": // that you never met them is in the sentence above
+        return { of: at(0), lead: `${(row[2] as { miss: string }).miss}, ${at(0).who}`, words: [`${text(3)}.`] };
+      case "call": // who to call is what to read first: "The new CIO" at Coinbase
+        return { of: at(0), lead: `${text(2).replace(/^The (.)/, (_, first) => first.toUpperCase())}, ${at(0).who}`, words: [before] };
       case "teams":
         return { ...one(0), words: [`Their ${lower(heads[point])} team is hiring ${(row[point] as { jobs: number }).jobs} people.`] };
       case "brings":
-      case "call":
       case "changed":
       case "fresh":
       case "now":
@@ -391,9 +392,11 @@ const wordsOf = (text: string) =>
     .filter((word) => word && !EMPTY.has(word))
     .map(stem);
 
-/** The answer to what somebody typed: a line of the page, somebody on it, Pancake itself, or nothing */
-export function answerTo(text: string, asks: readonly Ask[]): Ask {
+/** The answer to what somebody typed: a line of the page, somebody on it, Pancake itself, or nothing. `order`: what the
+ *  page tells the agent once and for all, further down (Board.tsx). It is its first job, said another way */
+export function answerTo(text: string, asks: readonly Ask[], order?: string): Ask {
   const said = plain(text);
+  if (order && said === plain(order)) return asks[0];
   const as = (answer: Answer): Ask => ({ ...answer, q: text.trim() });
   const same = asks.find(({ q, short }) => said === plain(q) || (short && said === plain(short)));
   if (same) return same;

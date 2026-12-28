@@ -62,7 +62,7 @@ export function UseCasePage({ page }: { page: Page }) {
           <CaseScene id={id} label={label} first />
         </div>
       </section>
-      <Chat own={page.chat.own} asks={[...page.chat.asks, ...page.chat.more, ...page.roles]} />
+      <Chat own={page.chat.own} order={page.prompt} asks={[...page.chat.asks, ...page.chat.more, ...page.roles]} />
       <LpMarquee labelled />
       <Board page={page} />
       <Team roles={page.roles} />

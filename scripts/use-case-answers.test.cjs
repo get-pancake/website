@@ -47,6 +47,11 @@ test('every line of every page gets its own answer, however it is typed', () => 
   }
 });
 
+test('what a page tells the agent once and for all, typed in its chat, gets its first job', () => {
+  for (const { slug, prompt, chat } of USE_CASE_PAGES)
+    for (const typed of [prompt, prompt.toLowerCase().replace(/\.$/, '')]) assert.equal(answerTo(typed, asksOf(slug), prompt), chat.asks[0], `${slug}: ${typed}`);
+});
+
 test('a page has four jobs that no other page has, and opens on a picture that no other page opens on', () => {
   const lines = USE_CASE_PAGES.flatMap(({ chat }) => chat.asks.map(({ q }) => q));
   assert.equal(new Set(lines).size, 40);
@@ -108,6 +113,30 @@ test('a phone has no room for columns: each row is said in words, in one short s
     // only a number is at the other end of the line: words all start on the same edge
     assert.ok(!end || (/^\+?[$\d]/.test(end) && lead.length + end.length <= 36), at);
   }
+});
+
+test('what a page opens on says as much on a phone: who it is, and what to do about them', () => {
+  let checked = 0;
+  for (const { slug, chat } of USE_CASE_PAGES) {
+    const { rows } = chat.asks[0];
+    const told = rows ? rows.heads.map((head, n) => (/^(What to do|What to offer|What I did|Who to call|Why them)$/.test(head) ? n : -1)).filter((n) => n >= 0) : [];
+    for (const [n, { lead, words }] of (rows ? inWords(rows) : []).entries()) {
+      const said = `${lead} ${words.map((one) => (typeof one === 'string' ? one : one.who)).join('')}`;
+      const { who, miss } = Object.assign({}, ...rows.rows[n].filter((cell) => typeof cell === 'object'));
+      for (const one of [who, miss]) if (one) assert.ok(said.includes(one), `${slug}: ${said}: ${one}`);
+      for (const cell of told) {
+        const has = rows.rows[n][cell].match(/\w{3,}/g).filter((word) => !/^(the|and|for|your|you|their)$/i.test(word));
+        assert.ok(has.some((word) => new RegExp(`\\b${word}\\b`, 'i').test(said)), `${slug}: ${said}: ${rows.rows[n][cell]}`);
+        checked++;
+      }
+    }
+  }
+  assert.ok(checked >= 18, `${checked}`);
+});
+
+test('the list of the use cases has a small picture of each, for a phone', () => {
+  for (const { slug } of USE_CASE_PAGES)
+    for (const wide of [480, 1280]) assert.ok(fs.existsSync(path.join(root, `public/lp-scheme/still/${jobOf(slug).id}-${wide}.webp`)), `${slug}: ${wide}`);
 });
 
 test('there is little to read: a sentence, short values with their unit, and one line at the end', () => {
