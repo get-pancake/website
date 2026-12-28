@@ -104,21 +104,39 @@ async function loadLogos(names, src, breath) {
   return art;
 }
 
-/** a company at rest: its logo goes from the palette's grey-mauve to nearly white */
-const REST = `#include <map_fragment>
+/** a company at rest, or somebody: its colours go from the palette's grey-mauve to nearly white. `after`: the
+    part of the shader that has just given it its own */
+const atRest = (after) => (shader, rest) => {
+  shader.uniforms.rest = rest;
+  shader.fragmentShader = `uniform float rest;\n${shader.fragmentShader.replace(
+    `#include <${after}>`,
+    `#include <${after}>
   float light = dot(sRGBTransferOETF(vec4(diffuseColor.rgb, 1.0)).rgb, vec3(0.3, 0.59, 0.11));
   vec4 grey = vec4(mix(vec3(128.0, 106.0, 121.0), vec3(244.0, 240.0, 243.0), light) / 255.0, 1.0);
-  diffuseColor.rgb = mix(diffuseColor.rgb, sRGBTransferEOTF(grey).rgb, rest);`;
+  diffuseColor.rgb = mix(diffuseColor.rgb, sRGBTransferEOTF(grey).rgb, rest);`,
+  )}`;
+};
+const logoAtRest = atRest("map_fragment");
+const bodyAtRest = atRest("color_fragment");
+
+/** somebody who can be at rest, a person or a crowd of them. What it returns has how much in its `value`, from
+    their own colours at 0 */
+export function resting(who, value = 1) {
+  const rest = { value };
+  who.traverse((o) => {
+    if (!o.material?.vertexColors) return;
+    o.material = o.material.clone();
+    o.material.onBeforeCompile = (shader) => bodyAtRest(shader, rest);
+  });
+  return rest;
+}
 
 /** a logo printed on something: flat on the ground, or standing and facing +z. Its `rest.value` is
     how grey it is, from its own colours at 0 */
 export function logoFace(parent, map, size, x, y, z, { standing = false, rest = 0 } = {}) {
   const ink = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 });
   const m = Object.assign(new THREE.Mesh(standing ? G.plane(size, size) : G.floorPlane(size, size), ink), { rest: { value: rest } });
-  ink.onBeforeCompile = (shader) => {
-    shader.uniforms.rest = m.rest;
-    shader.fragmentShader = `uniform float rest;\n${shader.fragmentShader.replace("#include <map_fragment>", REST)}`;
-  };
+  ink.onBeforeCompile = (shader) => logoAtRest(shader, m.rest);
   m.position.set(x, y, z);
   m.renderOrder = 3;
   parent.add(m);

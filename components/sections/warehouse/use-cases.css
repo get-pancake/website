@@ -41,7 +41,7 @@
   overflow: hidden;
   position: relative;
 }
-.hs-job__card[data-job="contacts"] {
+.hs-job__card[data-job="who"] {
   --tone: var(--lp-pink-10);
 }
 .hs-job__card[data-job="upsell"] {

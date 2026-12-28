@@ -1,6 +1,7 @@
 // The use cases, each loaded when the page needs it.
 
 const CASES = {
+  who: () => import("./who.js").then((m) => m.createWho),
   leads: () => import("./leads.js").then((m) => m.createLeads),
   upsell: () => import("./upsell.js").then((m) => m.createUpsell),
   churn: () => import("./churn.js").then((m) => m.createChurn),

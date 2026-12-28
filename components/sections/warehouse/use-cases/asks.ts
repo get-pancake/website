@@ -325,7 +325,7 @@ const ABOUT: readonly { first?: true | "ours"; when: RegExp; answer: Answer }[] 
   {
     first: true,
     when: /\b(can|could|do|does) (you|it|this|pancake) (also )?(do|handle|cover|help with)\b/,
-    answer: { say: "Nine jobs to start with, then any other one you can say in plain words.", link: { label: "All use cases", href: USE_CASES_PATH } },
+    answer: { say: "Ten jobs to start with, then any other one you can say in plain words.", link: { label: "All use cases", href: USE_CASES_PATH } },
   },
   {
     first: true,

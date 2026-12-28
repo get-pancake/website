@@ -278,7 +278,7 @@
   .hs-note:is([data-tag="agent"], [data-tag^="lead-way"], [data-tag^="contact-board"], [data-tag="contact-known"], [data-tag="churn-pool"], [data-tag="fan-stage"]) {
     display: none;
   }
-  .hs-note[data-small="agent"] > span::first-letter {
+  .hs-note:is([data-small="agent"], [data-tag^="who-"]) > span::first-letter {
     text-transform: uppercase;
   }
   /* clear of the robot, and of what it says */
@@ -291,6 +291,11 @@
   }
   .hs-note[data-tag="market-3"] {
     --up: 1px;
+  }
+  /* clear of the five places */
+  .hs-note[data-tag="who-now"] {
+    --at: 78%;
+    --up: -14px;
   }
 }
 

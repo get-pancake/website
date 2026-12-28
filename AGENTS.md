@@ -13,7 +13,7 @@ The rebuild from Figma is finished. `BUILD_SEQUENCE.md`, `AUDIT.md` and `PROGRES
 ## Routes (paths stay the same)
 
 - `/`
-- `/use-cases` and `/use-cases/<slug>`: nine use cases (since 2026-12-16); their words, the menu and the footer's column come from `components/sections/warehouse/use-cases/data.ts`
+- `/use-cases` and `/use-cases/<slug>`: ten use cases (nine since 2026-12-16, who to reach out to since 2026-12-28); their words, the menu and the footer's column come from `components/sections/warehouse/use-cases/data.ts`
 - `/pricing`
 - `/build-in-public`
 - `/signup` — visual refresh only, form/submit logic untouched

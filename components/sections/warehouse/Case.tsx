@@ -92,6 +92,14 @@ const NEWS: readonly (readonly [who: Company, line: string])[] = [
   ["Figma", "Opened your proposal"],
   ["Coinbase", "New office in Paris"],
 ];
+/** who wakes up in the crowd, and why now, in the order they come (cases/who.js). On a phone the reason alone */
+const WAKES: readonly (readonly [at: Company, who: string, why: string, after?: string])[] = [
+  ["Coinbase", "CRO, ", "liked 3 of your posts"],
+  ["Shopify", "Head of Sales, ", "hiring 6 reps"],
+  ["Reddit", "COO, ", "asked you to call back"],
+  ["Airbnb", "VP Sales, ", "back on your pricing", " after 6 months"],
+  ["Figma", "New RevOps lead, ", "used you at Twitch"],
+];
 /** who you do not know yet at each account (cases/contacts.js) */
 const PLACES = [
   ["Airbnb", "CFO", "Head of IT"],
@@ -124,6 +132,29 @@ const Says = ({ id, beside, children }: { id: string; beside?: boolean; children
 const More = ({ children }: { children: ReactNode }) => <span data-more="">{children}</span>;
 
 const TAGS: Record<string, ReactNode> = {
+  who: (
+    <>
+      <Name id="who-crowd">
+        20,000 people<More> you know or could sell to</More>
+      </Name>
+      <Name id="who-now">5 to contact now</Name>
+      {WAKES.map(([at, who, why, after], i) => (
+        <Tag key={at} id={`who-${i}`} co={at}>
+          <More>{who}</More>
+          {why}
+          {after && <More>{after}</More>}
+        </Tag>
+      ))}
+      <Says id="who-agent">
+        <More>Good time to write. </More>Adding them to HubSpot
+      </Says>
+      {WAKES.map(([at], i) => (
+        <Tag key={at} id={`who-added-${i}`} small="yes" icon={HUBSPOT} beside>
+          Added<More>, with the reason</More>
+        </Tag>
+      ))}
+    </>
+  ),
   leads: (
     <>
       {WAYS.map((way, i) => (

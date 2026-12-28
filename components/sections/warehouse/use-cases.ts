@@ -5,8 +5,9 @@ import type { SourceId } from "./Source";
  * the site (`page`, use-cases/data.ts) under the same title: a visitor who follows it knows where they are.
  *
  * A title is what the team gets, in one line and in plain words (2026-12-18: the former ones named a
- * feature). The order is the one of the line under the H1: what brings new deals (2026-12-21: never miss a
- * lead, then who to reach out to), then upsell, churn and ambassadors.
+ * feature). The order is the one of the line under the H1: what brings new deals (2026-12-28: who to reach
+ * out to first, then never miss a lead), then upsell, churn and ambassadors. It is the same on the homepage,
+ * in the menu of the bar, on the page that lists them and in the footer.
  *
  * `short` is the same name where there is only room for a few words, on one line: the panel of the bar and
  * the footer. `line` is at most 82 characters: two lines on a phone. `reads` is what the agent goes and
@@ -18,6 +19,15 @@ export type Job = { id: string; page: string; title: string; short: string; line
 /** the homepage's, in its order */
 export const USE_CASES: readonly Job[] = [
   {
+    id: "who",
+    page: "who-to-reach-out-to",
+    title: "Identify who to reach out to",
+    short: "Who to reach out to",
+    line: "Out of 20,000 people, your agent finds the five to contact now, and says why.",
+    reads: ["hubspot", "changes", "rb2b"],
+    label: "Everyone you know or could sell to stands in one crowd, asleep. One of them wakes up: your agent sees why, and that person comes to the front, among the five to contact now.",
+  },
+  {
     id: "leads",
     page: "warm-contacts",
     title: "Never miss a lead",
@@ -25,15 +35,6 @@ export const USE_CASES: readonly Job[] = [
     line: "Your agent catches everyone who likes a post, visits your site or starts a trial.",
     reads: ["rb2b", "posts", "hiring"],
     label: "People come in through three doors: your posts, your site and your trial. Your agent sees each of them, and each one becomes a new lead.",
-  },
-  {
-    id: "contacts",
-    page: "missing-roles",
-    title: "Identify who to reach out to",
-    short: "Who to reach out to",
-    line: "Your agent sees who you know at an account and finds the person you are missing.",
-    reads: ["hubspot", "gong", "changes"],
-    label: "The people you know at an account stand round a table with an empty place. Your agent finds who is missing, and that person takes the place.",
   },
   {
     id: "upsell",
@@ -94,6 +95,15 @@ const OTHERS: readonly Job[] = [
     label: "Your customers as mailboxes: there is news at one of them, your agent writes to it, and its flag goes up.",
   },
   {
+    id: "contacts",
+    page: "missing-roles",
+    title: "Find who is missing from the deal",
+    short: "Missing from the deal",
+    line: "Your agent sees who you know at an account and finds the person you are missing.",
+    reads: ["hubspot", "gong", "changes"],
+    label: "The people you know at an account stand round a table with an empty place. Your agent finds who is missing, and that person takes the place.",
+  },
+  {
     id: "account",
     page: "account-story",
     title: "The full account story, and the next step",
@@ -108,7 +118,7 @@ const OTHERS: readonly Job[] = [
 export const USE_CASES_PATH = "/use-cases";
 /** where one is on the homepage: a link to it lands on its card */
 export const placeOf = (id: string) => `use-case-${id}`;
-/** the nine, the homepage's first and in its order */
+/** the ten, the homepage's first and in its order */
 export const ALL_USE_CASES: readonly Job[] = [...USE_CASES, ...OTHERS];
 /** the use case a page tells in full */
 export const jobOf = (page: string): Job => {

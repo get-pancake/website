@@ -216,7 +216,7 @@ export function LpNavMenu({ resources, useCases }: { resources: LpNavItem[]; use
                 Product
               </a>
             </li>
-            {/* the bar's Use cases ▾, folded: a tap opens the nine pages and the one that lists them */}
+            {/* the bar's Use cases ▾, folded: a tap opens the ten pages and the one that lists them */}
             <LpNavMenuFold label="Use cases">
               <LpNavUseCasesRows menu={useCases} onPick={close} />
             </LpNavMenuFold>

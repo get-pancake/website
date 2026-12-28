@@ -15,7 +15,7 @@ import { Chat } from "./Chat";
 import { USE_CASES_PATH, nextTo, type UseCasePage as Page } from "./data";
 import { Tiles } from "./Tiles";
 
-/** The frame of the hub and of the nine pages: the bar, the closing card, the footer */
+/** The frame of the hub and of the ten pages: the bar, the closing card, the footer */
 export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main className="lp uc">

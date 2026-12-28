@@ -12,9 +12,9 @@ import "@/app/_styles/landing-v3.css";
 import "@/components/sections/warehouse/scheme.css";
 import "@/components/sections/warehouse/use-cases/pages.css";
 
-/** /use-cases: the nine use cases, by the way a company sells. */
+/** /use-cases: the ten use cases, by the way a company sells. */
 const URL = `${SITE_ORIGIN}${USE_CASES_PATH}`;
-const HEADING = "Nine jobs to hand to your agent";
+const HEADING = "Ten jobs to hand to your agent";
 const LEDE = "Each one starts when something happens at an account, and ends in the tools your team already uses.";
 const TITLE = "Use cases | Pancake";
 const DESCRIPTION = `${HEADING}. ${LEDE}`;

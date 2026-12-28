@@ -51,10 +51,10 @@ test('every line of every page gets its own answer, however it is typed', () => 
 
 test('a page has four jobs that no other page has, and opens on a picture that no other page opens on', () => {
   const lines = USE_CASE_PAGES.flatMap(({ chat }) => chat.asks.map(({ q }) => q));
-  assert.equal(new Set(lines).size, 36);
-  assert.equal(new Set(USE_CASE_PAGES.map(({ chat }) => pictureOf(chat.asks[0]))).size, 9);
+  assert.equal(new Set(lines).size, 40);
+  assert.equal(new Set(USE_CASE_PAGES.map(({ chat }) => pictureOf(chat.asks[0]))).size, 10);
   for (const { slug, chat } of USE_CASE_PAGES) assert.equal(new Set(chat.asks.map(pictureOf)).size, 4, slug);
-  // the same first words on nine pages would be a template
+  // the same first words on ten pages would be a template
   assert.ok(new Set(lines.map((q) => q.split(' ')[0])).size >= 9);
 });
 
@@ -70,7 +70,7 @@ test('a line to pick is a job over everyone: short, with no company in it', () =
 
 test('its button has a few words, that no other button has, and what is typed the same way gets the same answer', () => {
   const buttons = USE_CASE_PAGES.flatMap(({ chat }) => chat.asks.map(({ short }) => short));
-  assert.equal(new Set(buttons).size, 36);
+  assert.equal(new Set(buttons).size, 40);
   for (const { slug, chat } of USE_CASE_PAGES)
     for (const ask of chat.asks) {
       assert.ok(ask.short.length <= 26 && ask.short.length < ask.q.length && !/[.?!]$/.test(ask.short), `${slug}: ${ask.short}`);
@@ -102,7 +102,7 @@ test('a phone has no room for columns: each row is said in words, in one short s
       ...found.map(({ name, who, why }) => ({ slug, lead: `${name}, ${who}`, words: [why] })),
     ]),
   );
-  assert.equal(lines.length, 57);
+  assert.equal(lines.length, 66);
   for (const { slug, lead, end = '', words } of lines) {
     const said = words.map((one) => (typeof one === 'string' ? one : one.who)).join('');
     const at = `${slug}: ${lead}: ${said}`;
@@ -204,7 +204,10 @@ test('a typed line gets the nearest answer', () => {
     ['churn-alerts', 'where did our champions go', 'Find every champion who just left.'],
     ['churn-alerts', 'which big account renews soon', 'Find big accounts that use us less.'],
     ['warm-contacts', 'who came to our last meetup', 'Find event guests who use us for free.'],
-    ['warm-contacts', 'which champions moved', 'Find where our champions work now.'],
+    ['who-to-reach-out-to', 'which champions moved', 'Find where our champions work now.'],
+    ['who-to-reach-out-to', 'who should I reach out to', 'who'],
+    ['who-to-reach-out-to', 'who told us to call them later', 'Find everyone who said “call me later”.'],
+    ['warm-contacts', 'which leads did we forget', 'Find the leads nobody answered.'],
     ['warm-contacts', 'who should I write to first', 'who'],
     ['fresh-tam', 'who can I call today', 'who'],
     ['fresh-tam', 'split accounts between reps', 'Give each rep their 20 best accounts.'],
@@ -272,7 +275,7 @@ test('about Pancake: the price is the one of the plans, and it says that it is a
     ['is this just a CRM', /one warehouse/],
     ['only Europe, over 200 people', /written in advance/],
     ['can you write it less salesy', /written in advance/],
-    ['can you do renewals too', /^Nine jobs/],
+    ['can you do renewals too', /^Ten jobs/],
   ])
     assert.match(answerTo(q, asks).say, says, q);
   // whatever the first word: some of them also start a line about their accounts

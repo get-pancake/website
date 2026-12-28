@@ -8,8 +8,9 @@ import { CompanyMark } from "../Source";
 
 /** in one colour, in a square of 48 */
 const PHONE = "M13 5l6 1.5 2.5 9-5 4c2 5 6 9 11 11l4-5 9 2.5 1.5 6c0 5-3.5 8.5-8.5 8C18 40 8 30 5 14.5 4.5 9 8 5 13 5z";
-export const Sign = ({ shape }: { shape: string }) => (
-  <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+const SITE = "M9 7h30a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V11a4 4 0 0 1 4-4zM10 18v18h28V18z";
+export const Sign = ({ shape, className }: { shape: string; className?: string }) => (
+  <svg className={className} viewBox="0 0 48 48" fill="currentColor" aria-hidden="true" focusable="false">
     <path d={shape} />
   </svg>
 );
@@ -20,6 +21,7 @@ export type Picture =
   | /** somebody who joins a company (`after`), by their role. `before`: the one they come from, where they had your
      product */
     { draw: "moves"; before?: string; who: string; after: string }
+  | /** somebody you talked to `before`, who is back `now` */ { draw: "back"; before: string; who: string; now: string }
   | /** who you know there, and the place nobody has */ { draw: "roles"; know: readonly string[]; miss: string }
   | /** the day of the week, from 0 */ { draw: "week"; day: number }
   | /** a line, and where it goes */ { draw: "falls" | "grows"; to: string }
@@ -65,6 +67,25 @@ export function Drawing({ of }: { of: Picture }) {
           <i>
             <CompanyMark name={of.after} />
             <small>Joins {of.after}</small>
+          </i>
+        </span>
+      );
+    case "back":
+      return (
+        <span className="uc-moves" aria-hidden="true">
+          <i>
+            <Sign shape={PHONE} className="hs-co" />
+            <small>{of.before}</small>
+          </i>
+          <Arrow />
+          <span>
+            <Sign shape={PERSON} />
+            <small>{of.who}</small>
+          </span>
+          <Arrow />
+          <i>
+            <Sign shape={SITE} className="hs-co" />
+            <small>{of.now}</small>
           </i>
         </span>
       );
