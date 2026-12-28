@@ -183,7 +183,19 @@ const nextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), geolocation=()" },
+          // A link of the site loads a whole page: with the menu, a use case took up to 0.4 s to show its
+          // title (2026-12-28). The browser now fetches the page while the pointer is on its link, or as
+          // the finger lands on it, and the click finds it there. Only the page's HTML: nothing of it runs,
+          // so no visit is counted before the click. Chrome and Edge read these rules; the others ignore
+          // them. The file leaves out what is not a page of ours: files, the API, the partner's /learn pages,
+          // the tag gateway, and the pages the server builds at each visit.
+          { key: "Speculation-Rules", value: '"/fetch-ahead.json"' },
         ],
+      },
+      {
+        // The one type browsers accept for the rules above.
+        source: "/fetch-ahead.json",
+        headers: [{ key: "Content-Type", value: "application/speculationrules+json" }],
       },
       {
         // The partner's index of /learn is titled "Pancake" like our homepage, and the first heading
