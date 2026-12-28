@@ -1,15 +1,12 @@
 # Pancake Landing — Agent Project Rules
 
-This file is the cross-tool agent context for the Pancake landing rebuild. Read before every task.
+This file is the cross-tool agent context for pancake.ai. Read before every task.
 
 ## Mission
 
-Two phases. Nothing else matters until they ship.
+pancake.ai is live, and a merge to `main` publishes it. The work now is to improve the live site: its pages, articles, place in search results and speed.
 
-1. **Extract the Figma design system** — fonts, logos, colors, spacing, type scale, radii, shadows, components. PERFECTLY matching. Source: the design system page in the `Pancake-Design` Figma file.
-2. **Recode the v3 landing pages** using only the extracted design system. Match Figma 1:1.
-
-Refinements (copy, perf, polish) come later. Don't pre-optimize.
+The rebuild from Figma is finished. `BUILD_SEQUENCE.md`, `AUDIT.md` and `PROGRESS.md` are its history, not a plan to follow.
 
 ---
 
@@ -93,9 +90,9 @@ Source: pancake-cmo `main`, checked 2026-11-03 (PAN-2405 #1871, PAN-2280, #1990,
 - **Never reference values, styles, or assets from the old design system.** If you find a trace of the old system in the codebase (old hex values, old Tailwind classes, old component files, old fonts, old logos), flag it — do not use it. Phase 1 strips them before any new design work begins. The only design source of truth from Phase 2 onward is the Figma v3 design system.
 - **Analytics changes require explicit scope.** The authorized v2 contract uses one vendor-neutral `page_view` plus allowlisted waitlist/scheduler events; GTM maps them to GA4 and paid platforms. Keep vendor tags production-only, never put form values or arbitrary query strings in analytics, and never treat CTA/scheduler clicks as primary conversions.
 - **Design tokens are sacred.** No hardcoded hex, px, or font weights in components. Always reference `tokens.css` / `@theme` block.
-- **Copy comes from Figma verbatim.** Don't rewrite, don't improve, don't add.
-- **One phase = one branch + one PR.** No compound changes.
-- **No auto-deploy to prod.** Preview deploys only. Tristan promotes to prod manually.
+- **Words come from the offer and the positioning above, and from what the product does today.** Change the words of the pages your task covers, not of others. The SEO bot may change any page or article on its own, except prices, legal and security claims, and the home page headline and title (Tristan, December 28, 2026).
+- **One change = one branch + one PR.** No compound changes.
+- **A merge to `main` goes live in a few minutes.** Nobody promotes it by hand. The lint scripts and the Vercel build pass before the merge. To undo a change, revert its commit.
 - **Check the pages you changed.** On a local copy before the merge, and on pancake.ai after it, with `node .claude/skills/verify-live-page/check.mjs`. Steps: `.claude/skills/verify-live-page/SKILL.md`.
 - **Don't touch `/signup` form/submit logic.** Visual refresh only.
 - **Don't install packages without flagging first.**
@@ -112,7 +109,7 @@ Tristan is non-technical. Explain plainly. Lead with preview links over screensh
 ## Files maintained
 
 - `AGENTS.md` — this file
-- `BUILD_SEQUENCE.md` — phase plan with paste-ready prompts
+- `BUILD_SEQUENCE.md` — phase plan of the rebuild (history)
 - `AUDIT.md` — output of Phase 1 Stage A (KEEP / DECOMMISSION / REPLACE inventory)
 - `tokens.css` / `@theme` block — generated in Phase 2 from Figma
-- `PROGRESS.md` — running checklist, created in Phase 1
+- `PROGRESS.md` — checklist of the rebuild (history)
