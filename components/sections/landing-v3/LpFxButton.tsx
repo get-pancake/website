@@ -43,8 +43,8 @@ function fillIndexFor(label: string): number {
 }
 
 function useFxCircle(
-  hostRef: RefObject<HTMLElement>,
-  circleRef: RefObject<HTMLSpanElement>,
+  hostRef: RefObject<HTMLElement | null>,
+  circleRef: RefObject<HTMLSpanElement | null>,
   label: string,
 ) {
   useEffect(() => {

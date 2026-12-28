@@ -98,11 +98,11 @@ function readAdminCookie(value: string | undefined): AdminSession | null {
 }
 
 /** The current admin session (verified email), or null. */
-export function getAdminSession(): AdminSession | null {
-  return readAdminCookie(cookies().get(ADMIN_COOKIE_NAME)?.value);
+export async function getAdminSession(): Promise<AdminSession | null> {
+  return readAdminCookie((await cookies()).get(ADMIN_COOKIE_NAME)?.value);
 }
 
 /** True only when the current request carries a valid admin cookie. */
 export async function isAdmin(): Promise<boolean> {
-  return getAdminSession() !== null;
+  return (await getAdminSession()) !== null;
 }

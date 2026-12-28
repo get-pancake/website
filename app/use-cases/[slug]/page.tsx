@@ -12,13 +12,13 @@ import "@/components/sections/warehouse/use-cases/pages.css";
 import "@/components/sections/warehouse/use-cases/blocks.css";
 
 /** /use-cases/<slug>: one use case of the menu. The words are in warehouse/use-cases/data.ts. */
-type Props = { params: { slug: string } };
+type Props = { params: Promise<{ slug: string }> };
 
 export const viewport: Viewport = { themeColor: "#fbf6f1" };
 export const dynamicParams = false;
 export const generateStaticParams = () => USE_CASE_PAGES.map(({ slug }) => ({ slug }));
-export function generateMetadata({ params }: Props): Metadata {
-  const page = pageOf(params.slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const page = pageOf((await params).slug);
   if (!page) return {};
   const path = hrefOf(page);
   const title = `${titleOf(page)} | Pancake`;
@@ -30,8 +30,8 @@ export function generateMetadata({ params }: Props): Metadata {
   };
 }
 
-export default function Page({ params }: Props) {
-  const page = pageOf(params.slug);
+export default async function Page({ params }: Props) {
+  const page = pageOf((await params).slug);
   if (!page) notFound();
   const url = `${SITE_ORIGIN}${hrefOf(page)}`;
   const jsonLd = {

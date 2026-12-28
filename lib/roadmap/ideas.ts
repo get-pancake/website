@@ -80,7 +80,7 @@ function withoutBackend(): IdeasResult {
 export async function getIdeas(): Promise<IdeasResult> {
   if (!isBackendConfigured()) return withoutBackend();
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   if (!supabase) return withoutBackend();
 
   // Cap the fetch so the client (which filters/searches/sorts in-memory) stays

@@ -15,7 +15,7 @@ const SETTLED = 1000;
 
 /** The card in front: the last one that came up to the middle of the screen. The marks stay in the page
     where the cards were, so they still tell once the cards lie one over the other */
-function useFront(box: RefObject<HTMLElement>) {
+function useFront(box: RefObject<HTMLElement | null>) {
   const [at, setAt] = useState(0);
   useEffect(() => {
     const marks = Array.from(box.current!.querySelectorAll(":scope > .hs-job__at"));
@@ -38,7 +38,7 @@ function useFront(box: RefObject<HTMLElement>) {
 
 /** Which scenes are set up: the one in front, the next one a moment after that one runs, and the one
     before for who goes back up. The others show their still */
-function useSetUp(box: RefObject<HTMLElement>, at: number) {
+function useSetUp(box: RefObject<HTMLElement | null>, at: number) {
   const [up, setUp] = useState<readonly number[]>([0]);
   useEffect(() => {
     setUp((had) => [...had.filter((i) => i !== at && Math.abs(i - at) < 2), at]);

@@ -1,3 +1,8 @@
 {
-  "extends": "next/core-web-vitals"
+  "extends": "next/core-web-vitals",
+  "rules": {
+    // Most links are full page loads on purpose: each page has its own security header, and the
+    // analytics count a view per load (components/analytics/PostHogAttribution.tsx).
+    "@next/next/no-html-link-for-pages": "off"
+  }
 }

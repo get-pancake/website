@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 /** Delete a comment. Admin-only (valid admin cookie). The trigger decrements
  *  the idea's comment_count. See lib/auth/admin.ts. The origin allow-list comes
  *  first, like every roadmap write. */
-export async function DELETE(request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!hasApprovedOrigin(request)) {
     return NextResponse.json({ error: "Request not allowed." }, { status: 403 });
   }
@@ -26,7 +26,7 @@ export async function DELETE(request: Request, { params }: { params: { id: strin
     return NextResponse.json({ error: "Roadmap backend is not configured." }, { status: 503 });
   }
 
-  const { error } = await admin.from("comments").delete().eq("id", params.id);
+  const { error } = await admin.from("comments").delete().eq("id", (await params).id);
   if (error) {
     return NextResponse.json({ error: "Could not delete the comment." }, { status: 500 });
   }

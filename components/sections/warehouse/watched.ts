@@ -4,7 +4,7 @@ import { useEffect, useState, type RefObject } from "react";
 
 /** Whether somebody watches it: from the moment half of it is there, or it fills half of the screen, until
     hardly any of it is. A story starts when there is somebody to see it */
-export function useWatched(stage: RefObject<HTMLElement>) {
+export function useWatched(stage: RefObject<HTMLElement | null>) {
   const [watched, setWatched] = useState(false);
   useEffect(() => {
     const view = new IntersectionObserver(

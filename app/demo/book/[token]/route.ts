@@ -11,14 +11,14 @@ import { DEMO_CALL } from "@/lib/booking";
 export const dynamic = "force-dynamic";
 export async function GET(
   _request: Request,
-  { params }: { params: { token: string } },
+  { params }: { params: Promise<{ token: string }> },
 ) {
   const headers = {
     "Cache-Control": "no-store",
     "Referrer-Policy": "no-referrer",
     "X-Robots-Tag": "noindex, nofollow",
   };
-  if (!/^[a-f0-9]{64}$/.test(params.token))
+  if (!/^[a-f0-9]{64}$/.test((await params).token))
     return new Response("Invitation unavailable.", { status: 404, headers });
   return new NextResponse(null, {
     status: 303,

@@ -9,10 +9,10 @@ import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/env";
  * unconfigured. Cookie write handlers are no-ops in Server Components (Next
  * throws), so they swallow errors — we only read here.
  */
-export function createSupabaseServerClient() {
+export async function createSupabaseServerClient() {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
 
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   return createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     cookies: {
       get(name: string) {
