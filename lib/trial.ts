@@ -1,6 +1,6 @@
 /**
- * The free trial of the self-serve credit plan (lib/pricing.ts), never of the public offer, which
- * is a monthly quote after a demo (lib/offer.ts, 2026-12-15). Only /guides/claude names it: that
+ * The free trial of the self-serve credit plan (lib/pricing.ts), never of the public plans, which
+ * have none (lib/offer.ts). Only /guides/claude names it: that
  * campaign page's code is for the self-serve plan.
  *
  * The trial, as the app sells it with the credit plan (pancake-cmo ADR

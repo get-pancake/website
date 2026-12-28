@@ -37,16 +37,16 @@ Refinements (copy, perf, polish) come later. Don't pre-optimize.
 
 ## Hard rules
 
-### The public offer — December 15, 2026
+### The public offer: three plans, December 17, 2026
 
-Source: the founder's pricing direction of December 15, 2026. The words live in `lib/offer.ts`. `public/pricing.md`, `public/llms.txt` and the articles in `content/blog` carry the same facts by hand: change them in the same commit.
+Source: the plans on `/pricing` since December 17, 2026. They replace the monthly quote of December 15: the prices are public. The words and the figures live in `lib/offer.ts`. `public/pricing.md`, `public/llms.txt` and the articles in `content/blog` carry the same facts by hand: change them in the same commit.
 
-- **One offer, one action.** Pancake maintains a GTM warehouse, with a GTM Brain on top, that powers the customer's AI agents. The price is a **monthly quote** based on data volume, market data needs and setup requirements. The button is **Book a demo**, to `/demo`.
-- **Never a public price for it**: no number, no range, no "from", no trial, no credits, no "per workspace". Structured data carries no Offer or AggregateOffer for it, and zero is never a stand-in.
-- How many accounts a company tracks and which signals it needs open the conversation. They are not billing units: never write a price per account or per signal.
-- In a comparison table the price row is `PANCAKE.price` (`components/sections/compare/versus-copy.ts`, with everything else those pages say of Pancake). In an article one sentence with a link to `/pricing` is enough. A competitor's own prices stay.
-- Two pages keep figures of their own, each labelled as what it is: `/pricing#self-serve` (billing details for workspaces already on a self-serve plan, closed by default, `data-nosnippet`) and `/guides/claude` (a campaign whose code is for the self-serve plan).
-- `scripts/blog-lint.mjs` and `scripts/homepage-lint.mjs` (with the rules in `lib/verticals/validate.ts`) fail the build when the old offer comes back on a page that sells Pancake.
+- **Three plans for the GTM warehouse, one action.** Pay as you go is $0.001 per credit with no subscription, for up to 3 data sources. Growth is $995 a month for 1,250,000 credits and up to 10 data sources. Enterprise is custom. The button is **Book a demo**, to `/demo`.
+- Every plan includes the GTM warehouse and Brain, unlimited seats, market data, and API and MCP access. Usage consumes credits. A Pancake engineer who sets up custom agents is an optional service, quoted apart.
+- These plans have no trial, no free credits and no price "per workspace". Credits are the only unit: never write a price per account or per signal. Structured data carries no Offer or AggregateOffer, and zero is never a stand-in.
+- In a comparison table the price row is `PANCAKE.price` (`components/sections/compare/versus-copy.ts`, with everything else those pages say of Pancake). In an article "Pay as you go or monthly plans" with a link to `/pricing` is enough. A competitor's own prices stay.
+- Two pages keep the figures of the older credit plan, each labelled as what it is: `/pricing#self-serve` (billing details for workspaces already on it, closed by default, `data-nosnippet`) and `/guides/claude` (a campaign whose code is for that plan).
+- `scripts/blog-lint.mjs` and `scripts/homepage-lint.mjs` (with the rules in `lib/verticals/validate.ts`) fail the build when the older credit plan comes back on a page that sells Pancake.
 
 ### The self-serve credit plan: billing facts for existing workspaces
 

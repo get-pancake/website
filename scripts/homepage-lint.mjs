@@ -26,8 +26,8 @@
  *     setup time is fine; guarantees, "instant" and leads "in minutes" are not). "GitHub
  *     Copilot" names a client.
  *   - ORIGAMI_TAGLINE from validate.ts (never echo "not a stale database").
- *   - OLD_OFFER (lib/old-offer.mjs): the credit plan is not the offer any more, the price is a
- *     monthly quote (lib/offer.ts, 2026-12-15). Also read in the agent-facing files, and on
+ *   - OLD_OFFER (lib/old-offer.mjs): the older credit plan is not the offer any more, the
+ *     public plans are in lib/offer.ts. Also read in the agent-facing files, and on
  *     Pancake's side of the comparison pages (its cells, and the sentences that name it). The
  *     Claude guide is exempt: its campaign code is for the self-serve plan.
  *   - EXTRA: the old domain, "AI GTM team" as what Pancake is, and the retired TAGLINE
@@ -200,7 +200,7 @@ const NEGATION = /^(No\b|Not\b|Never\b|There[’']?s no\b|There is no\b|Pancake 
  * the customer asks and what Pancake does instead. Read in the copy here and, line by line, in
  * the agent-facing files below (public/llms.txt carried it). */
 const TAGLINE = /\byour agent decides[.,;:]?\s*pancake runs it\b/i;
-const OLD_OFFER_LABEL = "the old credit plan: the price is a monthly quote (lib/offer.ts)";
+const OLD_OFFER_LABEL = "the old credit plan: the public plans are in lib/offer.ts";
 const RULES = [
   [CAMPAIGN, "campaign: say Play or sequence"],
   [PLATFORM, "names the platform"],
@@ -336,7 +336,7 @@ for (const f of STORY_FILES) {
     if (RETIRED_STORY.test(text)) hits.push(`${f}:${i + 1}  retired story ("${text.match(RETIRED_STORY)[0]}"): "${text.trim().slice(0, 160)}"`);
   });
 }
-/* 2026-12-15: the offer is a monthly quote. The comparison pages quote other products' prices, so
+/* The public plans are in lib/offer.ts. The comparison pages quote other products' prices, so
  * only Pancake's side is read: the strings under a `pancake:` key and the sentences that name it.
  * The agent-facing text files are read line by line. */
 const COMPARISON_PAGES = readdirSync(join(ROOT, "app")).filter((d) => d.endsWith("-vs-pancake")).map((d) => `app/${d}/page.tsx`);

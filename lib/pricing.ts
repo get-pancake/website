@@ -1,6 +1,6 @@
 /**
  * The credit plan of the self-serve workspaces already on it, in numbers (2026-12-15). It is NOT
- * the public offer: that one is a monthly quote (lib/offer.ts). /pricing shows these figures in its
+ * the public offer: those plans are in lib/offer.ts. /pricing shows these figures in its
  * closed billing block only (SelfServeBilling), where the Terms (§4) send customers.
  *
  * One plan, five levels of monthly credits
