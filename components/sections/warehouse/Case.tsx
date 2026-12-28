@@ -138,7 +138,7 @@ const TAGS: Record<string, ReactNode> = {
       <Name id="who-crowd">
         20,000 people<More> you know or could sell to</More>
       </Name>
-      <Name id="who-now">5 to contact now</Name>
+      <Name id="who-now">To contact now</Name>
       {WAKES.map(([at, who, why, after], i) => (
         <Tag key={at} id={`who-${i}`} co={at}>
           <More>{who}</More>
@@ -287,7 +287,7 @@ const TAGS: Record<string, ReactNode> = {
         companies you can sell to
       </Tag>
       <Says id="tam-agent-in">
-        <More first>They fit now. </More>Adding<More> them</More>
+        <More first>Now a target. </More>Adding<More> them</More>
       </Says>
       <Says id="tam-agent-out">
         <More first>No longer a target. </More>Removing<More> them</More>
