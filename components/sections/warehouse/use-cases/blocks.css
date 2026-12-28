@@ -424,6 +424,10 @@
   min-height: 656px; /* and as high as its first answer. It keeps that height for the next ones (Chat.tsx) */
   overflow: hidden;
 }
+/* a conversation that started on a narrower window, where nothing kept a height */
+.lp .uc-window:has(.uc-turn + .uc-turn) {
+  height: 656px;
+}
 /* No `overscroll-behavior` here: with it the page stops under the mouse of who only goes by, even when there
    is nothing to scroll in the window (every use case page did, until 2026-12-28) */
 .lp .uc-thread {
