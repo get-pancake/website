@@ -419,16 +419,21 @@
   display: grid;
   font: 400 var(--lp-text-md) / 1.4 var(--lp-font-sans);
   grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
-  height: 656px;
   margin: 40px auto 0;
   max-width: 960px;
+  min-height: 656px; /* and as high as its first answer. It keeps that height for the next ones (Chat.tsx) */
   overflow: hidden;
 }
+/* a conversation that started on a narrower window, where nothing kept a height */
+.lp .uc-window:has(.uc-turn + .uc-turn) {
+  height: 656px;
+}
+/* No `overscroll-behavior` here: with it the page stops under the mouse of who only goes by, even when there
+   is nothing to scroll in the window (every use case page did, until 2026-12-28) */
 .lp .uc-thread {
   min-height: 0;
   outline-offset: -4px;
   overflow-y: auto;
-  overscroll-behavior: contain;
   position: relative; /* the place of a line is measured in it */
 }
 .lp .uc-turn {
@@ -1381,7 +1386,8 @@
   /* as high as its answer, and only the last one: nothing to scroll in it */
   .lp .uc-window {
     grid-template-rows: minmax(420px, auto) auto auto;
-    height: auto;
+    height: auto !important; /* the one it kept, on a window made narrower since */
+    min-height: 0;
   }
   .lp .uc-thread {
     overflow: visible;

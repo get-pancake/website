@@ -47,6 +47,9 @@ export function Chat({ title, own, asks }: { title: string; own: string; asks: r
   /** `typed`: what somebody typed stays as they typed it, whichever line its answer comes from */
   const ask = (one: Ask, typed?: string) => {
     window.clearTimeout(wait.current);
+    // from here on the answers go by in the window, where it is one: it keeps the height it has
+    const box = thread.current!;
+    if (getComputedStyle(box).overflowY !== "visible") box.parentElement!.style.height ||= `${box.parentElement!.offsetHeight}px`;
     if (asks.indexOf(one) >= 0 && asks.indexOf(one) < PICKS) setAt(asks.indexOf(one));
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const reads = !calm && readsOf(one).length > 0;
