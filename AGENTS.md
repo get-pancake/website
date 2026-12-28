@@ -25,7 +25,7 @@ Refinements (copy, perf, polish) come later. Don't pre-optimize.
 
 ## Stack (confirmed in Phase 1 Stage A)
 
-- **Next.js** `14.2.18` on Vercel (per `package.json`); **App Router** (`app/` present; no `pages/` router directory).
+- **Next.js** `15.5.31` with **React 19** on Vercel (per `package.json`); **App Router** (`app/` present; no `pages/` router directory).
 - **Tailwind CSS** `^3.4.15` with `tailwind.config.ts` and PostCSS (`postcss.config.mjs`); **not** v4 (no `@import "tailwindcss"` / `@theme` pipeline).
 - **TypeScript** `^5.6.3` with `tsconfig.json` (`strict`, path alias `@/*` → repo root).
 - **Package manager:** **npm** (`package-lock.json` at repo root; no `pnpm-lock.yaml` / `yarn.lock` / `bun.lockb`).

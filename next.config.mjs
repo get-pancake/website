@@ -13,15 +13,19 @@ const nextConfig = {
    * whose runtime renders would have listed no posts. Ship the posts with every route that reads
    * them (2026-11-04).
    */
-  experimental: {
-    outputFileTracingIncludes: {
-      "/blog": ["./content/blog/**/*"],
-      "/blog/[slug]": ["./content/blog/**/*"],
-      "/blog/rss.xml": ["./content/blog/**/*"],
-      "/sitemap.xml": ["./content/blog/**/*"],
-      "/api/cron/publish-posts": ["./content/blog/**/*"],
-    },
+  outputFileTracingIncludes: {
+    "/blog": ["./content/blog/**/*"],
+    "/blog/[slug]": ["./content/blog/**/*"],
+    "/blog/rss.xml": ["./content/blog/**/*"],
+    "/sitemap.xml": ["./content/blog/**/*"],
+    "/api/cron/publish-posts": ["./content/blog/**/*"],
   },
+  /**
+   * Next 15 sends the title, description and canonical link of a page rendered on request (the blog,
+   * the roadmap) at the end of its body, except to the bots it lists. Every visitor and crawler gets
+   * them in <head>, as before: AI crawlers are not on that list.
+   */
+  htmlLimitedBots: /.*/,
   /** In dev, disable webpack filesystem cache — reduces stale chunk manifest mismatches. */
   webpack: (config, { dev }) => {
     if (dev) {
@@ -188,6 +192,12 @@ const nextConfig = {
         // and the AI assistants see no change.
         source: LEARN_PATH,
         headers: [{ key: "X-Robots-Tag", value: "googlebot: noindex" }],
+      },
+      {
+        // The route sends this too (app/demo/book/[token]), but since Next 15 the site-wide
+        // Referrer-Policy above replaces a route's own. The old invitation links hold a secret token.
+        source: "/demo/book/:token",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       },
     ];
   },

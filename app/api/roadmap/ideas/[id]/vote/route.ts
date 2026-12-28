@@ -31,12 +31,12 @@ function tooFast(request: Request) {
   return limit.ok ? null : limit.retryAfter;
 }
 
-export async function POST(request: Request, { params }: { params: { id: string } }) {
-  return mutateVote(request, params.id, "cast_vote");
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  return mutateVote(request, (await params).id, "cast_vote");
 }
 
-export async function DELETE(request: Request, { params }: { params: { id: string } }) {
-  return mutateVote(request, params.id, "remove_vote");
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  return mutateVote(request, (await params).id, "remove_vote");
 }
 
 async function mutateVote(request: Request, ideaId: string, fn: "cast_vote" | "remove_vote") {

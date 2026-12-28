@@ -43,7 +43,7 @@ export async function GET(request: Request) {
 
   const code = params.get("code");
   const state = params.get("state") ?? undefined;
-  const cookieState = cookies().get(GOOGLE_STATE_COOKIE)?.value;
+  const cookieState = (await cookies()).get(GOOGLE_STATE_COOKIE)?.value;
 
   if (!code || !stateMatches(state, cookieState)) return fail(request, "state");
 

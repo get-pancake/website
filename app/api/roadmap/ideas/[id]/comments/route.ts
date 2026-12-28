@@ -30,7 +30,7 @@ function mapComment(row: CommentRow): RoadmapComment {
 }
 
 /** List comments for an idea (oldest first — reads like a conversation). */
-export async function GET(_request: Request, { params }: { params: { id: string } }) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!isServiceConfigured()) {
     return NextResponse.json({ comments: [] });
   }
@@ -40,7 +40,7 @@ export async function GET(_request: Request, { params }: { params: { id: string 
   const { data, error } = await admin
     .from("comments")
     .select(SELECT)
-    .eq("idea_id", params.id)
+    .eq("idea_id", (await params).id)
     .order("created_at", { ascending: true });
 
   // Fail-soft: an empty list (e.g. before migration 0002 creates the table)
@@ -56,7 +56,7 @@ export async function GET(_request: Request, { params }: { params: { id: string 
  * + a honeypot + per-IP rate limit + validation. Writes via the service-role
  * client.
  */
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!hasApprovedOrigin(request)) {
     return NextResponse.json({ error: "Request not allowed." }, { status: 403 });
   }
@@ -104,7 +104,7 @@ export async function POST(request: Request, { params }: { params: { id: string 
 
   const { data, error } = await admin
     .from("comments")
-    .insert({ idea_id: params.id, body: text, author_name: authorName })
+    .insert({ idea_id: (await params).id, body: text, author_name: authorName })
     .select(SELECT)
     .single();
 

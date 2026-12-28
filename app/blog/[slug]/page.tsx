@@ -162,7 +162,7 @@ const markdownComponents: Components = {
   ),
   img: ({ node: _node, src, alt, ...props }: ImageProps) => (
     // eslint-disable-next-line @next/next/no-img-element -- markdown image, sized from the map above
-    <img {...props} {...MARKDOWN_IMAGE_SIZES.get(src ?? "")} src={src} alt={alt ?? ""} decoding="async" />
+    <img {...props} {...MARKDOWN_IMAGE_SIZES.get(typeof src === "string" ? src : "")} src={src} alt={alt ?? ""} decoding="async" />
   ),
   // A link to a post that is still scheduled reads as plain text until that post goes live
   // (checked at request time), so a live post never sends a reader or a crawler to a 404.

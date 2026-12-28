@@ -49,8 +49,9 @@ const DEV_OR_PREVIEW = process.env.NODE_ENV === "development" || process.env.VER
 type SearchParams = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
-export default function StageHarnessPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function StageHarnessPage(props: { searchParams: Promise<SearchParams> }) {
   if (!DEV_OR_PREVIEW) notFound();
+  const searchParams = await props.searchParams;
 
   const story = one(searchParams.story);
   // any story of the registry by its id (the vision homepage's five are in it, not in the order)

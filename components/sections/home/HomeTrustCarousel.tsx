@@ -29,7 +29,7 @@
  */
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type JSX, useCallback, useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } from "framer-motion";
 import type { MotionValue } from "framer-motion";
 import { PANCAKE_TINTS } from "@/lib/pancake-palette";

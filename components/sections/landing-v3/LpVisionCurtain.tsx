@@ -208,9 +208,9 @@ type CaseViewProps = {
   /** a case that comes in after the first: what changes from one case to the next fades in
       (vision.css data-fresh) */
   fresh: boolean;
-  view: RefObject<HTMLDivElement>;
-  scroller: RefObject<HTMLDivElement>;
-  thread: RefObject<HTMLDivElement>;
+  view: RefObject<HTMLDivElement | null>;
+  scroller: RefObject<HTMLDivElement | null>;
+  thread: RefObject<HTMLDivElement | null>;
   toLatest: MutableRefObject<() => void>;
 };
 

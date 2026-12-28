@@ -29,7 +29,7 @@ const FILLS = [
 /** Module-level seed so sibling buttons start on different fills, like the landing. */
 let fxSeed = 0;
 
-function useFxCircle(hostRef: RefObject<HTMLElement>, circleRef: RefObject<HTMLSpanElement>) {
+function useFxCircle(hostRef: RefObject<HTMLElement | null>, circleRef: RefObject<HTMLSpanElement | null>) {
   useEffect(() => {
     const host = hostRef.current;
     const c = circleRef.current;
@@ -78,7 +78,7 @@ function FxInner({
   circleRef,
   children,
 }: {
-  circleRef: RefObject<HTMLSpanElement>;
+  circleRef: RefObject<HTMLSpanElement | null>;
   children: string;
 }) {
   return (

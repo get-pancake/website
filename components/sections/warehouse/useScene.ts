@@ -42,7 +42,7 @@ async function next() {
 /** `time` is for the captures: the scene shows that moment, and stays there. Until it is `wanted`,
     only the still is there. Where scenes take turns on one place of the page (`data-place`), near and
     far are about that place: a scene out of sight on it is not far */
-export function useScene(stage: RefObject<HTMLDivElement>, name: string, make: (el: HTMLDivElement, options: Options) => Promise<Scene>, time?: number, wanted = true) {
+export function useScene(stage: RefObject<HTMLDivElement | null>, name: string, make: (el: HTMLDivElement, options: Options) => Promise<Scene>, time?: number, wanted = true) {
   useEffect(() => {
     const el = stage.current;
     if (!el || !wanted) return;

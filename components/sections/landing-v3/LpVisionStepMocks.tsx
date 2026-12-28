@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, JSX } from "react";
 
 import { PancakeMark } from "./LpClaudeScene";
 import { TOY_STEP_STAGES } from "./LpToySteps";

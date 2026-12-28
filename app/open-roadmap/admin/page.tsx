@@ -38,11 +38,11 @@ const ERROR_COPY: Record<string, string> = {
 export default async function RoadmapAdminPage({
   searchParams,
 }: {
-  searchParams: { error?: string | string[] };
+  searchParams: Promise<{ error?: string | string[] }>;
 }) {
-  const session = getAdminSession();
+  const session = await getAdminSession();
   const configured = isAdminAuthConfigured();
-  const errorKey = searchParams.error;
+  const { error: errorKey } = await searchParams;
   // Own keys only: ?error=__proto__ or ?error=toString read Object.prototype, and React then
   // threw on a non-string child (a 500).
   const error = errorKey

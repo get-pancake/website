@@ -18,8 +18,9 @@ export const metadata: Metadata = { title: "Homepage scenes", robots: { index: f
 
 const DEV_OR_PREVIEW = process.env.NODE_ENV === "development" || process.env.VERCEL_ENV === "preview";
 
-export default function HomeScenes({ searchParams }: { searchParams: Record<string, string | undefined> }) {
+export default async function HomeScenes(props: { searchParams: Promise<Record<string, string | undefined>> }) {
   if (!DEV_OR_PREVIEW) notFound();
+  const searchParams = await props.searchParams;
   const time = searchParams.t ? Number(searchParams.t) : undefined;
   if (searchParams.piece) {
     return (
