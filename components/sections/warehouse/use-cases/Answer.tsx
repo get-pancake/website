@@ -11,6 +11,7 @@ import {
   type Cell as Told,
   type Cross as Crossed,
   type Found,
+  type Mark as Marked,
   type Rows as Table,
   type Said,
   type Split as Lines,
@@ -27,16 +28,16 @@ const By = ({ from }: { from: SourceId }) => (
 );
 
 /** Where it looked, over the answer as in any chat: the warehouse, then each tool by its name. For as long as it reads
- *  (`busy`), they come one after the other. The table of a crossing has the names itself, where there is room for it */
+ *  (`busy`), they come one after the other */
 function How({ of, busy }: { of: Words; busy?: boolean }) {
   const reads = readsOf(of);
   if (!reads.length) return null;
   const over = overOf(of);
   return (
-    <div className="uc-how" data-busy={busy ? "" : undefined} data-crossed={of.cross ? "" : undefined}>
+    <div className="uc-how" data-busy={busy ? "" : undefined}>
       <p>
         <Stack />
-        {busy ? "Searching" : "Searched"} {over ? `${over} in Pancake` : "your Pancake warehouse"}
+        {busy ? "Searching" : "Searched"} {over ?? "your data"} in Pancake
       </p>
       {of.facts ? null : (
         <ul>
@@ -52,12 +53,15 @@ function How({ of, busy }: { of: Words; busy?: boolean }) {
   );
 }
 
+/** the mark of what a row is about: a company, or the tool that knows it */
+const Mark = ({ of }: { of: Marked }) => ("from" in of ? <SourceMark from={of.from} named /> : <CompanyMark name={of.who} />);
+
 /** The rows of a table on a phone, which has no room for columns: who it is about, then the rest as somebody says it */
-const InWords = ({ of }: { of: readonly Said[] }) => (
+const InWords = ({ of: rows }: { of: readonly Said[] }) => (
   <ul className="uc-told">
-    {of.map(({ who, lead, end, words, lit }) => (
+    {rows.map(({ of, lead, end, words, lit }) => (
       <li key={lead} data-lit={lit ? "" : undefined}>
-        <CompanyMark name={who} />
+        <Mark of={of} />
         <b>{lead}</b>
         {end ? <span>{end}</span> : null}
         <p>
@@ -93,8 +97,10 @@ const Cross = ({ of: { checks }, found }: { of: Crossed; found: readonly Found[]
         <td />
         {checks.map(({ from, many: still, text }) => (
           <th key={text} scope="col">
-            <b>{figure(still)}</b> {text}
-            <By from={from} />
+            <b>
+              {figure(still)} <SourceMark from={from} />
+            </b>
+            {text}
           </th>
         ))}
       </tr>
@@ -193,7 +199,8 @@ const Split = ({ of: { what, stay, fall, moments } }: { of: Lines }) => (
   </figure>
 );
 
-/** What is in a cell: words, a company or somebody there, companies, a team that is hiring, a role nobody has met, yes */
+/** What is in a cell: words, a company or somebody there, a tool, two plans, a team that is hiring, a role nobody has met,
+ *  yes */
 function Cell({ of }: { of: Told }) {
   if (typeof of === "string") return of;
   if (of === true)
@@ -209,23 +216,20 @@ function Cell({ of }: { of: Told }) {
         {of.jobs} open jobs
       </i>
     );
-  if ("all" in of)
+  if ("plan" in of)
     return (
-      <span className="uc-all-of">
-        <span>
-          {of.all.map((one) => (
-            <CompanyMark key={one} name={one} />
-          ))}
-        </span>
-        {of.all.length} companies
+      <span className="uc-plan">
+        <span>{of.plan[0]}</span>
+        <Arrow />
+        <span className="lp-sr-only">to</span>
+        {of.plan[1]}
       </span>
     );
-  return of.name ? (
-    <Whom name={of.name} who={of.who} />
-  ) : (
+  if ("who" in of && of.name) return <Whom name={of.name} who={of.who} />;
+  return (
     <span className="uc-co">
-      <CompanyMark name={of.who} />
-      {of.who}
+      <Mark of={of} />
+      {"from" in of ? SOURCES[of.from].name : of.who}
     </span>
   );
 }
@@ -323,7 +327,7 @@ export function Answer({ of, busy }: { of: Words; busy?: boolean }) {
       {cross && found ? (
         <>
           <Cross of={cross} found={found} />
-          <InWords of={found.map(({ name, who, has, why }) => ({ who, lead: `${name}, ${who}`, words: [why ?? `${has.join(", ")}.`] }))} />
+          <InWords of={found.map(({ name, who, has, why }) => ({ of: { who }, lead: `${name}, ${who}`, words: [why ?? `${has.join(", ")}.`] }))} />
         </>
       ) : null}
       {signs ? <Signs of={signs} /> : null}
@@ -360,7 +364,13 @@ export function Answer({ of, busy }: { of: Words; busy?: boolean }) {
       {last ? (
         <p className="uc-last">
           <SourceMark from={last.in} />
-          <b>{last.text}</b>
+          {last.next ? (
+            <span>
+              <b>{last.text}.</b> {last.next}.
+            </span>
+          ) : (
+            <b>{last.text}</b>
+          )}
         </p>
       ) : null}
       {link ? <a href={link.href}>{link.label}</a> : null}

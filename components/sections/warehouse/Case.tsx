@@ -4,7 +4,7 @@ import { createContext, useContext, useRef, type CSSProperties, type ReactNode }
 
 import { createCase } from "./cases";
 import { COMPANIES, type Company } from "./data";
-import { CompanyMark, companyPicture, sourcePicture, SOURCES } from "./Source";
+import { CompanyMark, sourcePicture, SOURCES } from "./Source";
 import stills from "./stills.json";
 import { useScene } from "./useScene";
 
@@ -55,7 +55,7 @@ const NEXT = [
 ];
 /** every logo a scene can ask for, by its name: the companies, and the tools a story comes from */
 const logosOf = (el: Element): Record<string, string> =>
-  Object.fromEntries([...Object.values(SOURCES).map((source) => [source.name, sourcePicture(source, el)]), ...(Object.keys(COMPANIES) as Company[]).map((name) => [name, companyPicture(name, el)])]);
+  Object.fromEntries([...Object.values(SOURCES).map((source) => [source.name, sourcePicture(source, el)]), ...Object.entries(COMPANIES)]);
 
 /** the three ways in, and what somebody does there, in the order they come (cases/leads.js) */
 const WAYS = ["Your posts", "Your site", "Your trial"];
@@ -73,9 +73,9 @@ const PLANS = ["Starter", "Team", "Business", "Enterprise"];
 const FLOORS = Array.from({ length: 9 }, (_, n) => ({ who: n % 3, why: WHY[((n % 3) + Math.floor(n / 3)) % 3], to: PLANS[Math.floor(n / 3) + 1] }));
 /** who goes quiet, then comes back */
 const QUIET: readonly (readonly [who: Company, line: string])[] = [
-  ["Blockbuster", "Logins down by half"],
-  ["Netscape", "Your champion left"],
-  ["Quibi", "Stopped using the API"],
+  ["Netflix", "Logins down by half"],
+  ["Twitch", "Your champion left"],
+  ["Perplexity", "Stopped using the API"],
 ];
 /** who goes up, and what it does for you then (cases/ambassadors.js) */
 const FANS = [
@@ -90,15 +90,15 @@ const NEWS: readonly (readonly [who: Company, line: string])[] = [
   ["Reddit", "Back on your docs"],
   ["Airbnb", "Hiring 4 reps"],
   ["Figma", "Opened your proposal"],
-  ["Coinbase", "New office in Paris"],
+  ["Coinbase", "New CIO since Monday"],
 ];
 /** who wakes up in the crowd, and why now, in the order they come (cases/who.js). On a phone the reason alone */
 const WAKES: readonly (readonly [at: Company, who: string, why: string, after?: string])[] = [
-  ["Coinbase", "CRO, ", "liked 3 of your posts"],
+  ["Coinbase", "New CRO, ", "started on Monday"],
   ["Shopify", "Head of Sales, ", "hiring 12 reps"],
   ["Reddit", "COO, ", "asked you to call back"],
-  ["Airbnb", "VP Sales, ", "back on your pricing", " after 6 months"],
   ["Figma", "New RevOps lead, ", "used you at Twitch"],
+  ["Airbnb", "VP Sales, ", "back on your pricing", " after 6 months"],
 ];
 /** who you do not know yet at each account (cases/contacts.js) */
 const PLACES = [
@@ -108,9 +108,9 @@ const PLACES = [
 /** who comes in, who goes, and why (cases/tam.js) */
 const MOVES: readonly (readonly [who: Company, line: string, joins: boolean])[] = [
   ["Lovable", "Raised a Series C", true],
-  ["Netscape", "Got acquired", false],
+  ["Dropbox", "Became a customer", false],
   ["Replit", "Opened a sales team", true],
-  ["Blockbuster", "Closed its stores", false],
+  ["Netflix", "Grew past 10,000 people", false],
 ];
 /** where the work lands */
 const [HUBSPOT, SLACK] = [SOURCES.hubspot.src!, SOURCES.slack.src!];
@@ -288,7 +288,7 @@ const TAGS: Record<string, ReactNode> = {
         <More>They fit now. </More>Adding<More> them</More>
       </Says>
       <Says id="tam-agent-out">
-        <More>They no longer fit. </More>Removing<More> them</More>
+        <More>No longer a target. </More>Removing<More> them</More>
       </Says>
       {MOVES.map(([who, line, joins], i) => [
         <Tag key={line} id={`tam-${i}`} co={who}>

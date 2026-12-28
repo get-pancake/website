@@ -298,6 +298,12 @@
     margin-top: 28px;
   }
 }
+/* the next card shows at the bottom of a phone: nobody takes the space under the first one for the end */
+@media (max-width: 900px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .hs-jobs {
+    --pause: 40px;
+  }
+}
 /* under 375 px both buttons still stand on one row, and a card has room for one more line */
 @media (max-width: 374px) {
   .hs-jobs {

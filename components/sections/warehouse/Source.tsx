@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 
-import { COMPANIES, isCompany, type Company, type Letter } from "./data";
+import { COMPANIES, isCompany } from "./data";
 
 /** What an agent reads, by the name a team has for it: a tool, with its own mark, or a kind of news, with a
  *  small drawing. Only what the product connects or brings, and only for what it reads there: who read a
- *  page is RB2B (Google Analytics gives totals by day, never people). */
+ *  page is RB2B's to know (Google Analytics gives totals by day, never people). Few people know that name, so
+ *  the use cases say what comes from it: site visits (`visits`). */
 const ALL = {
   hubspot: { name: "HubSpot", src: "/lp/vendor-logos/hubspot.svg" },
   gong: { name: "Gong", src: "/lp/vendor-logos/gong.svg" },
@@ -12,6 +13,8 @@ const ALL = {
   mailchimp: { name: "Mailchimp", src: "/lp/vendor-logos/mailchimp.svg" },
   posthog: { name: "PostHog", src: "/lp/vendor-logos/posthog.svg" },
   rb2b: { name: "RB2B", src: "/lp/vendor-logos/rb2b.svg" },
+  /** a page, and the pointer of who is on it */
+  visits: { name: "Site visits", line: "M14 7.2V4.4a1.2 1.2 0 0 0-1.2-1.2H3.2A1.2 1.2 0 0 0 2 4.4v7.2a1.2 1.2 0 0 0 1.2 1.2h3.4M2 6h12M8.7 8.5l5.5 2.1-2.4 1-1 2.4z" },
   stripe: { name: "Stripe", src: "/lp-scheme/stripe.svg" },
   luma: { name: "Luma", src: "/lp/vendor-logos/luma.svg" },
   /** the news, from the data providers that come with Pancake. Somebody and an arrow, a briefcase, a bank
@@ -62,44 +65,16 @@ export function Reads({ of, className, children }: { of: readonly SourceId[]; cl
   );
 }
 
-/** a drawing as a picture, for the scenes: `on` is an element of the page, which has the colours */
-const picture = (view: number, inside: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 ${view} ${view}">${inside}</svg>`)}`;
-const inkOf = (on: Element, name: string) => getComputedStyle(on).getPropertyValue(name).trim();
+/** its mark as a picture, for the scenes: `on` is an element of the page, which has the colours */
 export const sourcePicture = ({ src, line }: Source, on: Element) =>
-  src ?? picture(16, `<path d="${line}" fill="none" stroke="${inkOf(on, "--lp-text")}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`);
+  src ??
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 16 16"><path d="${line}" fill="none" stroke="${getComputedStyle(on).getPropertyValue("--lp-text").trim()}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  )}`;
 
-const letter = ([word, pastel]: Letter, ink: (name: string) => string) => ({
-  tile: { x: 2, y: 2, width: 44, height: 44, rx: 13, fill: ink(pastel) },
-  word: { x: 24, y: 34, textAnchor: "middle" as const, fontSize: 29, fill: ink("--lp-text") },
-  text: word,
-});
-/** the letter of a company that is gone, on its tile: what goes in an svg of 48 by 48. Its weight is in scheme.css */
-export const LetterTile = ({ of }: { of: Letter }) => {
-  const { tile, word, text } = letter(of, (name) => `var(${name})`);
-  return (
-    <>
-      <rect {...tile} />
-      <text {...word}>{text}</text>
-    </>
-  );
-};
 /** a company of the examples, by its own mark. Its name is written beside it */
-export function CompanyMark({ name }: { name: string }) {
-  const mark = isCompany(name) ? COMPANIES[name] : undefined;
-  if (!mark) return null;
-  return typeof mark === "string" ? (
+export const CompanyMark = ({ name }: { name: string }) =>
+  isCompany(name) ? (
     // eslint-disable-next-line @next/next/no-img-element -- the company's own mark
-    <img className="hs-co" src={mark} alt="" width={48} height={48} loading="lazy" decoding="async" />
-  ) : (
-    <svg className="hs-co" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-      <LetterTile of={mark} />
-    </svg>
-  );
-}
-/** the same, as a picture for the scenes: the faces of the page do not reach it */
-export const companyPicture = (name: Company, on: Element) => {
-  const mark: string | Letter = COMPANIES[name];
-  if (typeof mark === "string") return mark;
-  const { tile, word, text } = letter(mark, (ink) => inkOf(on, ink));
-  return picture(48, `<rect x="${tile.x}" y="${tile.y}" width="${tile.width}" height="${tile.height}" rx="${tile.rx}" fill="${tile.fill}"/><text x="${word.x}" y="${word.y}" text-anchor="middle" font-size="${word.fontSize}" font-weight="bold" font-family="Arial, Helvetica, sans-serif" fill="${word.fill}">${text}</text>`);
-};
+    <img className="hs-co" src={COMPANIES[name]} alt="" width={48} height={48} loading="lazy" decoding="async" />
+  ) : null;

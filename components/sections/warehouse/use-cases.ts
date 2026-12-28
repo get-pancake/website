@@ -22,9 +22,9 @@ export const USE_CASES: readonly (Job & { word: string })[] = [
     id: "who",
     page: "who-to-reach-out-to",
     title: "Identify who to reach out to",
-    word: "Contacts",
+    word: "Outreach",
     line: "20,000 people could buy from you. Your agent finds the five to contact now, and says why.",
-    reads: ["hubspot", "changes", "rb2b"],
+    reads: ["hubspot", "changes", "visits"],
     label: "Everyone you know or could sell to stands in one crowd, asleep. One of them wakes up: your agent sees why, and that person comes to the front, among the five to contact now.",
   },
   {
@@ -33,7 +33,7 @@ export const USE_CASES: readonly (Job & { word: string })[] = [
     title: "Never miss a lead",
     word: "Leads",
     line: "Your agent catches everyone who likes your posts, visits your site or starts a trial.",
-    reads: ["posts", "rb2b", "posthog"],
+    reads: ["posts", "visits", "posthog"],
     label: "People come in through three doors: your posts, your site and your trial. Your agent sees each of them, and each one becomes a new lead.",
   },
   {
@@ -41,8 +41,8 @@ export const USE_CASES: readonly (Job & { word: string })[] = [
     page: "bigger-plans",
     title: "Find who is ready for a bigger plan",
     word: "Upsell",
-    line: "When a customer’s usage doubles or they start hiring, your agent tells sales.",
-    reads: ["posthog", "stripe", "hiring"],
+    line: "When a customer’s usage doubles or a new team joins, your agent tells sales.",
+    reads: ["posthog", "stripe", "size"],
     label: "Your customers as buildings: one is ready for more, and your agent adds a floor.",
   },
   {
@@ -72,7 +72,7 @@ const OTHERS: readonly Job[] = [
     page: "hot-accounts",
     title: "Track market signals",
     line: "A target account gets a new leader or raises money: your agent says who to call.",
-    reads: ["changes", "posthog", "rb2b"],
+    reads: ["changes", "posthog", "visits"],
     label: "Every account on one board; the one where something new happens comes up.",
   },
   {
@@ -81,7 +81,7 @@ const OTHERS: readonly Job[] = [
     title: "Keep your TAM fresh",
     line: "Your agent adds new companies that fit your market, and removes those that don’t.",
     reads: ["changes", "hiring", "posthog"],
-    label: "A target with the companies you can sell to. One starts to fit and comes in, another one does not fit any more and leaves.",
+    label: "A target with the companies you can sell to. One starts to fit and comes in, another one is no longer a target and leaves.",
   },
   {
     id: "market",
@@ -96,7 +96,7 @@ const OTHERS: readonly Job[] = [
     page: "account-story",
     title: "The full account story, and the next step",
     line: "Your agent puts every call, email and visit together, and says what to do next.",
-    reads: ["hubspot", "gong", "rb2b"],
+    reads: ["hubspot", "gong", "visits"],
     label: "Someone asks to catch up on an account. Your agent puts its story together block by block, then says what to do next.",
   },
   {

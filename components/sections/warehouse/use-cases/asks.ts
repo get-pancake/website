@@ -39,13 +39,16 @@ export type Versus = { heads: readonly [string, string]; rows: readonly { text: 
 /** two lines that are one, until the second one falls: what they count, who each of them is, and the three moments
  *  under them */
 export type Split = { what: string; stay: string; fall: string; moments: readonly [string, string, string] };
-/** words; a company, or somebody there; companies; a team that is hiring; a role nobody has met; yes */
-export type Cell = string | { who: Company; name?: string } | { all: readonly Company[] } | { jobs: number } | { miss: string } | true;
+/** a company, or somebody there; the tool that knows it */
+export type Mark = { who: Company; name?: string } | { from: SourceId };
+/** words; one of these; the plan they are on, and the one they are ready for; a team that is hiring; a role nobody has
+ *  met; yes */
+export type Cell = string | Mark | { plan: readonly [today: string, next: string] } | { jobs: number } | { miss: string } | true;
 /** a line each. `kind`: how wide its columns are, what goes between them (blocks.css), and how a row is said (inWords).
  *  `said`: the sentence of each row, when its cells do not make one, with `{}` for the person in its second cell.
  *  `lit`: the row to see */
 export type Rows = {
-  kind: "news" | "teams" | "moves" | "leaves" | "met" | "links" | "vouches" | "changed" | "said" | "day" | "owed" | "waits" | "ready" | "risk" | "call" | "fresh" | "brings" | "reps";
+  kind: "now" | "news" | "teams" | "moves" | "leaves" | "met" | "links" | "vouches" | "changed" | "said" | "brief" | "owed" | "waits" | "ready" | "risk" | "call" | "fresh" | "brings" | "reps";
   heads: readonly string[];
   rows: readonly (readonly Cell[])[];
   said?: readonly string[];
@@ -70,8 +73,8 @@ export type Answer = {
   /** what happened there, from the oldest to the newest, and who it is about */
   facts?: readonly Fact[];
   about?: { name?: string; who: Company };
-  /** what was done, and in which tool */
-  last?: { in: SourceId; text: string };
+  /** what was done, and in which tool. `next`: how it goes on by itself, for a job you give once and for all */
+  last?: { in: SourceId; text: string; next?: string };
   /** what to do, in order. Under the facts, `last` says the first one */
   steps?: readonly string[];
   link?: { label: string; href: string };
@@ -87,25 +90,25 @@ const lower = (text: string) => text[0].toLowerCase() + text.slice(1);
 export const readsOf = ({ reads, cross }: Answer): readonly SourceId[] => reads ?? cross?.checks.map(({ from }) => from) ?? [];
 export const overOf = ({ over, cross }: Answer) => over ?? (cross && `${figure(cross.many)} ${cross.what}`);
 
-/** A row as somebody says it, for a phone, which has no room for columns: who or what it is about (`lead`), then a
- *  sentence under it. A company in the sentence has its own mark. `end`: a number, at the other end of the first line;
- *  never words, which all start on the same edge */
-export type Said = { who: Company; lead: string; end?: string; words: readonly (string | { who: Company })[]; lit?: boolean };
+/** A row as somebody says it, for a phone, which has no room for columns: who or what it is about (`lead`, with the mark
+ *  `of` it), then a sentence under it. A company in the sentence has its own mark. `end`: a number, at the other end of
+ *  the first line; never words, which all start on the same edge */
+export type Said = { of: Mark; lead: string; end?: string; words: readonly (string | { who: Company })[]; lit?: boolean };
 export function inWords({ kind, heads, rows, said = [], lit }: Rows): readonly Said[] {
   return rows.map((row, r) => {
     const text = (n: number) => row[n] as string;
     const at = (n: number) => row[n] as { who: Company; name?: string };
-    const one = (n: number) => ({ who: at(n).who, lead: at(n).name ? `${at(n).name}, ${at(n).who}` : at(n).who });
+    const one = (n: number) => ({ of: at(n), lead: at(n).name ? `${at(n).name}, ${at(n).who}` : at(n).who });
     /** the column a row is there for: a team that is hiring */
     const point = row.findIndex((cell) => typeof cell === "object" && "jobs" in cell);
     const [before, after] = (said[r] ?? "").split("{}");
     switch (kind) {
-      case "day":
-        return { ...one(1), end: text(0), words: [`${text(2)}. ${text(3)}.`] };
+      case "brief":
+        return { of: row[0] as Mark, lead: text(1), words: [`${text(3)}.`] };
       case "reps":
-        return { who: at(1).who, lead: `${text(0)}: ${at(1).who}`, words: [`${text(2)}.`] };
+        return { of: at(1), lead: `${text(0)}: ${at(1).who}`, words: [`${text(2)}.`] };
       case "moves":
-        return { who: at(2).who, lead: `${text(1)}, ${at(2).who}`, words: ["Used you at ", at(0), "."] };
+        return { of: at(2), lead: `${text(1)}, ${at(2).who}`, words: ["Used you at ", at(0), "."] };
       case "leaves":
         return { ...one(0), words: [`Their ${text(1)} left for `, at(2), "."] };
       case "links":
@@ -113,13 +116,13 @@ export function inWords({ kind, heads, rows, said = [], lit }: Rows): readonly S
       case "vouches":
         return { ...one(0), words: ["Can vouch for you at ", at(1), "."] };
       case "owed":
-        return { who: at(0).who, lead: text(1), end: text(2), words: [`Promised to ${at(0).who}’s ${at(0).name}.`] };
+        return { of: at(0), lead: text(1), end: text(2), words: [`Promised to ${at(0).who}’s ${at(0).name}.`] };
       case "waits":
         return { ...one(0), end: text(2), words: [`${text(1)}.`] };
       case "ready":
-        return { ...one(0), words: [`${text(2).split(",")[0]}. Ready for ${text(3)}.`] };
+        return { ...one(0), end: text(3), words: [`${text(1)}. Ready for ${(row[2] as { plan: readonly string[] }).plan[1]}.`] };
       case "brings":
-        return { ...one(0), words: [`Brought ${(row[2] as { all: readonly Company[] }).all.length} companies: ${text(3)}.`] };
+        return { ...one(0), words: [`Brought ${text(2)} and ${text(3)}.`] };
       case "risk":
         return { ...one(0), end: text(2), words: [before] };
       case "said":
@@ -131,6 +134,7 @@ export function inWords({ kind, heads, rows, said = [], lit }: Rows): readonly S
       case "call":
       case "changed":
       case "fresh":
+      case "now":
       case "news":
         return { ...one(0), words: [before] };
     }

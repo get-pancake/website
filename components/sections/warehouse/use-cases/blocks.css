@@ -421,7 +421,7 @@
   grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
   margin: 12px auto 0;
   max-width: 960px;
-  min-height: 620px; /* as high as the longest answer. It keeps that height for all of them (Chat.tsx) */
+  min-height: 568px; /* as high as the longest answer. It keeps that height for all of them (Chat.tsx) */
   overflow: hidden;
 }
 /* a conversation that started on a narrower window, where nothing kept a height */
@@ -439,9 +439,9 @@
 .lp .uc-turn {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   min-height: 100%; /* it can go up to the top of the window, however short its answer is */
-  padding: 22px 40px 14px;
+  padding: 18px 40px 14px;
 }
 .lp .uc-turn > .uc-said {
   align-self: flex-end;
@@ -468,12 +468,6 @@
 /* as wide as the sign of the warehouse, over them */
 .lp .uc-how .hs-mark {
   width: 20px;
-}
-/* where there is room for the table of a crossing, it has them over its columns */
-@media (min-width: 768px) {
-  .lp .uc-how[data-crossed]:not([data-busy]) > ul {
-    display: none;
-  }
 }
 /* It answers in front of who looks: where it looks, one tool after the other, then the sentence, one row after the
    other, and what was done. The first answer does it once, when the page opens; the next ones after a click */
@@ -642,12 +636,17 @@
 /* ── an answer (Answer.tsx): a sentence, and one thing under it ── */
 .lp .uc-answer {
   display: grid;
-  gap: 14px;
+  gap: 12px;
 }
+/* the sentence is what there is to remember: nothing in the window is in bigger words */
 .lp .uc-answer > p {
-  font-size: var(--lp-text-lg);
-  letter-spacing: -0.015em;
   text-wrap: pretty;
+}
+@media (min-width: 768px) {
+  .lp .uc-answer > p:not(.uc-last) {
+    font: 600 var(--lp-text-2xlg) / 1.15 var(--lp-font-cond);
+    letter-spacing: -0.02em;
+  }
 }
 .lp .uc-answer small {
   align-items: center;
@@ -676,7 +675,7 @@
 /* who to talk to: a table, from everyone to the few who are left */
 .lp .uc-cross {
   --fewer: var(--lp-text-2xlg);
-  --many: var(--lp-text-4xlg);
+  --many: var(--lp-text-3xlg);
   border-collapse: collapse;
   table-layout: fixed;
   text-align: left;
@@ -688,7 +687,7 @@
 .lp .uc-cross thead th {
   font-weight: 400;
   line-height: 1.3;
-  padding-block: 8px 10px;
+  padding-block: 8px 6px;
   text-wrap: balance;
   vertical-align: top;
 }
@@ -710,16 +709,22 @@
   display: grid;
   gap: 0 12px;
   grid-template-columns: auto minmax(0, 1fr);
-  line-height: 1.25;
+  line-height: 1.2;
 }
 .lp .uc-cross .uc-whom > .hs-co {
   grid-row: span 2;
 }
 .lp .uc-cross thead b {
-  display: block;
+  align-items: center;
+  display: flex;
   font: 600 var(--many) / 1 var(--lp-font-cond);
+  gap: 10px;
   letter-spacing: -0.035em;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
+}
+/* the tool that knows it: its name is over the table */
+.lp .uc-cross .hs-mark {
+  height: 18px;
 }
 /* one number stands out, the ones who are left: the counts before it say how they were found. All of them
    stand on the same line */
@@ -730,16 +735,13 @@
   font-family: var(--lp-font-cond-x);
   font-size: var(--fewer);
   font-weight: 500;
-  margin: calc((var(--many) - var(--fewer)) * 0.85) 0 calc(4px + (var(--many) - var(--fewer)) * 0.15);
-}
-.lp .uc-cross thead small {
-  margin-top: 4px;
+  margin: calc((var(--many) - var(--fewer)) * 0.85) 0 calc(2px + (var(--many) - var(--fewer)) * 0.15);
 }
 .lp .uc-cross tbody tr {
   border-top: 1px solid var(--lp-ink-40);
 }
 .lp .uc-cross tbody :is(th, td) {
-  height: 44px;
+  height: 42px;
   vertical-align: middle;
 }
 .lp .uc-cross tbody td:last-child {
@@ -756,8 +758,8 @@
   border-radius: var(--lp-r-m);
   display: grid;
   gap: 0 16px;
-  grid-template-columns: 5.5em minmax(0, 1fr) auto;
-  min-height: 66px;
+  grid-template-columns: 5em minmax(0, 1fr) auto;
+  min-height: 48px;
   padding-inline: 20px;
 }
 .lp .uc-signs li:nth-child(2) {
@@ -767,7 +769,7 @@
   --fill: var(--lp-purple-20);
 }
 .lp .uc-signs b {
-  font: 600 var(--lp-text-4xlg) / 1 var(--lp-font-cond);
+  font: 600 var(--lp-text-3xlg) / 1 var(--lp-font-cond);
   letter-spacing: -0.035em;
 }
 .lp .uc-signs li > span {
@@ -808,7 +810,7 @@
   background: var(--lp-ink-30);
   border-radius: var(--lp-r-sm);
   content: "";
-  height: 56px;
+  height: 52px;
   transform-origin: 0 50%;
   width: calc(var(--share) * (100% - 6.5em));
 }
@@ -833,7 +835,7 @@
   width: calc(100% + 24px);
 }
 .lp .uc-versus :is(th, td) {
-  padding: 6px 24px;
+  padding: 5px 24px;
   vertical-align: middle;
 }
 .lp .uc-versus tr > :first-child {
@@ -848,11 +850,11 @@
 .lp .uc-versus thead tr > :nth-child(n + 2) {
   border-radius: var(--lp-r-m) var(--lp-r-m) 0 0;
   font-weight: 500;
-  padding-top: 16px;
+  padding-top: 14px;
 }
 .lp .uc-versus tbody tr:last-child > :nth-child(n + 2) {
   border-radius: 0 0 var(--lp-r-m) var(--lp-r-m);
-  padding-bottom: 16px;
+  padding-bottom: 14px;
 }
 .lp .uc-versus tbody th {
   font-size: var(--lp-text-lg);
@@ -861,7 +863,7 @@
   line-height: 1.25;
 }
 .lp .uc-versus tbody td {
-  font: 600 var(--lp-text-4xlg) / 1 var(--lp-font-cond);
+  font: 600 var(--lp-text-3xlg) / 1 var(--lp-font-cond);
   letter-spacing: -0.035em;
 }
 /* two lines that are one, until the second one falls */
@@ -872,7 +874,7 @@
 .lp .uc-split svg {
   display: block;
   fill: none;
-  height: 172px;
+  height: 152px;
   overflow: visible;
   stroke-linecap: round;
   stroke-width: 5;
@@ -909,7 +911,7 @@
 }
 .lp .uc-split > b + b {
   color: var(--lp-pink-40);
-  top: 112px;
+  top: 99px;
 }
 .lp .uc-split figcaption {
   bottom: 0;
@@ -944,7 +946,7 @@
   border-top: 1px solid var(--lp-ink-40);
   font-size: var(--lp-text-lg);
   font-weight: 500;
-  height: 52px;
+  height: 48px;
   letter-spacing: -0.015em;
   line-height: 1.25;
   vertical-align: middle;
@@ -964,6 +966,26 @@
   display: flex;
   gap: 12px;
 }
+/* the tool that knows it */
+.lp .uc-rows .hs-mark {
+  height: 20px;
+  width: 24px;
+}
+/* the plan they are on, and the one they are ready for */
+.lp .uc-plan {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+}
+.lp .uc-plan > span:first-child {
+  color: var(--lp-ink-90);
+  font-weight: 400;
+}
+.lp .uc-plan > .uc-arrow {
+  height: 12px;
+  stroke-width: 3;
+  width: 14px;
+}
 .lp .uc-rows:is([data-kind="news"], [data-kind="changed"], [data-kind="said"]) thead th:first-child {
   width: 24%;
 }
@@ -976,8 +998,8 @@
 .lp .uc-rows[data-kind="said"] thead th:nth-child(2) {
   width: 31%;
 }
-.lp .uc-rows:is([data-kind="changed"], [data-kind="news"], [data-kind="said"], [data-kind="waits"], [data-kind="fresh"], [data-kind="call"], [data-kind="met"], [data-kind="risk"], [data-kind="brings"]) tbody td:nth-child(2),
-.lp .uc-rows:is([data-kind="day"], [data-kind="ready"], [data-kind="risk"]) tbody td:nth-child(3),
+.lp .uc-rows:is([data-kind="now"], [data-kind="changed"], [data-kind="news"], [data-kind="said"], [data-kind="waits"], [data-kind="fresh"], [data-kind="call"], [data-kind="met"], [data-kind="risk"], [data-kind="brings"], [data-kind="ready"], [data-kind="brief"]) tbody td:nth-child(2),
+.lp .uc-rows:is([data-kind="brief"], [data-kind="brings"]) tbody td:nth-child(3),
 .lp .uc-rows[data-kind="call"] tbody td:nth-child(4) {
   color: var(--lp-ink-90);
   font-weight: 400;
@@ -988,17 +1010,7 @@
 .lp .uc-rows[data-kind="reps"] thead th:nth-child(2) {
   width: 26%;
 }
-/* when it is, in the largest type */
-.lp .uc-rows[data-kind="day"] thead th:first-child {
-  width: 15%;
-}
-.lp .uc-rows[data-kind="day"] thead th:nth-child(2) {
-  width: 21%;
-}
-.lp .uc-rows[data-kind="day"] thead th:nth-child(3) {
-  width: 33%;
-}
-.lp .uc-rows[data-kind="day"] tbody th,
+/* a number, in the largest type */
 .lp .uc-rows:is([data-kind="owed"], [data-kind="waits"], [data-kind="ready"], [data-kind="brings"]) tbody td:last-child {
   font: 600 var(--lp-text-2xlg) / 1.1 var(--lp-font-cond);
   letter-spacing: -0.025em;
@@ -1075,17 +1087,32 @@
 .lp .uc-rows:is([data-kind="ready"], [data-kind="risk"], [data-kind="met"], [data-kind="call"]) thead th:first-child {
   width: 22%;
 }
-.lp .uc-rows[data-kind="ready"] thead th:nth-child(2) {
-  width: 17%;
+.lp .uc-rows[data-kind="now"] thead th:first-child {
+  width: 26%;
 }
-.lp .uc-rows[data-kind="ready"] thead th:nth-child(3) {
-  width: 40%;
-}
-.lp .uc-rows[data-kind="risk"] thead th:nth-child(2) {
+.lp .uc-rows[data-kind="now"] thead th:nth-child(2) {
   width: 28%;
 }
+.lp .uc-rows[data-kind="brief"] thead th:first-child {
+  width: 18%;
+}
+.lp .uc-rows[data-kind="brief"] thead th:nth-child(2) {
+  width: 35%;
+}
+.lp .uc-rows[data-kind="brief"] thead th:nth-child(3) {
+  width: 16%;
+}
+.lp .uc-rows[data-kind="ready"] thead th:nth-child(2) {
+  width: 30%;
+}
+.lp .uc-rows[data-kind="ready"] thead th:nth-child(3) {
+  width: 28%;
+}
+.lp .uc-rows[data-kind="risk"] thead th:nth-child(2) {
+  width: 29%;
+}
 .lp .uc-rows[data-kind="risk"] thead th:nth-child(3) {
-  width: 21%;
+  width: 23%;
 }
 .lp .uc-rows[data-kind="met"] thead th:nth-child(2) {
   width: 22%;
@@ -1129,25 +1156,11 @@
 .lp .uc-rows [data-lit] > :last-child {
   border-radius: 0 var(--lp-r-m) var(--lp-r-m) 0;
 }
-/* the companies somebody brought */
-.lp .uc-all-of {
-  align-items: center;
-  display: flex;
-  gap: 14px;
-  white-space: nowrap;
-}
-.lp .uc-all-of > span {
-  display: flex;
-  gap: 10px;
-}
 .lp .uc-rows[data-kind="brings"] thead th:first-child {
-  width: 25%;
-}
-.lp .uc-rows[data-kind="brings"] thead th:nth-child(2) {
-  width: 18%;
+  width: 29%;
 }
 .lp .uc-rows[data-kind="brings"] thead th:nth-child(4) {
-  width: 20%;
+  width: 27%;
 }
 /* the same rows in words: only a phone shows them */
 .lp .uc-told {
@@ -1217,7 +1230,7 @@
   display: grid;
   gap: 4px 20px;
   grid-template-columns: 7em minmax(0, 1fr) auto;
-  padding-block: 14px;
+  padding-block: 11px;
 }
 .lp .uc-story li > span {
   color: var(--lp-ink-90);
@@ -1243,7 +1256,6 @@
 }
 .lp .uc-last b {
   font-weight: 600;
-  line-height: 1.3;
 }
 .lp .uc-todo {
   counter-reset: todo;
@@ -1595,7 +1607,7 @@
     --in: 16px;
 
     border-radius: var(--lp-r-lg);
-    grid-template-rows: minmax(448px, auto) auto; /* most answers are as high: the buttons stay where they are */
+    grid-template-rows: minmax(458px, auto) auto; /* most answers are as high: the buttons stay where they are */
   }
   .lp .uc-turn {
     gap: 14px;
@@ -1672,6 +1684,10 @@
     height: 17px;
     justify-self: center;
   }
+  /* what was done, then what goes on, a line each */
+  .lp .uc-last > span > b {
+    display: block;
+  }
   /* no room for columns: the same rows on one card, each said in a sentence */
   .lp :is(.uc-cross, .uc-rows) {
     display: none;
@@ -1694,9 +1710,12 @@
   .lp .uc-told li + li {
     border-top: 1px solid var(--lp-ink-40);
   }
-  .lp .uc-told .hs-co {
+  .lp .uc-told :is(.hs-co, .hs-mark) {
     height: 26px;
     width: 26px;
+  }
+  .lp .uc-told .hs-mark {
+    padding: 3px;
   }
   .lp .uc-told b {
     font-size: var(--lp-text-md);
