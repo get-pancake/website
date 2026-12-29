@@ -16,8 +16,8 @@ const FILM = {
   label: "The Pancake film, one minute",
 };
 
-/** a phone plays the small file on its whole screen */
-const PHONE = "(max-width: 767px)";
+/** a phone, upright or on its side, plays the small file on its whole screen */
+const PHONE = "(max-width: 767px), (max-height: 500px) and (pointer: coarse)";
 
 /** how wide the cover is (video.css): a phone, a tablet, a computer */
 const SIZES = "(max-width: 767px) calc(100vw - 32px), (max-width: 1360px) calc(100vw - 64px), 1296px";
