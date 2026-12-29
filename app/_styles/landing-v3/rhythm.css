@@ -17,9 +17,9 @@
   }
 }
 
-/* the customers → the use cases → the bottle */
+/* the use cases → the bottle. The customers before them bring their own air (marquee.css) */
 .lp-home .hs-uc {
-  padding: calc(var(--lp-air) - 90px) 0 calc(var(--lp-air) - 16px);
+  padding: 0 0 calc(var(--lp-air) - 16px);
 }
 /* the bottle → the reasons → the kitchen */
 .lp-home .hs-why--sky {
@@ -52,9 +52,6 @@ main.lp-home > .lp-bento--sky {
 }
 
 @media (max-width: 1024px) {
-  .lp-home .hs-uc {
-    padding-top: calc(var(--lp-air) - 57px);
-  }
   .lp-home .lp-bento--sky {
     --top: calc(var(--lp-air) - 16px - 0.081 * (100vw - 80px));
   }
@@ -64,7 +61,7 @@ main.lp-home > .lp-bento--sky {
 }
 @media (max-width: 767px) {
   .lp-home .hs-uc {
-    padding: calc(var(--lp-air) - 48px) 0 calc(var(--lp-air) - 24px);
+    padding-bottom: calc(var(--lp-air) - 24px);
   }
   .lp-home .hs-why--sky {
     --top: calc(var(--lp-air) - 29px);

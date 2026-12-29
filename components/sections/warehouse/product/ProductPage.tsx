@@ -121,7 +121,7 @@ export function ProductPage() {
   return (
     <Shell>
       <Tour />
-      <LpMarquee labelled later />
+      <LpMarquee labelled later between />
       <section className="pr-parts" aria-labelledby="pr-parts-title">
         <h2 id="pr-parts-title" className="lp-title-section">
           What comes with Pancake

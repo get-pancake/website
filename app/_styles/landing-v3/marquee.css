@@ -146,6 +146,24 @@
   }
 }
 
+/* Between two blocks of a page (LpMarquee's `between`): in the middle of them, with as much air seen over the line as
+   under the logos. The two blocks leave none of their own there. `--lp-logos-less` is for a block that does not end on
+   one line; 3 is what the box of the line has over its letters, 14 the same of the title that comes after */
+.lp-marquee--labelled.lp-marquee--between {
+  --lp-logos-air: clamp(72px, 8.75vw, 132px);
+  gap: var(--lp-space-4); /* 16 */
+  margin-block: calc(var(--lp-logos-air) - var(--lp-logos-less, 0px) - 3px) calc(var(--lp-logos-air) - 14px);
+  padding-block: 0;
+}
+@media (max-width: 767px) {
+  .lp-marquee--labelled.lp-marquee--between {
+    margin-bottom: calc(var(--lp-logos-air) - 7px); /* the title is smaller */
+  }
+}
+.lp-marquee--labelled.lp-marquee--between .lp-marquee__slot {
+  min-height: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lp-marquee__band { -webkit-mask-image: none; mask-image: none; }
   .lp-marquee__track { width: auto; }

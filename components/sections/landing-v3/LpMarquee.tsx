@@ -75,10 +75,16 @@ const LABEL = "Trusted by 390+ companies";
  *
  * `later` (/pricing and /product, 2026-12-23): the strip comes well below the first screen there, so
  * its logos wait until it gets near (LpMarqueePause takes `data-far` off), as a lazy picture does.
+ *
+ * `between` (the homepage, /product and the use case pages, 2026-12-28): the strip stands between two blocks, in the
+ * middle, with the same air over its line and under its logos (marquee.css). The two blocks leave none there.
  */
-export function LpMarquee({ labelled = false, later = false }: { labelled?: boolean; later?: boolean } = {}) {
+type Props = { labelled?: boolean; later?: boolean; between?: boolean };
+
+export function LpMarquee({ labelled = false, later = false, between = false }: Props = {}) {
+  const look = ["lp-marquee", labelled && "lp-marquee--labelled", between && "lp-marquee--between"].filter(Boolean).join(" ");
   return (
-    <section className={labelled ? "lp-marquee lp-marquee--labelled" : "lp-marquee"} aria-label="Customers" data-far={later ? "" : undefined}>
+    <section className={look} aria-label="Customers" data-far={later ? "" : undefined}>
       {labelled && <p className="lp-marquee__label">{LABEL}</p>}
       <div className="lp-marquee__slot">
         <div className="lp-marquee__band">
