@@ -105,11 +105,6 @@
   --left: min(var(--x) + 9px, 92.3cqw - 100%);
 }
 
-/* the customers, under the example */
-.lp.uc > .lp-marquee {
-  margin-top: 48px;
-}
-
 /* the line of stripes that goes from one thing to the next: the product page has it too */
 .lp .uc-pipe {
   background: linear-gradient(var(--uc-stripes));
