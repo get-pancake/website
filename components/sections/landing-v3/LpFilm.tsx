@@ -31,8 +31,8 @@ type Video = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
 /**
  * The film, in the scroll of the homepage: one card, its cover, and a play disc. A click anywhere on it plays it
  * there, with its sound and the browser's own controls. Nothing of it loads before that. When it ends, or when
- * the player of a phone is closed, the cover is back. Its files are on our own domain, like every other video of
- * the site: nobody else's player, name or cookies.
+ * the player of a phone is closed, the cover is back; closed halfway, it goes on from there the next time. Its
+ * files are on our own domain, like every other video of the site: nobody else's player, name or cookies.
  */
 export function LpFilm() {
   const video = useRef<Video>(null);
@@ -40,13 +40,15 @@ export function LpFilm() {
   const [playing, setPlaying] = useState(false);
   /** the film had the focus when it stopped: the cover takes it back */
   const refocus = useRef(false);
+  /** it was played on a phone, so on its whole screen */
+  const phone = useRef(false);
 
   const stop = useCallback(() => {
     const film = video.current!;
     refocus.current = document.activeElement === film;
     if (document.fullscreenElement === film) document.exitFullscreen().catch(() => {});
     film.pause();
-    film.currentTime = 0;
+    if (film.ended) film.currentTime = 0;
     setPlaying(false);
   }, []);
 
@@ -56,23 +58,30 @@ export function LpFilm() {
     cover.current!.focus({ preventScroll: true });
   }, [playing]);
 
-  // on an iPhone, to close the player is the only way back to the page
+  // on a phone, to close the player is to go back to the page. An iPhone has an event of its own for it
   useEffect(() => {
     const film = video.current!;
-    film.addEventListener("webkitendfullscreen", stop);
-    return () => film.removeEventListener("webkitendfullscreen", stop);
+    const closed = () => {
+      if (phone.current && document.fullscreenElement !== film) stop();
+    };
+    film.addEventListener("webkitendfullscreen", closed);
+    film.addEventListener("fullscreenchange", closed);
+    return () => {
+      film.removeEventListener("webkitendfullscreen", closed);
+      film.removeEventListener("fullscreenchange", closed);
+    };
   }, [stop]);
 
   const play = () => {
     const film = video.current!;
-    const phone = window.matchMedia(PHONE).matches;
+    phone.current = window.matchMedia(PHONE).matches;
     // a src wins over the <source>: set once, and kept for who plays it again
-    if (phone && !film.getAttribute("src")) film.src = FILM.small;
+    if (phone.current && !film.getAttribute("src")) film.src = FILM.small;
     // on the page before it is asked to play: Safari is strict about a hidden film
     flushSync(() => setPlaying(true));
     film.play().then(
       () => {
-        if (!phone) film.focus({ preventScroll: true });
+        if (!phone.current) film.focus({ preventScroll: true });
         else if (film.webkitEnterFullscreen) film.webkitEnterFullscreen();
         else film.requestFullscreen?.().catch(() => {});
       },
