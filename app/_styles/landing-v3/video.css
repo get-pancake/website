@@ -83,7 +83,7 @@
   position: absolute;
   z-index: 1;
 }
-.lp .lp-film__cover > img {
+.lp .lp-film__picture {
   border-radius: inherit;
   object-fit: cover;
 }
