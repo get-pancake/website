@@ -308,6 +308,15 @@ test('who to talk to, asked in any words, gets the people to talk to, on every p
       const one = answerTo(typed, asksOf(slug));
       assert.ok(one.is === 'who' || one === chat.asks[0], `${slug}: ${typed}: ${one.q}`);
     }
+  // a line that says more about whom gets the answer about them
+  for (const [slug, typed, to] of [
+    ['warm-contacts', 'who should I email about the event?', 'Find event guests who use us for free.'],
+    ['who-to-reach-out-to', 'which past users should I contact?', 'Find past users at new companies.'],
+    ['bigger-plans', 'which trials should I call?', 'Find trials that act like top customers.'],
+  ])
+    assert.equal(answerTo(typed, asksOf(slug)).q, to, typed);
+  assert.match(answerTo('who should I contact at Netflix about billing?', asksOf('churn-alerts')).say, /at Netflix is on your list/);
+  assert.ok(answerTo('draft an email to the new admin asking who to contact', asksOf('churn-alerts')).letters);
 });
 
 test('somebody on the list, by their company or their role: their message, or why they are on it', () => {

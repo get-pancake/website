@@ -775,7 +775,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
     prompt: "Before each call, tell me the account’s full story and the next step.",
     when: { line: "A big call is coming up", pic: { draw: "week", day: 1 } },
     find: { line: "What changed since the last one", many: 3, of: "changes in 214 calls and emails" },
-    act: { line: "Write the rundown and add next steps", where: "hubspot", place: "HubSpot", on: "Spotify", title: "Spotify’s budget is approved. Send the security pack", done: "2 tasks added" },
+    act: { line: "Write the brief and add next steps", where: "hubspot", place: "HubSpot", on: "Spotify", title: "Spotify’s budget is approved. Send the security pack", done: "2 tasks added" },
     chat: {
       own: "your own deals",
       ...talk(
