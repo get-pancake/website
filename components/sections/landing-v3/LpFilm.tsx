@@ -77,6 +77,8 @@ export function LpFilm() {
     phone.current = window.matchMedia(PHONE).matches;
     // a src wins over the <source>: set once, and kept for who plays it again
     if (phone.current && !film.getAttribute("src")) film.src = FILM.small;
+    // the cover stays until the first picture of the film is there
+    film.poster = cover.current!.querySelector("img")!.currentSrc;
     // on the page before it is asked to play: Safari is strict about a hidden film
     flushSync(() => setPlaying(true));
     film.play().then(
