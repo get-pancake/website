@@ -257,6 +257,8 @@ test('a typed line gets the nearest answer', () => {
     ['who-to-reach-out-to', 'who should I reach out to', 'who'],
     ['who-to-reach-out-to', 'who told us to call them later', 'Find everyone who said “call me later”.'],
     ['warm-contacts', 'which leads did we forget', 'Catch the leads nobody answered.'],
+    ['warm-contacts', 'route leads without an assignee', 'Give every lead an owner.'],
+    ['fresh-tam', 'update our list of target companies', 'Keep our target companies up to date.'],
     ['warm-contacts', 'who should I write to first', 'who'],
     ['fresh-tam', 'who can I call today', 'who'],
     ['fresh-tam', 'split accounts between reps', 'Give each rep their 20 best accounts.'],

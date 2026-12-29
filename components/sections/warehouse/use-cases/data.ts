@@ -334,7 +334,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
       {
         who: "RevOps",
         q: "Give every lead an owner.",
-        words: "owner owners crm nobody assign",
+        words: "owner owners crm nobody assign assignee unassigned route without flag",
         reads: ["hubspot"],
         say: "17 leads had no owner. Now they all have one.",
         tally: ["17", "leads with a new owner"],
@@ -396,7 +396,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
           {
             q: "Keep our target companies up to date.",
             short: "Update our target list",
-            words: "clean remove removed take out delete old closed bought sold dead stale stopped fitting add added tam fresh list changed",
+            words: "update clean remove removed take out delete old closed bought sold dead stale stopped fitting add added tam fresh list changed",
             reads: ["funding", "changes", "hubspot"],
             say: "26 changes in your target companies this week. Here are the latest:",
             rows: {
