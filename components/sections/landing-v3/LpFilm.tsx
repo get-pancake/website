@@ -30,10 +30,13 @@ type Video = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
 
 /** how the focus goes from the cover to the film and back: with a ring only if there was one. Left to itself, Safari
     draws one after a plain click */
-const handOver = (from: HTMLElement): FocusOptions & { focusVisible: boolean } => ({
-  preventScroll: true,
-  focusVisible: from.matches(":focus-visible"),
-});
+const handOver = (from: HTMLElement): FocusOptions & { focusVisible?: boolean } => {
+  try {
+    return { preventScroll: true, focusVisible: from.matches(":focus-visible") };
+  } catch {
+    return { preventScroll: true }; // a browser that does not know the word: Safari before 15.4
+  }
+};
 
 /**
  * The film, in the scroll of the homepage: one card, its cover, and a play disc. A click anywhere on it plays it
