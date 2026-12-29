@@ -259,6 +259,7 @@ test('a typed line gets the nearest answer', () => {
     ['warm-contacts', 'which leads did we forget', 'Catch the leads nobody answered.'],
     ['warm-contacts', 'route leads without an assignee', 'Give every lead an owner.'],
     ['fresh-tam', 'update our list of target companies', 'Keep our target companies up to date.'],
+    ['fresh-tam', 'update our accounts', 'Keep our target companies up to date.'],
     ['fresh-tam', 'update the owners of our accounts', 'Give each rep their 20 best accounts.'],
     ['warm-contacts', 'who should I write to first', 'who'],
     ['fresh-tam', 'who can I call today', 'who'],
@@ -304,6 +305,8 @@ test('who to talk to, asked in any words, gets the people to talk to, on every p
       'tell me who to email',
       'update me on who to contact this week',
       'who are the people to contact?',
+      'can you help me decide who to email?',
+      'who should I email to follow up?',
     ]) {
       const one = answerTo(typed, asksOf(slug));
       assert.ok(one.is === 'who' || one === chat.asks[0], `${slug}: ${typed}: ${one.q}`);
@@ -316,6 +319,7 @@ test('who to talk to, asked in any words, gets the people to talk to, on every p
   ])
     assert.equal(answerTo(typed, asksOf(slug)).q, to, typed);
   assert.match(answerTo('who should I contact at Netflix about billing?', asksOf('churn-alerts')).say, /at Netflix is on your list/);
+  assert.match(answerTo('who should I contact at Lovable for support?', asksOf('bigger-plans')).say, /at Lovable is on your list/);
   assert.ok(answerTo('draft an email to the new admin asking who to contact', asksOf('churn-alerts')).letters);
 });
 

@@ -259,9 +259,9 @@ const POLITE =
 
 const TALK = "(call|contact|talk|speak|meet|write|reach|email|message|start|thank|see)";
 /** a line that asks who to talk to, in any words: "who should I contact?", "tell me who to call first" */
-const WHO_TO = new RegExp(`^((tell|show|give|update) me (on )?|find |identify )?(who|whom|which( \\w+){1,3}?)( (should|can|could|do|must) (i|we)| (are|is) the \\w+ to| to) ${TALK}\\b`);
+const WHO_TO = new RegExp(`^(help me )?((tell|show|give|update) me (on )?|(find|identify|decide|choose|pick|know) )?(who|whom|which( \\w+){1,3}?)( (should|can|could|do|must) (i|we)| (are|is) the \\w+ to| to) ${TALK}\\b`);
 /** its words that say nothing about whom */
-const TALKING = new RegExp(`\\b(${TALK}|update|people|person)\\b`, "g");
+const TALKING = new RegExp(`\\b(${TALK}|update|follow|people|person)\\b`, "g");
 
 /** about Pancake itself. `first`: read before the page's own answers, whoever the line is about. "ours": before
     them too, and only when the line is not about their accounts. The others: when the page has nothing to say */

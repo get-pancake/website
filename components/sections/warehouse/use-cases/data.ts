@@ -396,7 +396,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
           {
             q: "Keep our target companies up to date.",
             short: "Update our target list",
-            words: "clean remove removed take out delete old closed bought sold dead stale stopped fitting add added tam fresh list changed",
+            words: "update clean remove removed take out delete old closed bought sold dead stale stopped fitting add added tam fresh list changed",
             reads: ["funding", "changes", "hubspot"],
             say: "26 changes in your target companies this week. Here are the latest:",
             rows: {
@@ -448,7 +448,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
           {
             q: "Give each rep their 20 best accounts.",
             short: "Give each rep 20 accounts",
-            words: "split share territory territories assign rep reps owner distribute best top",
+            words: "split share territory territories assign update rep reps owner distribute best top",
             reads: ["hubspot", "changes", "hiring"],
             say: "Each rep now has their 20 best accounts. Here is who to call first:",
             rows: {
