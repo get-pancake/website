@@ -21,7 +21,6 @@
   --rest: 96px; /* where the tabs stop: 16 under the bar */
   --row: 44px; /* the tabs */
   --round: var(--lp-r-2xlg);
-  --cols: var(--titles);
   --pause: 24px; /* from one card to the next */
   --tall: clamp(440px, min(100svh - 200px, 47.2vw), 620px);
   margin: 56px auto 0;
@@ -33,7 +32,8 @@
 .hs-job + .hs-job__at {
   margin-top: var(--pause);
 }
-/* the names, over the first card, and the tab of each card at the same place in the same columns */
+/* the names, over the first card, and the tab of each card at the same place in the same columns: like the
+   dividers of a binder, all as wide, and the open one is one piece with its card, without a line between them */
 .hs-tabs {
   height: var(--row);
   margin-bottom: calc(-1 * var(--row));
@@ -42,7 +42,7 @@
 .hs-job__tab {
   display: grid;
   gap: 4px;
-  grid-template-columns: var(--cols);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   height: var(--row);
   list-style: none;
   margin: 0;
@@ -61,7 +61,7 @@
   border-radius: var(--lp-r-m) var(--lp-r-m) 0 0;
   color: var(--lp-ink-90);
   display: flex;
-  font: 500 clamp(13px, 1.18vw, 15px) / 1 var(--lp-font-sans); /* the longest name holds on its line from 1024 up */
+  font: 500 clamp(13px, 1.1vw, 15px) / 1 var(--lp-font-sans); /* the longest name holds in its tab from 1180 up */
   height: 100%;
   isolation: isolate;
   justify-content: center;
@@ -90,10 +90,7 @@
 .hs-job__tab [data-word] {
   display: none;
 }
-@media (max-width: 1023px) {
-  .hs-jobs {
-    --cols: var(--words);
-  }
+@media (max-width: 1179px) {
   .lp .hs-tabs a,
   .hs-job__tab > span {
     font-size: 15px;
@@ -126,7 +123,6 @@
 .hs-job__card {
   background: var(--tone);
   border-radius: var(--round);
-  box-shadow: 0 -1px 0 var(--lp-ink-tr-10);
   color: var(--lp-text);
   display: grid;
   grid-template-columns: 37.5% minmax(0, 1fr);
@@ -170,9 +166,6 @@
   }
   .hs-job[data-past] .hs-job__tab {
     opacity: 0;
-  }
-  .hs-job[data-past] .hs-job__card {
-    box-shadow: none; /* one line at the edge, not one per card */
   }
 }
 /* iPhones and iPads: a pinned card goes on under the address bar, as the page does, when its list is a layer */

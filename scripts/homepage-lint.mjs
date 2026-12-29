@@ -181,10 +181,10 @@ const ALLOW = [
   // the billing block's column heading (lib/offer.ts SELF_SERVE)
   [OLD_OFFER, /^Per workspace \/ month$/g],
   // the use case pages (2026-12-16): an invite there is a user bringing teammates into the
-  // customer's product (a usage figure), or the customer's own ambassador program or workshop,
+  // customer's product (a usage figure), or somebody the customer invites to its own workshop,
   // never a step of a sequence; "Job changes" is the name of a source on the Market layer; and
   // three example accounts are hiring (a fact on each, not a threshold to search with)
-  [SEQUENCE, /\binvited \d+ (teammates|people)\b|\bteammates invited\b|^\d+ invited$|\b\d+ invites\b|^Invites$|\binvites? (them )?to (the|your) (ambassador )?program\b|\bbecomes a power user, and your agent invites them\b|^Invite the COO to the workshop$/gi],
+  [SEQUENCE, /\binvited \d+ (teammates|people)\b|\bteammates invited\b|^\d+ invited$|\b\d+ invites\b|^Invites$|\bbecomes a power user, and your agent invites them\b|^Invite the COO to the workshop$/gi],
   [BANNED.find(([, label]) => label === "fundraising/job-change/news signal")[0], /^Job changes$/g],
   // what the market data is made of, in a list (the product page, as in public/llms.txt)
   [BANNED.find(([, label]) => label === "fundraising/job-change/news signal")[0], /\bjob posts, funding, job changes and company news\b/gi],

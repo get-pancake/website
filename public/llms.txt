@@ -84,7 +84,7 @@ Pancake maintains a company's GTM data and lets its agents act on it. It is not 
 - [Never miss a lead](https://pancake.ai/use-cases/warm-contacts): the customer's agent catches everyone who likes a post, visits their site or starts a trial, and adds them to the CRM
 - [Find who is ready for a bigger plan](https://pancake.ai/use-cases/bigger-plans): when an account's usage doubles or it starts hiring, the customer's agent tells sales, with the plan to offer
 - [See churn before it happens](https://pancake.ai/use-cases/churn-alerts): the customer's agent spots accounts that use the product less or lose their champion, and warns the team before they cancel
-- [Identify your ambassadors](https://pancake.ai/use-cases/ambassadors): the customer's agent finds the most active users and asks them to recommend the product
+- [Get more referrals](https://pancake.ai/use-cases/ambassadors): the customer's agent finds the most active users and asks them to recommend the product
 - [See which accounts are heating up](https://pancake.ai/use-cases/hot-accounts): the customer's agent sees a new leader, fresh funding or a hiring wave at a target account, and tells the team in Slack who to call
 - [Keep your TAM fresh](https://pancake.ai/use-cases/fresh-tam): the customer's agent keeps the list of target companies up to date in the CRM: it adds the ones that fit, removes the others and tells the right rep what changed
 - [Upsell when the market says it is time](https://pancake.ai/use-cases/market-upsell): an account raises money, hires or gets a new leader, and its owner gets a reason to call

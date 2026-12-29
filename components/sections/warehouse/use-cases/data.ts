@@ -1344,10 +1344,10 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
     lede: "Your agent finds the people who use your product the most, and asks them to recommend you.",
     people: true,
     today: "Your biggest fans are already in your product, among thousands of users.",
-    prompt: "Find our biggest fans, and ask them to join our ambassador program.",
+    prompt: "Find our biggest fans, and ask them for a referral.",
     when: { line: "A user comes back almost every day", pic: { draw: "days", days: 27 } },
     find: { line: "The ones who use it the most", many: 16, of: "of 6,480 users" },
-    act: { line: "Ask them to become ambassadors", where: "lemlist", place: "lemlist", on: "Shopify", title: "Add Shopify’s Ops Lead to your ambassador program", done: "16 people added" },
+    act: { line: "Ask them for a referral", where: "lemlist", place: "lemlist", on: "Shopify", title: "Ask Shopify’s Ops Lead for a referral", done: "16 people added" },
     chat: {
       own: "your own users",
       ...talk(
@@ -1364,8 +1364,8 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
               { from: "posts", many: 16, text: "also posted about you" },
             ],
             found: [
-              { name: "Ops Lead", who: "Shopify", has: ["27 days", "In March", "1 post"], draft: "[You brought us 4 new companies|hubspot] this year, and [your post last week|posts] made our day. Thank you. Would you like to join our ambassador program?" },
-              { name: "Support Lead", who: "Replit", has: ["29 days", "In May", "2 posts"], draft: "You used the product [29 days out of 30|posthog], and [your two posts|posts] brought us 3 new companies. Would you like to join our ambassador program?" },
+              { name: "Ops Lead", who: "Shopify", has: ["27 days", "In March", "1 post"], draft: "[You brought us 4 new companies|hubspot] this year, and [your post last week|posts] made our day. Thank you. Is there another team we should talk to?" },
+              { name: "Support Lead", who: "Replit", has: ["29 days", "In May", "2 posts"], draft: "You used the product [29 days out of 30|posthog], and [your two posts|posts] brought us 3 new companies. Do you know another team that would like it?" },
               { name: "Growth Lead", who: "Dropbox", has: ["26 days", "In June", "1 post"], draft: "[Your post about us|posts] was a great read, and [you brought us 2 new companies|hubspot]. Thank you. Would you like to try our new features first?" },
             ],
           },
@@ -1389,16 +1389,16 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
               { when: "In June", text: "Invited 6 teammates", from: "posthog" },
               { when: "Last week", text: "Posted about you", from: "posts" },
             ],
-            steps: ["Thank them for the 6 teammates", "Invite them to the ambassador program", "Ask to see one workflow"],
+            steps: ["Thank them for the 6 teammates", "Ask who else we should talk to", "Ask to see one workflow"],
           },
         },
         ({ write }) => [
           {
-            q: "Turn our biggest fans into ambassadors.",
-            short: "Find our biggest fans",
+            q: "Tell me who to ask for a referral.",
+            short: "Who to ask for a referral",
             words: "users user bring brings brought companies refer referral referrals recommend fan ambassador ambassadors best",
             reads: ["posthog", "hubspot", "stripe"],
-            say: "16 of your 6,480 users are real fans. They already bring you $310k a year:",
+            say: "Ask your 16 biggest fans. They already bring you $310k a year:",
             rows: {
               kind: "brings",
               said: ["Brought 6 teammates and 4 customers.", "Brought 8 teammates and 3 customers.", "Brought 4 teammates and 2 customers."],
@@ -1452,7 +1452,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
       {
         who: "Marketing",
         q: "Find a speaker for every event.",
-        words: "support event events speaker speakers",
+        words: "support event events conference conferences speaker speakers",
         reads: ["posthog"],
         say: "3 events, and a speaker for each. The first one has built 21 workflows.",
         tally: ["3", "speakers found"],
