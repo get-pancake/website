@@ -307,6 +307,7 @@ test('who to talk to, asked in any words, gets the people to talk to, on every p
       'who are the people to contact?',
       'can you help me decide who to email?',
       'who should I email to follow up?',
+      'I need to know who to contact',
     ]) {
       const one = answerTo(typed, asksOf(slug));
       assert.ok(one.is === 'who' || one === chat.asks[0], `${slug}: ${typed}: ${one.q}`);
@@ -316,6 +317,7 @@ test('who to talk to, asked in any words, gets the people to talk to, on every p
     ['warm-contacts', 'who should I email about the event?', 'Find event guests who use us for free.'],
     ['who-to-reach-out-to', 'which past users should I contact?', 'Find past users at new companies.'],
     ['bigger-plans', 'which trials should I call?', 'Find trials that act like top customers.'],
+    ['account-story', 'who should I contact about follow-ups?', 'List every promise we made on calls.'],
   ])
     assert.equal(answerTo(typed, asksOf(slug)).q, to, typed);
   assert.match(answerTo('who should I contact at Netflix about billing?', asksOf('churn-alerts')).say, /at Netflix is on your list/);
