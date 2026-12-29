@@ -10,7 +10,7 @@
   width: var(--uc-wide);
 }
 .lp .uc-board {
-  padding-top: calc(var(--uc-gap) - 32px); /* the logos have some of it */
+  padding-top: 0; /* the customers before it bring the air (marquee.css) */
 }
 .lp :is(.uc-board, .uc-team) > h2 {
   margin-inline: auto;

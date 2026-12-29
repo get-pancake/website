@@ -13,7 +13,6 @@
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   margin-inline: auto;
   outline: none; /* the skip link's target */
-  padding-bottom: 88px;
   width: var(--uc-wide);
 }
 .lp :is(.pr-open, .pr-step) {
@@ -220,8 +219,11 @@
 /* ── what comes with it ── */
 .lp :is(.pr-parts, .pr-start) {
   margin-inline: auto;
-  padding-top: var(--uc-gap);
   width: var(--uc-wide);
+}
+/* the customers before the other one bring the air (marquee.css) */
+.lp .pr-start {
+  padding-top: var(--uc-gap);
 }
 /* ── what comes with it: six examples on the same quiet ground, each with its words under it. Nothing on
    that ground is in a box of its own, but the one thing that comes out ── */

@@ -53,7 +53,7 @@
   grid-template-columns: minmax(0, 1fr) 50%;
   margin-inline: auto;
   outline: none; /* the skip link's target */
-  padding: 8px 0 24px;
+  padding: 8px 0 0;
   width: var(--uc-wide);
 }
 .lp .uc-back {
@@ -274,7 +274,6 @@
   }
   .lp .uc-hero {
     display: block;
-    padding-bottom: 16px;
   }
   .lp :is(.uc-hero, .uc-top) h1 {
     font-size: clamp(36px, 10.6vw, 52px);
@@ -291,7 +290,7 @@
     margin-bottom: 24px;
   }
   .lp .uc-hero__pic {
-    margin: 16px 0 0;
+    margin-top: 16px;
   }
   .lp .uc-tiles {
     margin-top: 28px;

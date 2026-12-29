@@ -117,7 +117,7 @@ export default function Home() {
       {/* the warehouse as a small base that runs by itself, and right under it, on the same screen,
           the customers (scheme.css counts on the two being next to each other) */}
       <Base />
-      <LpMarquee labelled />
+      <LpMarquee labelled between />
       <UseCases all={USE_CASES_PATH} />
       {/* what we believe, on either side of a bottle's neck: a lot goes in, a drop comes out. The
           clouds answer it. It opens the sky */}
