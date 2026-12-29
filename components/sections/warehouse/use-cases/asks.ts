@@ -208,7 +208,7 @@ export function talk(
       short: before.short,
       words: `prepare prep call meeting rundown know reason ${before.words ?? ""}`,
       reads: Array.from(new Set(before.facts.map(({ from }) => from))),
-      say: before.say ?? `Every ${before.of} gets a rundown. The next one, ${before.day}:`,
+      say: before.say ?? `I’ll brief you before each ${before.of}. Your next one is ${before.day}:`,
       about: before.say ? { who: found[0].who } : { name: found[0].name, who: found[0].who },
       facts: before.facts,
       last: { in: "hubspot", text: `I added your next step: ${lower(before.steps[0])}` },
@@ -426,7 +426,7 @@ export function answerTo(text: string, asks: readonly Ask[], order?: string): As
   };
   const letters = write.letters!;
   if (wants && at(letters.found) >= 0) return as({ ...write, letters: { ...letters, at: at(letters.found) } });
-  if (at([before.about!]) >= 0 && /\b(why|prepare|prep|call|meeting|catch)\b/.test(said)) return before;
+  if (at([before.about!]) >= 0 && /\b(why|brief|prepare|prep|call|meeting|catch)\b/.test(said)) return before;
   for (const { cross, found = [] } of [who, ...asks]) {
     const n = at(found);
     if (n < 0) continue;

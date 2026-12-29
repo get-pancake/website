@@ -1102,7 +1102,7 @@
   width: 16%;
 }
 .lp .uc-rows[data-kind="ready"] thead th:nth-child(2) {
-  width: 34%;
+  width: 33%;
 }
 .lp .uc-rows[data-kind="ready"] thead th:nth-child(3) {
   width: 24%;
@@ -1162,7 +1162,7 @@
   width: 29%;
 }
 .lp .uc-rows[data-kind="brings"] thead th:nth-child(4) {
-  width: 27%;
+  width: 28%;
 }
 /* the same rows in words: only a phone shows them */
 .lp .uc-told {

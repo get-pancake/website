@@ -109,7 +109,7 @@ const PLACES = [
 const MOVES: readonly (readonly [who: Company, line: string, joins: boolean])[] = [
   ["Lovable", "Raised a Series C", true],
   ["Dropbox", "Became a customer", false],
-  ["Vercel", "Opened a sales team", true],
+  ["Vercel", "Built a sales team", true],
   ["Netflix", "Grew past 10,000 people", false],
 ];
 /** where the work lands */

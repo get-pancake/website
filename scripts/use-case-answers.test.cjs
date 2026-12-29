@@ -247,7 +247,7 @@ test('an answer says where each of its facts comes from', () => {
 test('a typed line gets the nearest answer', () => {
   const near = [
     ['churn-alerts', 'who might leave', 'who'],
-    ['churn-alerts', 'why do customers churn?', 'Detect what customers do before they cancel.'],
+    ['churn-alerts', 'why do customers churn?', 'Detect the first signs of churn.'],
     ['churn-alerts', 'where did our champions go', 'Find every champion who just left.'],
     ['churn-alerts', 'which big account renews soon', 'Warn me when a customer may leave.'],
     ['fresh-tam', 'remove the companies that closed', 'Keep our target companies up to date.'],
@@ -281,7 +281,7 @@ test('a typed line gets the nearest answer', () => {
     ['bigger-plans', 'who is still on a small plan', 'Flag who is ready for a bigger plan.'],
     ['bigger-plans', 'draft an email to the biggest one', 'write'],
     ['churn-alerts', 'what do I say to someone who wants to cancel', 'write'],
-    ['churn-alerts', 'why did we lose that one', 'Detect what customers do before they cancel.'],
+    ['churn-alerts', 'why did we lose that one', 'Detect the first signs of churn.'],
   ];
   for (const [slug, typed, to] of near) {
     const one = answerTo(typed, asksOf(slug));
