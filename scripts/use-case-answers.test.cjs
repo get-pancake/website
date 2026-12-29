@@ -281,6 +281,8 @@ test('a typed line gets the nearest answer', () => {
     ['ambassadors', 'who should i ask to speak at our event?', 'Find a speaker for every event.'],
     ['ambassadors', 'ask our customers to post a video', 'Rank posts about us by the trials they bring.'],
     ['ambassadors', 'who should i ask first?', 'Tell me who to ask for a referral.'],
+    ['ambassadors', 'who else should i ask?', 'Tell me who to ask for a referral.'],
+    ['ambassadors', 'who can speak at our conference?', 'Find a speaker for every event.'],
     ['warm-contacts', 'who signed up this month', 'who'],
     ['market-upsell', 'who has a new vp', 'Tell me when to upsell a customer.'],
     ['missing-roles', 'my champion went quiet', 'Compare the deals we won and lost.'],

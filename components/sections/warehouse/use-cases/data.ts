@@ -1452,7 +1452,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
       {
         who: "Marketing",
         q: "Find a speaker for every event.",
-        words: "support event events speaker speakers",
+        words: "support event events conference conferences speaker speakers",
         reads: ["posthog"],
         say: "3 events, and a speaker for each. The first one has built 21 workflows.",
         tally: ["3", "speakers found"],

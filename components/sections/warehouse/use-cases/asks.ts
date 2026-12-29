@@ -454,7 +454,8 @@ export function answerTo(text: string, asks: readonly Ask[], order?: string): As
     const known = new Set(wordsOf(`${ask.q} ${ask.words ?? ""}`));
     const hits = typed.filter((word) => known.has(word));
     // "who to ask for a referral" is not about who asked for a demo
-    if (hits.length === 1 && hits[0] === "ask" && typed.length > 1 && !wordsOf(ask.words ?? "").includes("ask")) return 0;
+    const more = typed.some((word) => word !== "ask" && word !== "else");
+    if (hits.length === 1 && hits[0] === "ask" && more && !wordsOf(ask.words ?? "").includes("ask")) return 0;
     const many = hits.length;
     if (ask === list && whoTo) return many + 0.5;
     return many && ask === who && /^who\b/.test(said) ? many + 0.5 : many; // "who might leave?"
