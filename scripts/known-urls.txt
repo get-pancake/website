@@ -330,3 +330,4 @@
 
 # The event vote page, retired 2026-12-26
 /record
+/cargo-vs-pancake

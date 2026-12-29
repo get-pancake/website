@@ -25,6 +25,7 @@ export type CompareEntry = {
 
 export const COMPARISONS: readonly CompareEntry[] = [
   { slug: "clay-vs-pancake", competitor: "Clay", group: "Data and platforms" },
+  { slug: "cargo-vs-pancake", competitor: "Cargo", group: "Data and platforms" },
   { slug: "apollo-vs-pancake", competitor: "Apollo", group: "Data and platforms" },
   { slug: "zoominfo-vs-pancake", competitor: "ZoomInfo", group: "Data and platforms" },
   { slug: "origami-vs-pancake", competitor: "Origami", group: "Research and signals" },
