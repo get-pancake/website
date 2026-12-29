@@ -8,7 +8,7 @@ import type { SourceId } from "./Source";
  * A title is what the team gets, in plain words, and a `line` says how: who it is about, what your agent does, what
  * comes of it. Somebody who reads both once can tell the use case to a colleague: a job that every team has, never a
  * special case. The order is what brings new deals first (who to reach out to, then never miss a lead), then upsell,
- * churn and ambassadors. It is the same everywhere.
+ * churn and referrals. It is the same everywhere.
  *
  * `word` is the tab on a phone, where a title has no room. `line` is at most 82 characters: two lines on a phone.
  * `reads` is what the agent goes and crosses for the job, three of them: tools and news by their own names, the ones of
@@ -57,8 +57,8 @@ export const USE_CASES: readonly (Job & { word: string })[] = [
   {
     id: "ambassadors",
     page: "ambassadors",
-    title: "Identify your ambassadors",
-    word: "Ambassadors",
+    title: "Get more referrals",
+    word: "Referrals",
     line: "Your agent finds your most active users, and asks them to recommend you.",
     reads: ["posthog", "stripe", "posts"],
     label: "Your agent finds a very active user in the crowd, who goes up on a podium with a megaphone and talks about you.",

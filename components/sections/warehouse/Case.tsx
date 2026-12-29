@@ -225,7 +225,7 @@ const TAGS: Record<string, ReactNode> = {
   ambassadors: (
     <>
       <Name id="fan-users">Your users</Name>
-      <Name id="fan-stage">Your ambassador program</Name>
+      <Name id="fan-stage">Your biggest fans</Name>
       <Says id="fan-agent">
         <More>A real fan. </More>Asking them to recommend you
       </Says>

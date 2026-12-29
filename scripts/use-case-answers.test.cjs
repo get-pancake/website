@@ -274,7 +274,7 @@ test('a typed line gets the nearest answer', () => {
     ['bigger-plans', 'write the offers', 'write'],
     ['missing-roles', 'who can do an introduction', 'Get an intro to every decision maker.'],
     ['ambassadors', 'who is my biggest fan', 'who'],
-    ['ambassadors', 'which users bring companies', 'Turn our biggest fans into ambassadors.'],
+    ['ambassadors', 'which users bring companies', 'Tell me who to ask for a referral.'],
     ['ambassadors', 'ask them for a g2 review', 'Find a reference for every open deal.'],
     ['warm-contacts', 'who signed up this month', 'who'],
     ['market-upsell', 'who has a new vp', 'Tell me when to upsell a customer.'],

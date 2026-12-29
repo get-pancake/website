@@ -1,6 +1,6 @@
-// Identify your ambassadors. Your users are in front. Your agent finds the one who uses your
+// Get more referrals. Your users are in front. Your agent finds the one who uses your
 // product the most, and that one goes up and gets the megaphone. Somebody new comes to the free
-// place each time. Three ambassadors, then the next round starts.
+// place each time. Three fans, then the next round starts.
 
 import { C } from "@/components/sections/landing-v3/kitchen/palette.js";
 import * as G from "@/components/sections/landing-v3/kitchen/geo.js";
