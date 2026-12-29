@@ -78,7 +78,7 @@ Pancake maintains a company's GTM data and lets its agents act on it. It is not 
 
 - [Homepage](https://pancake.ai/): what Pancake is, how it works, use cases and pricing
 - [Product](https://pancake.ai/product): what goes into the warehouse, what an agent reads and does with it, what comes with Pancake and how to start
-- [Build vs. buy](https://pancake.ai/compare): Pancake beside one connector per tool and a database of your own, the questions teams ask before they choose, and the comparisons with GTM tools (Clay, Apollo, ZoomInfo, Origami, Unify, Octave, Instantly, Lemlist, HeyReach, Smartlead)
+- [Build vs. buy](https://pancake.ai/compare): Pancake beside one connector per tool and a database of your own, the questions teams ask before they choose, and the comparisons with GTM tools (Clay, Cargo, Apollo, ZoomInfo, Origami, Unify, Octave, Instantly, Lemlist, HeyReach, Smartlead)
 - [Use cases](https://pancake.ai/use-cases): ten jobs to hand to your agent, for sales-led, product-led and account-based teams
 - [Identify who to reach out to](https://pancake.ai/use-cases/who-to-reach-out-to): out of everyone the team knows or could sell to, the customer's agent finds the few people to contact now, says why, and adds them to the CRM
 - [Never miss a lead](https://pancake.ai/use-cases/warm-contacts): the customer's agent catches everyone who likes a post, visits their site or starts a trial, and adds them to the CRM
@@ -109,6 +109,7 @@ Pancake maintains a company's GTM data and lets its agents act on it. It is not 
 - [Unify and Pancake](https://pancake.ai/unify-vs-pancake): Unify helps reps find prospects and write sequences. Pancake connects all your tools, so your agent also sees the deal to reopen and the customer to call.
 - [Octave and Pancake](https://pancake.ai/octave-vs-pancake): Octave models what you sell, who buys it and why you win. Pancake connects your tools, so your agent knows which account to pitch today.
 - [Clay and Pancake](https://pancake.ai/clay-vs-pancake): Clay Audiences combines a CRM or an existing data warehouse with enrichment, so a team can build segments and workflows. Pancake is the warehouse itself: it connects product, billing, call and event tools directly, matches the records and lets AI agents ask who to talk to.
+- [Cargo and Pancake](https://pancake.ai/cargo-vs-pancake): Cargo is GTM infrastructure for coding agents, which write GTM workflows as code that Cargo runs. Pancake is the revenue data warehouse for AI agents: a maintained GTM warehouse with market data, a GTM Brain and API and MCP access.
 - [Apollo and Pancake](https://pancake.ai/apollo-vs-pancake): Apollo finds new people to contact and runs the sequences. Pancake connects your own tools, so your agent starts with the people who already know you.
 - [ZoomInfo and Pancake](https://pancake.ai/zoominfo-vs-pancake): ZoomInfo sells data on companies and people, and a workspace to use it. Pancake connects your own tools, so your agent knows which company to call, and why.
 - [Instantly and Pancake](https://pancake.ai/instantly-vs-pancake): Instantly sends cold email at scale. Pancake connects your tools, so your agent tells you who is worth an email, why, and who to leave out.

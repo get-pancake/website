@@ -119,8 +119,13 @@ const STATIC_PAGES: { path: string; updated: string; priority: number }[] = [
   { path: CONNECT_PATHS.chatgpt, updated: AGENT_PAGES_CHANGED, priority: 0.7 },
   { path: CONNECT_PATHS.codex, updated: AGENT_PAGES_CHANGED, priority: 0.7 },
   // the hub, then the page of each tool
-  { path: COMPARE_PATH, updated: "2026-12-28", priority: 0.7 },
-  ...COMPARISONS.map((c) => ({ path: comparePath(c), updated: COMPARISONS_CHANGED, priority: 0.8 })),
+  { path: COMPARE_PATH, updated: "2026-12-29", priority: 0.7 },
+  ...COMPARISONS.map((c) => ({
+    path: comparePath(c),
+    // 2026-12-29: Cargo and Pancake, a new page
+    updated: c.slug === "cargo-vs-pancake" ? "2026-12-29" : COMPARISONS_CHANGED,
+    priority: 0.8,
+  })),
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

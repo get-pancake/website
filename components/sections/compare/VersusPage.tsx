@@ -71,6 +71,12 @@ export type VersusConfig = {
   faq: readonly CompareQuestion[];
   /** the tool's own pages, where its facts are from */
   sources: readonly { href: string; label: string }[];
+  /** the day this tool's own pages were read, when it is not FACTS_REVIEWED */
+  reviewed?: string;
+  /** JSON-LD dateModified, when the page is newer than MODIFIED */
+  modified?: string;
+  /** related articles, linked under the questions */
+  related?: readonly { href: string; label: string }[];
 };
 
 /** Status-bar zone matches the landing cream (the Dynamic Island fix every main.lp page carries). */
@@ -87,7 +93,8 @@ export const versusMetadata = ({ slug, title, description }: VersusConfig): Meta
 const GROUNDS = ["yellow", "pink", "blue"] as const;
 
 export function VersusPage({ config }: { config: VersusConfig }) {
-  const { slug, competitor, product = competitor, h1, lede, question, reasons, rows, faq, sources } = config;
+  const { slug, competitor, product = competitor, h1, lede, question, reasons, rows, faq, sources, related } = config;
+  const reviewed = config.reviewed ?? FACTS_REVIEWED;
   const entry = compareEntry(slug);
   // the pages are static, so this fails the build
   if (entry?.competitor !== competitor) throw new Error(`/${slug}: add "${competitor}" to components/sections/compare/compare-data.ts, so /compare lists it.`);
@@ -131,8 +138,13 @@ export function VersusPage({ config }: { config: VersusConfig }) {
             More comparisons:{" "}
             <Links to={[...compareSiblings(slug).map((c) => ({ href: comparePath(c), label: compareName(c) })), { href: COMPARE_PATH, label: COMPARE_HUB.name }]} />
           </p>
+          {related?.length ? (
+            <p>
+              Related reading: <Links to={related} />
+            </p>
+          ) : null}
           <p>
-            Sources: <Links to={sources} />. Reviewed {FACTS_REVIEWED.replaceAll(" ", "\u00a0")}.
+            Sources: <Links to={sources} />. Reviewed {reviewed.replaceAll(" ", "\u00a0")}.
           </p>
         </div>
       </CompareFaq>
@@ -201,7 +213,7 @@ function Links({ to }: { to: readonly { href: string; label: string }[] }) {
 
 /** One @graph: WebPage + BreadcrumbList (Pancake > Build vs. buy > this page) + FAQPage. Organization and
     WebSite come from the root layout; the WebSite reference keeps name + url for parsers that don't resolve @id. */
-function jsonLd({ slug, competitor, description, faq }: VersusConfig, name: string) {
+function jsonLd({ slug, competitor, description, faq, modified }: VersusConfig, name: string) {
   const url = `${SITE_ORIGIN}/${slug}`;
   return {
     "@context": "https://schema.org",
@@ -213,7 +225,7 @@ function jsonLd({ slug, competitor, description, faq }: VersusConfig, name: stri
         url,
         description,
         inLanguage: "en-US",
-        dateModified: MODIFIED,
+        dateModified: modified ?? MODIFIED,
         isPartOf: { "@type": "WebSite", "@id": `${SITE_ORIGIN}/#website`, name: "Pancake", url: SITE_ORIGIN },
         breadcrumb: { "@id": `${url}#breadcrumb` },
         author: { "@type": "Person", name: "François de Fitte" },
