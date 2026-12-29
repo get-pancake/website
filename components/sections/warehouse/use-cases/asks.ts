@@ -257,12 +257,16 @@ const OURS =
 const POLITE =
   /^((please|hey|hi|ok|okay|and|now|so) )*((can|could|would|will) you (please |also )?|(i want|i need|i would like|i d like)( you)? to |help me |let s )?((tell|show|give) me (?=(who|which|what|how|where|when|why)\b))?/;
 
+/** who to talk to, in any words: "who should I contact?", "tell me who to call first" */
+const WHO_TO =
+  /\b(who|whom|which \w+)( (should|can|could|do|must) (i|we)| (are|is) the \w+ to| to) (call|contact|talk|speak|meet|write|reach|email|message|start|thank|see)\b/;
+
 /** about Pancake itself. `first`: read before the page's own answers, whoever the line is about. "ours": before
     them too, and only when the line is not about their accounts. The others: when the page has nothing to say */
 const ABOUT: readonly { first?: true | "ours"; when: RegExp; answer: Answer }[] = [
   {
     first: true,
-    when: /\b(call|contact) me\b|\b(someone|somebody|anyone) (from|on|at) your\b|\b(call|talk|speak|chat|meeting) with (you|sales|a human|a person)\b|\b(talk|speak) to (you|sales|a human|a person|someone$)/,
+    when: /\b(call|contact) me\b|\b(someone|somebody|anyone) (from|on|at) your\b|\b(call|talk|speak|chat|meeting) with (you|sales|a human|a person)\b|\b(talk|speak) to (you|sales|a human|a person|someone$)|\bwho (do|can|should|could) (i|we) (call|contact|talk|speak|reach|write|email|message)\b.*\b(pancake|support|billing)\b/,
     answer: DEMO,
   },
   { first: "ours", when: /\bdemo\b|\bon (our|my)( own)? (data|numbers|accounts|customers|crm|tools|stack)\b|\b(can|could) (i|we) (try|test|see) (it|this|pancake)\b/, answer: DEMO },
@@ -415,9 +419,13 @@ export function answerTo(text: string, asks: readonly Ask[], order?: string): As
 
   // what any page can be told
   const [who, write, before] = (["who", "write", "before"] as const).map((kind) => asks.find(({ is }) => is === kind)!);
+  const whoTo = WHO_TO.test(said);
+  // on the page about it, that is the first job
+  const list = WHO_TO.test(plain(asks[0].q)) ? asks[0] : who;
   const wants =
     /\b(what|how) (do|should|can) (i|we) (say|write|send|reply|answer)\b/.test(said) ||
-    (!/^(who|which|what|where|when|why|how|is|are)\b/.test(said) &&
+    (!whoTo &&
+      !/^(who|which|what|where|when|why|how|is|are)\b/.test(said) &&
       /\b(draft|write|message|messages|email|note|reply|text|intro|offer|offers|send|thank|schedule|campaign|campaigns|sequence|ask (them|him|her))\b/.test(said));
   const at = (list: readonly { name?: string; who: Company }[]) => {
     const company = list.findIndex((one) => named(one.who));
@@ -443,6 +451,7 @@ export function answerTo(text: string, asks: readonly Ask[], order?: string): As
     if ((ask === write && !wants) || (ask === who && wants)) return 0;
     const known = new Set(wordsOf(`${ask.q} ${ask.words ?? ""}`));
     const many = typed.filter((word) => known.has(word)).length;
+    if (ask === list && whoTo) return Math.max(many, 1) + 0.5;
     return many && ask === who && /^who\b/.test(said) ? many + 0.5 : many; // "who might leave?"
   };
   const best = asks.map((ask) => [score(ask), ask] as const).sort((a, b) => b[0] - a[0])[0];

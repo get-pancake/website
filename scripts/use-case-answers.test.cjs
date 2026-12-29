@@ -254,11 +254,12 @@ test('a typed line gets the nearest answer', () => {
     ['hot-accounts', 'which accounts raised money', 'Show me which accounts are heating up.'],
     ['warm-contacts', 'who came to our last meetup', 'Find event guests who use us for free.'],
     ['who-to-reach-out-to', 'which champions moved', 'Find past users at new companies.'],
-    ['who-to-reach-out-to', 'who should I reach out to', 'who'],
+    ['who-to-reach-out-to', 'who should I reach out to', 'Tell me who to contact today, and why.'],
     ['who-to-reach-out-to', 'who told us to call them later', 'Find everyone who said “call me later”.'],
     ['warm-contacts', 'which leads did we forget', 'Catch the leads nobody answered.'],
     ['warm-contacts', 'route leads without an assignee', 'Give every lead an owner.'],
     ['fresh-tam', 'update our list of target companies', 'Keep our target companies up to date.'],
+    ['fresh-tam', 'update the owners of our accounts', 'Give each rep their 20 best accounts.'],
     ['warm-contacts', 'who should I write to first', 'who'],
     ['fresh-tam', 'who can I call today', 'who'],
     ['fresh-tam', 'split accounts between reps', 'Give each rep their 20 best accounts.'],
@@ -290,6 +291,23 @@ test('a typed line gets the nearest answer', () => {
     assert.ok(one.is === to || one.q === to, `${slug}: ${typed}: ${one.q}`);
   }
   assert.equal(answerTo('what are the next steps', asksOf('churn-alerts')).steps.length, 3);
+});
+
+test('who to talk to, asked in any words, gets the people to talk to, on every page', () => {
+  for (const { slug, chat } of USE_CASE_PAGES)
+    for (const typed of [
+      'who should I call this week?',
+      'who should I contact this week?',
+      'who should I talk to first?',
+      'who do I reach out to first?',
+      'tell me who to call first',
+      'tell me who to email',
+      'update me on who to contact this week',
+      'who are the people to contact?',
+    ]) {
+      const one = answerTo(typed, asksOf(slug));
+      assert.ok(one.is === 'who' || one === chat.asks[0], `${slug}: ${typed}: ${one.q}`);
+    }
 });
 
 test('somebody on the list, by their company or their role: their message, or why they are on it', () => {
@@ -332,7 +350,7 @@ test('about Pancake: the price is the one of the plans, and it says that it is a
   // whatever the first word: some of them also start a line about their accounts
   for (const [says, lines] of [
     [/per credit/, ['show me the pricing', 'which plan is the cheapest', 'compare your plans', 'how much would it cost us', 'is there a free plan', 'how much for 10 people', 'how are you priced', 'price for a team of eight', 'how does pricing work']],
-    [/minutes with/, ['show me a demo', 'book a demo', 'how long is the demo', 'can someone from your team call me', 'can you show it on our own numbers']],
+    [/minutes with/, ['who do I contact for support', 'who can I talk to at Pancake', 'show me a demo', 'book a demo', 'how long is the demo', 'can someone from your team call me', 'can you show it on our own numbers']],
     [/^HubSpot, Salesforce/, ['show me your integrations', 'list integrations', 'which tools can I connect', 'show me how to connect HubSpot', 'show me how it works with Salesforce', 'does it work with our CRM']],
     [/^Claude, ChatGPT/, ['which AI assistants can read it', 'how does it work with Claude']],
     [/privacy page/, ['who can see the contacts we upload', 'how is my data protected']],

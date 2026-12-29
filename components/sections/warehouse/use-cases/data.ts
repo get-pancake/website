@@ -357,7 +357,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
         {
           who: {
             q: "Who should I call this week?",
-            words: "change changed news tam list target update fresh raised money funding hired hiring opened talk meet start priority",
+            words: "change changed news tam list target fresh raised money funding hired hiring opened contact talk meet start priority",
             many: 4212,
             what: "companies",
             so: "to call",
@@ -396,7 +396,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
           {
             q: "Keep our target companies up to date.",
             short: "Update our target list",
-            words: "update clean remove removed take out delete old closed bought sold dead stale stopped fitting add added tam fresh list changed",
+            words: "clean remove removed take out delete old closed bought sold dead stale stopped fitting add added tam fresh list changed",
             reads: ["funding", "changes", "hubspot"],
             say: "26 changes in your target companies this week. Here are the latest:",
             rows: {
