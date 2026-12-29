@@ -28,6 +28,13 @@ const NOSCRIPT = "<style>.lp-film__cover{display:none!important}.lp-film__video{
 /** the player of an iPhone */
 type Video = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
 
+/** how the focus goes from the cover to the film and back: with a ring only if there was one. Left to itself, Safari
+    draws one after a plain click */
+const handOver = (from: HTMLElement): FocusOptions & { focusVisible: boolean } => ({
+  preventScroll: true,
+  focusVisible: from.matches(":focus-visible"),
+});
+
 /**
  * The film, in the scroll of the homepage: one card, its cover, and a play disc. A click anywhere on it plays it
  * there, with its sound and the browser's own controls. Nothing of it loads before that. When it ends, or when
@@ -37,15 +44,16 @@ type Video = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
 export function LpFilm() {
   const video = useRef<Video>(null);
   const cover = useRef<HTMLButtonElement>(null);
+  const picture = useRef<HTMLImageElement>(null);
   const [playing, setPlaying] = useState(false);
   /** the film had the focus when it stopped: the cover takes it back */
-  const refocus = useRef(false);
+  const refocus = useRef<FocusOptions | null>(null);
   /** it was played on a phone, so on its whole screen */
   const phone = useRef(false);
 
   const stop = useCallback(() => {
     const film = video.current!;
-    refocus.current = document.activeElement === film;
+    refocus.current = document.activeElement === film ? handOver(film) : null;
     if (document.fullscreenElement === film) document.exitFullscreen().catch(() => {});
     film.pause();
     if (film.ended) film.currentTime = 0;
@@ -54,8 +62,8 @@ export function LpFilm() {
 
   useEffect(() => {
     if (playing || !refocus.current) return;
-    refocus.current = false;
-    cover.current!.focus({ preventScroll: true });
+    cover.current!.focus(refocus.current);
+    refocus.current = null;
   }, [playing]);
 
   // on a phone, to close the player is to go back to the page. An iPhone has an event of its own for it
@@ -74,16 +82,17 @@ export function LpFilm() {
 
   const play = () => {
     const film = video.current!;
+    const focus = handOver(cover.current!);
     phone.current = window.matchMedia(PHONE).matches;
     // a src wins over the <source>: set once, and kept for who plays it again
     if (phone.current && !film.getAttribute("src")) film.src = FILM.small;
-    // the cover stays until the first picture of the film is there
-    film.poster = cover.current!.querySelector("img")!.currentSrc;
+    // the cover stays until the film has a picture: Safari shows what is under it, Chrome would draw a grey panel
+    film.poster = picture.current!.currentSrc;
     // on the page before it is asked to play: Safari is strict about a hidden film
     flushSync(() => setPlaying(true));
     film.play().then(
       () => {
-        if (!phone.current) film.focus({ preventScroll: true });
+        if (!phone.current) film.focus(focus);
         else if (film.webkitEnterFullscreen) film.webkitEnterFullscreen();
         else film.requestFullscreen?.().catch(() => {});
       },
@@ -95,9 +104,9 @@ export function LpFilm() {
   return (
     <section className="lp-film" aria-label={FILM.label}>
       <div className="lp-film__card">
+        <Image ref={picture} className="lp-film__picture" src={FILM.cover} alt="" fill sizes={SIZES} quality={90} />
         {playing ? null : (
           <button ref={cover} type="button" className="lp-film__cover" aria-label="Play the film" onClick={play}>
-            <Image src={FILM.cover} alt="" fill sizes={SIZES} quality={90} />
             <span className="lp-film__play" aria-hidden="true">
               <svg viewBox="0 0 12 12" focusable="false">
                 <path d="M3.4 1.6v8.8L10.6 6z" />
