@@ -60,6 +60,7 @@ const FILES = [
   "components/sections/landing-v3/LpSteps.tsx",
   "components/sections/landing-v3/lp-step-data.ts",
   "components/sections/landing-v3/LpBanner.tsx",
+  "components/sections/landing-v3/LpFilm.tsx",
   "components/sections/landing-v3/LpInfra.tsx",
   // the infra-first page (2026-10-21)
   "components/sections/landing-v3/LpSetupLine.tsx",

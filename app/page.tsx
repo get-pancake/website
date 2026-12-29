@@ -4,6 +4,7 @@ import { LpAnimFreeze } from "@/components/sections/landing-v3/LpAnimFreeze";
 import { LpBanner } from "@/components/sections/landing-v3/LpBanner";
 import { LpBento } from "@/components/sections/landing-v3/LpBento";
 import { LpCta } from "@/components/sections/landing-v3/LpCta";
+import { LpFilm } from "@/components/sections/landing-v3/LpFilm";
 import { LpFitVars } from "@/components/sections/landing-v3/LpFitVars";
 import { LpFooter } from "@/components/sections/landing-v3/LpFooter";
 import { LpFxLink } from "@/components/sections/landing-v3/LpFxButton";
@@ -92,7 +93,7 @@ const softwareApplicationJsonLd = {
 };
 
 // The warehouse homepage (2026-12-16): one picture of what Pancake does (the data comes in, is put
-// together in layers, and feeds your agents, your CRM and your apps), five use cases on cards that go
+// together in layers, and feeds your agents, your CRM and your apps), a film, five use cases on cards that go
 // over one another, the bottle (what we believe), the five reasons to have a warehouse, then the
 // kitchen, what customers say and the offer.
 // Static: no searchParams prop. Off this page, their files kept: the window under the hero
@@ -118,6 +119,8 @@ export default function Home() {
           the customers (scheme.css counts on the two being next to each other) */}
       <Base />
       <LpMarquee labelled between />
+      {/* the film: the whole story in one minute, before the use cases one by one */}
+      <LpFilm />
       <UseCases all={USE_CASES_PATH} />
       {/* what we believe, on either side of a bottle's neck: a lot goes in, a drop comes out. The
           clouds answer it. It opens the sky */}

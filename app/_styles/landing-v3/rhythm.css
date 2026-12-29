@@ -17,7 +17,7 @@
   }
 }
 
-/* the use cases → the bottle. The customers before them bring their own air (marquee.css) */
+/* the use cases → the bottle. The customers and the film before them bring their own air (marquee.css, video.css) */
 .lp-home .hs-uc {
   padding: 0 0 calc(var(--lp-air) - 16px);
 }
