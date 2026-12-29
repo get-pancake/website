@@ -28,7 +28,7 @@ const OFFER_CHANGED = "2026-12-17";
 const PRODUCT_CHANGED = "2026-12-23";
 
 /** The use cases (warehouse/use-cases/data.ts): move it when their words change. */
-const USE_CASES_CHANGED = "2026-12-23";
+const USE_CASES_CHANGED = "2026-12-28";
 
 /** The pages about AI assistants, and Build vs. buy: rewritten around the warehouse. */
 const AGENT_PAGES_CHANGED = "2026-12-21";
@@ -94,6 +94,9 @@ function newestPostDate(): Date {
  * /careers took new words.
  *
  * 2026-12-28: 11x and Alta left /compare and the sitemap (lib/retired-pages.mjs).
+ *
+ * 2026-12-28: the use case about who to reach out to is new and comes first, and the first request of every use
+ * case page is one short sentence (USE_CASES_CHANGED).
  */
 const STATIC_PAGES: { path: string; updated: string; priority: number }[] = [
   { path: "", updated: USE_CASES_CHANGED, priority: 1.0 },

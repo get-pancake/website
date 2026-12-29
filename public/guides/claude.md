@@ -119,11 +119,12 @@ More ideas: [use cases](https://pancake.ai/use-cases)
 - Which of our tools are connected to Pancake, and how recent is the data in each one?
 - Tell me everything that happened with [company]: deals, calls, usage, invoices and news. Say where each fact comes from.
 - Which lost deals should we reopen, and what changed since we lost them?
-- When a target account raises, hires or gets a new leader, post it in Slack and tell us who to call.
-- When a key role is missing from the buying committee in a top account, find the person and add them to HubSpot.
-- Keep my TAM fresh. When a company in it changes, update HubSpot and post it in Slack.
-- Find the users I should move to a higher plan based on market data, and create a task for sales.
-- Show me who is likely to churn in my customer base, and add a task for sales in HubSpot.
+- Find the people I should contact now, and add them to HubSpot.
+- Find the customers who are ready for a bigger plan, and tell sales.
+- Find the customers who may leave soon, and ask sales to call them.
+- Post news about our target accounts in Slack, and say who to call.
+- Keep my list of target companies up to date in HubSpot.
+- Find the decision makers we never met, and add them to HubSpot.
 - We don't sell to [agencies] any more. Show me what changes in the Brain, then apply it if I say yes.
 
 Full guide: https://pancake.ai/claude

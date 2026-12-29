@@ -22,17 +22,17 @@ const STORIES = [
   [
     "Spotify",
     [
-      ["HubSpot", "Security review open", TONE.yellow],
-      ["PostHog", "7 people use it", TONE.pink],
-      ["Job changes", "New CIO since Monday", TONE.green],
+      ["Gong", "Budget approved", TONE.yellow],
+      ["HubSpot", "Security review open", TONE.pink],
+      ["Site visits", "Read your pricing", TONE.green],
     ],
   ],
   [
-    "Airbnb",
+    "Coinbase",
     [
-      ["Gong", "Budget approved", TONE.yellow],
-      ["RB2B", "Back on pricing", TONE.pink],
-      ["Company news", "Opened a Berlin office", TONE.green],
+      ["HubSpot", "Said “later” in June", TONE.yellow],
+      ["PostHog", "7 people use it", TONE.pink],
+      ["Job changes", "New CIO since Monday", TONE.green],
     ],
   ],
 ];

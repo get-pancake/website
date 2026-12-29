@@ -7,7 +7,7 @@ import { DEMO_PAGE_PATH } from "@/lib/booking";
 
 import { CaseScene } from "./Case";
 import { Reads } from "./Source";
-import { placeOf, USE_CASES, type Job } from "./use-cases";
+import { placeOf, USE_CASES } from "./use-cases";
 import { useWatched } from "./watched";
 
 /** ms: a set-up weighs a little on a slow device, so the next scene waits until this one runs well */
@@ -59,11 +59,28 @@ function useSetUp(box: RefObject<HTMLElement>, at: number) {
   return up;
 }
 
+type UseCase = (typeof USE_CASES)[number];
+
+/** a tab is as wide as what it says needs, with some air (`more` characters) */
+const cols = (said: readonly string[], more: number) => said.map((one) => `minmax(0, ${one.length + more}fr)`).join(" ");
+const TITLES = cols(USE_CASES.map(({ title }) => title), 4);
+const WORDS = cols(USE_CASES.map(({ word }) => word), 2);
+
+/** what a tab says: the name of its use case, or one word where there is no room for it (use-cases.css) */
+const Name = ({ of }: { of: UseCase }) => (
+  <>
+    <span data-title="">{of.title}</span>
+    <span data-word="">{of.word}</span>
+  </>
+);
+
 /**
- * Right below the warehouse: the use cases, a card each. The visitor only scrolls: a card comes up, stays
- * whole on the screen, and the next one goes over it (use-cases.css). The pipe that goes into the floor
- * under the warehouse comes down from the top of every card, on the same line of the page. Each card has
- * the demo and the way to its page; `all` is the page that lists them.
+ * Right below the warehouse: the use cases, a folder each. All their names stand over the first card, from
+ * the start: who only sees that one knows what the others are about, and a click opens any of them. The
+ * visitor only scrolls: a card comes up with its own tab, stays whole on the screen, and the next one goes
+ * over it (use-cases.css). The pipe that goes into the floor under the warehouse comes down from the top of
+ * every card, on the same line of the page. Each card has the demo and the way to its page; `all` is the
+ * page that lists them.
  */
 export function UseCases({ all }: { all: string }) {
   const box = useRef<HTMLDivElement>(null);
@@ -75,11 +92,23 @@ export function UseCases({ all }: { all: string }) {
         What your agents do with your warehouse
       </h2>
       {/* #examples: where links to the old homepage's window arrive */}
-      <div className="hs-jobs" id="examples" ref={box} style={{ "--n": USE_CASES.length } as CSSProperties}>
+      <div className="hs-jobs" id="examples" ref={box} style={{ "--titles": TITLES, "--words": WORDS } as CSSProperties}>
+        <nav className="hs-tabs" aria-label="Use cases">
+          <ul>
+            {USE_CASES.map((job, i) => (
+              <li key={job.id}>
+                {/* in one go: with a smooth scroll the cards in between would all go by */}
+                <a href={`#${placeOf(job.id)}`} aria-current={i === at ? "true" : undefined} data-lp-jump="">
+                  <Name of={job} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
         {USE_CASES.map((job, i) => (
           <Fragment key={job.id}>
             <div className="hs-job__at" id={placeOf(job.id)} />
-            <Card job={job} i={i} front={i === at} up={up.includes(i)} href={`${all}/${job.page}`} />
+            <Card job={job} i={i} at={at} up={up.includes(i)} href={`${all}/${job.page}`} />
           </Fragment>
         ))}
       </div>
@@ -92,20 +121,30 @@ export function UseCases({ all }: { all: string }) {
   );
 }
 
-function Card({ job: { id, title, line, reads, label }, i, front, up, href }: { job: Job; i: number; front: boolean; up: boolean; href: string }) {
+function Card({ job, i, at, up, href }: { job: UseCase; i: number; at: number; up: boolean; href: string }) {
+  const { id, title, line, reads, label } = job;
+  const front = i === at;
   const pic = useRef<HTMLDivElement>(null);
   const watched = useWatched(pic);
   const name = `${placeOf(id)}-title`;
   return (
     <div
       className="hs-job"
+      data-job={id}
+      data-past={i < at ? "" : undefined}
       style={{ "--i": i } as CSSProperties}
       // the keyboard can go to a card that lies under another one: the page goes back up to it
       onFocus={(e) => {
         if (!front && e.target.matches(":focus-visible")) document.getElementById(placeOf(id))!.scrollIntoView();
       }}
     >
-      <article className="hs-job__card" data-job={id} aria-labelledby={name}>
+      {/* its tab, right over its name in the row */}
+      <div className="hs-job__tab" aria-hidden="true">
+        <span>
+          <Name of={job} />
+        </span>
+      </div>
+      <article className="hs-job__card" aria-labelledby={name}>
         <div className="hs-job__text">
           <h3 id={name}>{title}</h3>
           <p>{line}</p>

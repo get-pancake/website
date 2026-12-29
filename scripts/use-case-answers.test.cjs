@@ -34,8 +34,6 @@ const pictureOf = (ask) => {
   return has[0] === 'rows' ? ask.rows.kind : has[0];
 };
 const falls = (many, slug) => many.reduce((before, now) => (assert.ok(now < before, `${slug}: ${many}`), now));
-/** the companies that are gone: a letter stands for them */
-const GONE = Object.keys(COMPANIES).filter((name) => Array.isArray(COMPANIES[name]));
 
 test('every line of every page gets its own answer, however it is typed', () => {
   for (const { slug, chat } of USE_CASE_PAGES) {
@@ -49,12 +47,17 @@ test('every line of every page gets its own answer, however it is typed', () => 
   }
 });
 
+test('what a page tells the agent once and for all, typed in its chat, gets its first job', () => {
+  for (const { slug, prompt, chat } of USE_CASE_PAGES)
+    for (const typed of [prompt, prompt.toLowerCase().replace(/\.$/, '')]) assert.equal(answerTo(typed, asksOf(slug), prompt), chat.asks[0], `${slug}: ${typed}`);
+});
+
 test('a page has four jobs that no other page has, and opens on a picture that no other page opens on', () => {
   const lines = USE_CASE_PAGES.flatMap(({ chat }) => chat.asks.map(({ q }) => q));
-  assert.equal(new Set(lines).size, 36);
-  assert.equal(new Set(USE_CASE_PAGES.map(({ chat }) => pictureOf(chat.asks[0]))).size, 9);
+  assert.equal(new Set(lines).size, 40);
+  assert.equal(new Set(USE_CASE_PAGES.map(({ chat }) => pictureOf(chat.asks[0]))).size, 10);
   for (const { slug, chat } of USE_CASE_PAGES) assert.equal(new Set(chat.asks.map(pictureOf)).size, 4, slug);
-  // the same first words on nine pages would be a template
+  // the same first words on ten pages would be a template
   assert.ok(new Set(lines.map((q) => q.split(' ')[0])).size >= 9);
 });
 
@@ -70,7 +73,7 @@ test('a line to pick is a job over everyone: short, with no company in it', () =
 
 test('its button has a few words, that no other button has, and what is typed the same way gets the same answer', () => {
   const buttons = USE_CASE_PAGES.flatMap(({ chat }) => chat.asks.map(({ short }) => short));
-  assert.equal(new Set(buttons).size, 36);
+  assert.equal(new Set(buttons).size, 40);
   for (const { slug, chat } of USE_CASE_PAGES)
     for (const ask of chat.asks) {
       assert.ok(ask.short.length <= 26 && ask.short.length < ask.q.length && !/[.?!]$/.test(ask.short), `${slug}: ${ask.short}`);
@@ -102,14 +105,38 @@ test('a phone has no room for columns: each row is said in words, in one short s
       ...found.map(({ name, who, why }) => ({ slug, lead: `${name}, ${who}`, words: [why] })),
     ]),
   );
-  assert.equal(lines.length, 57);
+  assert.equal(lines.length, 69);
   for (const { slug, lead, end = '', words } of lines) {
     const said = words.map((one) => (typeof one === 'string' ? one : one.who)).join('');
     const at = `${slug}: ${lead}: ${said}`;
     assert.ok(said.length <= 42 && /^[A-Z“\d].*[.”]$/.test(said) && !/\.\.|undefined| {2}/.test(said), at);
     // only a number is at the other end of the line: words all start on the same edge
-    assert.ok(!end || (/^[$\d]/.test(end) && lead.length + end.length <= 36), at);
+    assert.ok(!end || (/^\+?[$\d]/.test(end) && lead.length + end.length <= 36), at);
   }
+});
+
+test('what a page opens on says as much on a phone: who it is, and what to do about them', () => {
+  let checked = 0;
+  for (const { slug, chat } of USE_CASE_PAGES) {
+    const { rows } = chat.asks[0];
+    const told = rows ? rows.heads.map((head, n) => (/^(What to do|What to offer|What I did|Who to call|Why them)$/.test(head) ? n : -1)).filter((n) => n >= 0) : [];
+    for (const [n, { lead, words }] of (rows ? inWords(rows) : []).entries()) {
+      const said = `${lead} ${words.map((one) => (typeof one === 'string' ? one : one.who)).join('')}`;
+      const { who, miss } = Object.assign({}, ...rows.rows[n].filter((cell) => typeof cell === 'object'));
+      for (const one of [who, miss]) if (one) assert.ok(said.includes(one), `${slug}: ${said}: ${one}`);
+      for (const cell of told) {
+        const has = rows.rows[n][cell].match(/\w{3,}/g).filter((word) => !/^(the|and|for|your|you|their)$/i.test(word));
+        assert.ok(has.some((word) => new RegExp(`\\b${word}\\b`, 'i').test(said)), `${slug}: ${said}: ${rows.rows[n][cell]}`);
+        checked++;
+      }
+    }
+  }
+  assert.ok(checked >= 18, `${checked}`);
+});
+
+test('the list of the use cases has a small picture of each, for a phone', () => {
+  for (const { slug } of USE_CASE_PAGES)
+    for (const wide of [480, 1280]) assert.ok(fs.existsSync(path.join(root, `public/lp-scheme/still/${jobOf(slug).id}-${wide}.webp`)), `${slug}: ${wide}`);
 });
 
 test('there is little to read: a sentence, short values with their unit, and one line at the end', () => {
@@ -158,32 +185,52 @@ test('the numbers are the same wherever they are said', () => {
     assert.equal(find.many, cross.checks[2].many, slug);
     assert.ok(find.of.includes(` ${figure(cross.many)} `), `${slug}: ${find.of}`);
     assert.ok(act.done.startsWith(`${find.many} `), `${slug}: ${act.done}`);
+    // and so does the first answer, which is what the page opens on
+    const [first] = pageOf(slug).chat.asks;
+    assert.match(`${first.say} ${first.last.text}`, new RegExp(`\\b${find.many}\\b`), `${slug}: ${first.say}`);
   }
   const sum = (slug, q) => asksOf(slug).find((ask) => ask.q === q).bars.rows.reduce((all, [, many]) => all + Number(many.replace(/[^\d.]/g, '')), 0);
-  assert.equal(sum('fresh-tam', 'Clean up our list of target accounts.'), 147);
   assert.equal(sum('account-story', 'Rank what blocks our deals.'), 1200);
   assert.equal(sum('bigger-plans', 'Rank customers by what they could buy.'), 730);
-  // the ones who are not in the table brought as many as the last one in it at most
-  const { say, rows } = asksOf('ambassadors').find(({ rows: one }) => one?.kind === 'brings');
-  const brought = rows.rows.map((row) => row[1].all.length);
-  assert.ok(Number(say.match(/(\d+) new companies/)[1]) <= brought.reduce((all, one) => all + one, 0) + (parseInt(say, 10) - 3) * brought[2]);
   for (const { slug, roles } of USE_CASE_PAGES) for (const { say, tally } of roles) assert.ok(say.includes(tally[0]) && tally[1].length <= 26, `${slug}: ${tally.join(' ')}`);
 });
 
-test('bad news is only about companies that are gone, and only on the page about churn', () => {
-  assert.equal(GONE.length, 3);
-  for (const page of USE_CASE_PAGES) if (page.slug !== 'churn-alerts') for (const name of GONE) assert.ok(!JSON.stringify(page).includes(name), `${page.slug}: ${name}`);
-  const asks = asksOf('churn-alerts');
-  const bad = asks.flatMap(({ found = [], letters, rows }) => [
-    ...found.map(({ who }) => who),
-    ...(letters?.found ?? []).map(({ who }) => who),
-    ...(rows?.kind === 'leaves' ? rows.rows.map(([from]) => from.who) : []),
-    ...(rows && rows.lit !== undefined ? [rows.rows[rows.lit][0].who] : []),
-  ]);
-  assert.ok(bad.length >= 10);
-  for (const name of bad) assert.ok(GONE.includes(name), name);
-  // and the three moments of that page name nobody
-  assert.equal(pageOf('churn-alerts').act.on, undefined);
+test('the page about churn is about the same three customers from the top to the end', () => {
+  const page = pageOf('churn-alerts');
+  const risk = page.chat.asks[0].rows.rows;
+  const three = risk.map(([{ who }]) => who).sort();
+  assert.equal(new Set(three).size, 3);
+  for (const { q, found, letters, rows } of asksOf('churn-alerts'))
+    for (const some of [found, letters?.found, rows?.kind === 'leaves' && rows.rows.map(([from]) => from)])
+      if (some && some.length === 3) assert.deepEqual(some.map(({ who }) => who).sort(), three, q);
+  assert.ok(three.includes(page.act.on));
+  // what each of them pays is the same in the first answer and in the list of who to call
+  for (const { who, has } of known('churn-alerts', 'who').found) assert.ok(risk.find(([at]) => at.who === who)[2].startsWith(`${has[2]} `), who);
+});
+
+test('a company is your customer on every page or on none, and you have as many customers on each', () => {
+  const yours = ['Discord', 'Dropbox', 'Instacart', 'Netflix', 'Perplexity', 'Replit', 'Shopify', 'Twitch'];
+  // the pages about customers, but for who is in a trial; and the tables that go from a customer to somebody else
+  const about = ['market-upsell', 'bigger-plans', 'churn-alerts', 'ambassadors'];
+  const across = ['moves', 'leaves', 'links', 'vouches'];
+  for (const { slug } of USE_CASE_PAGES)
+    for (const { q, rows, bars, cross, found = [], letters, about: one } of asksOf(slug)) {
+      const customers = about.includes(slug) && cross?.what !== 'trials';
+      const check = (who, is) => assert.equal(yours.includes(who), is, `${slug}: ${q}: ${who}`);
+      for (const { who } of [...found, ...(letters?.found ?? []), ...(one ? [one] : [])]) check(who, customers);
+      for (const [cell] of bars?.rows ?? []) if (cell.who) check(cell.who, customers);
+      for (const row of rows?.rows ?? []) {
+        const names = row.filter((cell) => cell.who).map(({ who }) => who);
+        if (across.includes(rows.kind)) assert.deepEqual(names.map((who) => yours.includes(who)), [true, false], `${slug}: ${q}: ${names}`);
+        else for (const who of names) check(who, customers || row.includes('Became a customer'));
+      }
+    }
+  const text = (file) => fs.readFileSync(path.join(root, 'components/sections/warehouse', file), 'utf8');
+  for (const scene of ['market', 'upsell', 'churn'])
+    for (const [, who] of text(`cases/${scene}.js`).match(/co: (\[[^\]]+\]|"\w+")/g).join().matchAll(/"(\w+)"/g)) assert.ok(yours.includes(who), `${scene}: ${who}`);
+  const counts = [...`${text('use-cases/data.ts')} ${text('product/Tour.tsx')}`.matchAll(/(\d[\d,]*) customers/g)].map(([, many]) => many).filter((many) => many.includes(','));
+  assert.ok(counts.length >= 5);
+  assert.deepEqual([...new Set(counts)], ['1,240']);
 });
 
 test('an answer says where each of its facts comes from', () => {
@@ -200,11 +247,20 @@ test('an answer says where each of its facts comes from', () => {
 test('a typed line gets the nearest answer', () => {
   const near = [
     ['churn-alerts', 'who might leave', 'who'],
-    ['churn-alerts', 'why do customers churn?', 'Compare customers we lost and kept.'],
+    ['churn-alerts', 'why do customers churn?', 'Detect the first signs of churn.'],
     ['churn-alerts', 'where did our champions go', 'Find every champion who just left.'],
-    ['churn-alerts', 'which big account renews soon', 'Find big accounts that use us less.'],
+    ['churn-alerts', 'which big account renews soon', 'Warn me when a customer may leave.'],
+    ['fresh-tam', 'remove the companies that closed', 'Keep our target companies up to date.'],
+    ['hot-accounts', 'which accounts raised money', 'Show me which accounts are heating up.'],
     ['warm-contacts', 'who came to our last meetup', 'Find event guests who use us for free.'],
-    ['warm-contacts', 'which champions moved', 'Find where our champions work now.'],
+    ['who-to-reach-out-to', 'which champions moved', 'Find past users at new companies.'],
+    ['who-to-reach-out-to', 'who should I reach out to', 'Tell me who to contact today, and why.'],
+    ['who-to-reach-out-to', 'who told us to call them later', 'Find everyone who said “call me later”.'],
+    ['warm-contacts', 'which leads did we forget', 'Catch the leads nobody answered.'],
+    ['warm-contacts', 'route leads without an assignee', 'Give every lead an owner.'],
+    ['fresh-tam', 'update our list of target companies', 'Keep our target companies up to date.'],
+    ['fresh-tam', 'update our accounts', 'Keep our target companies up to date.'],
+    ['fresh-tam', 'update the owners of our accounts', 'Give each rep their 20 best accounts.'],
     ['warm-contacts', 'who should I write to first', 'who'],
     ['fresh-tam', 'who can I call today', 'who'],
     ['fresh-tam', 'split accounts between reps', 'Give each rep their 20 best accounts.'],
@@ -216,20 +272,20 @@ test('a typed line gets the nearest answer', () => {
     ['account-story', 'will we hit the quarter', 'Check our forecast against our calls.'],
     ['bigger-plans', 'who should upgrade', 'who'],
     ['bigger-plans', 'write the offers', 'write'],
-    ['missing-roles', 'who can do an introduction', 'Find an intro to every decision maker.'],
+    ['missing-roles', 'who can do an introduction', 'Get an intro to every decision maker.'],
     ['ambassadors', 'who is my biggest fan', 'who'],
-    ['ambassadors', 'which users bring companies', 'Find the users who bring new companies.'],
+    ['ambassadors', 'which users bring companies', 'Turn our biggest fans into ambassadors.'],
     ['ambassadors', 'ask them for a g2 review', 'Find a reference for every open deal.'],
     ['warm-contacts', 'who signed up this month', 'who'],
-    ['market-upsell', 'who has a new vp', 'Match this week’s news with customers.'],
+    ['market-upsell', 'who has a new vp', 'Tell me when to upsell a customer.'],
     ['missing-roles', 'my champion went quiet', 'Compare the deals we won and lost.'],
-    ['missing-roles', 'how do I get past procurement', 'Map who decides at our top accounts.'],
+    ['missing-roles', 'how do I get past procurement', 'On every deal, find who we have not met.'],
     ['hot-accounts', 'what should I do on Monday', 'who'],
     ['account-story', 'which deals will slip', 'Check our forecast against our calls.'],
-    ['bigger-plans', 'which small accounts are at big companies', 'Group the teams that pay us by company.'],
+    ['bigger-plans', 'who is still on a small plan', 'Flag who is ready for a bigger plan.'],
     ['bigger-plans', 'draft an email to the biggest one', 'write'],
     ['churn-alerts', 'what do I say to someone who wants to cancel', 'write'],
-    ['churn-alerts', 'why did we lose that one', 'Compare customers we lost and kept.'],
+    ['churn-alerts', 'why did we lose that one', 'Detect the first signs of churn.'],
   ];
   for (const [slug, typed, to] of near) {
     const one = answerTo(typed, asksOf(slug));
@@ -238,20 +294,51 @@ test('a typed line gets the nearest answer', () => {
   assert.equal(answerTo('what are the next steps', asksOf('churn-alerts')).steps.length, 3);
 });
 
+test('who to talk to, asked in any words, gets the people to talk to, on every page', () => {
+  for (const { slug, chat } of USE_CASE_PAGES)
+    for (const typed of [
+      'who should I call this week?',
+      'who should I contact this week?',
+      'who should I talk to first?',
+      'who do I reach out to first?',
+      'tell me who to call first',
+      'tell me who to email',
+      'update me on who to contact this week',
+      'who are the people to contact?',
+      'can you help me decide who to email?',
+      'who should I email to follow up?',
+      'I need to know who to contact',
+    ]) {
+      const one = answerTo(typed, asksOf(slug));
+      assert.ok(one.is === 'who' || one === chat.asks[0], `${slug}: ${typed}: ${one.q}`);
+    }
+  // a line that says more about whom gets the answer about them
+  for (const [slug, typed, to] of [
+    ['warm-contacts', 'who should I email about the event?', 'Find event guests who use us for free.'],
+    ['who-to-reach-out-to', 'which past users should I contact?', 'Find past users at new companies.'],
+    ['bigger-plans', 'which trials should I call?', 'Find trials that act like top customers.'],
+    ['account-story', 'who should I contact about follow-ups?', 'List every promise we made on calls.'],
+  ])
+    assert.equal(answerTo(typed, asksOf(slug)).q, to, typed);
+  assert.match(answerTo('who should I contact at Netflix about billing?', asksOf('churn-alerts')).say, /at Netflix is on your list/);
+  assert.match(answerTo('who should I contact at Lovable for support?', asksOf('bigger-plans')).say, /at Lovable is on your list/);
+  assert.ok(answerTo('draft an email to the new admin asking who to contact', asksOf('churn-alerts')).letters);
+});
+
 test('somebody on the list, by their company or their role: their message, or why they are on it', () => {
   for (const [slug, q, at] of [
     ['churn-alerts', 'write an email to the new admin', 0],
-    ['churn-alerts', 'write to netscape', 1],
+    ['churn-alerts', 'write to netflix', 1],
     ['hot-accounts', 'draft an email for the COO at reddit', 1],
     ['hot-accounts', 'write to the new CISO', 2],
-    ['market-upsell', 'send the offer to lovable', 2],
+    ['market-upsell', 'send the offer to shopify', 2],
     ['market-upsell', 'write to my champion', 0],
-    ['missing-roles', 'message the CFO', 1],
+    ['missing-roles', 'message the CISO', 1],
   ])
     assert.equal(answerTo(q, asksOf(slug)).letters?.at, at, `${slug}: ${q}`);
-  const { say, cross, found } = answerTo('tell me about netscape', asksOf('churn-alerts'));
-  assert.match(say, /^The Head of Sales at Netscape is on your list/);
-  assert.ok(cross && found.length === 1 && found[0].who === 'Netscape');
+  const { say, cross, found } = answerTo('tell me about netflix', asksOf('churn-alerts'));
+  assert.match(say, /^The Head of Sales at Netflix is on your list/);
+  assert.ok(cross && found.length === 1 && found[0].who === 'Netflix');
 });
 
 test('about Pancake: the price is the one of the plans, and it says that it is an example', () => {
@@ -272,13 +359,13 @@ test('about Pancake: the price is the one of the plans, and it says that it is a
     ['is this just a CRM', /one warehouse/],
     ['only Europe, over 200 people', /written in advance/],
     ['can you write it less salesy', /written in advance/],
-    ['can you do renewals too', /^Nine jobs/],
+    ['can you do renewals too', /^Ten jobs/],
   ])
     assert.match(answerTo(q, asks).say, says, q);
   // whatever the first word: some of them also start a line about their accounts
   for (const [says, lines] of [
     [/per credit/, ['show me the pricing', 'which plan is the cheapest', 'compare your plans', 'how much would it cost us', 'is there a free plan', 'how much for 10 people', 'how are you priced', 'price for a team of eight', 'how does pricing work']],
-    [/minutes with/, ['show me a demo', 'book a demo', 'how long is the demo', 'can someone from your team call me', 'can you show it on our own numbers']],
+    [/minutes with/, ['who do I contact for support', 'who can I talk to at Pancake', 'show me a demo', 'book a demo', 'how long is the demo', 'can someone from your team call me', 'can you show it on our own numbers']],
     [/^HubSpot, Salesforce/, ['show me your integrations', 'list integrations', 'which tools can I connect', 'show me how to connect HubSpot', 'show me how it works with Salesforce', 'does it work with our CRM']],
     [/^Claude, ChatGPT/, ['which AI assistants can read it', 'how does it work with Claude']],
     [/privacy page/, ['who can see the contacts we upload', 'how is my data protected']],
@@ -308,7 +395,7 @@ test('a line about their own accounts never gets an answer about Pancake', () =>
     ['missing-roles', 'what security contacts are we missing?'],
     ['missing-roles', 'deals where only one person saw the demo'],
     ['missing-roles', 'write to the IT lead about data privacy'],
-    ['churn-alerts', 'which CRM did Netscape switch to?'],
+    ['churn-alerts', 'which CRM did Netflix switch to?'],
     ['churn-alerts', 'how often do they log in'],
     ['churn-alerts', 'can you tell me what tools they use'],
     ['account-story', 'prepare my next demo'],

@@ -169,7 +169,7 @@
 }
 /* out to the left: what your agent says of an account, clear of the window (cases/account.js); what is new at
    the customer beside your agent, and at the company that leaves, clear of what it says (upsell.js, tam.js) */
-.hs-note:is([data-tag^="account-next"], [data-tag^="up-full"]:is([data-tag$="-2"], [data-tag$="-5"], [data-tag$="-8"]), [data-tag="tam-3"]) {
+.hs-note:where([data-tag^="account-next"], [data-tag^="up-full"]:is([data-tag$="-2"], [data-tag$="-5"], [data-tag$="-8"]), [data-tag="tam-3"]) {
   --at: 86%;
 }
 .hs-note [data-words] {
@@ -240,10 +240,14 @@
   height: 15px;
   width: 15px;
 }
-/* the plan of the building beside your agent, clear of its name */
-@container (max-width: 640px) {
-  .hs-note[data-tag^="up-plan"] [data-more] {
+/* on a tablet the first words to go leave room for the label beside; three plans and your agent's name are on one line */
+@container (max-width: 800px) {
+  .hs-note [data-more="first"] {
     display: none;
+  }
+  .hs-note[data-tag^="up-plan"] {
+    --at: 60%;
+    padding: 0 5px;
   }
 }
 /* on a phone's small scene there is room for one thing at a time: what happened, what your agent does
@@ -268,11 +272,15 @@
     height: 20px;
     padding: 0 6px;
   }
+  .hs-note[data-tag^="up-plan"] {
+    font-size: 11px;
+    padding: 0 4px;
+  }
   .hs-note [data-more],
   .hs-note:is([data-tag="agent"], [data-tag^="lead-way"], [data-tag^="contact-board"], [data-tag="contact-known"], [data-tag="churn-pool"], [data-tag="fan-stage"]) {
     display: none;
   }
-  .hs-note[data-small="agent"] > span::first-letter {
+  .hs-note:is([data-small="agent"], [data-tag^="who-"]) > span::first-letter {
     text-transform: uppercase;
   }
   /* clear of the robot, and of what it says */
@@ -280,11 +288,28 @@
   .hs-note:is([data-tag="lead-agent"], [data-tag="signal-3"]) {
     --at: 78%;
   }
-  .hs-note:is([data-tag^="up-full"], [data-tag="tam-3"]) {
+  .hs-note[data-tag^="up-full"] {
     --at: 92%;
+  }
+  .hs-note[data-tag="tam-3"] {
+    --at: 95%;
+  }
+  .hs-note[data-tag^="fan-does"][data-small="yes"] {
+    --at: 22%;
   }
   .hs-note[data-tag="market-3"] {
     --up: 1px;
+  }
+  /* clear of the five places */
+  .hs-note[data-tag="who-now"] {
+    --at: 78%;
+    --up: -14px;
+  }
+}
+/* three plans side by side have no room left: what your agent says tells it */
+@container (max-width: 356px) {
+  .hs-note[data-tag^="up-plan"] {
+    display: none;
   }
 }
 
@@ -312,10 +337,6 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.3;
-}
-/* the letter of a company that is gone, on its tile */
-.lp .hs-co text {
-  font-weight: 600;
 }
 /* what the agent of a use case reads: one quiet line under its sentence, in one colour */
 .lp .hs-from {

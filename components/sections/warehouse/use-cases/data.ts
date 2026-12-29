@@ -9,8 +9,8 @@ import { pattern, talk, type Ask } from "./asks";
 import type { Picture } from "./Drawings";
 
 /**
- * The nine use cases: one page each, the hub, the menu of the bar and the footer all read them here.
- * Three for each way of selling. Their title, their picture and what the agent reads for them are
+ * The ten use cases: one page each, the hub, the menu of the bar and the footer all read them here,
+ * by the way a company sells. Their title, their picture and what the agent reads for them are
  * the homepage's (../use-cases.ts): a use case has one name wherever it is shown. The companies are the ones
  * of ../data.ts, and what is said about them is an example. A person is named by their role, never with an
  * invented name.
@@ -42,22 +42,23 @@ export type UseCasePage = {
   when: { line: string; pic: Picture };
   /** how many were found (`many`), out of how many */
   find: { line: string; many: number; of: string };
-  /** what is done for each of them, and in which tool: the first one, with why (`title`), the company it is about unless
+  /** what is done for each of them, and in which tool: the first one and its reason (`title`), the company it is about unless
    *  it is bad news (`on`), and how many (`done`) */
   act: { line: string; where: SourceId; place: string; on?: Company; title: string; done: string };
-  /** the example to talk to (Chat.tsx): four jobs that only this page has, the first one done when it opens. `own`: what
-   *  the visitor has instead */
-  chat: { title: string; own: string } & ReturnType<typeof talk>;
+  /** the example to talk to (Chat.tsx): four jobs that only this page has. The first one is the title of the page, done
+   *  when it opens. `own`: what the visitor has instead */
+  chat: { own: string } & ReturnType<typeof talk>;
   /** the same warehouse for the rest of the team */
   roles: readonly [Role, Role, Role];
   /** the customers of the page: three cards of the homepage's testimonials, from three companies */
   proof: readonly BentoSlotId[];
 };
 
+/** in the order of the homepage's five: two of sales, then the three of product */
 export const GROUPS = [
   { id: "sales", name: "Sales-led", line: "Your market tells you when to call." },
-  { id: "account", name: "Account-based", line: "Every call, email and visit on an account, in one place." },
   { id: "product", name: "Product-led", line: "Your product tells you who to talk to." },
+  { id: "account", name: "Account-based", line: "Every call, email and visit on an account, in one place." },
 ] as const;
 export type GroupId = (typeof GROUPS)[number]["id"];
 
@@ -67,17 +68,154 @@ const REPLIES: readonly BentoSlotId[] = ["kpiB", "quoteB", "videoSm"];
 
 export const USE_CASE_PAGES: readonly UseCasePage[] = [
   {
+    slug: "who-to-reach-out-to",
+    group: "sales",
+    lede: "Out of everyone you know or could sell to, your agent finds who to contact now, and why.",
+    people: true,
+    today: "The right person is in your CRM. So are 20,000 others.",
+    prompt: "Find the people I should contact now, and add them to HubSpot.",
+    when: { line: "Someone you know comes back", pic: { draw: "back", before: "Call in June", who: "VP Sales", now: "On your site" } },
+    find: { line: "The ones to contact now", many: 5, of: "of 20,000 people" },
+    act: { line: "Add them to HubSpot", where: "hubspot", place: "HubSpot", on: "Airbnb", title: "Airbnb’s VP Sales is back after 6 months. Write to them", done: "5 people added" },
+    chat: {
+      own: "your own contacts",
+      ...talk(
+        {
+          who: {
+            q: "Who should I write to this week?",
+            words: "reach out people person call talk meet hot priority start lead leads prospect signup",
+            many: 20000,
+            what: "people",
+            so: "to contact",
+            checks: [
+              { from: "hubspot", many: 3120, text: "fit what you sell" },
+              { from: "changes", many: 164, text: "have a new job or boss" },
+              { from: "visits", many: 5, text: "also came to your site" },
+            ],
+            found: [
+              { name: "VP Sales", who: "Airbnb", has: ["Met in June", "New boss", "3 visits"], why: "You met in June. New boss, 3 visits.", draft: "In June, [the timing was not right|hubspot]. Now that [you have a new CRO|changes], is it a better time for the plan we talked about?" },
+              { name: "RevOps Lead", who: "Figma", has: ["Past user", "New job", "2 visits"], why: "Past user. New job, 2 visits.", draft: "Congratulations on [the new job|changes]. [Your last team used us every day|hubspot]. Would you like to have the same thing there?" },
+              { name: "CRO", who: "Coinbase", has: ["Never met", "New job", "1 visit"], why: "You never met. New job, 1 visit.", draft: "Congratulations on [the new role|changes]. Most new CROs ask us the same thing first: which deals are real? Can I show you how they find out?" },
+            ],
+          },
+          write: {
+            q: "Write a first message to each of them.",
+            short: "Write a first message",
+            words: "everyone people person list",
+            where: "lemlist",
+            day: "Tuesday at 9 am",
+            opens: "the reason to talk now",
+          },
+          before: {
+            q: "Brief me before I call them back.",
+            words: "back history remember met",
+            of: "call",
+            day: "today at 4 pm",
+            facts: [
+              { when: "In June", text: "Said the timing was not right", from: "hubspot" },
+              { when: "Last week", text: "Got a new CRO", from: "changes" },
+              { when: "Today", text: "Came back to your site", from: "visits" },
+            ],
+            steps: ["Ask what has changed since June", "Show the plan you talked about", "Offer to show it to the new CRO"],
+          },
+        },
+        ({ write }) => [
+          {
+            q: "Tell me who to contact today, and why.",
+            short: "Who to contact today",
+            words: "contacts know past old reason",
+            reads: ["hubspot", "changes", "visits"],
+            say: "5 people to contact today, out of 20,000. Start with these three:",
+            rows: {
+              kind: "now",
+              said: ["You met in June. Back on your pricing.", "Used your product at Twitch. New job.", "You never met. New CRO since Monday."],
+              heads: ["Who", "How you know them", "Why now"],
+              rows: [
+                [{ name: "VP Sales", who: "Airbnb" }, "You met in June", "Back on your pricing page after 6 months"],
+                [{ name: "RevOps Lead", who: "Figma" }, "Used your product at Twitch", "Started this job last week"],
+                [{ name: "CRO", who: "Coinbase" }, "You never met", "Started Monday, then read your pricing"],
+              ],
+            },
+            last: { in: "hubspot", text: "I added all 5 to HubSpot", next: "I’ll add the next ones when it’s time" },
+          },
+          {
+            q: "Find everyone who said “call me later”.",
+            short: "Find who said “later”",
+            words: "later back told asked wait waiting timing callback promise",
+            reads: ["gong", "hiring", "news"],
+            say: "46 people asked you to call back later. For 8 of them, now is the time:",
+            rows: {
+              kind: "changed",
+              said: ["“Once we hire”. They hired 6 reps.", "“Once we have a budget”. They do now.", "“Once we are in Europe”. They are."],
+              heads: ["Who", "What they said", "What changed"],
+              rows: [
+                [{ name: "COO", who: "Reddit" }, "“Once we hire”", "6 new reps since June"],
+                [{ name: "Head of Sales", who: "Lovable" }, "“Once we have a budget”", "Raised a Series C"],
+                [{ name: "VP Ops", who: "Vercel" }, "“Once we are in Europe”", "New office in Dublin"],
+              ],
+            },
+            last: { in: "hubspot", text: "I added a task to call all 8" },
+          },
+          {
+            q: "Find past users at new companies.",
+            short: "Find users who moved",
+            words: "champion champions fan fans moved changed left former past job jobs new somewhere",
+            reads: ["posthog", "changes", "hubspot"],
+            say: "64 past users have a new job. 19 of their new companies are not customers yet:",
+            rows: {
+              kind: "moves",
+              heads: ["Was at", "Who", "Now at"],
+              rows: [
+                [{ who: "Twitch" }, "RevOps Lead", { who: "Figma" }],
+                [{ who: "Shopify" }, "VP Sales", { who: "Vercel" }],
+                [{ who: "Instacart" }, "Head of Sales", { who: "Spotify" }],
+              ],
+            },
+            last: { in: "hubspot", text: "I added all 19 to HubSpot" },
+          },
+          write,
+        ],
+      ),
+    },
+    roles: [
+      {
+        who: "SDR",
+        q: "Find a reason to write to each contact.",
+        words: "reason reasons opener line news",
+        reads: ["changes", "posts", "hubspot"],
+        say: "312 of your contacts have news this month. I wrote a first line for each.",
+        tally: ["312", "reasons to write"],
+      },
+      {
+        who: "Sales",
+        q: "Tell me when an old contact is back.",
+        words: "old again return returned site visited",
+        reads: ["visits", "hubspot"],
+        say: "9 people you had lost touch with came back to your site this week.",
+        tally: ["9", "old contacts are back"],
+      },
+      {
+        who: "Marketing",
+        q: "Make the guest list for our next event.",
+        words: "event events dinner webinar meetup guest guests",
+        reads: ["luma", "hubspot"],
+        say: "64 likely buyers live nearby and have met you before. Your guest list is ready.",
+        tally: ["64", "on the guest list"],
+      },
+    ],
+    proof: GTM,
+  },
+  {
     slug: "warm-contacts",
     group: "sales",
-    lede: "Your agent catches everyone who likes a post, reads your pricing or starts a trial, and tells you who to write to first.",
+    lede: "Your agent sees who likes your posts, reads your pricing or starts a trial, and tells sales.",
     people: true,
     today: "Someone reads your pricing three times, then leaves without a word.",
-    prompt: "When a good fit likes a post, reads our pricing or starts a trial, add them to HubSpot with a task to write.",
+    prompt: "Each time someone likes a post or visits our site, add them to HubSpot.",
     when: { line: "Someone shows interest", pic: { draw: "page", times: 3 } },
-    find: { line: "The ones to write to first", many: 23, of: "of 4,812 people" },
-    act: { line: "Add them to HubSpot, with a task", where: "hubspot", place: "HubSpot", on: "Figma", title: "Figma’s VP Sales read your pricing 3 times. Write to them", done: "23 people added" },
+    find: { line: "The real leads among them", many: 23, of: "of 4,812 people" },
+    act: { line: "Add them to HubSpot and create a task", where: "hubspot", place: "HubSpot", on: "Figma", title: "Figma’s VP Sales read your pricing 3 times. Write to them", done: "23 people added" },
     chat: {
-      title: "Write to your warmest leads first",
       own: "your own leads",
       ...talk(
         {
@@ -88,14 +226,14 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
             what: "people",
             so: "to write to",
             checks: [
-              { from: "rb2b", many: 640, text: "read your pricing" },
-              { from: "posts", many: 96, text: "also like your posts" },
-              { from: "hiring", many: 23, text: "are also hiring reps" },
+              { from: "posts", many: 640, text: "liked one of your posts" },
+              { from: "visits", many: 96, text: "also read your pricing" },
+              { from: "posthog", many: 23, text: "also started a trial" },
             ],
             found: [
-              { name: "VP Sales", who: "Figma", has: ["3 visits", "2 likes", "4 jobs"], draft: "[You are hiring 4 reps|hiring], and [you used us at your last company|posthog]. Can I show you how to get them selling faster?" },
-              { name: "Marketing Ops", who: "Discord", has: ["1 visit", "3 likes", "2 jobs"], draft: "Thank you for [the likes on our last posts|posts]. The next one is about getting new reps ready, and [you have 2 rep jobs open|hiring]. Would you like to read it first?" },
-              { name: "RevOps", who: "Replit", has: ["2 visits", "1 like", "6 jobs"], draft: "[You started a trial on Monday|posthog], and [6 rep jobs are open|hiring]. Shall we have everything ready before they start?" },
+              { name: "VP Sales", who: "Figma", has: ["2 likes", "3 visits", "Today"], draft: "[You started a trial today|posthog], and [you are hiring 4 reps|hiring]. Can I show you how to get them selling faster?" },
+              { name: "Marketing Ops", who: "Spotify", has: ["3 likes", "1 visit", "Friday"], draft: "[Thank you for liking our last posts|posts]. The next one is about getting new reps ready, and [you are hiring two|hiring]. Would you like to read it first?" },
+              { name: "RevOps", who: "Lovable", has: ["1 like", "2 visits", "Monday"], draft: "[You started a trial on Monday|posthog], and [you are hiring six reps|hiring]. Should we set everything up before they start?" },
             ],
           },
           write: {
@@ -105,22 +243,39 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
             reads: ["posthog", "posts", "hiring"],
             where: "lemlist",
             day: "Tuesday at 9 am",
-            opens: "what the person just did",
+            say: "I wrote to all 23. Each message is about what that person just did:",
           },
           before: {
-            q: "Prepare me before every call.",
+            q: "Brief me before every call.",
             words: "first signal source",
             of: "call",
             day: "today at 3 pm",
             facts: [
-              { when: "In June", text: "Changed companies, and knows you", from: "changes" },
-              { when: "Monday", text: "Opened 4 rep jobs", from: "hiring" },
-              { when: "Today", text: "Read your pricing again", from: "rb2b" },
+              { when: "In June", text: "Left a company that uses your product", from: "changes" },
+              { when: "Monday", text: "Posted 4 sales jobs", from: "hiring" },
+              { when: "Today", text: "Read your pricing again", from: "visits" },
             ],
             steps: ["Say “Good to see you back”", "Ask how the 4 hires are going", "Show how other teams get new reps ready"],
           },
         },
         ({ write }) => [
+          {
+            q: "Catch the leads nobody answered.",
+            short: "Catch missed leads",
+            words: "missed forgotten forgot unanswered waiting silent ignored slipped answer answered late",
+            reads: ["visits", "posthog", "posts"],
+            say: "23 leads came in this week, and nobody wrote to them. Start with these three:",
+            rows: {
+              kind: "waits",
+              heads: ["Lead", "What they did", "Waiting for"],
+              rows: [
+                [{ name: "VP Sales", who: "Figma" }, "Liked a post, read your pricing 3 times", "1 day"],
+                [{ name: "CTO", who: "Vercel" }, "Started a trial, then invited 2 people", "2 days"],
+                [{ name: "CMO", who: "Reddit" }, "Commented on two of your posts", "4 days"],
+              ],
+            },
+            last: { in: "hubspot", text: "I added all 23 to HubSpot", next: "I’ll add the next ones as they come" },
+          },
           {
             q: "Find event guests who use us for free.",
             short: "Find free users we met",
@@ -137,36 +292,19 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
             },
             found: [
               { name: "Engineer", who: "Vercel", has: ["2 meetups", "8 weeks", "$0"], why: "Came to 2 meetups, active for 8 weeks." },
-              { name: "Product Lead", who: "Perplexity", has: ["1 meetup", "11 weeks", "$0"], why: "Came to 1 meetup, active for 11 weeks." },
+              { name: "Product Lead", who: "Coinbase", has: ["1 meetup", "11 weeks", "$0"], why: "Came to 1 meetup, active for 11 weeks." },
               { name: "Support Lead", who: "Lovable", has: ["3 meetups", "6 weeks", "$0"], why: "Came to 3 meetups, active for 6 weeks." },
             ],
             last: { in: "hubspot", text: "I added a task in HubSpot for all 12" },
           },
-          {
-            q: "Find where our champions work now.",
-            short: "Find our past champions",
-            words: "champion champions fan fans moved left former past job new somewhere",
-            reads: ["posthog", "changes", "hubspot"],
-            say: "64 of your fans work somewhere new. 19 of those companies don’t use you yet:",
-            rows: {
-              kind: "moves",
-              heads: ["Used you at", "Champion", "Now works at"],
-              rows: [
-                [{ who: "Twitch" }, "VP Sales", { who: "Netflix" }],
-                [{ who: "Shopify" }, "RevOps Lead", { who: "Coinbase" }],
-                [{ who: "Instacart" }, "Head of Sales", { who: "Spotify" }],
-              ],
-            },
-            last: { in: "hubspot", text: "I added all 19 to HubSpot" },
-          },
           pattern({
-            q: "Detect what buyers do before they buy.",
+            q: "Show me what buyers do before they buy.",
             short: "Detect buying signals",
-            words: "buy buyer bought became customer first",
-            say: "186 leads bought this year. Three things set them apart before they bought:",
+            words: "detect signals buy buyer bought became customer first",
+            say: "186 leads became customers this year. Before that, three things set them apart:",
             others: "of the others",
             signs: [
-              { share: 68, rest: 9, text: "read your pricing twice", from: "rb2b" },
+              { share: 68, rest: 9, text: "read your pricing twice", from: "visits" },
               { share: 54, rest: 11, text: "liked a post", from: "posts" },
               { share: 47, rest: 14, text: "were hiring reps", from: "hiring" },
             ],
@@ -182,7 +320,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
         q: "Draft a note for every new trial.",
         words: "trial trials started note",
         reads: ["posthog", "hubspot"],
-        say: "31 notes ready, one for each trial that started this week.",
+        say: "I wrote 31 notes, one for each trial that started this week.",
         tally: ["31", "notes ready"],
       },
       {
@@ -190,16 +328,16 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
         q: "Tell me which posts bring leads.",
         words: "post posts content works marketing brought best leads next about",
         reads: ["posts", "hubspot"],
-        say: "Pricing again: your teardown brought 14 leads that fit.",
+        say: "Your post about pricing brought 14 good leads.",
         tally: ["14", "leads from one post"],
       },
       {
         who: "RevOps",
-        q: "Flag every lead without an owner.",
-        words: "owner owners crm nobody assign",
+        q: "Give every lead an owner.",
+        words: "owner owners crm nobody assign assignee unassigned route without flag",
         reads: ["hubspot"],
-        say: "17 leads had no owner. Each of them has a task now.",
-        tally: ["17", "leads without an owner"],
+        say: "17 leads had no owner. Now they all have one.",
+        tally: ["17", "leads with a new owner"],
       },
     ],
     proof: REPLIES,
@@ -207,20 +345,19 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
   {
     slug: "fresh-tam",
     group: "sales",
-    lede: "Your agent updates your CRM as soon as a company in your market changes, and tells your team in Slack.",
+    lede: "Your agent keeps your target companies up to date, and tells each rep what changed.",
     today: "Your list of target accounts was right on the day you bought it.",
-    prompt: "Keep my TAM fresh. When a company in it changes, update HubSpot and post it in Slack.",
-    when: { line: "A company in your market changes", pic: { draw: "moves", who: "New VP Sales", after: "Discord" } },
+    prompt: "Keep my list of target companies up to date in HubSpot.",
+    when: { line: "A company in your market changes", pic: { draw: "moves", who: "New VP Sales", after: "Reddit" } },
     find: { line: "The ones to call first", many: 26, of: "of 4,212 companies" },
-    act: { line: "Update HubSpot, post it in Slack", where: "slack", place: "#sales", on: "Discord", title: "Discord goes to the top: a new VP Sales and 6 open roles", done: "26 accounts updated" },
+    act: { line: "Update HubSpot and post it in Slack", where: "slack", place: "#sales", on: "Reddit", title: "Reddit goes to the top: a new VP Sales and 6 open roles", done: "26 accounts updated" },
     chat: {
-      title: "Detect patterns among your best customers",
       own: "your own market",
       ...talk(
         {
           who: {
             q: "Who should I call this week?",
-            words: "change changed news tam list target update fresh raised money funding hired hiring opened talk meet start priority",
+            words: "change changed news tam list target fresh raised money funding hired hiring opened contact talk meet start priority",
             many: 4212,
             what: "companies",
             so: "to call",
@@ -230,9 +367,9 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
               { from: "posthog", many: 26, text: "also have people in a trial" },
             ],
             found: [
-              { name: "New VP Sales", who: "Discord", has: ["Monday", "6 roles", "2 people"], draft: "Congratulations on [the new role|changes]. With [6 sales roles open|hiring], can I show you how to have every new rep ready on day one?" },
+              { name: "New VP Sales", who: "Reddit", has: ["Monday", "6 roles", "2 people"], draft: "Congratulations on [the new role|changes]. With [6 sales roles open|hiring], can I show you how to have every new rep ready on day one?" },
               { name: "New CRO", who: "Lovable", has: ["Last week", "4 roles", "1 person"], draft: "Congratulations on [the new role|changes]. [Somebody on your team|posthog] is trying our product. Which team would you like to get ready first?" },
-              { name: "New VP Sales", who: "Twitch", has: ["Tuesday", "9 roles", "3 people"], draft: "Congratulations on [the new job|changes]. [Three people on your team|posthog] are in a trial with us. Can I show you what they built?" },
+              { name: "New VP Sales", who: "Vercel", has: ["Tuesday", "9 roles", "3 people"], draft: "Congratulations on [the new job|changes]. [Three people on your team|posthog] are in a trial with us. Can I show you what they built?" },
             ],
           },
           write: {
@@ -240,10 +377,10 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
             words: "leader everyone each new list",
             where: "lemlist",
             day: "Tuesday at 9 am",
-            opens: "the new role",
+            say: "I wrote to 26 new sales leaders, to congratulate them and offer help:",
           },
           before: {
-            q: "Prepare me before every first call.",
+            q: "Brief me before every first call.",
             words: "first",
             of: "first call",
             day: "today at 2 pm",
@@ -252,14 +389,32 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
               { when: "Monday", text: "Started as VP Sales", from: "changes" },
               { when: "Today", text: "2 people on the team started a trial", from: "posthog" },
             ],
-            steps: ["Start with the 6 reps to get ready", "Follow up on the trial", "Ask who else should see it"],
+            steps: ["Ask about the 6 open sales roles", "Follow up on the trial", "Ask who else should see it"],
           },
         },
         () => [
+          {
+            q: "Keep our target companies up to date.",
+            short: "Update our target list",
+            words: "update clean remove removed take out delete old closed bought sold dead stale stopped fitting add added tam fresh list changed",
+            reads: ["funding", "changes", "hubspot"],
+            say: "26 changes in your target companies this week. Here are the latest:",
+            rows: {
+              kind: "fresh",
+              said: ["Raised a Series C. Now has a rep.", "New VP Sales. Told its rep to call.", "Your contact left. Found the new one."],
+              heads: ["Company", "What changed", "What I did"],
+              rows: [
+                [{ who: "Lovable" }, "Raised a Series C", "Added it, and gave it to a rep"],
+                [{ who: "Reddit" }, "New VP Sales since Monday", "Told its rep to call now"],
+                [{ who: "Figma" }, "Your contact left on Tuesday", "Found who replaced them"],
+              ],
+            },
+            last: { in: "hubspot", text: "I updated HubSpot and told each rep", next: "I’ll keep the list up to date" },
+          },
           pattern({
-            q: "Detect what our best customers share.",
+            q: "Detect patterns among our best customers.",
             short: "Study our best customers",
-            words: "best customer icp fit look buy",
+            words: "best customer common icp fit look buy",
             say: "Three things set your 80 best customers apart before they signed:",
             others: "of other companies",
             signs: [
@@ -284,40 +439,24 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
               ],
             },
             found: [
-              { name: "New CRO", who: "Replit", has: ["Last week", "4 roles", "Added"], why: "Started last week, with 4 reps to hire." },
-              { name: "New VP Sales", who: "Perplexity", has: ["Monday", "7 roles", "Added"], why: "Started on Monday, with 7 reps to hire." },
+              { name: "New CRO", who: "Coinbase", has: ["Monday", "4 roles", "Added"], why: "Started on Monday, with 4 reps to hire." },
+              { name: "New VP Sales", who: "Spotify", has: ["Last week", "7 roles", "Added"], why: "Started last week, with 7 reps to hire." },
               { name: "New VP Sales", who: "Figma", has: ["This month", "3 roles", "Added"], why: "Started this month, with 3 reps to hire." },
             ],
-            last: { in: "hubspot", text: "I added all 264, with who to call" },
-          },
-          {
-            q: "Clean up our list of target accounts.",
-            short: "Clean up our target list",
-            words: "remove take out delete old closed bought sold dead stale stopped fitting tam",
-            reads: ["hubspot", "news", "size"],
-            say: "147 of your 4,212 target accounts no longer fit. Here is why:",
-            bars: {
-              what: "accounts",
-              rows: [
-                ["Another company bought them", "61"],
-                ["They left your market", "52"],
-                ["They closed", "34"],
-              ],
-            },
-            last: { in: "hubspot", text: "I took all 147 off the list" },
+            last: { in: "hubspot", text: "I added all 264 to HubSpot" },
           },
           {
             q: "Give each rep their 20 best accounts.",
             short: "Give each rep 20 accounts",
-            words: "split share territory territories assign rep reps owner distribute best top",
+            words: "split share territory territories assign update rep reps owner distribute best top",
             reads: ["hubspot", "changes", "hiring"],
             say: "Each rep now has their 20 best accounts. Here is who to call first:",
             rows: {
               kind: "reps",
               heads: ["Rep for", "Calls first", "Because"],
               rows: [
-                ["California", { who: "Discord" }, "Their new VP Sales started on Monday"],
-                ["Canada", { who: "Shopify" }, "They opened 9 sales roles"],
+                ["California", { who: "Reddit" }, "Their new VP Sales started on Monday"],
+                ["New York", { who: "Spotify" }, "They opened 7 sales roles"],
                 ["Europe", { who: "Lovable" }, "Their new CRO started a trial"],
               ],
             },
@@ -332,7 +471,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
         q: "Send me every new company that fits.",
         words: "joined added entered new",
         reads: ["size", "hubspot"],
-        say: "38 companies joined your TAM this week, each with who to call.",
+        say: "38 companies joined your TAM this week. I found who to call at each one.",
         tally: ["38", "new companies"],
       },
       {
@@ -341,14 +480,14 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
         words: "size count many number headcount germany fit rep worth market",
         reads: ["size"],
         say: "In Germany, 318 companies fit, and 134 of them have over 500 people.",
-        tally: ["318", "companies fit in Germany"],
+        tally: ["318", "companies to target"],
       },
       {
         who: "RevOps",
         q: "Flag every account we have twice.",
         words: "duplicate duplicates same merge clean double crm twice",
         reads: ["hubspot", "stripe"],
-        say: "64 accounts are in there twice. Your warehouse counts each of them once.",
+        say: "64 accounts are in HubSpot twice. I flagged them all.",
         tally: ["64", "accounts found twice"],
       },
     ],
@@ -357,21 +496,20 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
   {
     slug: "market-upsell",
     group: "sales",
-    lede: "Your agent sees when a customer raises, hires or gets a new leader, and gives the account owner a reason to call.",
+    lede: "When a customer raises money, hires or gets a new leader, your agent says what to offer.",
     today: "Your customer’s new CRO already knows you. Your CRM has no idea.",
-    prompt: "When a customer shows a market signal, like a new exec or a funding round, create an upsell task for the account owner.",
-    when: { line: "There is news at a customer", pic: { draw: "moves", before: "Twitch", who: "New CRO", after: "Instacart" } },
-    find: { line: "The ones to call first", many: 11, of: "of 1,460 customers" },
-    act: { line: "Tell the account owner why to call", where: "hubspot", place: "HubSpot", on: "Instacart", title: "Instacart’s new CRO used you at Twitch. Call them", done: "11 tasks added" },
+    prompt: "Watch the news about our customers, and tell me when to upsell.",
+    when: { line: "A customer has news", pic: { draw: "moves", before: "Twitch", who: "New CRO", after: "Instacart" } },
+    find: { line: "The ones to call first", many: 11, of: "of 1,240 customers" },
+    act: { line: "Give sales a reason to call", where: "hubspot", place: "HubSpot", on: "Instacart", title: "Instacart’s new CRO used your product at Twitch. Call them", done: "11 tasks added" },
     chat: {
-      title: "Turn customer news into upsells",
       own: "your own customers",
       ...talk(
         {
           who: {
             q: "Which customers should I call this week?",
             words: "customer customers upsell signal signals news start priority expand cro leader raised funding talk meet",
-            many: 1460,
+            many: 1240,
             what: "customers",
             so: "to call",
             checks: [
@@ -380,9 +518,9 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
               { from: "stripe", many: 11, text: "are also on a small plan" },
             ],
             found: [
-              { name: "Your champion", who: "Instacart", has: ["Monday", "12 jobs", "Team plan"], draft: "[Your new CRO|changes] used us at their last company. Is it time for [the rollout to all of sales|gong] you asked about? Could you introduce us?" },
-              { name: "Head of UK", who: "Discord", has: ["Last week", "5 jobs", "Team plan"], draft: "Welcome to [the new job|changes]. Your US team works with us, and you have [5 rep jobs open in London|hiring]. Can I set them up before they start?" },
-              { name: "Sales Ops", who: "Lovable", has: ["This month", "9 jobs", "Starter plan"], draft: "You have [a new CFO|changes] and [9 rep jobs open|hiring]. Here is one price for the whole sales team. Can we go through it on Thursday?" },
+              { name: "Your champion", who: "Instacart", has: ["Monday", "9 jobs", "Team plan"], draft: "[Your new CRO|changes] used us at their last company. [You asked about a rollout to the whole sales team|gong]. Could you introduce us, so we can plan it together?" },
+              { name: "Head of UK", who: "Discord", has: ["Last week", "5 jobs", "Team plan"], draft: "Congratulations on [the new job|changes]. Your US team works with us, and [you are hiring five reps in London|hiring]. Can I set them up before they start?" },
+              { name: "Sales Ops", who: "Shopify", has: ["This month", "12 jobs", "Starter plan"], draft: "You have [a new VP Sales|changes], and [you are hiring 12 reps|hiring]. Here is one price for the whole sales team. Can we go through it on Thursday?" },
             ],
           },
           write: {
@@ -392,61 +530,61 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
             reads: ["changes", "hiring", "gong"],
             where: "lemlist",
             day: "Thursday at 10 am",
-            opens: "what changed at their company",
+            say: "I wrote to 11 customers. Each message is about what changed for them:",
           },
           before: {
-            q: "Prepare me before every customer call.",
+            q: "Brief me before every customer call.",
             words: "customer",
             of: "customer call",
             day: "today at 4 pm",
             facts: [
-              { when: "In June", text: "Asked the price for all of sales", from: "gong" },
-              { when: "Monday", text: "New CRO, who used you before", from: "changes" },
-              { when: "Today", text: "Opened 12 rep jobs", from: "hiring" },
+              { when: "In June", text: "Asked for a price for the sales team", from: "gong" },
+              { when: "Monday", text: "New CRO, who already knows you", from: "changes" },
+              { when: "Today", text: "Posted 9 sales jobs", from: "hiring" },
             ],
-            steps: ["Ask for an intro to the CRO", "Say what they did with you before", "Send the price for all of sales"],
+            steps: ["Ask for an intro to the CRO", "Remind the CRO how they used your product", "Send a price for the whole sales team"],
           },
         },
         ({ write }) => [
           {
-            q: "Match this week’s news with customers.",
-            short: "Match news to customers",
+            q: "Tell me when to upsell a customer.",
+            short: "When to upsell",
             words: "news match happened customers signal signals new vp cro cfo ceo coo chief hired",
             reads: ["changes", "hiring", "stripe"],
-            say: "212 customers had news this week. 11 of them have a reason to buy more:",
+            say: "11 of your 1,240 customers have a reason to buy more. Start with these three:",
             rows: {
               kind: "news",
-              said: ["New CRO. Offer a plan for all of sales.", "Hiring in London. Add the UK team.", "New CFO. Put all teams on one plan."],
+              said: ["New CRO. Offer the whole team a plan.", "New London office. Add that team.", "Hiring 12 reps. Add them to the plan."],
               heads: ["Customer", "What is new", "What to offer"],
               rows: [
-                [{ who: "Instacart" }, "Their new CRO used you before", "A plan for all of sales"],
-                [{ who: "Discord" }, "They opened 5 sales jobs in London", "A plan for the UK team"],
-                [{ who: "Lovable" }, "A new CFO just started", "One plan for all teams"],
+                [{ who: "Instacart" }, "New CRO, who already knows you", "A plan for the whole sales team"],
+                [{ who: "Discord" }, "Opened a London office", "A plan for the London team"],
+                [{ who: "Shopify" }, "Hiring 12 reps", "A plan for the new reps"],
               ],
             },
-            last: { in: "hubspot", text: "I added 11 tasks for account owners" },
+            last: { in: "hubspot", text: "I added 11 tasks for account owners", next: "I’ll tell you when there is more news" },
           },
           {
-            q: "Find the next team to sell to.",
+            q: "Find other teams we could sell to.",
             short: "Find more teams to sell to",
             words: "next team teams department departments missing white space cross sell expand",
             reads: ["posthog", "hiring", "stripe"],
-            say: "At 46 customers, a team that doesn’t use you yet is hiring. The first three:",
+            say: "46 customers are hiring for a team that doesn’t use your product yet:",
             rows: {
               kind: "teams",
               heads: ["Customer", "Sales", "Support", "Finance"],
               rows: [
-                [{ who: "Figma" }, true, true, { jobs: 6 }],
+                [{ who: "Dropbox" }, true, true, { jobs: 6 }],
                 [{ who: "Shopify" }, true, { jobs: 8 }, true],
-                [{ who: "Spotify" }, { jobs: 4 }, true, true],
+                [{ who: "Replit" }, { jobs: 4 }, true, true],
               ],
             },
             last: { in: "hubspot", text: "I added 46 tasks to ask for an intro" },
           },
           pattern({
-            q: "Detect what comes before an upsell.",
+            q: "Tell me what happens before an upsell.",
             short: "Detect upsell signals",
-            words: "upsells past moved expansion",
+            words: "detect signals come upsells past moved expansion",
             say: "96 customers moved up a plan this year. Three things came first:",
             others: "of those who didn’t",
             signs: [
@@ -466,7 +604,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
         q: "Flag customers who hire reps.",
         words: "hiring hire roles reps growing",
         reads: ["hiring", "stripe"],
-        say: "52 customers are building their sales team. The one that hires the most has 12 rep jobs open.",
+        say: "52 customers are building their sales team. One of them is hiring 12 reps.",
         tally: ["52", "customers hiring reps"],
       },
       {
@@ -474,7 +612,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
         q: "Tell me when a new leader knows us.",
         words: "leaders exec executive boss used before already welcome",
         reads: ["changes", "posthog"],
-        say: "7 new leaders used you at their last company.",
+        say: "7 new leaders used your product at their last company.",
         tally: ["7", "leaders know you already"],
       },
       {
@@ -482,160 +620,22 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
         q: "Make a task for every new office.",
         words: "abroad owner task offices",
         reads: ["news", "hubspot"],
-        say: "9 customers opened an office this month, and each owner has a task.",
+        say: "9 customers opened an office this month. I added a task for each one.",
         tally: ["9", "new offices to sell to"],
       },
     ],
     proof: GTM,
   },
   {
-    slug: "missing-roles",
-    group: "account",
-    lede: "Your agent checks who you know in each top account, finds the person you are missing and adds them to your CRM.",
-    today: "The deal looks done, until someone you never met says no.",
-    prompt: "When a key role is missing from the buying committee in a top account, find the person and add them to HubSpot.",
-    when: { line: "A key role is missing in a top account", pic: { draw: "roles", know: ["Champion", "User", "Buyer"], miss: "Security" } },
-    find: { line: "Who to meet first", many: 13, of: "people in 300 top accounts" },
-    act: { line: "Add them to HubSpot, with a task", where: "hubspot", place: "HubSpot", on: "Airbnb", title: "Send Airbnb’s CISO the security pack", done: "13 people added" },
-    chat: {
-      title: "Meet everyone who can say no",
-      own: "your own accounts",
-      ...talk(
-        {
-          who: {
-            q: "Who should I meet this week?",
-            words: "miss missing gap gaps contact people committee role know decides decision talk call start priority",
-            many: 300,
-            what: "top accounts",
-            they: "people",
-            so: "to meet",
-            checks: [
-              { from: "hubspot", many: 118, text: "have a key role you’ve never met" },
-              { from: "gong", many: 37, text: "also named it on a call" },
-              { from: "changes", many: 13, text: "also just hired for it" },
-            ],
-            found: [
-              { name: "CISO", who: "Airbnb", has: ["1 of 4", "2 calls", "This month"], draft: "[Your team wants to start next month|gong], and the security review is now [in your hands|changes]. Here is our security pack. What should we answer first?" },
-              { name: "CFO", who: "Spotify", has: ["1 of 5", "3 calls", "Last week"], draft: "[Your Head of Sales|hubspot] wants to start next month, and [you sign the budget|gong]. Here is what it costs and what it brings, on one page." },
-              { name: "COO", who: "Reddit", has: ["1 of 3", "1 call", "Monday"], draft: "[Your Head of Support|hubspot] wants to start this quarter, and [you decide together|gong]. Here is what the team would do with us, on one page." },
-            ],
-          },
-          write: {
-            q: "Write to the 13 people to meet first.",
-            short: "Write to decision makers",
-            words: "champion introduction people person each everyone decision maker never met list",
-            where: "hubspot",
-            day: "tomorrow at 9 am",
-            opens: "what their team wants",
-          },
-          before: {
-            q: "Prepare me before every first meeting.",
-            words: "first security",
-            of: "first meeting",
-            day: "today at 11 am",
-            facts: [
-              { when: "This month", text: "Started as CISO", from: "changes" },
-              { when: "Last week", text: "Named on two calls", from: "gong" },
-              { when: "Today", text: "Still not on the deal", from: "hubspot" },
-            ],
-            steps: ["Send the security pack", "Ask your champion for an intro", "Set the signing date after the review"],
-          },
-        },
-        ({ write }) => [
-          {
-            q: "Map who decides at our top accounts.",
-            short: "Map who decides",
-            words: "map decide decides committee miss missing gap role roles met procurement legal kill veto",
-            reads: ["hubspot", "gong", "changes"],
-            say: "At 118 of your 300 top accounts, someone who can say no has never met you:",
-            rows: {
-              kind: "met",
-              heads: ["Account", "Champion", "CFO", "CISO", "COO"],
-              rows: [
-                [{ who: "Airbnb" }, true, true, false, true],
-                [{ who: "Spotify" }, true, false, true, true],
-                [{ who: "Reddit" }, true, true, true, false],
-              ],
-            },
-            last: { in: "hubspot", text: "I added the 13 who just got hired" },
-          },
-          {
-            q: "Compare the deals we won and lost.",
-            short: "Compare won and lost deals",
-            words: "compare won win lost lose losing why difference pattern champion quiet silent ghosted",
-            reads: ["hubspot", "gong"],
-            say: "You win when you meet five people. You lose when you meet one.",
-            versus: {
-              heads: ["Deals you won", "Deals you lost"],
-              rows: [
-                { text: "People you met, on average", has: ["5.2", "1.4"], from: "gong" },
-                { text: "Finance came to a call", has: ["81%", "22%"], from: "gong" },
-                { text: "Your time to answer", has: ["1 day", "6 days"], from: "hubspot" },
-              ],
-            },
-            last: { in: "hubspot", text: "I flagged 29 deals with one contact" },
-          },
-          {
-            q: "Find an intro to every decision maker.",
-            short: "Find warm intros",
-            words: "intro introduce introduction introductions know knows warm path",
-            reads: ["hubspot", "changes", "posthog"],
-            say: "At 39 accounts, one of your users knows the person you’ve never met:",
-            rows: {
-              kind: "links",
-              said: ["Worked 3 years with {}.", "Used to report to {}.", "Worked with {} until May."],
-              heads: ["Your user", "Knows", "Because"],
-              rows: [
-                [{ name: "Head of IT", who: "Figma" }, { name: "CISO", who: "Airbnb" }, "Same team for 3 years"],
-                [{ name: "Finance Lead", who: "Shopify" }, { name: "CFO", who: "Spotify" }, "Used to report to them"],
-                [{ name: "Ops Lead", who: "Dropbox" }, { name: "COO", who: "Reddit" }, "Same team until May"],
-              ],
-            },
-            last: { in: "hubspot", text: "I wrote 39 notes to ask for intros" },
-          },
-          write,
-        ],
-      ),
-    },
-    roles: [
-      {
-        who: "SDR",
-        q: "Find the security lead on every open deal.",
-        words: "email phone address details security runs ciso",
-        reads: ["changes", "hubspot"],
-        say: "19 security leads found, all in HubSpot now, with an email and a phone number.",
-        tally: ["19", "security leads"],
-      },
-      {
-        who: "Sales",
-        q: "Tell me who can say no on each deal.",
-        words: "never talked met silent sign",
-        reads: ["hubspot", "gong"],
-        say: "47 people on your open deals, and you have met 21 of them.",
-        tally: ["47", "people can say no"],
-      },
-      {
-        who: "RevOps",
-        q: "Add a buyer to every open deal.",
-        words: "buyer buyers budget",
-        reads: ["hubspot", "changes"],
-        say: "26 deals had no buyer. Now each of them has one.",
-        tally: ["26", "buyers added"],
-      },
-    ],
-    proof: REPLIES,
-  },
-  {
     slug: "hot-accounts",
     group: "account",
-    lede: "Your agent sees a new leader, fresh funding or a hiring wave at your target accounts, and tells your team in Slack who to call.",
+    lede: "When a target account raises money, hires or gets a new leader, your agent says who to call.",
     today: "Accounts say “not\u00a0now”. They never call back to say “now”.",
-    prompt: "When a target account raises, hires or gets a new leader, post it in Slack and tell us who to call.",
-    when: { line: "There is news at a target account", pic: { draw: "moves", who: "New CIO", after: "Coinbase" } },
+    prompt: "Tell me in Slack which target accounts are heating up, and who to call.",
+    when: { line: "A target account has news", pic: { draw: "moves", who: "New CIO", after: "Coinbase" } },
     find: { line: "The ones to call first", many: 12, of: "of 600 target accounts" },
-    act: { line: "Post it in Slack, with who to call", where: "slack", place: "#sales", on: "Coinbase", title: "Coinbase has a new CIO. Call your champion", done: "12 posted" },
+    act: { line: "Post who to call in Slack", where: "slack", place: "#sales", on: "Coinbase", title: "Coinbase’s new CIO used your product at Shopify. Call them", done: "12 posted" },
     chat: {
-      title: "Schedule campaigns that get replies",
       own: "your own accounts",
       ...talk(
         {
@@ -648,14 +648,14 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
             they: "people",
             so: "to talk to",
             say: "Talk to 12 people this week, one per account. Start with these three:",
-            last: { in: "slack", text: "I posted all 12 in #sales, with why" },
+            last: { in: "slack", text: "I posted all 12 in #sales" },
             checks: [
               { from: "changes", many: 58, text: "got a new leader" },
               { from: "posthog", many: 27, text: "also use your product" },
-              { from: "rb2b", many: 12, text: "also read your pricing" },
+              { from: "visits", many: 12, text: "also read your pricing" },
             ],
             found: [
-              { name: "Your champion", who: "Coinbase", has: ["CIO, Monday", "7 users", "2 visits"], why: "New CIO on Monday. 7 users there.", draft: "Your [new CIO started on Monday|changes], and [7 people on your team|posthog] use us already. Could you introduce us this week?" },
+              { name: "New CIO", who: "Coinbase", has: ["CIO, Monday", "7 users", "2 visits"], why: "Started on Monday. 7 users there.", draft: "Congratulations on [the new role|changes]. Your last team used us every day, and [7 people on your new one|posthog] do too. Can I show you what they built?" },
               { name: "New COO", who: "Reddit", has: ["COO, Friday", "3 users", "3 visits"], why: "Read your pricing 3 times since Friday.", draft: "Congratulations on [the new role|changes]. [3 people on your team|posthog] use us every week. Can I show you what they do with it?" },
               { name: "New CISO", who: "Airbnb", has: ["CISO, today", "4 users", "1 visit"], why: "Starts today. 4 users there.", draft: "Congratulations on [the new role|changes]. [4 people on your team|posthog] use us already, so here is our security pack. What should we answer first?" },
             ],
@@ -669,31 +669,49 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
             say: "12 accounts have a new leader and read your pricing. I wrote to each one:",
           },
           before: {
-            q: "Prepare me before every call.",
+            q: "Brief me before every call.",
             words: "next",
             of: "call",
             day: "today at 10 am",
             facts: [
-              { when: "In June", text: "Asked you to wait", from: "hubspot" },
+              { when: "In June", text: "The last CIO asked you to wait", from: "hubspot" },
               { when: "Monday", text: "A new CIO started", from: "changes" },
-              { when: "Today", text: "7 people use you", from: "posthog" },
+              { when: "Today", text: "7 people use your product", from: "posthog" },
             ],
-            steps: ["Ask for an intro to the CIO", "Say that 7 people use you already", "Share the business case again"],
+            steps: ["Ask how their last team used it", "Say that 7 people already use it", "Share the business case again"],
           },
         },
-        ({ who, write }) => [
+        ({ write }) => [
+          {
+            q: "Show me which accounts are heating up.",
+            short: "Find accounts heating up",
+            words: "news signal signals market track watch happened moved raised funding office opened target hot heat account accounts",
+            reads: ["news", "visits", "hubspot"],
+            say: "12 of your 600 target accounts are heating up this week. Start with these three:",
+            rows: {
+              kind: "call",
+              said: ["7 visits. Used your product at Shopify.", "Series C. Came to your last webinar.", "Hiring 4 reps. Met you in June."],
+              heads: ["Account", "What is new", "Who to call", "Why them"],
+              rows: [
+                [{ who: "Coinbase" }, "New CIO, 7 visits", "The new CIO", "Used your product at Shopify"],
+                [{ who: "Lovable" }, "Series C, 4 visits", "The COO", "Came to your last webinar"],
+                [{ who: "Airbnb" }, "Hiring 4 reps, 3 visits", "The VP Sales", "Met you in June"],
+              ],
+            },
+            last: { in: "slack", text: "I posted all 12 in #sales", next: "I’ll post the next news as it comes" },
+          },
           write,
           {
-            q: "Find the opener with the most replies.",
-            short: "Find our best opener",
+            q: "Find the first line that gets replies.",
+            short: "Find our best first line",
             words: "opener openers replies reply best works test subject first line sentence",
             reads: ["lemlist", "changes", "posthog"],
-            say: "Start with their new leader. It gets six times the replies of your own news:",
+            say: "Start with their new leader. It gets six times more replies than your own news:",
             bars: {
               what: "replies in 100",
               rows: [
                 ["Their new leader", "24"],
-                ["How their team uses you", "17"],
+                ["How they use your product", "17"],
                 ["Your own news", "4"],
               ],
             },
@@ -707,17 +725,16 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
             say: "214 accounts said no this year. For 9 of them, the reason is gone:",
             rows: {
               kind: "changed",
-              said: ["Didn’t know you. Hired a user of yours.", "No one to run it. Hired a RevOps Lead.", "Under contract. It ends in 3 weeks."],
+              said: ["Didn’t know you. Hired a past user.", "No one to run it. Hired a RevOps Lead.", "Under contract. It ends in 3 weeks."],
               heads: ["Account", "Why they said no", "What changed"],
               rows: [
-                [{ who: "Dropbox" }, "“Nobody here knows you”", "Hired one of your users"],
-                [{ who: "Netflix" }, "“Nobody here can run it”", "Hired a RevOps Lead"],
-                [{ who: "Discord" }, "“We have another contract”", "Contract ends in 3 weeks"],
+                [{ who: "Figma" }, "“Nobody here knows you”", "Hired one of your past users"],
+                [{ who: "Vercel" }, "“Nobody here can run it”", "Hired a RevOps Lead"],
+                [{ who: "Spotify" }, "“We have another contract”", "Contract ends in 3 weeks"],
               ],
             },
-            last: { in: "hubspot", text: "I reopened all 9, with who to call" },
+            last: { in: "hubspot", text: "I reopened all 9 deals" },
           },
-          who,
         ],
       ),
     },
@@ -726,7 +743,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
         who: "SDR",
         q: "Tell me who visits from each account.",
         words: "visited visit visits site came",
-        reads: ["rb2b"],
+        reads: ["visits"],
         say: "41 people visited this week. One of them came 5 times.",
         tally: ["41", "visitors this week"],
       },
@@ -734,7 +751,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
         who: "Sales",
         q: "Rank my 60 accounts for this week.",
         words: "rank ranking accounts mine moved order",
-        reads: ["changes", "posthog", "rb2b"],
+        reads: ["changes", "posthog", "visits"],
         say: "Done. 5 of your 60 accounts moved up since last week.",
         tally: ["5", "accounts moved up"],
       },
@@ -743,7 +760,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
         q: "Post when an account opens an office.",
         words: "post slack channel offices",
         reads: ["news", "hubspot"],
-        say: "Done. 14 new offices are in #sales, each with who to call.",
+        say: "Done. 14 new offices are in #sales.",
         tally: ["14", "posted in #sales"],
       },
     ],
@@ -752,15 +769,14 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
   {
     slug: "account-story",
     group: "account",
-    lede: "Your agent pulls every call, email and visit on an account into one story, and writes down what to do next.",
+    lede: "Your agent puts every call, email and visit in one story, and says what to do next.",
     people: true,
     today: "Before a big call, someone spends an hour in five tools.",
-    prompt: "Before each big call, give me the rundown on the account, and add the next steps as tasks in HubSpot.",
+    prompt: "Before each call, tell me the account’s full story and the next step.",
     when: { line: "A big call is coming up", pic: { draw: "week", day: 1 } },
     find: { line: "What changed since the last one", many: 3, of: "changes in 214 calls and emails" },
-    act: { line: "Write the rundown, add the next steps", where: "hubspot", place: "HubSpot", on: "Spotify", title: "Spotify’s budget is approved. Send the security pack", done: "2 tasks added" },
+    act: { line: "Write the brief and add next steps", where: "hubspot", place: "HubSpot", on: "Spotify", title: "Spotify’s budget is approved. Send the security pack", done: "2 tasks added" },
     chat: {
-      title: "Walk into every call prepared",
       own: "your own deals",
       ...talk(
         {
@@ -774,12 +790,12 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
             checks: [
               { from: "hubspot", many: 24, text: "have a call this week" },
               { from: "gong", many: 15, text: "also wait for an answer" },
-              { from: "rb2b", many: 7, text: "also visited your site" },
+              { from: "visits", many: 7, text: "also visited your site" },
             ],
             found: [
               { name: "IT Security", who: "Spotify", has: ["Tuesday", "2 days", "4 visits"], draft: "Here is our security pack. It answers [the questions from your last call|gong]. Can we go through what is left [on Tuesday|hubspot]?" },
               { name: "COO", who: "Reddit", has: ["Thursday", "1 day", "2 visits"], draft: "Here is the recap [you asked for|gong]: what each team gets, and when. Is there anything to add before [Thursday|hubspot]?" },
-              { name: "CFO", who: "Shopify", has: ["Friday", "3 days", "1 visit"], draft: "Here are the terms [you asked about|gong], with the two changes your team wanted. Can we agree on them [on Friday|hubspot]?" },
+              { name: "CFO", who: "Figma", has: ["Friday", "3 days", "1 visit"], draft: "Here are the terms [you asked about|gong], with the two changes your team wanted. Can we agree on them [on Friday|hubspot]?" },
             ],
           },
           write: {
@@ -787,39 +803,39 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
             words: "follow up answers answer waiting wait security review each people everyone list",
             where: "hubspot",
             day: "today at 5 pm",
-            opens: "what they asked",
+            say: "I wrote 7 follow-ups. Each one answers what they asked on the call:",
           },
           before: {
             q: "Catch me up on my biggest deal.",
             words: "catch story summary summarize recap deal going happening update budget approved blocking stuck champion",
             of: "call",
-            say: "Your biggest deal, up to today:",
+            say: "Spotify approved the budget. The security review is still open:",
             day: "Tuesday at 10 am",
             facts: [
               { when: "2 weeks ago", text: "Budget approved", from: "gong" },
               { when: "Last week", text: "Security review opened", from: "hubspot" },
-              { when: "Today", text: "Procurement read your pricing", from: "rb2b" },
+              { when: "Today", text: "4 people there read your pricing", from: "visits" },
             ],
-            steps: ["Send the security pack", "Book a first call with Procurement", "Share the recap with your champion"],
+            steps: ["Send the security pack", "Ask who else decides", "Share the recap with your champion"],
           },
         },
         () => [
           {
-            q: "Brief every rep before today’s calls.",
+            q: "Brief every rep before each call.",
             short: "Brief every rep",
             words: "brief briefs rep reps today calls cover",
-            reads: ["hubspot", "gong", "changes"],
-            say: "Your reps have 6 calls today. Here is what changed for the first three:",
+            reads: ["gong", "hubspot", "visits"],
+            say: "You meet Spotify at 10 am. They have the budget, but security is waiting for you:",
             rows: {
-              kind: "day",
-              heads: ["Today", "Call with", "What changed", "What to do"],
+              kind: "brief",
+              heads: ["Found in", "What happened", "When", "What to do"],
               rows: [
-                ["10 am", { who: "Spotify" }, "Budget approved", "Set a start date"],
-                ["11 am", { who: "Figma" }, "Legal is done", "Send the contract"],
-                ["2 pm", { who: "Airbnb" }, "A new CISO joined", "Start with security"],
+                [{ from: "gong" }, "Budget approved", "2 weeks ago", "Agree on a start date"],
+                [{ from: "hubspot" }, "Security review still open", "For 9 days", "Send the security pack"],
+                [{ from: "visits" }, "4 people read your pricing", "Today", "Ask who else decides"],
               ],
             },
-            last: { in: "slack", text: "I posted all 6 briefs in Slack" },
+            last: { in: "slack", text: "I posted today’s 6 briefs in #sales", next: "I’ll write one before each call" },
           },
           {
             q: "List every promise we made on calls.",
@@ -833,7 +849,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
               rows: [
                 [{ name: "IT Security", who: "Spotify" }, "The security pack", "9 days"],
                 [{ name: "COO", who: "Reddit" }, "A price for three teams", "6 days"],
-                [{ name: "CFO", who: "Shopify" }, "A yearly contract", "4 days"],
+                [{ name: "CFO", who: "Figma" }, "A yearly contract", "4 days"],
               ],
             },
             last: { in: "hubspot", text: "I added a task for each promise" },
@@ -867,10 +883,10 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
               rows: [
                 [{ who: "Spotify" }, "$320k this month", "“The budget is approved”"],
                 [{ who: "Reddit" }, "$280k this month", "“Let’s talk again in the spring”"],
-                [{ who: "Shopify" }, "$210k this month", "“Legal is done on our side”"],
+                [{ who: "Figma" }, "$210k this month", "“Legal is done on our side”"],
               ],
             },
-            last: { in: "hubspot", text: "I flagged the 4 deals to move, $800k" },
+            last: { in: "hubspot", text: "I flagged $800k that may slip" },
           },
         ],
       ),
@@ -881,7 +897,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
         q: "Draft a follow-up after every call.",
         words: "follow followup draft after recap",
         reads: ["gong", "hubspot"],
-        say: "23 follow-ups ready, one for each call of this week.",
+        say: "I drafted 23 follow-ups, one for each call this week.",
         tally: ["23", "follow-ups ready"],
       },
       {
@@ -897,41 +913,176 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
         q: "Add a summary to every open deal.",
         words: "note notes",
         reads: ["hubspot", "gong"],
-        say: "86 deals have their summary now, in HubSpot.",
+        say: "All 86 open deals now have a summary in HubSpot.",
         tally: ["86", "summaries added"],
       },
     ],
     proof: GTM,
   },
   {
+    slug: "missing-roles",
+    group: "account",
+    lede: "On each deal, your agent finds the decision makers you have not met, and what to do next.",
+    today: "The deal looks done, until someone you never met says no.",
+    prompt: "Find the decision makers we never met, and add them to HubSpot.",
+    when: { line: "A decision maker has never met you", pic: { draw: "roles", know: ["Champion", "User", "Security"], miss: "Finance" } },
+    find: { line: "Who to meet first", many: 13, of: "people in 300 top accounts" },
+    act: { line: "Add them to HubSpot and create a task", where: "hubspot", place: "HubSpot", on: "Airbnb", title: "Send Airbnb’s CFO a one-page quote", done: "13 people added" },
+    chat: {
+      own: "your own accounts",
+      ...talk(
+        {
+          who: {
+            q: "Who should I meet this week?",
+            words: "miss missing gap gaps contact people committee role know decides decision talk call start priority",
+            many: 300,
+            what: "top accounts",
+            they: "people",
+            so: "to meet",
+            checks: [
+              { from: "hubspot", many: 118, text: "have a key role you’ve never met" },
+              { from: "gong", many: 37, text: "also named it on a call" },
+              { from: "changes", many: 13, text: "also just hired for it" },
+            ],
+            found: [
+              { name: "CFO", who: "Airbnb", has: ["1 of 4", "2 calls", "This month"], draft: "[Your Head of Sales|hubspot] wants to start next month, once [the budget is approved|gong]. Here is one page on what it costs and what you get." },
+              { name: "CISO", who: "Spotify", has: ["1 of 5", "3 calls", "Last week"], draft: "[Your team wants to start next month|gong], and the security review is now [in your hands|changes]. Here is our security pack. What should we answer first?" },
+              { name: "COO", who: "Reddit", has: ["1 of 3", "1 call", "Monday"], draft: "[Your Head of Support|hubspot] wants to start this quarter, and told us [you decide together|gong]. Here is one page on how the team would use our product." },
+            ],
+          },
+          write: {
+            q: "Write to the 13 people to meet first.",
+            short: "Write to decision makers",
+            words: "champion introduction people person each everyone decision maker never met list",
+            where: "hubspot",
+            day: "tomorrow at 9 am",
+            say: "I wrote to all 13. Each message starts with what their own team wants:",
+          },
+          before: {
+            q: "Brief me before every first meeting.",
+            words: "first budget",
+            of: "first meeting",
+            day: "today at 11 am",
+            facts: [
+              { when: "This month", text: "Started as CFO", from: "changes" },
+              { when: "Last week", text: "Named on two calls", from: "gong" },
+              { when: "Today", text: "Still not on the deal", from: "hubspot" },
+            ],
+            steps: ["Send a one-page quote", "Ask your champion for an intro", "Agree on a signing date"],
+          },
+        },
+        ({ write }) => [
+          {
+            q: "On every deal, find who we have not met.",
+            short: "Find who we never met",
+            words: "decision maker makers map decide decides committee miss missing gap role roles met procurement legal kill veto",
+            reads: ["hubspot", "gong", "changes"],
+            say: "13 people who can say no to your deals have never met you:",
+            rows: {
+              kind: "met",
+              heads: ["Account", "You met", "You never met", "What to do"],
+              rows: [
+                [{ who: "Airbnb" }, "Champion and CISO", { miss: "CFO" }, "Send a one-page quote"],
+                [{ who: "Spotify" }, "Champion and CFO", { miss: "CISO" }, "Send the security pack"],
+                [{ who: "Reddit" }, "Champion and CFO", { miss: "COO" }, "Ask your champion for an intro"],
+              ],
+            },
+            last: { in: "hubspot", text: "I added all 13 to HubSpot", next: "I’ll check every new deal" },
+          },
+          {
+            q: "Compare the deals we won and lost.",
+            short: "Compare won and lost deals",
+            words: "compare won win lost lose losing why difference pattern champion quiet silent ghosted",
+            reads: ["hubspot", "gong"],
+            say: "You win when you meet five people. You lose when you meet one.",
+            versus: {
+              heads: ["Deals you won", "Deals you lost"],
+              rows: [
+                { text: "People you met, on average", has: ["5.2", "1.4"], from: "gong" },
+                { text: "Finance came to a call", has: ["81%", "22%"], from: "gong" },
+                { text: "Your time to answer", has: ["1 day", "6 days"], from: "hubspot" },
+              ],
+            },
+            last: { in: "hubspot", text: "I flagged 29 deals with one contact" },
+          },
+          {
+            q: "Get an intro to every decision maker.",
+            short: "Get warm intros",
+            words: "intro introduce introduction introductions know knows warm path",
+            reads: ["hubspot", "changes", "posthog"],
+            say: "At 39 accounts, one of your users knows the person you’ve never met:",
+            rows: {
+              kind: "links",
+              said: ["Worked 3 years with {}.", "Used to report to {}.", "Worked with {} until May."],
+              heads: ["Your user", "Knows", "Because"],
+              rows: [
+                [{ name: "Head of IT", who: "Discord" }, { name: "CISO", who: "Spotify" }, "Same team for 3 years"],
+                [{ name: "Finance Lead", who: "Shopify" }, { name: "CFO", who: "Airbnb" }, "Used to report to them"],
+                [{ name: "Ops Lead", who: "Dropbox" }, { name: "COO", who: "Reddit" }, "Same team until May"],
+              ],
+            },
+            last: { in: "hubspot", text: "I wrote 39 notes to ask for intros" },
+          },
+          write,
+        ],
+      ),
+    },
+    roles: [
+      {
+        who: "SDR",
+        q: "Find the security lead on every open deal.",
+        words: "email phone address details security runs ciso",
+        reads: ["changes", "hubspot"],
+        say: "I found 19 security leads. Their email and phone are in HubSpot.",
+        tally: ["19", "security leads"],
+      },
+      {
+        who: "Sales",
+        q: "Tell me who can say no on each deal.",
+        words: "never talked met silent sign",
+        reads: ["hubspot", "gong"],
+        say: "47 people can say no to your open deals. You have met 21 of them.",
+        tally: ["47", "people can say no"],
+      },
+      {
+        who: "RevOps",
+        q: "Add the buyer’s name to every open deal.",
+        words: "buyer buyers budget",
+        reads: ["hubspot", "changes"],
+        say: "26 deals were missing the buyer’s name. I added it to each one.",
+        tally: ["26", "buyer names added"],
+      },
+    ],
+    proof: REPLIES,
+  },
+  {
     slug: "bigger-plans",
     group: "product",
-    lede: "Your agent spots small plans that grow fast inside big companies, and creates a task for sales.",
+    lede: "When a customer’s usage or team grows, your agent tells sales what to offer.",
     today: "A big company on your smallest plan looks like everyone else.",
-    prompt: "Find the accounts I should move to a higher plan based on market data, and create a task for sales.",
-    when: { line: "Usage grows on a small plan", pic: { draw: "grows", to: "×3" } },
-    find: { line: "The big companies among them", many: 18, of: "of 1,930 accounts" },
-    act: { line: "Create an upsell task for sales", where: "hubspot", place: "HubSpot", on: "Perplexity", title: "Perplexity’s usage tripled. Offer the Business plan", done: "18 tasks added" },
+    prompt: "Find the customers who are ready for a bigger plan, and tell sales.",
+    when: { line: "Usage grows on a small plan", pic: { draw: "grows", to: "×2" } },
+    find: { line: "The ones ready for more", many: 18, of: "of 1,240 customers" },
+    act: { line: "Create an upsell task for sales", where: "hubspot", place: "HubSpot", on: "Dropbox", title: "Dropbox’s usage doubled. Offer the Business plan", done: "18 tasks added" },
     chat: {
-      title: "Turn small accounts into big customers",
       own: "your own accounts",
       ...talk(
         {
           who: {
             q: "Who should I call this week?",
             words: "ready upsell upgrade expand expansion plan plans bigger growing grow customers talk meet start priority",
-            many: 1930,
-            what: "accounts",
+            many: 1240,
+            what: "customers",
             so: "to call",
             checks: [
               { from: "posthog", many: 142, text: "doubled their usage" },
               { from: "stripe", many: 64, text: "are also on a small plan" },
-              { from: "hiring", many: 18, text: "are also hiring" },
+              { from: "size", many: 18, text: "also have over 500 people" },
             ],
             found: [
-              { name: "Ops Lead", who: "Perplexity", has: ["×3", "Starter", "14 jobs"], draft: "Your team uses us [three times more than in May|posthog], and you have [14 open roles|hiring]. Can I show you what the Business plan adds?" },
-              { name: "Finance Lead", who: "Shopify", has: ["×2", "Free", "8 jobs"], draft: "[8 people from Finance|posthog] joined on Monday, and you are still on [the free plan|stripe]. Can I show you what a paid plan adds for them?" },
-              { name: "Head of Ops", who: "Dropbox", has: ["×2", "Starter", "9 jobs"], draft: "Your team uses us [twice as much as in May|posthog], and you have [9 open roles|hiring]. Here is what the Team plan would add for them." },
+              { name: "Head of Ops", who: "Dropbox", has: ["×2", "Team", "2,000 people"], draft: "Your team uses us [twice as much as in May|posthog], and you are still on [the Team plan|stripe]. Can I show you what the Business plan adds?" },
+              { name: "Finance Lead", who: "Discord", has: ["×2", "Team", "800 people"], draft: "[8 people from Finance|posthog] joined on Monday, and you are on [the Team plan|stripe]. Can I show you what the Business plan adds for them?" },
+              { name: "Ops Lead", who: "Instacart", has: ["×2", "Starter", "3,000 people"], draft: "[Your team tried exports|posthog] twice this week. They come with the Team plan, and you are on [the Starter plan|stripe]. Can I turn them on for you?" },
             ],
           },
           write: {
@@ -940,38 +1091,39 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
             where: "lemlist",
             day: "Wednesday at 9 am",
             notes: "offers",
-            opens: "their own usage",
+            say: "I wrote 18 offers. Each one is based on how they use your product:",
           },
           before: {
-            q: "Prepare me before every upsell call.",
+            q: "Brief me before every upsell call.",
             words: "upsell",
             of: "upsell call",
             day: "today at 2 pm",
             facts: [
-              { when: "In May", text: "Took the Starter plan", from: "stripe" },
-              { when: "This month", text: "Raised a new round", from: "funding" },
-              { when: "Today", text: "Uses you three times more", from: "posthog" },
+              { when: "In May", text: "Chose the Team plan", from: "stripe" },
+              { when: "This month", text: "Opened 9 jobs in Operations", from: "hiring" },
+              { when: "Today", text: "Uses your product twice as much", from: "posthog" },
             ],
-            steps: ["Offer the Business plan", "Start with the Ops Lead, who uses it most", "Say why now: the round and the new people"],
+            steps: ["Offer the Business plan", "Start with what their team uses most", "Say why now: usage doubled, and the team is growing"],
           },
         },
         () => [
           {
-            q: "Group the teams that pay us by company.",
-            short: "Group teams by company",
-            words: "times split same double duplicate teams accounts merge group parent one contract small big",
-            reads: ["stripe", "posthog", "hubspot"],
-            say: "At 23 companies, each team pays you on its own small account:",
+            q: "Flag who is ready for a bigger plan.",
+            short: "Flag who is ready for more",
+            words: "ready bigger plan upgrade upgrades small starter free usage grew doubled",
+            reads: ["posthog", "stripe", "size"],
+            say: "18 customers are ready for a bigger plan, worth $340k more a year:",
             rows: {
-              kind: "parts",
-              heads: ["Company", "Today", "All together"],
+              kind: "ready",
+              said: ["Usage doubled. Ready for Business.", "A new team joined. Ready for Business.", "Tried a paid feature. Ready for Team."],
+              heads: ["Customer", "What changed", "Plan", "Worth"],
               rows: [
-                [{ who: "Reddit" }, { parts: 6, text: "6 accounts" }, "$31k a year"],
-                [{ who: "Airbnb" }, { parts: 4, text: "4 accounts" }, "$22k a year"],
-                [{ who: "Netflix" }, { parts: 3, text: "3 accounts" }, "$18k a year"],
+                [{ who: "Dropbox" }, "Usage doubled in 3 months", { plan: ["Team", "Business"] }, "+$48k a year"],
+                [{ who: "Discord" }, "A new team joined on Monday", { plan: ["Team", "Business"] }, "+$36k a year"],
+                [{ who: "Instacart" }, "Tried a paid feature twice", { plan: ["Starter", "Team"] }, "+$12k a year"],
               ],
             },
-            last: { in: "hubspot", text: "I added 23 tasks: offer one contract" },
+            last: { in: "hubspot", text: "I added 18 tasks for sales", next: "I’ll flag the next ones" },
           },
           {
             q: "Rank customers by what they could buy.",
@@ -982,9 +1134,9 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
             bars: {
               what: "more",
               rows: [
-                [{ who: "Discord" }, "$310k"],
+                [{ who: "Shopify" }, "$310k"],
                 [{ who: "Instacart" }, "$240k"],
-                [{ who: "Lovable" }, "$180k"],
+                [{ who: "Replit" }, "$180k"],
               ],
             },
             last: { in: "hubspot", text: "I added 3 tasks, worth $730k a year" },
@@ -1005,15 +1157,15 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
             },
             found: [
               { name: "Ops Lead", who: "Figma", has: ["6 of 7 days", "5 jobs", "Monday"], why: "Active 6 days out of 7, with 5 open jobs." },
-              { name: "Support Lead", who: "Replit", has: ["5 of 7 days", "9 jobs", "Today"], why: "Active 5 days out of 7, with 9 open jobs." },
+              { name: "Support Lead", who: "Lovable", has: ["5 of 7 days", "9 jobs", "Today"], why: "Active 5 days out of 7, with 9 open jobs." },
               { name: "Product Lead", who: "Vercel", has: ["7 of 7 days", "3 jobs", "Last week"], why: "Active every day, with 3 open jobs." },
             ],
-            last: { in: "hubspot", text: "I added 17 calls before trials end" },
+            last: { in: "hubspot", text: "I added a task to call all 17" },
           },
           {
-            q: "Detect what makes small accounts grow.",
-            short: "Detect signs of growth",
-            words: "pattern why grow grew growth upgrade upgrades before stay difference compare common",
+            q: "Explain why small accounts grow.",
+            short: "Why small accounts grow",
+            words: "detect signs makes pattern why grow grew growth upgrade upgrades before stay difference compare common",
             reads: ["posthog", "intercom", "hiring"],
             say: "Small accounts grow when a second team joins in the first month.",
             versus: {
@@ -1024,7 +1176,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
                 { text: "An open job in the same team", has: ["52%", "14%"], from: "hiring" },
               ],
             },
-            last: { in: "hubspot", text: "I flagged 37 with a second team" },
+            last: { in: "hubspot", text: "I flagged 37 accounts like this" },
           },
         ],
       ),
@@ -1043,8 +1195,8 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
         q: "Tell me when a second team starts.",
         words: "team teams joined use onboarding welcome new",
         reads: ["posthog"],
-        say: "12 accounts have a second team on it since Monday.",
-        tally: ["12", "have a second team"],
+        say: "A second team started at 12 accounts this week.",
+        tally: ["12", "accounts with two teams"],
       },
       {
         who: "RevOps",
@@ -1060,14 +1212,13 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
   {
     slug: "churn-alerts",
     group: "product",
-    lede: "Your agent spots usage that drops and champions who leave, while you can still act.",
+    lede: "When usage drops or a champion leaves, your agent warns you before the customer cancels.",
     today: "Your customers leave weeks before they cancel.",
-    prompt: "Show me who is likely to churn in my customer base, and add a task for sales in HubSpot.",
+    prompt: "Find the customers who may leave soon, and ask sales to call them.",
     when: { line: "Usage drops, or a champion leaves", pic: { draw: "falls", to: "−50%" } },
     find: { line: "The ones most at risk", many: 14, of: "of 1,240 customers" },
-    act: { line: "Add a task for sales", where: "hubspot", place: "HubSpot", title: "Usage halved at your second biggest customer. Call them", done: "14 tasks added" },
+    act: { line: "Add a task for sales", where: "hubspot", place: "HubSpot", on: "Netflix", title: "Netflix logs in half as much. Book a renewal call", done: "14 tasks added" },
     chat: {
-      title: "Spot the customers about to leave",
       own: "your own customers",
       ...talk(
         {
@@ -1078,27 +1229,27 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
             what: "customers",
             so: "to call",
             checks: [
-              { from: "posthog", many: 96, text: "use you half as much" },
+              { from: "posthog", many: 96, text: "use your product half as much" },
               { from: "changes", many: 31, text: "also lost their champion" },
               { from: "stripe", many: 14, text: "also pay over $10k a year" },
             ],
             found: [
-              { name: "New admin", who: "Blockbuster", has: ["−64%", "Last week", "$24k"], draft: "Welcome. [You look after the workspace now|posthog], and [the single sign-on your team asked for|gong] is live. Can I help you set everybody up this week?" },
-              { name: "Head of Sales", who: "Netscape", has: ["−50%", "November", "$84k"], draft: "[Your RevOps Lead|changes] ran this with us until November, and [6 people|posthog] still use it. Who should I work with from now on?" },
-              { name: "VP Operations", who: "Quibi", has: ["−80%", "This month", "$31k"], draft: "[Your Head of Ops left this month|changes], and [most of the team stopped|posthog]. I can set up what they used most again, in one call. Does Thursday work?" },
+              { name: "New admin", who: "Twitch", has: ["−64%", "Last week", "$31k"], draft: "Welcome. [You look after the workspace now|posthog], and [the single sign-on your team asked for|gong] is live. Can I help you set everybody up this week?" },
+              { name: "Head of Sales", who: "Netflix", has: ["−50%", "November", "$84k"], draft: "[Your Head of Ops|changes] ran this with us until November, and [6 people|posthog] still use it. Who should I work with from now on?" },
+              { name: "CTO", who: "Perplexity", has: ["−80%", "This month", "$24k"], draft: "[Your IT Lead left this month|changes], and [your API calls stopped|posthog] the same week. I can set it all up again with you in one call. Does Thursday work?" },
             ],
           },
           write: {
             q: "Check in with every customer at risk.",
             short: "Schedule a check-in",
-            words: "champion replaces takes over admin everyone each list",
+            words: "champion replaces takes over admin everyone each list someone wants cancel",
             reads: ["posthog", "changes", "gong"],
             where: "lemlist",
             day: "Monday at 9 am",
-            opens: "what changed for that customer",
+            say: "I wrote to the 14 customers at risk. Each message is about what changed:",
           },
           before: {
-            q: "Prepare me before every check-in.",
+            q: "Brief me before every check-in.",
             words: "check happened",
             of: "check-in",
             day: "today at 3 pm",
@@ -1112,31 +1263,22 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
         },
         ({ write }) => [
           {
-            q: "Compare customers we lost and kept.",
-            short: "Detect signs of churn",
-            words: "compare lost lose losing kept keep difference pattern churn churned before cause causes why came",
-            reads: ["stripe", "posthog"],
-            say: "6 weeks before they cancel, customers start to log in less often.",
-            split: { what: "Logins a week", stay: "Customers you kept", fall: "Customers you lost", moments: ["12 weeks before", "6 weeks before", "They cancel"] },
-            last: { in: "hubspot", text: "I flagged 14 customers on this path" },
-          },
-          {
-            q: "Find big accounts that use us less.",
-            short: "Find who uses us less",
-            words: "big biggest top large slow slowing drop drops dropped renew renews usage half",
-            reads: ["stripe", "posthog", "hubspot"],
-            say: "Your second biggest account halved its usage, and renews in 6 weeks.",
+            q: "Warn me when a customer may leave.",
+            short: "Find who may leave soon",
+            words: "big biggest top large slow slowing drop drops dropped renew renews usage half less risk",
+            reads: ["posthog", "changes", "stripe"],
+            say: "14 of your 1,240 customers may leave soon, worth $410k a year:",
             rows: {
-              kind: "top",
-              lit: 1,
-              heads: ["Biggest accounts", "Pays", "Usage", "Renews"],
+              kind: "risk",
+              said: ["Logins halved. Book a renewal call.", "Champion left. Call the new admin.", "Stopped using the API. Ask why."],
+              heads: ["Customer", "What changed", "Renewal", "What to do"],
               rows: [
-                [{ who: "Shopify" }, "$96k", "Steady", "In June"],
-                [{ who: "Netscape" }, "$84k", "Down 50%", "In 6 weeks"],
-                [{ who: "Spotify" }, "$71k", "Steady", "In April"],
+                [{ who: "Netflix" }, "Logins down by half this month", "$84k in 18 days", "Book a renewal call"],
+                [{ who: "Twitch" }, "Your champion left last week", "$31k in 32 days", "Call the new admin"],
+                [{ who: "Perplexity" }, "No API calls for 3 weeks", "$24k in 45 days", "Ask their CTO why"],
               ],
             },
-            last: { in: "hubspot", text: "I added a call with their sales lead" },
+            last: { in: "hubspot", text: "I added 14 tasks for account owners", next: "I’ll warn you about the next ones" },
           },
           {
             q: "Find every champion who just left.",
@@ -1148,12 +1290,21 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
               kind: "leaves",
               heads: ["To keep", "Champion", "To win"],
               rows: [
-                [{ who: "Quibi" }, "Head of Ops", { who: "Netflix" }],
-                [{ who: "Netscape" }, "RevOps Lead", { who: "Reddit" }],
-                [{ who: "Blockbuster" }, "IT Lead", { who: "Airbnb" }],
+                [{ who: "Twitch" }, "RevOps Lead", { who: "Figma" }],
+                [{ who: "Netflix" }, "Head of Ops", { who: "Reddit" }],
+                [{ who: "Perplexity" }, "IT Lead", { who: "Airbnb" }],
               ],
             },
-            last: { in: "hubspot", text: "I added 44 calls to keep, 44 to win" },
+            last: { in: "hubspot", text: "I added two calls for each of them" },
+          },
+          {
+            q: "Detect the first signs of churn.",
+            short: "Detect signs of churn",
+            words: "customers cancel compare lost lose losing kept keep difference pattern churn churned before cause causes why came",
+            reads: ["stripe", "posthog"],
+            say: "6 weeks before they cancel, customers start to log in less often.",
+            split: { what: "Logins a week", stay: "Customers you kept", fall: "Customers you lost", moments: ["12 weeks before", "6 weeks before", "They cancel"] },
+            last: { in: "hubspot", text: "I flagged 14 customers on this path" },
           },
           write,
         ],
@@ -1172,7 +1323,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
         who: "Sales",
         q: "Tell me when a lost customer is back.",
         words: "win back again return returned former",
-        reads: ["rb2b", "hubspot"],
+        reads: ["visits", "hubspot"],
         say: "6 customers who left came back to your site this month.",
         tally: ["6", "lost customers are back"],
       },
@@ -1190,15 +1341,14 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
   {
     slug: "ambassadors",
     group: "product",
-    lede: "Your agent spots the users who live in your product, and invites them to your ambassador program.",
+    lede: "Your agent finds the people who use your product the most, and asks them to recommend you.",
     people: true,
     today: "Your biggest fans are already in your product, among thousands of users.",
-    prompt: "When a user starts acting like a power user, enroll them in my ambassador sequence.",
-    when: { line: "Your user becomes a power user", pic: { draw: "days", days: 27 } },
+    prompt: "Find our biggest fans, and ask them to join our ambassador program.",
+    when: { line: "A user comes back almost every day", pic: { draw: "days", days: 27 } },
     find: { line: "The ones who use it the most", many: 16, of: "of 6,480 users" },
-    act: { line: "Enroll them in your sequence", where: "lemlist", place: "lemlist", on: "Shopify", title: "Add Shopify’s Ops Lead to your ambassador program", done: "16 people added" },
+    act: { line: "Ask them to become ambassadors", where: "lemlist", place: "lemlist", on: "Shopify", title: "Add Shopify’s Ops Lead to your ambassador program", done: "16 people added" },
     chat: {
-      title: "Let your best users sell for you",
       own: "your own users",
       ...talk(
         {
@@ -1215,8 +1365,8 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
             ],
             found: [
               { name: "Ops Lead", who: "Shopify", has: ["27 days", "In March", "1 post"], draft: "[You brought us 4 new companies|hubspot] this year, and [your post last week|posts] made our day. Thank you. Would you like to join our ambassador program?" },
-              { name: "Support Lead", who: "Replit", has: ["29 days", "In May", "2 posts"], draft: "You used the product [29 days out of 30|posthog], and [your two posts|posts] brought us new users. Would you like to join our ambassador program?" },
-              { name: "Growth Lead", who: "Dropbox", has: ["26 days", "In June", "1 post"], draft: "[Your post about us|posts] was a great read, and [you brought us 2 new companies|hubspot]. Thank you. Would you like to try what comes next first?" },
+              { name: "Support Lead", who: "Replit", has: ["29 days", "In May", "2 posts"], draft: "You used the product [29 days out of 30|posthog], and [your two posts|posts] brought us 3 new companies. Would you like to join our ambassador program?" },
+              { name: "Growth Lead", who: "Dropbox", has: ["26 days", "In June", "1 post"], draft: "[Your post about us|posts] was a great read, and [you brought us 2 new companies|hubspot]. Thank you. Would you like to try our new features first?" },
             ],
           },
           write: {
@@ -1230,7 +1380,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
             opens: "what they did for you",
           },
           before: {
-            q: "Prepare me before every user call.",
+            q: "Brief me before every user call.",
             words: "user",
             of: "user call",
             day: "today at 5 pm",
@@ -1239,46 +1389,47 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
               { when: "In June", text: "Invited 6 teammates", from: "posthog" },
               { when: "Last week", text: "Posted about you", from: "posts" },
             ],
-            steps: ["Say thanks for the 6 teammates", "Invite them to the ambassador program", "Ask to see one workflow"],
+            steps: ["Thank them for the 6 teammates", "Invite them to the ambassador program", "Ask to see one workflow"],
           },
         },
         ({ write }) => [
           {
-            q: "Find the users who bring new companies.",
-            short: "Find users who refer us",
-            words: "bring brings brought refer referral referrals recommend fan fans ambassador ambassadors best biggest",
-            reads: ["posthog", "stripe", "hubspot"],
-            say: "16 of your users brought you 31 new companies this year. The top three:",
+            q: "Turn our biggest fans into ambassadors.",
+            short: "Find our biggest fans",
+            words: "users user bring brings brought companies refer referral referrals recommend fan ambassador ambassadors best",
+            reads: ["posthog", "hubspot", "stripe"],
+            say: "16 of your 6,480 users are real fans. They already bring you $310k a year:",
             rows: {
               kind: "brings",
-              heads: ["User", "Brought you", "New revenue"],
+              said: ["Brought 6 teammates and 4 customers.", "Brought 8 teammates and 3 customers.", "Brought 4 teammates and 2 customers."],
+              heads: ["User", "Active", "Added", "Brought"],
               rows: [
-                [{ name: "Ops Lead", who: "Shopify" }, { all: ["Airbnb", "Figma", "Discord", "Reddit"] }, "$38k a year"],
-                [{ name: "Support Lead", who: "Replit" }, { all: ["Vercel", "Lovable", "Twitch"] }, "$27k a year"],
-                [{ name: "Growth Lead", who: "Dropbox" }, { all: ["Coinbase", "Netflix"] }, "$21k a year"],
+                [{ name: "Ops Lead", who: "Shopify" }, "27 days of 30", "6 teammates", "4 new customers"],
+                [{ name: "Support Lead", who: "Replit" }, "29 days of 30", "8 teammates", "3 new customers"],
+                [{ name: "Growth Lead", who: "Dropbox" }, "26 days of 30", "4 teammates", "2 new customers"],
               ],
             },
-            last: { in: "lemlist", text: "I put all 16 on your ambassador list" },
+            last: { in: "hubspot", text: "I drafted a message to all 16", next: "I’ll do the same for new fans" },
           },
           {
             q: "Find a reference for every open deal.",
             short: "Find customer references",
             words: "reference references vouch deal deals customer intro g2 review reviews testimonial testimonials case study quote",
             reads: ["hubspot", "posthog"],
-            say: "For 58 of your 86 open deals, you have a fan who does the same job elsewhere:",
+            say: "For 58 of your 86 open deals, you have a fan with the same job as your buyer:",
             rows: {
               kind: "vouches",
-              heads: ["Your fan", "Same job, at an open deal"],
+              heads: ["Your fan", "Your buyer"],
               rows: [
                 [{ name: "Ops Lead", who: "Shopify" }, { name: "COO", who: "Spotify" }],
-                [{ name: "Support Lead", who: "Replit" }, { name: "Head of Support", who: "Instacart" }],
-                [{ name: "Growth Lead", who: "Dropbox" }, { name: "VP Growth", who: "Perplexity" }],
+                [{ name: "Support Lead", who: "Replit" }, { name: "Head of Support", who: "Reddit" }],
+                [{ name: "Growth Lead", who: "Dropbox" }, { name: "VP Growth", who: "Lovable" }],
               ],
             },
             last: { in: "hubspot", text: "I wrote 58 notes to ask for help" },
           },
           {
-            q: "Rank posts about us by trials they bring.",
+            q: "Rank posts about us by the trials they bring.",
             short: "Rank posts by new trials",
             words: "post posts posted social content video works best trial trials",
             reads: ["posts", "posthog"],
@@ -1308,18 +1459,18 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
       },
       {
         who: "Sales",
-        q: "Tell me when a fan changes company.",
+        q: "Tell me when a fan changes jobs.",
         words: "power moves moved somewhere new job left",
         reads: ["posthog", "changes"],
-        say: "21 power users work somewhere new. 14 of these companies don’t use you yet.",
+        say: "21 power users have a new job. 14 of their new companies are not customers yet.",
         tally: ["21", "now at another company"],
       },
       {
         who: "RevOps",
-        q: "Flag every user with 10 workflows.",
-        words: "many number pass workflow built belongs program",
+        q: "Flag users who are active every day.",
+        words: "many number daily day belongs program",
         reads: ["posthog"],
-        say: "96 users have built 10 workflows or more. With 5 workflows, it is 412.",
+        say: "96 of your 6,480 users were active every day this month.",
         tally: ["96", "users flagged"],
       },
     ],
@@ -1335,18 +1486,20 @@ export const titleOf = ({ slug }: { slug: string }) => jobOf(slug).title;
 export const markOf = ({ slug }: { slug: string }) => `/lp-scheme/piece/${slug}.webp`;
 /** the groups with their pages */
 export const groupsOfUseCases = () => GROUPS.map((group) => ({ ...group, pages: USE_CASE_PAGES.filter((page) => page.group === group.id) }));
-/** what to read after a page: the two others of its group, then the first one of the next group */
+/** what to read after a page: the two that come after it in its group, then the first one of the next group */
 export const nextTo = ({ slug, group }: UseCasePage) => {
   const groups = groupsOfUseCases();
   const at = groups.findIndex(({ id }) => id === group);
-  return [...groups[at].pages.filter((page) => page.slug !== slug), groups[(at + 1) % groups.length].pages[0]];
+  const { pages } = groups[at];
+  const here = pages.findIndex((page) => page.slug === slug);
+  return [...[...pages.slice(here + 1), ...pages.slice(0, here)].slice(0, 2), groups[(at + 1) % groups.length].pages[0]];
 };
 
 /** what the bar's menu shows (LpNav) */
 export const menuOfUseCases = (): UseCaseMenu => ({
   href: USE_CASES_PATH,
-  groups: groupsOfUseCases().map(({ name, pages }) => ({ name, pages: pages.map((page) => ({ label: jobOf(page.slug).short, href: hrefOf(page), art: markOf(page) })) })),
+  groups: groupsOfUseCases().map(({ name, pages }) => ({ name, pages: pages.map((page) => ({ label: titleOf(page), href: hrefOf(page), art: markOf(page) })) })),
   card: { title: "How Pancake works", line: "What goes in, what comes out", href: PRODUCT_PATH, art: "/lp-scheme/still/base-1280.webp" },
 });
 /** and the footer's column (LpFooter), in the homepage's order */
-export const linksOfUseCases = () => ALL_USE_CASES.map(({ page, short }) => ({ label: short, href: hrefOf({ slug: page }) }));
+export const linksOfUseCases = () => ALL_USE_CASES.map(({ page, title }) => ({ label: title, href: hrefOf({ slug: page }) }));

@@ -1,4 +1,4 @@
-/* ── the pages of the use cases: the nine (UseCasePage.tsx) and the one that lists them
+/* ── the pages of the use cases: the ten (UseCasePage.tsx) and the one that lists them
    (app/use-cases/page.tsx) ──
    The measures are the homepage's: its block (the width of the bar of the menu), its headings and its
    air between two blocks. Every colour, face and size is a token of foundation.css. Two-class
@@ -34,9 +34,9 @@
 .lp .uc-lede {
   color: var(--lp-ink-90);
   font: 400 var(--lp-text-lg) / 1.45 var(--lp-font-sans);
-  text-wrap: pretty;
+  text-wrap: balance; /* two or three even lines: never a last one of two words */
 }
-.lp :is(.uc-back, .uc-all) svg {
+.lp .uc-all svg {
   fill: none;
   flex: none;
   stroke: currentColor;
@@ -45,24 +45,16 @@
   stroke-width: 1.6;
 }
 
-/* ── the opening: the text on the left, the scene on the right ── */
+/* ── the opening: the text on the left, the scene on the right, and no higher than they need: the example is under
+   them, on the first screen (Chat.tsx) ── */
 .lp .uc-hero {
   align-items: center;
   column-gap: clamp(36px, 4.4vw, 64px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 50%;
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 23.4vw, 336px);
   margin-inline: auto;
   outline: none; /* the skip link's target */
-  padding: 8px 0 0;
   width: var(--uc-wide);
-}
-.lp .uc-back {
-  align-items: center;
-  color: var(--lp-ink-90);
-  display: inline-flex;
-  font: 500 var(--lp-text-sm) / 20px var(--lp-font-sans);
-  gap: 8px;
-  padding: 10px 0;
 }
 .lp :is(.uc-hero, .uc-top) h1 {
   color: var(--lp-text);
@@ -71,30 +63,43 @@
   line-height: 1.05;
   text-wrap: balance;
 }
-.lp .uc-hero h1 {
-  margin-top: 6px;
+.lp .uc-hero__text {
+  padding-bottom: 28px;
 }
 .lp .uc-hero .uc-lede {
-  margin: 20px 0 22px;
+  margin: 16px 0 20px;
   max-width: 30em;
 }
-.lp.uc .uc-hero .hs-from {
-  color: var(--lp-ink-90);
-  font-size: var(--lp-text-md);
-  margin-bottom: 30px;
+/* on one line where there is room for it: the example starts that much higher */
+@media (min-width: 1280px) {
+  .lp .uc-hero .uc-lede {
+    max-width: none;
+  }
+}
+.lp .uc-hero__go {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.lp .uc-hero__go > .uc-all {
+  margin: 0;
 }
 /* a scene draws on 2.6% to 92.3% of its width, and 10% of it is empty under its pad: the column leaves
    both out, as the homepage's stage does (use-cases.css) */
+/* the tip of its pad stands on the sky of the example: what matters is under it, and starts that much higher */
 .lp .uc-hero__pic {
-  margin-bottom: -4%;
+  margin-bottom: -56px;
   min-width: 0;
+  position: relative;
+  z-index: 1;
 }
 .lp .uc-hero__pic .hs-scene {
   margin-left: -2.9%;
   width: 111.48%;
 }
 .lp .uc-hero__pic .hs-note:not([data-tag^="account-next"], [data-beside]) {
-  --left: clamp(2.6cqw, var(--x) - 50%, 92.3cqw - 100%);
+  --left: clamp(2.6cqw, var(--x) - var(--at), 92.3cqw - 100%);
 }
 .lp .uc-hero__pic .hs-note[data-beside] {
   --left: min(var(--x) + 9px, 92.3cqw - 100%);
@@ -200,10 +205,6 @@
   .lp .uc-all:hover svg {
     transform: translateX(3px);
   }
-  .lp .uc-back:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
 }
 .lp.uc a:focus-visible {
   border-radius: var(--lp-r-xsm);
@@ -226,7 +227,6 @@
 .lp .uc-top .uc-lede {
   margin: 18px 0 28px;
   max-width: 34em;
-  text-wrap: balance;
 }
 .lp .uc-group {
   margin-inline: auto;
@@ -249,6 +249,36 @@
 }
 .lp .uc-group .uc-tiles {
   margin-top: 20px;
+}
+/* a group of four: the first one, which is the first of them all, has a line of its own, its words beside it */
+@media (min-width: 661px) {
+  .lp .uc-tiles > li:first-child:nth-last-child(4) {
+    grid-column: 1 / -1;
+  }
+  .lp .uc-tiles > li:first-child:nth-last-child(4) > .uc-tile {
+    align-content: center;
+    background: var(--lp-ink-30);
+    border-radius: var(--lp-r-lg);
+    column-gap: clamp(24px, 4.4vw, 64px);
+    display: grid;
+    grid-template-columns: 54% minmax(0, 1fr);
+    overflow: hidden;
+    padding-right: clamp(24px, 4.4vw, 64px);
+  }
+  .lp .uc-tiles > li:first-child:nth-last-child(4) .uc-tile__art {
+    grid-row: 1 / 3;
+    margin: 0;
+    overflow: visible; /* the shadow of the scene ends on its own */
+  }
+  .lp .uc-tiles > li:first-child:nth-last-child(4) b {
+    align-self: end;
+    font: 600 clamp(var(--lp-text-3xlg), 3.4vw, var(--lp-text-5xlg)) / 1.08 var(--lp-font-cond);
+    letter-spacing: -0.03em;
+  }
+  .lp .uc-tiles > li:first-child:nth-last-child(4) b + span {
+    font-size: var(--lp-text-lg);
+    margin-top: 12px;
+  }
 }
 /* the closing card: the same air over it, and as wide as the blocks */
 .lp.uc .lp-cta {
@@ -274,6 +304,10 @@
   }
   .lp .uc-hero {
     display: block;
+    padding-top: 8px;
+  }
+  .lp .uc-hero__text {
+    padding-bottom: 0;
   }
   .lp :is(.uc-hero, .uc-top) h1 {
     font-size: clamp(36px, 10.6vw, 52px);
@@ -284,13 +318,8 @@
   .lp .uc-hero .uc-lede {
     margin: 14px 0 18px;
   }
-  .lp.uc .uc-hero .hs-from {
-    font-size: clamp(13px, 3.75vw, 16px);
-    gap: 6px 14px;
-    margin-bottom: 24px;
-  }
   .lp .uc-hero__pic {
-    margin-top: 16px;
+    margin: 16px 0 -5.5%; /* its pad ends where the sky starts */
   }
   .lp .uc-tiles {
     margin-top: 28px;
@@ -321,7 +350,7 @@
     width: calc(100% + 30px);
   }
   .lp .uc-hero__pic .hs-note:not([data-tag^="account-next"], [data-beside]) {
-    --left: clamp(11px, var(--x) - 50%, 100cqw - 100% - 35px);
+    --left: clamp(11px, var(--x) - var(--at), 100cqw - 100% - 35px);
   }
   .lp .uc-hero__pic .hs-note[data-beside] {
     --left: min(var(--x) + 9px, 100cqw - 100% - 35px);

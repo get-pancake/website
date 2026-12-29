@@ -314,6 +314,7 @@
 
 # The use cases: the page that lists them and one page each (2026-12-16)
 /use-cases
+/use-cases/who-to-reach-out-to
 /use-cases/churn-alerts
 /use-cases/ambassadors
 /use-cases/bigger-plans

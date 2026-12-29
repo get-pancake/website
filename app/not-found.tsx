@@ -31,7 +31,7 @@ const WAYS_BACK = [
   { name: "Home", href: "/", line: "The revenue data warehouse for agents." },
   { name: "Product", href: PRODUCT_PATH, line: "What goes in, what comes out, how to start." },
   { name: "Pricing", href: "/pricing", line: "Compare the GTM warehouse plans." },
-  { name: "Use cases", href: USE_CASES_PATH, line: "Nine jobs to hand to your agent." },
+  { name: "Use cases", href: USE_CASES_PATH, line: "Ten jobs to hand to your agent." },
   { name: "Build vs. buy", href: COMPARE_PATH, line: "Pancake, connectors or your own database." },
   { name: "Support", href: SUPPORT_PATH, line: "Questions about your account, billing or a connection." },
 ] as const;

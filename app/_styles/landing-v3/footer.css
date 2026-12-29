@@ -22,8 +22,10 @@
    still five columns (≈780px: Product, Features, Compare, Company, Social).
 
    2026-12-28: six columns (Product, Works with, Use cases, Compare, Company,
-   Social). The labels are short, so they fit beside the brand from 1200 up; a
-   seventh would not: merge a column before adding one. */
+   Social). A use case has the same name here as everywhere, so its column is
+   the wide one: it fits beside the brand from 1360 up, and from 1200 its
+   longest names take two lines. A seventh column would not fit: merge one
+   before adding one. */
 
 /* Founder tweak (2026-08-28): content pulled 48px up toward the pricing
    rings ("rapproche le footer des cercles"), height reduced in step so the
@@ -360,6 +362,20 @@
   .lp-foot .lp-foot-cols {
     display: grid;
     grid-template-columns: repeat(3, auto); /* a label breaks in two when the text is enlarged */
+  }
+}
+/* the names of the use cases: two lines for the longest ones where all six columns would not hold in a row */
+.lp-foot-col[data-col="use-cases"] a {
+  text-wrap: balance;
+}
+@media (min-width: 1200px) and (max-width: 1359px) {
+  .lp-foot-col[data-col="use-cases"] {
+    max-width: 208px;
+  }
+}
+@media (min-width: 900px) and (max-width: 1023px) {
+  .lp-foot-col[data-col="use-cases"] {
+    max-width: 190px;
   }
 }
 /* ── Y Combinator badge (2026-11-30; LpYcBadge.tsx; .lp-yc is in hero.css, which loads after this sheet and zeroes the

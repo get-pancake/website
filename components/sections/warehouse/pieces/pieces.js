@@ -104,6 +104,21 @@ function fan(g, tex) {
   face(love, 1, 0, -0.2);
 }
 
+/** somebody, found */
+function lens(g, tex) {
+  const who = makePerson({ scale: 1.08, az: AZ }, tex);
+  g.add(who.root);
+  who.pose({ x: 0, z: 0, face: AZ });
+  // the glass stands between them and whoever looks, flat on the picture
+  const glass = group(g, 0.95, 1.33, 0.95);
+  face(glass, 1);
+  mesh(new THREE.TorusGeometry(1.02, 0.16, 28, 96), M.soft(C.blue30, 0.42), glass);
+  const grip = group(glass);
+  grip.rotation.z = 45 * DEG;
+  mesh(G.capsule(0.21, 0.72, 28), M.soft(C.plum, 0.5), grip, 0, -1.72, 0);
+  mesh(new THREE.TorusGeometry(0.19, 0.07, 16, 40).rotateX(Math.PI / 2), M.soft(C.ink0, 0.45), grip, 0, -1.24, 0);
+}
+
 function bell(g) {
   face(g, 1.36, 0.1, -0.3);
   const out = [[0.16, 1.16], [0.36, 1.06], [0.5, 0.84], [0.56, 0.52], [0.64, 0.22], [0.82, 0]];
@@ -236,6 +251,7 @@ function robot(g, tex) {
 }
 /** each one: what it is, and the square of the picture that holds it: how wide, and round which point */
 const PIECES = {
+  "who-to-reach-out-to": [lens, 3.3, [0.1, 0.14, -0.1]],
   "churn-alerts": [lifebuoy, 2.5, [0, 0, 0]],
   ambassadors: [megaphone, 2.6, [0.3, 0.08, -0.16]],
   "bigger-plans": [building, 3.5, [0, 1.06, 0]],
