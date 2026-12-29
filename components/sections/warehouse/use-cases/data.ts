@@ -1414,7 +1414,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
           {
             q: "Find a reference for every open deal.",
             short: "Find customer references",
-            words: "ask reference references vouch deal deals customer intro g2 review reviews testimonial testimonials case study quote",
+            words: "reference references vouch deal deals customer intro g2 review reviews testimonial testimonials case study quote",
             reads: ["hubspot", "posthog"],
             say: "For 58 of your 86 open deals, you have a fan with the same job as your buyer:",
             rows: {
@@ -1452,7 +1452,7 @@ export const USE_CASE_PAGES: readonly UseCasePage[] = [
       {
         who: "Marketing",
         q: "Find a speaker for every event.",
-        words: "ask support event events speak speaker speakers",
+        words: "support event events speaker speakers",
         reads: ["posthog"],
         say: "3 events, and a speaker for each. The first one has built 21 workflows.",
         tally: ["3", "speakers found"],
