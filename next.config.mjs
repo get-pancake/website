@@ -198,6 +198,13 @@ const nextConfig = {
         headers: [{ key: "Content-Type", value: "application/speculationrules+json" }],
       },
       {
+        // Every page runs this script before it shows anything, and the browser asked for it again each time:
+        // the last thing a click waited for. It now keeps it for an hour. What it does and sends is the same;
+        // a new version of it takes up to an hour to reach somebody who is on the site.
+        source: "/pancake-attribution.min.js",
+        headers: [{ key: "Cache-Control", value: "public, max-age=3600" }],
+      },
+      {
         // The partner's index of /learn is titled "Pancake" like our homepage, and the first heading
         // in its code is a hidden "Command Palette": Google listed it under our result by that name
         // (2026-12-16). Google leaves that one page out. The answer pages under it, the other engines
