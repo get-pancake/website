@@ -267,6 +267,7 @@
 /blog/how-to-build-a-prospect-list
 /blog/zoominfo-alternatives
 /blog/claude-code-for-gtm
+/blog/gtm-data-warehouse-for-claude-code
 /blog/how-to-find-decision-makers
 /blog/mcp-for-sales
 /blog/how-to-find-b2b-clients

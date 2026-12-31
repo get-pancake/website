@@ -1,14 +1,17 @@
 ---
 title: "Claude for Sales Prospecting: Setup, Prompts and Where It Stops"
-seo_title: "Claude for Sales Prospecting: Setup and Prompts (2026)"
-description: "Claude for sales prospecting: set up a Project, research accounts, write first messages from a real reason, and connect lead and outreach tools over MCP."
+seo_title: "Claude for Sales Prospecting: 6 Prompts and MCP Setup"
+description: "Use Claude for sales prospecting with 6 copyable prompts: research accounts, pick the right demo and connect your CRM and sales data over MCP."
 date: "2026-11-19"
-last_updated: "2026-11-19"
+last_updated: "2026-12-31"
 related:
   - "ai-gtm"
   - "buying-signals-b2b"
   - "ai-for-sales-prospecting"
+  - "gtm-data-warehouse-for-claude-code"
 faq:
+  - question: "How can sales reps use Claude to find the right product demo to send a prospect?"
+    answer: "Add a list of your demo recordings to your Claude Project, with the product area, buyer role and use case each one covers. Give Claude the prospect's role and the problem they described, and ask it to choose the closest recording and explain why. If none matches, ask Claude to say so instead of picking one."
   - question: "Can Claude do sales prospecting?"
     answer: "Claude can do the research and writing half. It turns your best deals into an ideal customer profile, researches a company from public pages, and drafts a first message from a specific reason. It can't hand you a list of people with verified roles, send outreach from your account, or keep a record of who you contacted, unless you connect tools that do those jobs over MCP."
   - question: "Is Claude good for sales teams?"
@@ -23,7 +26,7 @@ faq:
 
 **TL;DR:** Claude is good at the thinking half of prospecting: it turns your won deals into an ideal customer profile, researches an account from public sources, and drafts a first message from a real reason to write. It has no database of people to contact, no account to send from, and no record of who already heard from you. Set it up as one Project, run the six prompts below, then add the missing pieces as connectors over MCP.
 
-Using Claude for sales prospecting works best when you treat it as an analyst with a desk of its own, not a search box. If you want the wider picture of agents running go-to-market, start with [what AI GTM looks like in practice](/blog/ai-gtm). Teams on ChatGPT can follow [our ChatGPT lead generation prompts](/blog/chatgpt-for-lead-generation) instead.
+Using Claude for sales prospecting works best when you treat it as an analyst with a desk of its own, not a search box. If you want the wider picture of agents running go-to-market, start with [what AI GTM looks like in practice](/blog/ai-gtm). If your team builds with coding agents, read [what a GTM data warehouse adds to Claude Code](/blog/gtm-data-warehouse-for-claude-code). Teams on ChatGPT can follow [our ChatGPT lead generation prompts](/blog/chatgpt-for-lead-generation) instead.
 
 ---
 
@@ -112,6 +115,16 @@ The reason does the work. A message that could go to anyone reads like it went t
 [Name] at [company] agreed to a 20-minute call. Using our case studies and call notes, list the five questions that would tell me fastest whether they're a fit, the two objections they're most likely to raise, and how our customers answered those objections in their own words.
 ```
 
+### Choose a demo recording to send
+
+If you want to send a prospect a recording before the call, add a list of your demo videos to the Project. For each video, note the link, the product area, the role it is for and the problem it shows. Then ask:
+
+```text
+[Name] is [title] at [company]. From their message or our last call notes, their main problem is [problem].
+Using only the list of demo recordings in this project, choose the one recording that best matches this role and problem.
+Give the link and one sentence on why it matches. If nothing matches, say so.
+```
+
 ---
 
 ## Where Claude stops on its own
@@ -146,20 +159,18 @@ Three habits keep this safe:
 
 Anthropic's help center also warns that a malicious server can carry hidden instructions meant to steer Claude, so connect vendors, not strangers.
 
+If your question spans the CRM, calls, product usage and billing, separate connectors leave Claude to match those records itself. [What a GTM data warehouse adds to Claude Code](/blog/gtm-data-warehouse-for-claude-code) compares separate connectors, a database of your own and one shared history per account.
+
 ---
 
-## Running Plays from Claude with Pancake
+## Prioritizing accounts in Claude with Pancake
 
-Pancake is our product, and it fills all three gaps through one connector. Add it to Claude as a custom connector (steps on [our Claude setup page](/claude)) and sign in to Pancake in your browser, with no API key. Claude then reads your GTM Brain, which Pancake builds from your website.
+[Pancake](/) is our product: the revenue data warehouse for AI agents. It connects your CRM, calls, product, billing and website tools with 50+ built-in data providers for market data such as job posts, funding, job changes and company news. It matches every record to one company and one person and keeps one history per account. Your team defines who fits, who to skip and how you sell in the GTM Brain.
 
-Say you sell a support QA tool to software companies. Three signals fit, one Play each:
+Add Pancake to Claude as a custom connector (steps on [our Claude setup page](/claude)) and sign in through your browser, with no API key. Claude reads the warehouse and the GTM Brain through that one connector.
 
-- [companies hiring](/use-cases/hot-accounts) a support operations manager or a QA specialist;
-- support leaders posting about CSAT or ticket quality;
-- people engaging with a rival QA tool's posts.
+Say you sell a support QA tool to software companies. You could ask Claude: "Which accounts lost in the last two quarters are now hiring a support operations manager or a QA specialist? Show the previous deal, the new job post and the source of each fact." Claude can rank those accounts and explain why each one deserves attention.
 
-Ask Claude in one sentence: "Find heads of support at US software companies with 50 to 500 staff that are hiring a support QA specialist." Pancake builds the search, shows the credit estimate before it runs, and keeps the Play running on the schedule you pick. Each lead comes with one line on why it fits, and the first message starts from that line: "Saw the support QA opening. Are tickets scored by hand today, or is that the new hire's first project?"
+When you want that question repeated, make it a Play that runs on the schedule you pick. Results go to Slack and to the app. You keep your CRM and your outreach tools.
 
-Edit any message from the chat. Adding a lead to a sequence starts real outreach: direct messages under your name, from your own account, until they reply. Pancake doesn't send email, and it fits B2B buyers who hire or post in public.
-
-You can [pay as you go or choose a monthly plan](/pricing). [Book a demo](/demo) to get access.
+Pancake offers Pay as you go or monthly plans: see [pricing](/pricing). [Book a demo](/demo) to get access.
