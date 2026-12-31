@@ -1,0 +1,174 @@
+---
+title: "What a GTM Data Warehouse Adds to Claude Code for Sales Teams"
+seo_title: "What a GTM Data Warehouse Adds to Claude Code"
+description: "What Claude Code can and can't do for GTM teams on its own, and what a GTM data warehouse adds: one history per account, market data and shared sales rules."
+date: "2026-12-31"
+last_updated: "2026-12-31"
+related:
+  - "claude-code-for-gtm"
+  - "mcp-for-sales"
+  - "claude-for-sales-prospecting"
+faq:
+  - question: "What can Pancake add that Claude Code can't do on its own?"
+    answer: "Pancake maintains one history per account across your CRM, calls, product, billing and website tools, adds market data such as job posts, funding, job changes and company news, and stores the rules your team sells by in a GTM Brain. Claude Code reads all of it through one MCP server. You keep using Claude Code to ask questions, analyze accounts and build your own tools."
+  - question: "Is connecting Claude Code to each sales tool over MCP enough?"
+    answer: "It is enough for many questions that stay inside one tool, such as listing open deals in the CRM. When a question crosses several tools, the agent has to match records itself and read every tool again. A warehouse does that matching in advance and keeps the history for every later question."
+  - question: "Can I store my GTM data in CLAUDE.md or a Claude Code skill?"
+    answer: "Use those files for instructions, such as how to format an account brief or which steps to follow. Deals, calls, product usage and invoices keep changing, so they are better read from a maintained data source than copied into a file."
+  - question: "Do we need to replace our CRM or our own data warehouse?"
+    answer: "No. You keep your CRM, your outreach tools and your agent. Pancake can read a warehouse your team already has, and it runs hosted by Pancake or inside your own BigQuery, Snowflake or Supabase."
+  - question: "Does Pancake work with agents other than Claude Code?"
+    answer: "Yes. Claude, ChatGPT and Codex connect to Pancake with a browser sign-in, as do other MCP clients that support browser OAuth with a client ID metadata document. Every plan includes API and MCP access, and teams can build their own agents and apps on any plan."
+---
+
+**The short answer:** Claude Code can write scripts, analyze files and call tools, but it doesn't know the history of your accounts unless you give it that data. A GTM data warehouse gives it that history. [Pancake](/), our product, is the revenue data warehouse for AI agents: it matches records from your CRM, calls, product, billing and website tools into one history per account, adds market data, and keeps the rules your team sells by. Claude Code keeps doing the reasoning and reads that shared data through one connector.
+
+This guide is for GTM engineers and RevOps teams deciding what to put underneath their agents. If you are still choosing which jobs to give a coding agent, start with our [Claude Code builds for marketing and sales](/blog/claude-code-for-gtm).
+
+| What the agent needs | Claude Code on its own | Claude Code with Pancake |
+|---|---|---|
+| CRM, call, product and billing data | You provide exports or connect each tool | Connects the sources and keeps one up-to-date history per account |
+| Matching records across tools | The agent matches records when it answers, or you write matching rules | Every record is matched to one company and one person |
+| Market data | Public web research or separate data providers | 50+ data providers built in: job posts, funding, job changes and company news |
+| Rules on who fits and who to skip | Instructions, files or skills that your team writes and shares | A GTM Brain holds who fits, who to skip and how you sell |
+| Repeated jobs | Scripts and scheduled tasks that you set up | Plays run on the schedule you pick, with an activity log |
+| Connection | One connection or one set of files per source | One MCP server, with browser sign-in and no API key |
+
+---
+
+## What Claude Code already does well for GTM teams
+
+Claude Code reads files, edits them, runs commands and connects to outside tools over MCP. A GTM engineer can use it to clean a CSV, compare two exports, write a report or build an internal app. You don't need a warehouse for a one-off job on a single file.
+
+It also carries instructions between sessions. [Claude Code's memory](https://code.claude.com/docs/en/memory) includes CLAUDE.md files, where you write persistent instructions, and auto memory, where Claude saves notes based on your corrections. Each session still begins with a fresh context window, and those files help Claude pick up where it left off.
+
+That works for describing a process: "Write account briefs in five bullet points and link every source." It is a poor place for the facts of a sales pipeline. A deal moves stage, a customer opens an invoice, product usage drops, a champion changes jobs. A file is only as current as the last time someone updated it.
+
+---
+
+## One matched history per account across CRM, product, billing and calls
+
+Revenue data is spread across tools, and each tool records its own part. Your CRM holds deals and contacts. Call recorders hold what buyers said. Product analytics shows who uses the product. Billing shows what the account pays for.
+
+Here is an illustrative account, Example Co. Its records differ from tool to tool:
+
+| Tool | How the account appears | What the tool records |
+|---|---|---|
+| HubSpot | Example Co Inc. | A deal was lost last quarter |
+| Gong | A call with a contact at example.co | The contact said the team would revisit the project next year |
+| PostHog | Users signed in with example.co email addresses | Those users returned to the product |
+| Stripe | Example Company | No active subscription |
+| Market data | example.co | A former champion joined, and the company opened new roles |
+
+Claude Code could read all of these if you connected each one. It would then have to decide that Example Co Inc., Example Company and example.co are the same company, and which people belong to it. Two agents asking different questions can make that decision differently.
+
+Pancake connects your CRM, calls, product, billing and website tools, matches every record to one company and one person, and keeps one up-to-date history for each account. Sources include HubSpot, Salesforce, Attio and Pipedrive for CRM; Gong, Fireflies, Grain and Granola for calls; PostHog and Amplitude for product; Stripe for billing; and Google Analytics and RB2B for website data.
+
+The agent reads one account from start to finish: deals, calls, usage, invoices, visits and news, each with its date and its source. When a sales rep questions an answer, they can check which tool each fact came from. See [the full account story](/use-cases/account-story) for this use case.
+
+---
+
+## Market data alongside your own account history
+
+Internal tools only show what happened between your company and an account. They don't show that the account raised funding, hired a new leader or started recruiting for a team that would use your product.
+
+To add those events yourself, you need access to market data, and then you need to match each event to the right account. Pancake has 50+ data providers built in and adds job posts, funding, job changes and company news to the same history.
+
+Having both in one place lets the agent answer questions that take several tools, for example:
+
+- Which lost deals just hired an old champion, then came back to the pricing page?
+- Which customers use the product less or recently lost their champion? This is the starting point for [churn alerts](/use-cases/churn-alerts).
+- Which customers are growing and could be ready for a bigger plan?
+
+A web search can find news about one company. The difference is that the agent doesn't have to start that research again for every account and every question.
+
+---
+
+## A GTM Brain for the rules your team sells by
+
+Data tells the agent what happened. It doesn't tell the agent which accounts your team wants.
+
+In Pancake's GTM Brain, your team defines who fits, who to skip and how you sell. Every answer follows the same rules. An example of what a team might define, with illustrative criteria:
+
+```text
+Who fits: B2B software companies with a sales team.
+Who to skip: consumer companies, competitors, and accounts with an open deal when looking for new business.
+How we sell: start with the head of RevOps, and bring in the GTM engineer before a demo.
+```
+
+Without shared rules, each person tends to put their own version of the ideal customer profile into their prompt. One rep skips competitors, another forgets, and a third uses last quarter's criteria. With the rules stored once, the whole team works from the same definition. Our guide to [ideal customer profile examples](/blog/ideal-customer-profile-examples) helps you write those criteria.
+
+The agent can then rank accounts and give the reasons, in plain words or with read-only SQL, which lets a GTM engineer check the underlying data.
+
+---
+
+## Four ways to give a coding agent GTM data
+
+| Approach | Your team maintains | Best when |
+|---|---|---|
+| Exported files | Manual exports | You need a single analysis or a prototype |
+| One MCP server per tool | A connector for each tool | Most questions stay within one tool |
+| Your own database in Supabase or BigQuery | Data pipelines for each tool, matching rules and contracts with market data vendors | You have engineers who want to own that infrastructure |
+| Pancake | Your connected sources and your GTM Brain | Several agents or people need the same account history across tools |
+
+None of these is wrong in every case. If your only recurring question is "which deals close this month?" and the answer lives entirely in your CRM, the CRM's own connector is enough. [MCP for sales teams](/blog/mcp-for-sales) explains how those connectors work.
+
+Separate connectors become harder to manage as questions span more tools. The agent has to match the records itself and read every tool again for each question, so two people can get two answers. Pancake matches the records once and keeps the history.
+
+Building your own database gives you control over every table. The cost is ongoing work: someone writes the data pipeline for each tool and the rules that match companies and people, signs with each market data vendor, and keeps it all running. Pancake does that work, and it can read the warehouse you already have. You can run it hosted or inside your own BigQuery, Snowflake or Supabase. See our [build vs. buy comparison](/compare) and the comparison of [GTM workflows as code and a GTM warehouse](/cargo-vs-pancake).
+
+---
+
+## Connect Claude Code and test it on accounts you know
+
+Connect your CRM and other tools in Pancake under Settings › Integrations. Then add Pancake to Claude Code and sign in through your browser from `/mcp`, with no API key. The [Claude setup page](/claude) has the steps for Claude and Claude Code.
+
+```bash
+claude mcp add --transport http --scope user pancake https://app.pancake.ai/api/mcp
+```
+
+Don't judge the result on accounts nobody on your team knows. Pick a handful of accounts your sales team knows well: a recent win, a lost deal and a customer at risk. Use read-only prompts first.
+
+### 1. Check the account history
+
+```text
+Show me the history of [account domain]: deals, calls, product usage, invoices, visits and news, in date order.
+For each fact, give the date and the source tool.
+Don't change any records.
+```
+
+Compare the timeline with what the account owner remembers. If a tool is missing, check that it is connected.
+
+### 2. Check the fit rules
+
+```text
+Rank these accounts for our sales team using our rules for who fits and who to skip: [account domains].
+For each one, say whether it fits, give the reason, and name the source of each fact.
+List any skipped account separately with the reason it was skipped.
+```
+
+If the ranking surprises you, review the definition in your GTM Brain before adding more instructions to the prompt.
+
+### 3. Ask a question across tools
+
+```text
+Which of our lost deals now have a new leader, recent funding or new job posts related to [problem]?
+Include what happened in the previous deal and the source of each fact.
+Don't change any records.
+```
+
+### 4. Repeat the job on a schedule
+
+When a question proves useful, turn it into a Play: a job the agent repeats. Describe in plain words what to watch, what counts and what to do, from your agent or in the Pancake app. Each Play runs on the schedule you pick, keeps an activity log and can be paused. Results go to Slack and to the app.
+
+Start with one question. Once the sales team trusts that answer, add the next source or the next Play.
+
+---
+
+## What stays with your existing tools
+
+Pancake works alongside the tools your team already uses. You keep your CRM, your outreach tools and your agent, and your GTM engineers can keep building scripts and apps with Claude Code or Codex.
+
+Pancake is not a CRM. It does not send outreach by email, make calls or identify website visitors itself; it reads the tools that do. When the agent finds something the team should act on, it can work in HubSpot with contacts, companies, deals, tasks and notes, or post a message in Slack.
+
+Every plan includes the GTM warehouse and Brain, unlimited seats, market data, and API and MCP access. Pancake offers Pay as you go or monthly plans: see [pricing](/pricing), or [book a demo](/demo) to go through the data sources your team uses.
