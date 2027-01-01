@@ -1,0 +1,150 @@
+---
+title: "How to Give AI Agents Access to CRM Data: 5 Options Compared"
+seo_title: "Best Tools to Give AI Agents Access to CRM Data"
+description: "What's the best tool for giving AI agents access to CRM data? Compare CRM MCP servers, unified APIs, AI-native CRMs, a homemade database and a warehouse."
+date: "2027-01-01"
+last_updated: "2027-01-01"
+related:
+  - "mcp-for-sales"
+  - "gtm-data-warehouse-for-claude-code"
+  - "ai-agents-for-sales"
+faq:
+  - question: "What's the best tool for giving AI agents access to CRM data?"
+    answer: "It depends on where the answers live. If every question stays inside one CRM, that CRM's own MCP server is the simplest choice: HubSpot and Salesforce both host one. If your agents also need calls, billing and product usage, a revenue data warehouse such as Pancake matches those records with the CRM into one history per account and serves it through one MCP server. Teams building their own agents across many apps often use an integration platform such as Nango, Merge Agent Handler, Unified MCP or Composio."
+  - question: "How do I give AI agents access to our CRM data?"
+    answer: "List the questions your agents should answer and the tools that hold each answer. Pick the option that covers those tools, connect it with a browser sign-in, and start with read-only questions on accounts your team knows well. Check each answer against the source records before you let the agent write anything."
+  - question: "Can Claude or ChatGPT read our CRM directly?"
+    answer: "Yes, through an MCP server. HubSpot's MCP server is a hosted endpoint that outside AI tools connect to over OAuth, and Salesforce hosts MCP servers for Enterprise Edition orgs and above. The agent then reads the CRM records that server exposes."
+  - question: "Does Pancake work with Cursor?"
+    answer: "Cursor can't connect to Pancake yet. Claude, Claude Code, ChatGPT and Codex connect with a browser sign-in, and other MCP clients work when they support browser OAuth with a client ID metadata document."
+  - question: "Do we have to replace our CRM to give agents better data?"
+    answer: "No, unless you choose an AI-native CRM as your system of record. With the other options you keep your CRM. Pancake connects to HubSpot, Salesforce, Attio, Pipedrive, Close, Zoho and Dynamics 365, and it can act in HubSpot with contacts, companies, deals, tasks and notes."
+  - question: "Should we build our own database for our agents?"
+    answer: "It fits teams with engineers who want to own every table and pipeline. The ongoing work is writing the sync for each tool and the rules that match companies and people, signing with each market data vendor, and keeping it all running. Pancake does that work and can run inside your own BigQuery, Snowflake or Supabase."
+---
+
+**The short answer:** The best tool for giving AI agents access to CRM data depends on where the answers live. If every question stays inside one CRM, that CRM's own MCP server is the simplest choice. If your agents also need the calls, invoices and product usage around each account, a revenue data warehouse such as [Pancake](/) matches those records with the CRM into one history per account and serves it through one MCP server. Teams building their own agents across many apps often use an integration platform, and teams that want a new system of record look at an AI-native CRM.
+
+This guide compares the five options for GTM leaders, RevOps and GTM engineers who are choosing how to connect their agents. If you want to know how MCP servers work in sales tools, read [MCP for sales teams](/blog/mcp-for-sales). If you already use a coding agent and want to know what data it lacks, read [what a GTM data warehouse adds to Claude Code](/blog/gtm-data-warehouse-for-claude-code).
+
+## The five ways to give AI agents access to CRM data
+
+| Option | What the agent reads | Your team maintains | Fits best when |
+|---|---|---|---|
+| The CRM vendor's own MCP server or agent builder | Records in that CRM | The connection and its settings | Most questions stay inside one CRM |
+| One connector per tool, through a unified API or MCP platform | Each connected app, one at a time | The connections, and the matching between apps | Engineers build agents that act across many apps |
+| An AI-native CRM | Its own customer record, built from email, meetings and CRM data | The move to a new system, or a second record beside the CRM | You want to replace the CRM or add a customer memory on top of it |
+| A homemade warehouse or database | Whatever your team loads into it | A sync for each tool, matching rules, data vendor contracts | You have engineers who want to own the infrastructure |
+| A revenue data warehouse (Pancake) | One matched history per account across CRM, calls, product, billing and website tools, plus market data | Your connected sources and your GTM Brain | Several people or agents need the same account history across tools |
+
+Third-party facts below were checked on each vendor's own site as of January 1, 2027.
+
+---
+
+## Option 1: The CRM vendor's own MCP server or agent builder
+
+HubSpot and Salesforce both host MCP servers that outside AI tools can connect to.
+
+- **HubSpot's MCP server** is a hosted endpoint that external AI tools and agents connect to over OAuth. HubSpot says it is the same server behind its connectors for Claude, ChatGPT, Gemini and Microsoft Copilot, and that agents only see and do what their user can in HubSpot ([HubSpot MCP server](https://developers.hubspot.com/mcp)).
+- **HubSpot Agent Builder** lets teams "build custom agents and workflows on one canvas, powered by the CRM data you already have" ([HubSpot Agent Builder](https://www.hubspot.com/products/artificial-intelligence/ai-agents)).
+- **Salesforce Hosted MCP Servers** became generally available on April 29, 2026, for every Enterprise Edition org and above. Salesforce says each transaction runs as the authenticated user, with the org's existing permissions applied ([Salesforce Developers Blog](https://developer.salesforce.com/blogs/2026/04/salesforce-hosted-mcp-servers-are-now-generally-available)).
+- **Salesforce Agentforce** is Salesforce's AI agent platform. Its agents work from trusted business data, including Salesforce CRM data and external data from Data 360 ([Agentforce](https://www.salesforce.com/agentforce/)).
+
+**Where it fits better:** your agents mostly answer questions about deals, contacts and activities that live in the CRM, and your team already runs HubSpot or Salesforce. A rep can ask which deals in a stage have no next step, and the answer comes straight from the CRM.
+
+**Where it falls short:** the CRM holds what people entered there. Call recordings, product usage and invoices often sit in other tools. When a question needs those, the agent has to reach each tool and decide which records belong to the same company.
+
+---
+
+## Option 2: One connector per tool, through a unified API or MCP platform
+
+Integration platforms give developers one way to connect agents to many apps, with sign-in handled by the platform.
+
+- **Nango** describes itself as integrations for agents and says it gives agents access to 1,800+ APIs, with managed auth, tools, triggers and syncs. It is source-available and self-hostable ([Nango](https://www.nango.dev/)).
+- **Merge Agent Handler** offers pre-built, maintained MCP connectors for AI agents, with a guided authentication flow and connectors scoped by agent type, customer tier or environment ([Merge Agent Handler](https://www.merge.dev/products/agent-handler)).
+- **Unified MCP** is a hosted MCP server on top of the Unified API. Unified says it supports 3,040+ SaaS platforms across 40 categories, and each MCP action runs on data fetched from the source when the model needs it ([Unified MCP](https://unified.to/mcp)).
+- **Composio** offers to give your AI secure access to 2,000+ apps, with setup guides for Claude, ChatGPT, Codex and Cursor ([Composio](https://composio.dev/)).
+
+**Where it fits better:** a product or engineering team is building agents that act in many apps, such as updating a deal, creating a ticket and posting a message. These platforms handle authentication and tool calls across a large catalog.
+
+**Where it falls short:** each connector reaches one app. Across tools, the agent has to match the records itself and read every tool again for each question, so two people can get two answers. These platforms also suit builders more than a sales team that wants to ask questions in Claude or ChatGPT today.
+
+---
+
+## Option 3: An AI-native CRM
+
+An AI-native CRM keeps its own customer record and gives agents access to it. Day AI, for example, describes itself as providing "the context graph and agent control plane" for go-to-market teams, built from email, calendar, meetings and Slack ([Day AI](https://day.ai/)). Its MCP server lets Claude, Cursor or another MCP client query and update contacts, companies and opportunities in a Day AI workspace. Day AI says you need a Day AI agent in the workspace and that every agent tier is paid ([Day AI MCP server](https://day.ai/mcp)).
+
+**Where it fits better:** you are open to changing the system your team records customers in, or you want a customer memory built from conversations to sit beside the CRM you keep.
+
+**Where it falls short:** it adds a new system to adopt, and the record is organized around that product. Check which of your other tools, such as billing and product analytics, it brings into the same record.
+
+---
+
+## Option 4: A homemade warehouse or database
+
+Some teams load CRM exports, call transcripts and billing data into a database of their own, in Supabase or BigQuery for example, and point their agents at it.
+
+**Where it fits better:** you have engineers who want full control over every table, and your data model is unusual enough that an off-the-shelf product would not fit.
+
+**Where it falls short:** the team writes the sync for each tool and the rules that match companies and people, signs with each market data vendor, then keeps it all running. The build is the smaller part. The upkeep continues as tools, fields and accounts change.
+
+---
+
+## Option 5: A revenue data warehouse for AI agents (Pancake)
+
+[Pancake](/) is our product, the revenue data warehouse for AI agents. It connects your CRM, calls, product, billing and website tools, adds market data such as job posts, funding, job changes and company news, and matches every record to one company and one person. It keeps one up-to-date history for each account, with a GTM Brain on top that holds who fits, who to skip and how your team sells.
+
+Agents read both through one MCP server, `https://app.pancake.ai/api/mcp`. Claude, Claude Code, ChatGPT and Codex connect with a browser sign-in and no API key. Other MCP clients work when they support browser OAuth with a client ID metadata document. Cursor can't connect yet.
+
+CRM sources include HubSpot, Salesforce, Attio, Pipedrive, Close, Zoho and Dynamics 365. Calls and notes can come from Gong, Fireflies, Grain and Granola, product data from PostHog and Amplitude, and billing from Stripe. Because the records are matched once, the agent can answer a question that takes several tools, such as which lost deals just hired an old champion and then came back to the pricing page. It can also read one account from start to finish, with the date and source of each fact.
+
+**Where it fits better:** several people or agents need the same account history, and the useful questions cross the CRM, calls, product and billing.
+
+**Where it fits less well:** every question your agents answer stays inside one CRM. In that case the CRM's own MCP server is enough. Pancake is not a CRM, and you keep the CRM and outreach tools you already use. It can read a warehouse your team already has, and it runs hosted by Pancake or inside your own BigQuery, Snowflake or Supabase. Pancake offers [Pay as you go or monthly plans](/pricing).
+
+See the [build vs. buy comparison](/compare) for Pancake beside one connector per tool and a database of your own.
+
+---
+
+## How to choose
+
+1. **List the questions.** Write down five questions your team wants agents to answer, such as which customers are at risk or which lost deals are worth reopening.
+2. **Find where each answer lives.** Mark the tools each question needs: the CRM alone, or the CRM plus calls, billing, product usage or market data.
+3. **Count the people and agents.** A setup that one person runs from a terminal behaves differently once a whole sales team asks the same questions.
+4. **Decide who maintains it.** A homemade database and a set of separate connectors both need someone to keep them working.
+5. **Test on accounts you know.** Pick a recent win, a lost deal and a customer at risk, and compare each answer with what the account owner remembers.
+
+---
+
+## How to give AI agents access to our CRM data
+
+1. **Connect your sources** to the option you picked, starting with the CRM.
+2. **Add the MCP server to your agent** and sign in through the browser where the vendor supports it.
+3. **Start with read-only questions** on accounts your team knows well.
+4. **Check the sources.** For each fact in an answer, ask which tool it came from and when it was recorded.
+5. **Add writes last,** one kind of change at a time, and review what changed.
+
+For Pancake, you connect your CRM and other tools in the app under Settings › Integrations, then add Pancake to Claude, ChatGPT or Codex. The [Claude setup page](/claude) shows the steps.
+
+---
+
+## Security and permission questions to ask any vendor
+
+Access to CRM data deserves the same review as any other system that touches customer records. Ask each vendor, including us:
+
+- Whose access does the agent use: the signed-in person's, or a shared account?
+- How does each person sign in, and can an admin revoke one agent's access without affecting the others?
+- Which objects and fields can the agent read, and can that be narrowed?
+- Which actions can the agent take, and which of them wait for a person to approve?
+- Is there a log of what the agent read and changed, and who can see it?
+- Where is the data stored, and can it run in infrastructure your company controls?
+- What happens to the data when you disconnect a tool or end the contract?
+
+Write down the answers for each option you shortlist, and have whoever reviews software at your company read them before you connect customer data.
+
+---
+
+## Where to go next
+
+If your questions stay inside the CRM, start with your CRM vendor's MCP server. If they cross calls, billing and product data, compare a revenue data warehouse with building one yourself. You can [book a demo](/demo) to go through the data sources your team uses, or see [pricing](/pricing).

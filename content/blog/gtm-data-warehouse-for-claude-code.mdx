@@ -111,7 +111,7 @@ The agent can then rank accounts and give the reasons, in plain words or with re
 | Your own database in Supabase or BigQuery | Data pipelines for each tool, matching rules and contracts with market data vendors | You have engineers who want to own that infrastructure |
 | Pancake | Your connected sources and your GTM Brain | Several agents or people need the same account history across tools |
 
-None of these is wrong in every case. If your only recurring question is "which deals close this month?" and the answer lives entirely in your CRM, the CRM's own connector is enough. [MCP for sales teams](/blog/mcp-for-sales) explains how those connectors work.
+None of these is wrong in every case. For the same choice framed around CRM access, including the CRM vendor's own MCP server and AI-native CRMs, see [how to give AI agents access to CRM data](/blog/give-ai-agents-access-to-crm-data). If your only recurring question is "which deals close this month?" and the answer lives entirely in your CRM, the CRM's own connector is enough. [MCP for sales teams](/blog/mcp-for-sales) explains how those connectors work.
 
 Separate connectors become harder to manage as questions span more tools. The agent has to match the records itself and read every tool again for each question, so two people can get two answers. Pancake matches the records once and keeps the history.
 
