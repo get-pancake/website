@@ -1,0 +1,16 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "identifier": "https://pancake.ai",
+    "displayName": "Pancake",
+    "documentationUrl": "https://pancake.ai/install.md"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:pancake.ai:pancake:mcp",
+      "displayName": "Pancake",
+      "type": "application/mcp-server-card+json",
+      "url": "https://pancake.ai/mcp-server-card.json"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "ai.pancake/mcp",
+  "version": "1.0.0",
+  "title": "Pancake",
+  "description": "The revenue data warehouse for AI agents: one history per account from GTM tools and market data.",
+  "websiteUrl": "https://pancake.ai",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://app.pancake.ai/api/mcp"
+    }
+  ],
+  "_meta": {
+    "com.pulsemcp/remotes": [
+      {
+        "url": "https://app.pancake.ai/api/mcp",
+        "authentication": "oauth"
+      }
+    ]
+  }
+}
