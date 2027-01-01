@@ -121,6 +121,7 @@ Pancake maintains a company's GTM data and lets its agents act on it. It is not 
 Articles about finding B2B customers and the tools people compare with Pancake.
 
 - [What a GTM Data Warehouse Adds to Claude Code for Sales Teams](https://pancake.ai/blog/gtm-data-warehouse-for-claude-code): What a coding agent lacks without a GTM warehouse: one matched history per account, market data and the GTM Brain.
+- [How to Give AI Agents Access to CRM Data: 5 Options Compared](https://pancake.ai/blog/give-ai-agents-access-to-crm-data): The ways to give AI agents access to CRM data compared: the CRM vendor's own MCP server, one connector per tool, an AI-native CRM, a homemade database and a revenue data warehouse.
 - [Amplemarket Alternatives: 4 Sales Tools Compared for 2026](https://pancake.ai/blog/amplemarket-alternatives): Compare Apollo, lemlist, Valley and Dripify with Amplemarket on contact data, sequencing and social outreach, with September 2026 prices for each.
 - [Dripify Alternatives: 5 Outreach Tools Compared for 2026](https://pancake.ai/blog/dripify-alternatives): Compare five Dripify alternatives for single accounts, agencies and multichannel teams. See sender limits, campaign options and September 2026 prices.
 - [Lemlist Alternatives: 5 Outreach Tools Compared for 2026](https://pancake.ai/blog/lemlist-alternatives): Compare five lemlist alternatives for data, multichannel campaigns and high-volume sending, with September 2026 prices and the team each one fits.
